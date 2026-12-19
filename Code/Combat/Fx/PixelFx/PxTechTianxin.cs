@@ -3,14 +3,10 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 添薪·Feed the Hearth（px-tech-tianxin）：Boon·自身增益，薪火律·二阶。
-    /// 现象：手插进脚下火里一搅，火苗整簇抬高、烧得更旺，火星往上窜。
-    /// 盲读造型：脚下先是一小簇火，2–3 块薪团从上方斜落进火里（带下落轨迹与落点冲击），
-    /// 落点爆出向上窜的新火，整簇明显比添之前更高、更宽。
-    /// 四拍：起手 0–0.18s 小簇压底 / 主体 0.18–1.30s 薪团接连落入、逐次爆出新火涨高
-    ///      / 定帧 1.30–1.55s 全簇最旺一拍 / 余韵 1.55–2.20s 收成高宽稳火，火星上窜。
-    /// 剪影特征：新火从落点窜高，整体更高更宽。
-    /// 造型全自绘：只调 PxFlameBrush / PxEmberBrush / PxCharBrush 与 PxPainter 通用手法。
+    /// 添薪·Feed the Hearth（px-tech-tianxin）：火柴人逐帧动作重做。
+    /// 动作母题：抛薪砸火三连——火柴人抬臂抛出一根薪柴（空中翻转抛物线）→ 砸落火堆 →
+    /// 落点左中右三连炸点（各带白闪冲击帧、上窜火星与炭屑），火簇逐次涨高长宽，定帧最旺一拍后回落稳住。
+    /// 关键姿态链：抬手预备 → 挥臂前抛（Snap 发力 + 残影）→ 随势前倾 → 收臂回稳 → 余烬消散。
     /// 112×100、原点 (56,88)、2.2s、30fps、贴地。
     /// </summary>
     public sealed class PxTechTianxin : IPxEffect
@@ -18,28 +14,34 @@ namespace Code.Combat.Fx.PixelFx
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
             "px-tech-tianxin", "添薪·Feed the Hearth", 112, 100, 56, 88, 2.2f, 30, "ground");
 
-        private const float Flight = 0.34f;   // 薪团下落用时
-        private const float GrowEnd = 1.30f;
-        private const float PeakEnd = 1.55f;
+        private const float Dur = 2.20f;
+        private const float ThrowAt = 0.18f;   // 挥臂发力
+        private const float LogLaunch = 0.20f; // 薪柴出手
+        private const float LogFly = 0.32f;    // 薪柴飞行时长
+        private const float PeakEnd = 1.45f;
         private const float Gone = 2.20f;
 
-        private struct Chunk
-        {
-            public float X0, Y0, Vx, Vy, B0, LandX, Seed;
-        }
-
-        private struct Tongue
-        {
-            public float Off, W, LowH, TallH, Lean, Seed;
-        }
+        // 三连炸点：x 落点 / 时刻
+        private static readonly float[] BurstX = { 0f, -10f, 10f };
+        private static readonly float[] BurstT = { 0.52f, 0.72f, 0.92f };
 
         private readonly uint[] _hot;
         private readonly uint[] _spark;
-        private readonly uint _soot, _char, _ember, _smoke;
-        private readonly Chunk[] _chunks;
-        private readonly Tongue[] _tongues;
-        private readonly Tongue[] _bursts;
+        private readonly uint _soot, _char, _ember;
+        private readonly int _seed;
         private float _t;
+
+        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        private static readonly float[] PoseKeys =
+        {
+            0.000f, 0f, -16f,  0f, -14f,  0f, 150f, 15f, -14f,  4f, 14f, -4f, 1.00f, // 抬手预备
+            0.080f, 0f, -16f,  0f, -14f,  0f, 150f, 15f, -14f,  4f, 14f, -4f, 1.00f, // 预备 hold
+            0.180f, 0f, -15f, 10f, -30f, 10f,  35f, -25f, -16f,  6f, 16f, -6f, 1.04f, // 挥臂前抛（Snap）
+            0.320f, 0f, -15f, 14f, -26f,  8f,  18f, -10f, -17f,  6f, 17f, -6f, 1.02f, // 随势前倾
+            0.500f, 0f, -16f,  2f, -18f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f, // 收臂回稳
+            0.800f, 0f, -16f,  0f, -18f,  0f,  18f,  0f, -14f,  4f, 14f, -4f, 1.00f,
+            1.000f, 0f, -16f,  1f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f,
+        };
 
         public PxTechTianxin(uint[] palette = null, int seed = 7)
         {
@@ -58,161 +60,156 @@ namespace Code.Combat.Fx.PixelFx
             _soot = PxColor.Hex("#33110A");
             _char = PxColor.Hex("#241006");
             _ember = PxColor.Hex("#D05711");
-            _smoke = PxColor.Hex("#6B5A50");
-
-            var r = new PxMath.Rng(seed * 17 + 3);
-
-            // 三块落入的薪团：错峰从上方斜落，落点铺在簇面上
-            _chunks = new Chunk[3];
-            float[] landX = { -9f, 0f, 9f };
-            for (int i = 0; i < _chunks.Length; i++)
-            {
-                _chunks[i] = new Chunk
-                {
-                    X0 = landX[i] + (i == 1 ? 10f : -10f),
-                    Y0 = -30f - 2f * i,
-                    Vx = landX[i] == 0f ? -5f : 6f,
-                    Vy = 10f + 1.5f * i,
-                    B0 = 0.20f + 0.30f * i,
-                    LandX = landX[i],
-                    Seed = r.Int(0, 9000)
-                };
-            }
-
-            // 主体火簇：先矮，随落入薪团逐次长高长宽
-            _tongues = new Tongue[5];
-            for (int i = 0; i < _tongues.Length; i++)
-            {
-                float u = (i + 0.5f) / _tongues.Length;
-                _tongues[i] = new Tongue
-                {
-                    Off = (u - 0.5f) * 24f + r.Range(-1.2f, 1.2f),
-                    W = 1.7f + 0.7f * r.Next(),
-                    LowH = 5f,
-                    TallH = 16f + 9f * (1f - Math.Abs(u - 0.5f) * 1.6f) + 3f * r.Next(),
-                    Lean = r.Range(-0.30f, 0.30f),
-                    Seed = r.Int(0, 9000)
-                };
-            }
-
-            // 每个落点的冲击爆火：两小舌
-            _bursts = new Tongue[6];
-            for (int i = 0; i < _bursts.Length; i++)
-            {
-                _bursts[i] = new Tongue
-                {
-                    Off = landX[i / 2] + (i % 2 == 0 ? -1.6f : 1.6f),
-                    W = 1.2f,
-                    LowH = 3f,
-                    TallH = 7f,
-                    Lean = (i % 2 == 0 ? -0.3f : 0.3f),
-                    Seed = r.Int(0, 9000)
-                };
-            }
+            _seed = seed * 17 + 3;
         }
 
         public void Update(float dt) { _t += dt; }
 
-        /// <summary>背层：脚下炭痕，随火涨铺宽。</summary>
-        public void DrawBack(PxPainter p)
+        /// <summary>已炸落点比例（0→1），驱动火簇涨高铺宽。</summary>
+        private float FedK()
         {
             int landed = 0;
-            foreach (var c in _chunks)
-                if (_t >= c.B0 + Flight) landed++;
-            float fedK = PxMath.Clamp(landed / 3f);
-            float heat = 0.16f + 0.30f * fedK;
-            PxCharBrush.Patch(p, 0f, 0.5f, 6f + 8f * fedK, 1.8f, 313, _soot, _char, _ember, heat);
+            foreach (float bt in BurstT) if (_t >= bt) landed++;
+            return PxMath.Clamp(landed / 3f);
         }
+
+        private static uint HeatColor(uint[] hot, float heat)
+        {
+            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
+            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
+            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
+            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
+        }
+
+        private float FadeK()
+        {
+            return 1f - PxMath.Seg(_t, PeakEnd + 0.30f, Gone);
+        }
+
+        // ======================= 背层：脚下炭痕 =======================
+
+        public void DrawBack(PxPainter p)
+        {
+            float fed = FedK();
+            PxCharBrush.Patch(p, 0f, 0.5f, 6f + 8f * fed, 1.8f, _seed + 13, _soot, _char, _ember,
+                0.14f + 0.30f * fed);
+        }
+
+        // ======================= 前层：薪柴 + 火簇 + 三连炸点 + 骨架 =======================
 
         public void Draw(PxPainter p)
         {
-            int landed = 0;
-            foreach (var c in _chunks)
-                if (_t >= c.B0 + Flight) landed++;
-            float fedK = PxMath.Clamp(landed / 3f);
-            float grow = PxMath.Smooth(0.18f, GrowEnd, _t);
-            float fall = 1f - PxMath.Smooth(PeakEnd, Gone, _t);
-            float peak = PxMath.Bump(_t, 0.18f, PeakEnd);
+            float t = _t, u = t / Dur;
+            float fed = FedK();
+            float k = FadeK();
+            if (k <= 0.01f) return;
 
-            // —— 主体火簇：随添入薪团逐次抬高、铺宽 ——
-            for (int i = 0; i < _tongues.Length; i++)
+            // 1) 火簇主体：随落点逐次抬高铺宽
+            DrawFireCluster(p, t, fed, k);
+
+            // 2) 空中翻转的薪柴
+            DrawLog(p, t, k);
+
+            // 3) 三连炸点：冲击白闪 + 火星 + 炭屑（首点带震屏）
+            PxStick.Shake(t, BurstT[0], 0.22f, 2.0f, _seed + 21, out float shx, out float shy);
+            for (int i = 0; i < BurstX.Length; i++)
             {
-                Tongue f = _tongues[i];
-                float h = f.LowH + (f.TallH - f.LowH) * fedK * grow;
-                if (h < 1.5f) continue;
-                float flick = 0.86f + 0.26f * PxMath.Noise(_t * 6.2f + f.Seed, (int)f.Seed);
-                PxFlameBrush.Tongue(p, f.Off * (0.7f + 0.6f * fedK), 0.5f, h * flick, f.W,
-                    f.Lean, (int)f.Seed, _t, _hot, 1f);
+                PxStick.Impact(p, BurstX[i] + shx, -5f + shy, t, BurstT[i], 12f, 0.78f,
+                    PxColor.White, _hot[2], _hot[1], _seed + 31 + i, 8, 0.18f);
+                PxStick.Sparks(p, BurstX[i] + shx, -2f + shy, t, BurstT[i], 0.60f, 8,
+                    -2.90f, -0.25f, 34f, 108f, 170f, _seed + 41 + i, _spark, 1f, 1.3f, -1f);
+                PxStick.Shards(p, BurstX[i] + shx, -2f + shy, t - BurstT[i], 5,
+                    -2.70f, -0.45f, 36f, 96f, 320f, _seed + 51 + i, 2.0f,
+                    _hot[5], _hot[6], 1f, 1f, -1f, 0.55f);
             }
 
-            // —— 薪团下落 + 落点冲击 ——
-            for (int i = 0; i < _chunks.Length; i++)
+            // 4) 抛臂残影：挥臂前后 2 个错位骨架淡影
+            float sm = PxMath.Seg(u, 0.150f, 0.180f) * (1f - PxMath.Seg(u, 0.240f, 0.360f));
+            if (sm > 0.01f)
+                PxStick.Smear(p, u, 0.070f, 2, 0.50f, uu => DrawFigureLayer(p, uu, 0.85f * sm * k, 0.45f, shx, shy));
+
+            // 5) 主体骨架
+            float throwHeat = 0.30f + 0.70f * PxStick.Hit(t, ThrowAt, 0.04f, 0.30f);
+            DrawFigureLayer(p, u, k, throwHeat, shx, shy);
+
+            // 6) 收尾余烬上窜 + 一缕暖灰烟
+            if (t > PeakEnd)
             {
-                Chunk c = _chunks[i];
-                float landT = c.B0 + Flight;
-
-                // 下落段：薪团 + 向上拖的轨迹
-                float age = _t - c.B0;
-                if (age >= 0f && age < Flight)
-                {
-                    float x, y;
-                    PxEmberBrush.Fly(c.X0, c.Y0, c.Vx, c.Vy, age, 0f, 26f, out x, out y);
-                    p.Line(x, y, x - c.Vx * 0.06f, y - c.Vy * 0.06f, _hot[5], 0.5f);
-                    p.Px(x, y, _soot);
-                    p.Px(x + 1f, y, _char);
-                    p.Dot(x, y - 1f, _hot[5], 0.7f);
-                }
-
-                // 落点冲击：一小簇向上窜的新火 + 白热闪
-                float ba = _t - landT;
-                if (ba >= 0f && ba < 0.26f)
-                {
-                    float k = 1f - ba / 0.26f;
-                    int b0 = i * 2;
-                    for (int b = 0; b < 2; b++)
-                    {
-                        Tongue bt = _bursts[b0 + b];
-                        PxFlameBrush.Tongue(p, bt.Off, 0.5f, bt.TallH * k, bt.W, bt.Lean,
-                            (int)bt.Seed, _t, _hot, 0.7f);
-                    }
-                    p.Dot(c.LandX, 0.5f, _hot[0], 0.9f * k);
-                    p.Glow(c.LandX, 0.5f, 4f, _hot[2], 0.30f * k);
-                }
+                float sk = 1f - PxMath.Smooth(PeakEnd, Gone, t);
+                float st = PxMath.Smooth(PeakEnd + 0.10f, Gone, t);
+                p.Dot(-3f, -9f - 4f * st, _char, 0.22f * sk);
+                p.Dot(-4f, -12f - 4f * st, _char, 0.14f * sk);
             }
+        }
 
-            // 簇底白热：定帧一拍透白
-            float core = 0.35f + 0.65f * peak;
-            p.Glow(0f, -1f, 5.5f + 3.5f * peak, _hot[2], 0.30f * core);
-            if (peak > 0.55f)
+        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx = 0f, float shy = 0f)
+        {
+            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
+            pose.Hx += shx;
+            pose.Hy += shy;
+            uint body = HeatColor(_hot, heat);
+            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
+            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
+        }
+
+        /// <summary>火簇：五舌，居中高两侧渐矮；高度/宽度跟 fed。</summary>
+        private void DrawFireCluster(PxPainter p, float t, float fed, float k)
+        {
+            float[] off = { -10f, -5f, 0f, 5f, 10f };
+            float[] vh = { 0.72f, 0.92f, 1.12f, 0.92f, 0.72f };
+            for (int i = 0; i < off.Length; i++)
             {
-                p.Dot(0f, -1f, _hot[0], 0.95f * peak);
-                p.Dot(-1f, 0f, _hot[1], 0.7f * peak);
+                float h = (4f + 13f * fed) * vh[i];
+                if (h < 1.6f) continue;
+                float lean = off[i] * 0.012f;
+                PxFlameBrush.Tongue(p, off[i] * (0.75f + 0.45f * fed), 0.5f, h, 1.8f + 1.2f * fed,
+                    lean, _seed + 100 + i, t, _hot, 1f);
             }
+            float peak = PxMath.Bump(t, 0.18f, PeakEnd);
+            p.Glow(0f, -1f, 5.5f + 3.5f * peak, _hot[2], 0.26f * k);
+            if (peak > 0.55f) p.Dot(0f, -1f, _hot[0], 0.90f * peak * k);
+        }
 
-            // 上窜火星
-            for (int i = 0; i < 6; i++)
+        /// <summary>抛出的薪柴：抛物线 + 空中翻转（旋转棱角块），落地后消失；带两道淡拖影。</summary>
+        private void DrawLog(PxPainter p, float t, float k)
+        {
+            float age = t - LogLaunch;
+            if (age < 0f || age > LogFly) return;
+            float handX = 12f, handY = -24f, landX = 0f, landY = 0f;
+            // 两道落后拖影
+            for (int g = 2; g >= 1; g--)
             {
-                float b0 = 0.30f + 0.10f * i;
-                float a = _t - b0;
-                if (a < 0f || a > 0.6f) continue;
-                float k = 1f - a / 0.6f;
-                float lx, ly;
-                PxEmberBrush.Fly((i - 2.5f) * 4.4f, -3f,
-                    PxMath.Rand(101, i, 3) * 16f - 8f, -30f - 12f * PxMath.Rand(101, i, 7),
-                    a, 4f, 12f, out lx, out ly);
-                PxEmberBrush.Ember(p, lx, ly, k, 1.1f, _spark, 2f);
+                float ga = age - 0.045f * g;
+                if (ga <= 0f) continue;
+                float gu = ga / LogFly;
+                float gx = PxMath.Lerp(handX, landX, gu);
+                float gy = PxMath.Lerp(handY, landY, gu) - 17f * (float)Math.Sin(Math.PI * gu);
+                DrawLogBlock(p, gx, gy, ga * 22f, 5.4f, 2.6f, k * 0.30f * g);
             }
+            float a = age / LogFly;
+            float x = PxMath.Lerp(handX, landX, a);
+            float y = PxMath.Lerp(handY, landY, a) - 17f * (float)Math.Sin(Math.PI * a);
+            DrawLogBlock(p, x, y, age * 22f, 5.4f, 2.6f, k);
+            // 出手轨迹淡线
+            p.Line(handX, handY, x, y, _hot[5], 0.30f * k * (1f - a));
+        }
 
-            // 收尾：稳火暗红余温 + 一缕暖灰烟
-            if (_t > PeakEnd)
-            {
-                float k = 1f - PxMath.Smooth(PeakEnd, Gone, _t);
-                p.Dot(-3f, 0.5f, _ember, 0.50f * k);
-                p.Dot(3f, 0.5f, _hot[5], 0.40f * k);
-                float st = PxMath.Smooth(PeakEnd + 0.10f, Gone, _t);
-                p.Dot(-1f - 3f * st, -8f - 5f * st, _smoke, 0.22f * k);
-                p.Dot(-2f - 4f * st, -11f - 5f * st, _smoke, 0.14f * k);
-            }
+        /// <summary>一块旋转薪柴：棕褐长身 + 炭暗描边 + 亮面短棱。</summary>
+        private void DrawLogBlock(PxPainter p, float x, float y, float ang, float len, float wid, float a)
+        {
+            float c = (float)Math.Cos(ang), s = (float)Math.Sin(ang);
+            var pts = new float[4][];
+            pts[0] = new[] { x - c * len, y - s * len };
+            pts[1] = new[] { x - s * wid, y + c * wid };
+            pts[2] = new[] { x + c * len, y + s * len };
+            pts[3] = new[] { x + s * wid, y - c * wid };
+            p.Poly(pts, _hot[5], a);
+            // 炭暗两头
+            p.Dot(pts[0][0], pts[0][1], _char, a);
+            p.Dot(pts[2][0], pts[2][1], _char, a);
+            // 亮面棱
+            p.Dot(x - c * len * 0.25f, y - s * len * 0.25f, _hot[3], 0.85f * a);
+            p.Dot(x + c * len * 0.20f, y + s * len * 0.20f, _hot[4], 0.70f * a);
         }
     }
 }

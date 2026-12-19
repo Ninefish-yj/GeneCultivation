@@ -3,13 +3,11 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 守薪·Guard the Hearth（px-tech-shouxin）：Boon·护盾，薪火律·三阶。
-    /// 现象：一圈余烬从脚边卷上身前，贴成一层薄亮的壳，壳面火星明灭。
-    /// 四拍：起手（余烬从脚边旋起）→ 主体（旋流卷上身前、贴上半椭圆薄壳）
-    ///      → 定帧（壳面最亮一拍）→ 余韵（壳维持微光，火星明灭，缓缓冷却）。
-    /// 不画人体/躯干/四肢剪影：壳只是身前一道半椭圆弧层，上下起止 + 弧的弧度表达空间，
-    /// 不闭合成人形；不画圆/椭圆闭合包裹、盾形、网格、蓝膜、六边形。
-    /// 造型全自绘：只调 PxEmberBrush / PxCharBrush 与 PxPainter 通用手法。
+    /// 守薪·Guard the Hearth（px-tech-shouxin）：火柴人逐帧动作重做。
+    /// 动作母题：旋身护火——火柴人旋身一转，双臂从身侧兜拢到身前，护住中央火苗；
+    /// 身前浮起一层半椭圆暖壳（hold 定格 + 白闪小冲击），随后手臂稍松、护壳微光渐冷，余烬消散。
+    /// 关键姿态链：中立预备 → 旋身挥臂（转身 + 错位残影 + 旋弧拖迹）→ 兜臂护姿定格
+    /// → 松臂回弹 → 护壳余温淡出。
     /// 112×100、原点 (56,88)、2.2s、30fps、贴地。
     /// </summary>
     public sealed class PxTechShouxin : IPxEffect
@@ -17,39 +15,42 @@ namespace Code.Combat.Fx.PixelFx
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
             "px-tech-shouxin", "守薪·Guard the Hearth", 112, 100, 56, 88, 2.2f, 30, "ground");
 
-        private const float Rise = 0.22f;     // 脚边余烬旋起
-        private const float SweepEnd = 1.15f; // 卷上身前贴壳
-        private const float PeakEnd = 1.45f;
+        private const float Dur = 2.20f;
+        private const float Rise = 0.20f;      // 旋身起
+        private const float CupAt = 0.55f;    // 兜臂落定
+        private const float PeakEnd = 0.95f;  // 护姿定格结束
         private const float Gone = 2.20f;
 
-        // 身前半椭圆壳：中心 CY、横半径 Rx、竖半径 Ry（只走上半弧，底部在脚边开口）
+        // 护壳半椭圆：中心 / 横半径 / 竖半径（底部开口）
         private const float ShellCY = -13f;
-        private const float ShellRx = 11f;
-        private const float ShellRy = 15f;
-
-        // [拍点, 强度, 是否重拍(lub)]：壳面两拍明灭
-        private static readonly float[][] Beats =
-        {
-            new[] { 0.55f, 1f, 1f }, new[] { 0.75f, 0.5f, 0f },
-            new[] { 1.15f, 1f, 1f }, new[] { 1.35f, 0.5f, 0f }
-        };
-
-        private struct Spiral
-        {
-            public float Side, H0, H1, B0, Life, Size, Seed;
-        }
-
-        private struct Spot
-        {
-            public float X, Y, Ph, W;
-        }
+        private const float ShellRx = 13f;
+        private const float ShellRy = 16f;
 
         private readonly uint[] _hot;
         private readonly uint[] _spark;
-        private readonly uint _soot, _char, _ember, _smoke;
-        private readonly Spiral[] _spirals;
-        private readonly Spot[] _spots;
+        private readonly uint _soot, _char, _ember;
+        private readonly int _seed;
         private float _t;
+
+        // 壳面明灭火星：高低错开，不成对称两点
+        private static readonly float[][] Spots =
+        {
+            new[] { 5.0f, -10f }, new[] { -4.0f, -16f },
+            new[] { 1.5f, -21f }, new[] { -6.0f, -7f }
+        };
+
+        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        private static readonly float[] PoseKeys =
+        {
+            0.000f, 0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f, // 中立预备
+            0.180f, 0f, -16f, -6f, -70f,  0f,  70f,  0f, -15f,  5f, 15f, -5f, 1.00f, // 转体蓄势
+            0.380f, 0f, -16f,  8f, -110f, 0f, 110f,  0f, -16f,  6f, 16f, -6f, 1.02f, // 旋身挥臂
+            0.550f, 0f, -16f,  0f, -52f, 72f,  52f, -72f, -14f,  4f, 14f, -4f, 1.02f, // 兜臂护姿
+            0.800f, 0f, -16f,  0f, -52f, 72f,  52f, -72f, -14f,  4f, 14f, -4f, 1.00f, // 护姿 hold
+            1.050f, 0f, -16f,  2f, -30f, 20f,  30f, -20f, -14f,  4f, 14f, -4f, 1.00f, // 松臂回弹
+            1.450f, 0f, -16f,  3f, -22f,  0f,  22f,  0f, -14f,  4f, 14f, -4f, 1.00f,
+            1.000f, 0f, -16f,  3f, -22f,  0f,  22f,  0f, -14f,  4f, 14f, -4f, 1.00f,
+        };
 
         public PxTechShouxin(uint[] palette = null, int seed = 7)
         {
@@ -68,162 +69,151 @@ namespace Code.Combat.Fx.PixelFx
             _soot = PxColor.Hex("#33110A");
             _char = PxColor.Hex("#241006");
             _ember = PxColor.Hex("#D05711");
-            _smoke = PxColor.Hex("#6B5A50");
-
-            var r = new PxMath.Rng(seed * 17 + 5);
-
-            // 旋流余烬：贴着身前弧从脚边卷到胸前，左右错峰
-            _spirals = new Spiral[11];
-            for (int i = 0; i < _spirals.Length; i++)
-            {
-                _spirals[i] = new Spiral
-                {
-                    Side = i % 2 == 0 ? 1f : -1f,
-                    H0 = 0f,
-                    H1 = -r.Range(12f, 26f),
-                    B0 = Rise + 0.05f + 0.07f * i,
-                    Life = r.Range(0.55f, 0.85f),
-                    Size = r.Range(0.9f, 1.2f),
-                    Seed = r.Int(0, 9000)
-                };
-            }
-
-            // 壳面火星：高低错开，不成左右对称两点（避免读成面孔）
-            _spots = new Spot[4];
-            float[][] sp =
-            {
-                new[] { 4.5f, -10f }, new[] { -3.5f, -16f },
-                new[] { 1.5f, -21f }, new[] { -5.5f, -7f }
-            };
-            for (int i = 0; i < _spots.Length; i++)
-            {
-                _spots[i] = new Spot
-                {
-                    X = sp[i][0], Y = sp[i][1],
-                    Ph = r.Range(0f, PxMath.TAU), W = r.Range(0.7f, 1.1f)
-                };
-            }
+            _seed = seed * 17 + 5;
         }
 
         public void Update(float dt) { _t += dt; }
 
-        /// <summary>壳的总体显隐：旋流段贴上、定帧最亮、收尾冷却。</summary>
+        /// <summary>护壳总体显隐：旋流贴上、定帧最亮、收尾冷却。</summary>
         private float ShellK()
         {
-            float inK = PxMath.Smooth(Rise, SweepEnd, _t);
+            float inK = PxMath.Smooth(Rise, CupAt, _t);
             float cool = 1f - PxMath.Smooth(PeakEnd, Gone, _t);
             return inK * cool;
         }
 
-        /// <summary>当前最强重拍（快涨 0.06s、慢落 0.26s）。</summary>
-        private void Beat(out float h)
+        private static uint HeatColor(uint[] hot, float heat)
         {
-            h = 0f;
-            foreach (var b in Beats)
-            {
-                float age = _t - b[0];
-                if (age < 0f) continue;
-                float env = age < 0.06f ? PxMath.Smooth(0f, 0.06f, age)
-                    : 1f - PxMath.Smooth(0.06f, 0.26f, age);
-                env = Math.Max(0f, env) * b[1];
-                if (b[2] > 0.5f) h = Math.Max(h, env);
-            }
-            h = PxMath.Clamp(h);
+            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
+            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
+            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
+            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
         }
 
-        /// <summary>背层：脚边一小摊余热炭痕（贴地，不画人形）。</summary>
+        private float FadeK()
+        {
+            return 1f - PxMath.Seg(_t, PeakEnd + 0.35f, Gone);
+        }
+
+        // ======================= 背层：脚边炭痕 =======================
+
         public void DrawBack(PxPainter p)
         {
-            float heat = 0.10f + 0.22f * ShellK();
-            PxCharBrush.Patch(p, 0f, 0.5f, 8.5f, 1.6f, 217, _soot, _char, _ember, heat);
+            float k = ShellK();
+            PxCharBrush.Patch(p, 0f, 0.5f, 8.5f, 1.6f, _seed + 17, _soot, _char, _ember, 0.10f + 0.22f * k);
         }
+
+        // ======================= 前层：护火 =======================
 
         public void Draw(PxPainter p)
         {
+            float t = _t, u = t / Dur;
             float k = ShellK();
-            float h;
-            Beat(out h);
-            float peak = PxMath.Bump(_t, Rise, PeakEnd);
+            float fade = FadeK();
+            if (fade <= 0.01f) return;
 
-            DrawSpiral(p, k);
-            DrawShell(p, k, h, peak);
-            DrawSpots(p, k, h, peak);
+            // 1) 护壳内中央火苗：被护住的小簇
+            DrawGuardedFlame(p, t, k, fade);
 
-            // 收尾一缕暖灰烟
-            if (_t > PeakEnd)
+            // 2) 护壳半椭圆：暖雾 + 亮弧边 + 壳面火星
+            DrawShell(p, t, k, fade);
+
+            // 3) 旋身拖迹：转身期间一道绕身旋弧
+            DrawSpinTrail(p, t, fade);
+
+            // 4) 旋身残影：2 个错位淡骨架
+            float sm = PxMath.Seg(u, 0.200f, 0.300f) * (1f - PxMath.Seg(u, 0.420f, 0.580f));
+            if (sm > 0.01f)
+                PxStick.Smear(p, u, 0.070f, 2, 0.50f, uu => DrawFigureLayer(p, uu, 0.80f * sm * fade, 0.40f));
+
+            // 5) 主体骨架
+            PxStick.Shake(t, CupAt, 0.20f, 1.6f, _seed + 21, out float shx, out float shy);
+            float heat = 0.30f + 0.55f * k + 0.15f * PxStick.Hit(t, CupAt, 0.05f, 0.25f);
+            DrawFigureLayer(p, u, fade, heat, shx, shy);
+
+            // 6) 兜臂落定白闪小冲击 + 护壳脉环
+            PxStick.Impact(p, shx, -13f + shy, t, CupAt, 13f, 0.95f, PxColor.White, _hot[2], _hot[1],
+                _seed + 31, 8, 0.18f);
+            if (k > 0.05f)
+                PxStick.Ring(p, 0f, ShellCY, ShellRx + 3f * k, (ShellRx + 3f * k) * 0.55f, 1.2f,
+                    _hot[3], 0.30f * k * fade, 0f, 0f, 1);
+
+            // 7) 收尾一缕暖灰烟
+            if (t > PeakEnd)
             {
-                float sk = 1f - PxMath.Smooth(PeakEnd, Gone, _t);
-                float st = PxMath.Smooth(PeakEnd + 0.1f, Gone, _t);
-                p.Dot(-1f - 2f * st, -26f - 4f * st, _smoke, 0.18f * sk);
+                float sk = 1f - PxMath.Smooth(PeakEnd, Gone, t);
+                float st = PxMath.Smooth(PeakEnd + 0.10f, Gone, t);
+                p.Dot(-1f - 2f * st, -26f - 4f * st, _char, 0.18f * sk);
             }
         }
 
-        /// <summary>旋流余烬：贴身前弧从脚边卷到胸前，贴壳后落成壳面火星。</summary>
-        private void DrawSpiral(PxPainter p, float k)
+        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx = 0f, float shy = 0f)
         {
-            for (int i = 0; i < _spirals.Length; i++)
-            {
-                Spiral s = _spirals[i];
-                float age = _t - s.B0;
-                if (age < 0f || age > s.Life) continue;
-                float u = age / s.Life;
-                float y = s.H0 + (s.H1 - s.H0) * u;
-                // 落到半椭圆弧上
-                float q = (y - ShellCY) / ShellRy;
-                float x = s.Side * ShellRx * (float)Math.Sqrt(Math.Max(0f, 1f - q * q));
-                float life = 1f - u;
-                PxEmberBrush.Ember(p, x, y, life * s.Size, s.Size, _spark, 2f);
-            }
+            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
+            pose.Hx += shx;
+            pose.Hy += shy;
+            uint body = HeatColor(_hot, heat);
+            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
+            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
         }
 
-        /// <summary>半椭圆薄壳：身前弧一层半透暖雾 + 弧沿薄亮边，随两拍明灭；不闭合成人形。</summary>
-        private void DrawShell(PxPainter p, float k, float h, float peak)
+        /// <summary>壳内中央火苗：三小舌，随护壳亮度起伏。</summary>
+        private void DrawGuardedFlame(PxPainter p, float t, float k, float fade)
+        {
+            float h = (3.5f + 5.5f * k);
+            float[] off = { -3.5f, 0f, 3.5f };
+            for (int i = 0; i < off.Length; i++)
+            {
+                float vh = i == 1 ? 1.12f : 0.78f;
+                PxFlameBrush.Tongue(p, off[i], 0.5f, h * vh, 1.5f, off[i] * 0.02f,
+                    _seed + 100 + i, t, _hot, 1f);
+            }
+            p.Glow(0f, -4f, 7f * k + 3f, _hot[2], 0.20f * k * fade);
+            if (k > 0.6f) p.Dot(0f, -4f, _hot[0], 0.70f * k * fade);
+        }
+
+        /// <summary>半椭圆护壳：半透暖雾 + 上半弧亮边 + 壳面闪烁火星。</summary>
+        private void DrawShell(PxPainter p, float t, float k, float fade)
         {
             if (k <= 0.02f) return;
-            float pulse = 0.70f + 0.45f * h;
+            float pulse = 0.72f + 0.28f * (float)Math.Sin(t * 4.2f);
 
-            // 弧内半透暖雾：只取半椭圆上半，噪声咬孔压密度
-            p.Shade(-ShellRx, ShellCY - ShellRy, ShellRx, 1f, (x, y, o) =>
-            {
-                float dx = x / ShellRx, dy = (y - ShellCY) / ShellRy;
-                if (dx * dx + dy * dy > 1f) return;
-                if (y > 0f) return; // 底部开口，不在脚边封底
-                float n = PxMath.Noise(x * 0.4f + y * 0.3f, 733);
-                if (n < -0.30f) return;
-                float depth = 1f - (dx * dx + dy * dy) * 0.78f;
-                o.C = depth > 0.6f ? _hot[3] : _hot[4];
-                o.A = Math.Min(0.55f, (0.16f + 0.20f * depth) * k * pulse);
-            });
+            // 暖雾芯
+            p.Glow(0f, ShellCY, ShellRx * 0.95f, _hot[3], 0.16f * k * pulse * fade);
 
-            // 弧沿薄亮边：走上半椭圆一圈，底部留开口
-            const int Steps = 26;
+            // 上半弧亮边（底部开口）
+            const int Steps = 24;
             for (int i = 0; i <= Steps; i++)
             {
-                float th = 0.10f * PxMath.PI + (0.80f * PxMath.PI) * i / Steps;
-                float jag = 0.8f + 0.5f * (PxMath.Noise(i * 0.5f + _t * 1.2f, 611) - 0.5f) * 2f;
+                float th = 0.12f * (float)Math.PI + 0.76f * (float)Math.PI * i / Steps;
+                float jag = 0.92f + 0.10f * (PxStick.HS(_seed, i, 3) * 0.5f);
                 float x = ShellRx * jag * (float)Math.Cos(th);
                 float y = ShellCY + ShellRy * jag * (float)Math.Sin(th);
-                float blink = 0.5f + 0.5f * (float)Math.Sin(_t * 5.2f + i * 0.4f);
-                uint col = peak > 0.5f ? _hot[1] : _hot[2];
-                p.Dot(x, y, col, (0.45f + 0.40f * blink) * k * pulse);
-                if (blink > 0.7f) p.Dot(x - (float)Math.Cos(th), y, _hot[3], 0.5f * k * pulse);
+                uint col = pulse > 0.8f ? _hot[1] : _hot[2];
+                p.Dot(x, y, col, (0.45f + 0.35f * pulse) * k * fade);
+                p.Dot(x, y + 0.8f, _hot[4], 0.30f * k * fade);
+            }
+
+            // 壳面明灭火星
+            for (int i = 0; i < Spots.Length; i++)
+            {
+                float blink = 0.5f + 0.5f * (float)Math.Sin(t * 6.0f + i * 1.7f);
+                float sk = blink * k * (0.70f + 0.30f * pulse);
+                if (sk <= 0.04f) continue;
+                p.Glow(Spots[i][0], Spots[i][1], 2.6f, _hot[3], 0.20f * sk * fade);
+                p.Dot(Spots[i][0], Spots[i][1], blink > 0.72f ? _hot[1] : _hot[2], sk * fade);
             }
         }
 
-        /// <summary>壳面明灭火星：两拍一明，重拍透一点白热。</summary>
-        private void DrawSpots(PxPainter p, float k, float h, float peak)
+        /// <summary>旋身拖迹：绕身一道扫过半圈的暖弧，随转身进度推进。</summary>
+        private void DrawSpinTrail(PxPainter p, float t, float fade)
         {
-            if (k <= 0.02f) return;
-            for (int i = 0; i < _spots.Length; i++)
-            {
-                Spot s = _spots[i];
-                float blink = 0.5f + 0.5f * (float)Math.Sin(_t * 6.0f + s.Ph);
-                float sk = blink * k * s.W * (0.70f + 0.40f * h);
-                if (sk <= 0.04f) continue;
-                p.Glow(s.X, s.Y, 2.6f, _hot[3], 0.22f * sk);
-                p.Dot(s.X, s.Y, blink > 0.72f ? _hot[1] : _hot[2], sk);
-                if (peak > 0.6f) p.Px(s.X, s.Y, _hot[0]);
-            }
+            if (t < Rise || t > CupAt + 0.10f) return;
+            float u = PxMath.Seg(t, Rise, CupAt);
+            float a0 = -1.2f * (float)Math.PI;
+            float a1 = a0 + (float)Math.PI * u;
+            PxStick.Arc(p, 0f, -12f, 18f, a0, a1, _hot[3], 0.55f * (1f - u * 0.5f) * fade, 1f, 2f);
+            PxStick.Arc(p, 0f, -12f, 15f, a0, a1, _hot[4], 0.30f * fade, 1f, 1f);
         }
     }
 }

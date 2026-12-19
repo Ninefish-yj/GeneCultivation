@@ -1,14 +1,13 @@
 using System;
-using System.Collections.Generic;
 
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 燎刃·Blazing Slash（px-tech-liaoren）：近身单体。一道赤热刃口贴着目标划过去，刃路一瞬转白热，
-    /// 目标身上留一道焦黑割线；刃走过后空气里留短促的火线残迹，迅速冷却成暗红再散。
-    /// 时序：起手压刃（刃口在身侧压紧成短痕）→ 一刀挥出（刃头白热、刃尾橙红收边）→
-    /// 刃路残迹火线冷却变暗，身上焦线保留到收尾。不做拖尾光带，不做月牙剑气。
-    /// 造型全部自绘：刃路为一条近直的斜向窄带，火舌走 PxFlameBrush，烬屑火星走 PxEmberBrush。
+    /// 燎刃·Blazing Slash（px-tech-liaoren）：火柴人逐帧动作重做。
+    /// 关键姿态链：站立（预备）→ 侧身举臂过顶、上身后仰压腿（蓄势 squash）→
+    /// 一记斜下劈斩：右臂由右上扫向左下、身形前压 stretch（2~3 帧大姿态变化 + 3 道姿态错位残影 +
+    /// 月牙弧刃贴目标划下 + 平行速度线）→ 命中定格（白闪冲击帧 + 震屏 + 冲击环/火星）→
+    /// 缓冲回弹：手臂收半、身形回正 → 刃路残迹冷却变暗，身上焦线留到收尾（余韵）。
     /// 136×104、原点 (44,92)、0.75s 一次性、30fps、贴地。
     /// </summary>
     public sealed class PxTechLiaoren : IPxEffect
@@ -20,20 +19,20 @@ namespace Code.Combat.Fx.PixelFx
         private const float Sweep = 0.16f;    // 挥出
         private const float Hold = 0.06f;      // 刃头停住一瞬
         private const float Trail = 0.24f;     // 残迹火线冷却时长
+        private const float HitAt = Windup + Sweep * 0.65f;
 
-        private sealed class Node
-        {
-            public float X, Y, U; // 位置 + 沿刃路 0..1 进度
-        }
+        // 月牙弧刃几何：圆心 (6,-26)，从右上 -0.85rad 扫到左下 2.45rad
+        private const float ArcCx = 6f, ArcCy = -26f, ArcR = 25f;
+        private const float ArcA0 = -0.85f, ArcA1 = 2.45f;
+
+        // 身上焦线两端（斜下斩留下的割痕）
+        private const float ScX0 = -4f, ScY0 = -40f, ScX1 = 18f, ScY1 = -14f;
 
         private readonly uint[] _hot;
-        private readonly uint _char, _ember, _rimDark, _rimHot;
+        private readonly uint _char;
         private readonly uint[] _spark;
-        private readonly List<Node> _path = new List<Node>();
-        private readonly PxMath.Rng _rng;
-        private readonly PxParticles _ps;
+        private readonly int _seed;
         private float _t;
-        private bool _hit;
 
         public PxTechLiaoren() : this(null, 3) { }
 
@@ -47,207 +46,139 @@ namespace Code.Combat.Fx.PixelFx
             };
             _hot = PxColor.Fit(pal, 7);
             _char = PxColor.Hex("#33160A");
-            _ember = PxColor.Hex("#B03A10");
-            _rimDark = PxColor.Hex("#6E1610");
-            _rimHot = PxColor.Hex("#B02418");
             _spark = new[]
             {
                 PxColor.Hex("#FFF3A6"), PxColor.Hex("#FFE26B"),
                 PxColor.Hex("#FF8A2A"), PxColor.Hex("#F2561D")
             };
-            _rng = new PxMath.Rng(seed);
-            _ps = new PxParticles(seed, x => 0f, _spark);
-
-            // 刃路：近身一刀从肩侧斜划到腰侧，一条略带折角的近直线窄带
-            BuildPath(new[]
-            {
-                new[] { -8f, -47f }, new[] { 2f, -34f }, new[] { 18f, -22f }
-            });
+            _seed = seed * 17 + 5;
         }
 
-        private void BuildPath(float[][] pts)
+        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        private static readonly float[] PoseKeys =
         {
-            float total = 0f;
-            for (int i = 1; i < pts.Length; i++)
-            {
-                float dx = pts[i][0] - pts[i - 1][0], dy = pts[i][1] - pts[i - 1][1];
-                total += (float)Math.Sqrt(dx * dx + dy * dy);
-            }
-            float acc = 0f;
-            for (int i = 0; i < pts.Length; i++)
-            {
-                if (i > 0)
-                {
-                    float dx = pts[i][0] - pts[i - 1][0], dy = pts[i][1] - pts[i - 1][1];
-                    acc += (float)Math.Sqrt(dx * dx + dy * dy);
-                }
-                var n = new Node { X = pts[i][0], Y = pts[i][1], U = total <= 0f ? 0f : acc / total };
-                _path.Add(n);
-            }
-        }
+            0.000f, 0f, -16f,  0f, -8f,  0f, 10f,  0f, -10f, 0f, 10f,  0f, 1.00f, // 站立
+            0.100f, 0f, -16f,-10f, -10f, 0f,132f, 12f, -12f, 2f, 14f, -2f, 0.92f, // 举臂过顶后仰
+            0.220f, 0f, -15f, 16f, -14f, 0f, 52f, 42f, -16f, 6f, 16f, -6f, 1.08f, // 斜下劈斩（stretch）
+            0.320f, 0f, -15f, 10f, -12f, 0f, 34f, 20f, -14f, 4f, 14f, -4f, 1.00f, // 斩定格
+            0.600f, 0f, -15f,  2f, -8f,  0f, 14f,  0f, -10f, 0f, 10f,  0f, 0.97f, // 回弹回正
+            1.000f, 0f, -16f,  0f, -8f,  0f, 10f,  0f, -10f, 0f, 10f,  0f, 1.00f,
+        };
 
-        /// <summary>刃路上进度 u 处的点位（线性插值）。</summary>
-        private void PathAt(float u, out float x, out float y)
+        private static readonly float[] HeatKeys =
         {
-            u = PxMath.Clamp(u);
-            for (int i = 1; i < _path.Count; i++)
-            {
-                var a = _path[i - 1]; var b = _path[i];
-                if (u <= b.U || i == _path.Count - 1)
-                {
-                    float q = b.U <= a.U ? 0f : (u - a.U) / (b.U - a.U);
-                    x = a.X + (b.X - a.X) * q;
-                    y = a.Y + (b.Y - a.Y) * q;
-                    return;
-                }
-            }
-            x = _path[0].X; y = _path[0].Y;
-        }
+            0.000f, 0.15f, 0.100f, 0.30f, 0.220f, 1.00f, 0.320f, 0.80f,
+            0.600f, 0.35f, 1.000f, 0.10f
+        };
 
-        public void Update(float dt)
+        private static readonly float[] AlphaKeys =
         {
-            _t += dt;
-            if (!_hit && _t >= Windup + Sweep * 0.65f)
-            {
-                _hit = true;
-                PathAt(0.6f, out float hx, out float hy);
-                // 命中一击：沿刃路向外扇出火星，几点余烬贴着刃路飘起
-                for (int i = 0; i < 12; i++)
-                {
-                    float a = _rng.Range(-1.1f, 1.1f) + 0.6f;
-                    float sp = _rng.Range(130f, 300f);
-                    _ps.Spawn(PxKind.Spark, hx + _rng.Range(-4f, 4f), hy + _rng.Range(-3f, 3f),
-                        (float)Math.Cos(a) * sp, (float)Math.Sin(a) * sp - 30f,
-                        _rng.Range(0.12f, 0.3f));
-                }
-                for (int i = 0; i < 9; i++)
-                {
-                    PathAt(_rng.Range(0.15f, 0.9f), out float ex, out float ey);
-                    _ps.Spawn(PxKind.Mote, ex, ey, _rng.Range(-14f, 18f), -_rng.Range(10f, 30f),
-                        _rng.Range(0.35f, 0.60f), _rng.Chance(0.5f) ? _hot[4] : _hot[3], 0.6f);
-                }
-            }
-            _ps.Update(dt);
+            0.000f, 0.90f, 0.320f, 0.95f, 0.700f, 0.80f, 0.950f, 0.30f, 1.000f, 0.05f
+        };
+
+        public void Update(float dt) { _t += dt; }
+
+        private static uint HeatColor(uint[] hot, float heat)
+        {
+            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
+            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
+            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
+            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
         }
 
-        public void DrawBack(PxPainter p) { }
+        public void DrawBack(PxPainter p)
+        {
+            // 脚下影子
+            p.Ellipse(0f, 1.2f, 9f, 2.0f, _hot[6], 0.30f);
+        }
 
         public void Draw(PxPainter p)
         {
-            // 起手压刃：身侧一道压紧的短热痕，两三根并排细线，随时间收淡
-            if (_t < Windup + 0.04f)
+            float t = _t, u = t / 0.75f;
+            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
+            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+
+            PxStick.Shake(t, HitAt, 0.18f, 2.2f, _seed + 21, out float shx, out float shy);
+
+            // 1) 挥斩途中的姿态错位残影（3 道淡影）
+            float sm = PxMath.Seg(u, 0.130f, 0.180f) * (1f - PxMath.Seg(u, 0.260f, 0.360f));
+            if (sm > 0.01f)
+                PxStick.Smear(p, u, 0.065f, 3, 0.50f, uu => DrawFigureLayer(p, uu, 0.9f * sm, heat * 0.85f + 0.12f, shx, shy));
+
+            // 2) 主体骨架
+            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
+
+            // 3) 月牙弧刃：起手后由右上扫向左下，刃头白热、刃尾橙红收边，带 2 道拖影
+            DrawCrescent(p, t, shx, shy);
+
+            // 4) 挥斩方向的平行速度线（右上 → 左下）
+            if (t > Windup && t < Windup + Sweep + Hold)
             {
-                float k = PxMath.Clamp(1f - _t / (Windup + 0.04f));
-                PathAt(0.08f, out float sx, out float sy);
-                for (int i = 0; i < 3; i++)
-                {
-                    float off = (i - 1) * 1.3f;
-                    p.Line(sx - 5f, sy + off, sx + 3f, sy + off - 0.8f,
-                        i == 0 ? _hot[1] : i == 1 ? _hot[2] : _hot[3], 0.55f + 0.45f * k);
-                }
-                p.Glow(sx, sy, 7f, _hot[3], 0.4f * k);
+                float k = 1f - PxMath.Seg(t, Windup + Sweep, Windup + Sweep + Hold + 0.10f);
+                PxStick.SpeedLines(p, 8f + shx, -24f + shy, -0.70f, 0.71f, 22f, 16f, 7,
+                    _seed + 31, _hot[3], 0.70f * k);
             }
 
-            float u = PxMath.Clamp((_t - Windup) / Sweep);
-            float head = PxMath.OutExpo(u);
-            float tail = PxMath.Smooth(Sweep + Hold, Sweep + Hold + Trail, _t);
-            float age = PxMath.Clamp(_t / (Sweep + Hold + Trail));
+            // 5) 命中定格白闪
+            PxStick.Impact(p, 10f + shx, -24f + shy, t, HitAt, 18f, 0.92f,
+                _hot[0], _hot[2], _hot[1], _seed + 41, 9, 0.20f);
 
-            if (_t >= Windup && head > tail + 0.01f)
-            {
-                // 刃头到刃尾的活动刃口：前白热、中暖橙、后缘暗红收边
-                for (float pr = tail; pr <= head; pr += 0.025f)
-                {
-                    PathAt(pr, out float x, out float y);
-                    float q = head <= tail ? 1f : (pr - tail) / (head - tail);
-                    uint core = q >= 0.72f ? _hot[0] : q >= 0.42f ? _hot[1] : q >= 0.18f ? _hot[2] : _hot[3];
-                    uint edge = q >= 0.72f ? _hot[1] : q >= 0.42f ? _hot[2] : q >= 0.18f ? _hot[3] : _hot[4];
-                    DrawEdge(p, x, y, core, edge, 1f);
-                }
+            // 6) 命中火星：沿斩出方向扇出
+            PxStick.Sparks(p, 10f, -24f, t, HitAt, 0.55f, 16,
+                1.5f, 3.7f, 40f, 140f, 260f, _seed + 51, _spark, 1f, 1.3f, -1f);
 
-                // 刃身后的空气残迹火线：一条连续细线，前段暖橙、后段暗红；
-                // 冷却时后端逐帧缩短，长度缓变，不画成断续点串。
-                float resK = 1f - PxMath.Smooth(Sweep + Hold, Sweep + Hold + Trail + 0.2f, _t);
-                if (resK > 0f)
-                {
-                    float resStart = tail;
-                    float resEnd = head;
-                    if (resEnd - resStart > 0.02f)
-                    {
-                        float rx0 = 0f, ry0 = 0f;
-                        bool hasPrev = false;
-                        for (float pr = resStart; pr <= resEnd + 0.001f; pr += 0.025f)
-                        {
-                            PathAt(pr, out float x, out float y);
-                            uint col = pr >= 0.5f ? _hot[3] : _hot[4];
-                            if (hasPrev) p.Line(rx0, ry0, x, y, col, 0.85f * resK);
-                            rx0 = x; ry0 = y; hasPrev = true;
-                        }
-                    }
-                }
-
-                // 刃头舔出的小火舌：只在挥出段，顺着刃路倾角
-                if (u < 1f)
-                {
-                    PathAt(head, out float hx, out float hy);
-                    float h = 5.5f + 3.0f * PxMath.Noise(_t * 8.1f, 51);
-                    PxFlameBrush.Tongue(p, hx, hy, h, 2.6f, 0.55f, 301, _t, _hot, 0f);
-                }
-            }
-
-            // 身上焦黑割线：命中后一直保留，两侧 1px 余热红边描出轮廓，
-            // 内侧随余热散出几粒余烬；黑底上也能读出一道烧黑的割线。
-            if (_hit)
-            {
-                float scorchAge = _t - (Windup + Sweep * 0.65f);
-                float emberK = PxMath.Clamp(1f - scorchAge / 0.45f);
-                for (float pr = 0.22f; pr <= 0.86f; pr += 0.05f)
-                {
-                    PathAt(pr, out float x, out float y);
-                    p.Dot(x, y, _char, 0.95f);
-                    p.Dot(x + 0.6f, y + 0.5f, _char, 0.8f);
-                    p.Dot(x - 0.6f, y - 0.5f, _char, 0.75f);
-                    p.Dot(x, y - 1f, _rimDark, 0.8f);
-                    p.Dot(x, y + 1f, _rimDark, 0.8f);
-                    p.Dot(x + 0.6f, y - 0.5f, _rimHot, 0.35f + 0.3f * emberK);
-                    p.Dot(x - 0.6f, y + 0.5f, _rimHot, 0.35f + 0.3f * emberK);
-                    p.Dot(x, y - 1f, _rimHot, 0.4f + 0.35f * emberK);
-                    p.Dot(x, y + 1f, _rimHot, 0.4f + 0.35f * emberK);
-                    if (PxMath.Noise(pr * 20f, 77) > 0.45f)
-                        p.Dot(x, y, _ember, 0.4f + 0.25f * emberK);
-                }
-            }
-
-            // 命中点一簇白热亮点开合，随即收住，不画放射星芒
-            if (_hit)
-            {
-                float g = _t - (Windup + Sweep * 0.65f);
-                if (g < 0.16f)
-                {
-                    PathAt(0.6f, out float hx, out float hy);
-                    float k = PxMath.OutBack(Math.Min(1f, g / 0.04f)) * (1f - g / 0.16f);
-                    p.Px(hx, hy, _hot[0]);
-                    p.Dot(hx - 1f, hy, _hot[1], k);
-                    p.Dot(hx + 1f, hy, _hot[1], k);
-                    p.Dot(hx, hy - 1f, _hot[1], k);
-                    p.Dot(hx, hy + 1f, _hot[2], k);
-                    p.Glow(hx, hy, 6f, _hot[2], 0.30f * k);
-                }
-            }
-
-            _ps.Draw(p);
+            // 7) 身上焦黑割线：命中后保留到残迹冷却，两侧余热红边
+            DrawScorch(p, t);
         }
 
-        /// <summary>刃口一笔：芯线 + 上下左右 1px 收边，沿刃路法线铺开。</summary>
-        private void DrawEdge(PxPainter p, float x, float y, uint core, uint edge, float a)
+        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
         {
-            p.Dot(x, y, core, a);
-            p.Dot(x, y + 1f, edge, a * 0.85f);
-            p.Dot(x, y - 1f, edge, a * 0.85f);
-            p.Dot(x + 0.5f, y, edge, a * 0.7f);
-            p.Dot(x - 0.5f, y, edge, a * 0.7f);
-            p.Dot(x + 1f, y, edge, a * 0.45f);
-            p.Dot(x - 1f, y, edge, a * 0.45f);
+            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
+            pose.Hx += shx;
+            pose.Hy += shy;
+            uint body = HeatColor(_hot, heat);
+            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
+            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
+            if (heat > 0.50f)
+                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 12f * pose.Scale, _hot[2], 0.20f * alpha);
+        }
+
+        /// <summary>月牙弧刃：扫动进度 head 从 ArcA0 推到 ArcA1；起手短痕预热。</summary>
+        private void DrawCrescent(PxPainter p, float t, float shx, float shy)
+        {
+            if (t < Windup - 0.03f) return;
+            float fade = 1f - PxMath.Seg(t, Windup + Sweep + Hold, Windup + Sweep + Hold + Trail);
+            if (fade <= 0.01f) return;
+
+            float sweep = PxStick.EaseT(PxStick.Ease.Out, PxMath.Seg(t - Windup, 0f, Sweep));
+            float head = PxMath.Lerp(ArcA0, ArcA1, sweep);
+            float w = 10f * (0.35f + 0.65f * sweep);
+            PxStick.Crescent(p, ArcCx + shx, ArcCy + shy, ArcR, ArcA0, head, w, 1f,
+                _hot[0], _hot[2], _hot[5], fade, 2, 0.11f, 0.52f);
+        }
+
+        /// <summary>斜下斩留下的焦黑割线：暗底中线 + 两侧余热红边，随残迹冷却变暗。</summary>
+        private void DrawScorch(PxPainter p, float t)
+        {
+            if (t < HitAt) return;
+            float age = t - HitAt;
+            float emberK = PxMath.Clamp(1f - age / 0.45f);
+            const int N = 10;
+            for (int i = 0; i <= N; i++)
+            {
+                float q = i / (float)N;
+                float x = PxMath.Lerp(ScX0, ScX1, q);
+                float y = PxMath.Lerp(ScY0, ScY1, q);
+                p.Dot(x, y, _char, 0.95f);
+                p.Dot(x + 0.6f, y + 0.5f, _char, 0.80f);
+                p.Dot(x - 0.6f, y - 0.5f, _char, 0.75f);
+                p.Dot(x, y - 1f, _hot[5], 0.80f);
+                p.Dot(x, y + 1f, _hot[5], 0.80f);
+                p.Dot(x, y - 1f, _hot[4], 0.40f + 0.35f * emberK);
+                p.Dot(x, y + 1f, _hot[4], 0.40f + 0.35f * emberK);
+                if (PxMath.Rand(i, 77, 5) > 0.45f)
+                    p.Dot(x, y, _hot[4], 0.40f + 0.25f * emberK);
+            }
         }
     }
 }

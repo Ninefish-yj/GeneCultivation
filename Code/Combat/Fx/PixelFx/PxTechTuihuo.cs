@@ -1,11 +1,12 @@
 using System;
-using System.Collections.Generic;
 
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 退火·Ash Retreat（px-tech-tuihuo）：施法者本人当着原地塌成一蓬灰，灰被气流带走，
-    /// 原地只留一摊还冒烟的余烬。是"散掉"——人形轮廓塌下、化成灰蓬、被带走，最后不重新聚起。
+    /// 退火·Ash Retreat（px-tech-tuihuo）：火柴人逐帧动作重做。
+    /// 关键姿态链：站立（预兆，身形轻沉）→ 塌缩：腰塌下、头垂、双臂松垂，竖直压扁宽度内收（squash），
+    /// 骨架逐段散成灰点 → 灰蓬被右侧旋风卷起，沿螺旋弧线向右上旋出，人形不重新聚起（残影淡去）→
+    /// 原地只留一摊冒烟余烬：贴地焦面 + 几颗明灭暗红火芯 + 三粒上浮烟，收尾淡出。
     /// 112×92、原点 (56,80)、1.6s 单发、30fps、贴地。
     /// </summary>
     public sealed class PxTechTuihuo : IPxEffect
@@ -21,44 +22,28 @@ namespace Code.Combat.Fx.PixelFx
             FrameW, FrameH, FrameOx, FrameOy, Duration, Fps, "ground");
 
         private const float CollapseEnd = 0.16f;
+        private const float FoldEnd = 0.42f;
         private const float DisperseEnd = 0.90f;
         private const float CY = -17f;
 
-        // 躯干轮廓半宽表：脚底 0 → 头顶 -38，读出"一个人"而不是一团
-        private static readonly float[][] Body =
+        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        private static readonly float[] PoseKeys =
         {
-            new[] { 0f, 6.4f }, new[] { -2f, 6.8f }, new[] { -6f, 6.2f }, new[] { -10f, 5.6f },
-            new[] { -14f, 5.6f }, new[] { -19f, 6.6f }, new[] { -24f, 9.0f }, new[] { -28f, 10.6f },
-            new[] { -30f, 4.6f }, new[] { -32f, 4.4f }, new[] { -33.5f, 6.2f }, new[] { -38f, 3.4f }
+            0.000f, 0f, -16f,  0f, -8f,  0f, 10f,  0f, -10f, 0f, 10f,  0f, 1.00f, // 站立
+            0.100f, 0f, -14f,  4f, -10f, 0f, 12f,  0f, -12f, 6f, 12f,  0f, 0.94f, // 轻沉预兆
+            0.260f, 0f,  -9f, 12f, -18f,28f, 18f, 28f, -14f,10f, 14f,  0f, 0.74f, // 塌腰垂臂
+            0.400f, 0f,  -6f, 10f, -14f,24f, 14f, 24f, -12f, 8f, 12f,  0f, 0.60f, // 折拢将散
+            0.550f, 0f,  -6f, 10f, -14f,24f, 14f, 24f, -12f, 8f, 12f,  0f, 0.58f, // 已散（仅留淡影）
         };
 
-        private static float BodyHalf(float y)
+        private static readonly float[] BodyAlphaKeys =
         {
-            if (y >= 0f) return Body[0][1];
-            if (y <= -38f) return Body[Body.Length - 1][1];
-            for (int i = 1; i < Body.Length; i++)
-                if (y >= Body[i][0])
-                    return PxMath.Lerp(Body[i][1], Body[i - 1][1],
-                        (y - Body[i][0]) / (Body[i - 1][0] - Body[i][0]));
-            return Body[Body.Length - 1][1];
-        }
-
-        private struct Mote
-        {
-            public float X, Y, Vx, Vy, B0, Life, Size, Seed;
-        }
-
-        private struct Fleck
-        {
-            public float X, Y, Shade;
-            public bool Warm;
-        }
+            0.000f, 0.90f, 0.260f, 0.72f, 0.400f, 0.30f, 0.520f, 0.00f
+        };
 
         private readonly uint[] _ash;
         private readonly uint[] _cols;
-        private readonly Fleck[] _flecks;
-        private readonly PxMath.Rng _r;
-        private readonly List<Mote> _motes = new List<Mote>();
+        private readonly int _seed;
         private float _t;
 
         public PxTechTuihuo() : this(null, 21) { }
@@ -76,103 +61,15 @@ namespace Code.Combat.Fx.PixelFx
                 PxColor.Hex("#FF8A3A"), PxColor.Hex("#C83E12"),
                 PxColor.Hex("#6B5244"), PxColor.Hex("#3E2E24")
             };
-            _r = new PxMath.Rng(seed);
-
-            // 轮廓外缘零散剥落的碎灰点，不做规则横纹
-            _flecks = new Fleck[14];
-            for (int i = 0; i < _flecks.Length; i++)
-            {
-                _flecks[i] = new Fleck
-                {
-                    X = _r.Range(-9f, 9f),
-                    Y = _r.Range(-36f, -1f),
-                    Shade = _r.Range(0f, 1f),
-                    Warm = _r.Chance(0.25f)
-                };
-            }
-
-            // 塌下来的灰蓬：错峰从躯干脱开，被右侧气流带走，边飘边冷
-            for (int i = 0; i < 34; i++)
-            {
-                float a = _r.Range(0f, PxMath.TAU);
-                _motes.Add(new Mote
-                {
-                    X = (float)Math.Cos(a) * 4f,
-                    Y = CY + (float)Math.Sin(a) * 6f,
-                    Vx = _r.Range(-6f, 16f),
-                    Vy = _r.Range(-14f, 8f),
-                    B0 = 0.05f + (i / 33f) * 0.65f,
-                    Life = _r.Range(0.7f, 1.2f),
-                    Size = _r.Range(0.8f, 1.6f),
-                    Seed = _r.Int(0, 100000)
-                });
-            }
+            _seed = seed * 37 + 19;
         }
 
-        public void Update(float dt)
-        {
-            _t += dt;
-            for (int i = 0; i < _motes.Count; i++)
-            {
-                var m = _motes[i];
-                if (m.B0 > _t) continue;
-                m.Vx += 8f * dt;            // 气流向右带
-                m.Vx -= m.Vx * 2.5f * dt;
-                m.Vy += 14f * dt;           // 灰屑渐沉
-                m.Vy -= m.Vy * 2.5f * dt;
-                m.X += m.Vx * dt;
-                m.Y += m.Vy * dt;
-                _motes[i] = m;
-            }
-        }
+        public void Update(float dt) { _t += dt; }
 
-        /// <summary>塌缩中的人形轮廓：上身先向前塌偏、竖直压扁、宽度内收，烧成灰褐，不重新聚起。</summary>
-        private void DrawBody(PxPainter p)
+        private static uint AshColor(uint[] ash, float shade, bool warm)
         {
-            float u = PxMath.Clamp(_t / CollapseEnd);
-            if (u >= 1f) return;
-            float vScale = 0.78f - 0.25f * u;
-            float wScale = 0.88f - 0.30f * u;
-            float alpha = 0.70f - 0.35f * u;
-            uint warm = PxColor.Hex("#4A160C");
-            uint col = PxColor.Mix(_ash[2], warm, 0.25f * (1f - u));
-
-            for (int ny = -38; ny <= 0; ny++)
-            {
-                float y = ny * vScale;
-                float shear = (ny / 38f) * -3.5f; // 上身向前塌偏、侧倾
-                float hw = BodyHalf(ny) * wScale;
-                if (hw < 0.8f) continue;
-                for (int px = (int)-hw; px <= (int)hw; px++)
-                {
-                    if (Math.Abs(px) > hw) continue;
-                    if (ny > -13 && Math.Abs(px) < 1.5f) continue; // 腿间缝
-                    // 外缘先被风啃掉：碎边缺口，不是规整轮廓
-                    if (Math.Abs(px) / hw > 0.78f && PxMath.Rand(px, ny, 55) < 0.30f) continue;
-                    p.Blend(px + shear, y, col, alpha * 0.85f);
-                }
-            }
-            // 外缘剥落的碎灰点（含少量暗红暖点）
-            foreach (var f in _flecks)
-            {
-                float fy = f.Y * vScale;
-                float fx = f.X * wScale;
-                float hw = BodyHalf(f.Y) * wScale;
-                if (Math.Abs(fx) > hw) continue;
-                uint fc = f.Warm ? _cols[1] : (f.Shade > 0.6f ? _ash[4] : _ash[3]);
-                p.Dot(fx + (f.Y / 38f) * -2.2f, fy, fc, alpha * 0.8f);
-            }
-        }
-
-        private void DrawMotes(PxPainter p)
-        {
-            foreach (var m in _motes)
-            {
-                float age = _t - m.B0;
-                if (age < 0f || age > m.Life) continue;
-                float k = 1f - age / m.Life;
-                PxEmberBrush.Ember(p, m.X, m.Y, k, m.Size, _cols, 2.5f);
-            }
+            if (warm) return PxColor.Mix(ash[2], PxColor.Hex("#4A160C"), 0.5f);
+            return shade > 0.6f ? ash[4] : shade > 0.3f ? ash[3] : ash[2];
         }
 
         public void DrawBack(PxPainter p)
@@ -187,29 +84,95 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Draw(PxPainter p)
         {
-            DrawBody(p);
-            DrawMotes(p);
+            float t = _t, u = t / Duration;
 
-            // 原地一摊冒烟的余烬：贴地焦面 + 几颗明灭暗红火芯 + 上浮的烟
-            if (_t > CollapseEnd)
+            // 1) 塌缩中的骨架：腰塌下、头垂、臂垂，渐散成灰
+            float bodyA = PxStick.Key(u, PxStick.Ease.InOut, BodyAlphaKeys);
+            if (bodyA > 0.02f)
             {
-                float settle = 1f - PxMath.Smooth(DisperseEnd, Duration, _t);
-                PxCharBrush.Patch(p, 0f, -0.5f, 7f, 1.5f, 313, _ash[0], _ash[1], _cols[1],
+                PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
+                uint body = PxColor.Mix(_ash[2], _cols[1], 0.22f * (1f - u));
+                PxStick.DrawFigure(p, pose, body, 0u, bodyA, 2);
+            }
+
+            // 2) 剥落的灰蓬：错峰从躯干脱开，被右侧气流卷起旋出，边飘边冷
+            DrawMotes(p, t);
+
+            // 3) 旋风弧：两道从身侧向右上扫出的风弧，卷起灰屑
+            DrawWindArcs(p, t);
+
+            // 4) 原地一摊冒烟余烬：贴地焦面 + 明灭暗红火芯 + 上浮烟
+            if (t > CollapseEnd)
+            {
+                float settle = 1f - PxMath.Smooth(DisperseEnd, Duration, t);
+                PxCharBrush.Patch(p, 0f, -0.5f, 8f, 1.6f, 313, _ash[0], _ash[1], _cols[1],
                     0.20f + 0.20f * settle);
                 for (int i = 0; i < 3; i++)
                 {
                     float bx = -3.5f + 3.5f * i;
-                    float blink = 0.5f + 0.5f * (float)Math.Sin(_t * 5f + i * 2.1f);
+                    float blink = 0.5f + 0.5f * (float)Math.Sin(t * 5f + i * 2.1f);
                     PxEmberBrush.Ember(p, bx, -0.6f, blink * settle, 0.9f, _cols, 0f);
                 }
                 // 烟：三粒渐淡的灰点往上飘，不做烟柱
                 for (int i = 0; i < 3; i++)
                 {
-                    float age = PxMath.Wrap(_t * 0.8f + i * 0.33f, 1f);
+                    float age = PxMath.Wrap(t * 0.8f + i * 0.33f, 1f);
                     float sx = (i - 1f) * 1.6f + (float)Math.Sin(age * 4f) * 1.2f;
                     float sy = -1.5f - age * 8f;
                     p.Blend(sx, sy, _ash[2], 0.30f * (1f - age) * settle);
                 }
+            }
+        }
+
+        /// <summary>灰屑：出生在骨架附近，螺旋向右上旋出，寿命内由暖转冷灰。</summary>
+        private void DrawMotes(PxPainter p, float t)
+        {
+            const int N = 30;
+            for (int i = 0; i < N; i++)
+            {
+                float B0 = 0.10f + (i / (float)(N - 1)) * 0.55f;
+                float age = t - B0;
+                if (age <= 0f) continue;
+                float life = 0.70f + 0.50f * PxStick.H(_seed, i, 3);
+                if (age > life) continue;
+                float k = 1f - age / life;
+
+                // 出生点：头/胸/臂/腿一带
+                float x0 = PxStick.HS(_seed, i, 4) * 8f;
+                float y0 = CY + PxStick.HS(_seed, i, 5) * 12f;
+                float vx = PxStick.H(_seed, i, 6) * 16f - 2f;
+                float vy = -PxStick.H(_seed, i, 7) * 14f;
+
+                // 右侧气流卷起：水平加速 + 螺旋上下摆动 + 轻沉
+                float wind = 22f * age;
+                float sway = (float)Math.Sin(age * 7f + i * 1.3f) * 3f * age;
+                float x = x0 + vx * age + wind + sway;
+                float y = y0 + vy * age + 10f * age * age - sway * 0.5f;
+                if (x > 42f) x = 42f;
+
+                bool warm = PxStick.H(_seed, i, 8) < 0.25f;
+                uint c = AshColor(_ash, PxStick.H(_seed, i, 9), warm && k > 0.4f);
+                float size = 0.8f + 0.8f * PxStick.H(_seed, i, 10);
+                p.Blend(x, y, c, 0.85f * k);
+                if (warm && k > 0.4f) p.Dot(x, y, _cols[1], 0.5f * k);
+                p.Dot(x, y, c, 0.5f * k);
+                if (size > 1.2f) p.Dot(x - 0.8f, y + 0.6f, _ash[1], 0.5f * k);
+            }
+        }
+
+        /// <summary>旋风弧：两道错相位的弧线，从身侧向右上扫出，随散灰一起淡出。</summary>
+        private void DrawWindArcs(PxPainter p, float t)
+        {
+            if (t < FoldEnd - 0.05f) return;
+            float fade = 1f - PxMath.Smooth(t, DisperseEnd - 0.10f, DisperseEnd + 0.10f);
+            if (fade <= 0.02f) return;
+            float prog = PxMath.Seg(t, FoldEnd, DisperseEnd);
+            for (int i = 0; i < 2; i++)
+            {
+                float rr = 14f + 16f * prog + i * 5f;
+                float a0 = -1.2f + i * 0.5f;
+                float a1 = 0.7f + i * 0.3f;
+                PxStick.Arc(p, 2f, -14f, rr, a0, a1, _ash[3], 0.40f * fade, 0.7f, 1f);
             }
         }
     }

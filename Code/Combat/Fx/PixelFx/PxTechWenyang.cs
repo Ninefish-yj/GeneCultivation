@@ -4,12 +4,11 @@ namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
     /// 温养·Warmth Mend（px-tech-wenyang）：Boon·自身增益，火之引火·二阶。
-    /// 现象：胸口那点余温往下走，伤口边缘被烘得收住，体表浮起一层薄薄热气。
-    /// 四拍：起手（胸口聚起一点余温核，体表浮起几条断雾丝）→ 主体（一条 3–4px 暖流带贴着体表
-    ///      沿 S 形往下淌，外侧一圈薄热晕）→ 收口（伤口两侧暖边向中线靠、缝逐渐变窄、闭合处
-    ///      亮一点再冷下去）→ 余韵（薄热丝上升散尽，尾段留一点余温红点，到最后一帧才没）。
-    /// 造型全自绘：只画贴体层（皮下暖流、体表雾丝、伤口合拢边、上升热丝），不画人体/躯干轮廓，
-    /// 不做左右对称双点高亮；躯干上下范围靠暖流与雾丝走向表达，不靠勾边。
+    /// 动作母题：胸核沿 S 下行合口——火柴人垂手蓄势（预备）→ 双手抬至胸前聚起一点余温核
+    /// → 火核贴体沿 S 形向下行进，双手缓缓收回、身体放松（主体）→ 核心在下端合口收束、亮一下
+    /// → 薄热丝上升散尽，尾段留一点余温红点，收尾淡出。
+    /// 现象保留：胸口余温往下走，伤口边缘被烘得收住，体表浮起一层薄薄热气；暖流带 3–4px 贴体 S 形下行，
+    /// 伤口两侧暖边向中线靠、缝逐渐变窄，闭合处亮一点再冷下去。
     /// 112×100、原点 (56,84)、2.0s、30fps、贴地。
     /// </summary>
     public sealed class PxTechWenyang : IPxEffect
@@ -43,7 +42,28 @@ namespace Code.Combat.Fx.PixelFx
         private readonly uint _ember, _smoke;
         private readonly Wound[] _wounds;
         private readonly Wisp[] _wisps;
+        private readonly int _seed;
         private float _t;
+
+        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        private static readonly float[] PoseKeys =
+        {
+            0.000f, 0f, -14f,  0f, -25f,  -8f, 25f,   8f, -14f,  8f, 14f,  -8f, 0.96f, // 垂手蓄势
+            0.180f, 0f, -15f,  2f, -45f, -55f, 45f,  55f, -14f,  8f, 14f,  -8f, 1.00f, // 抬手胸前聚火
+            0.550f, 0f, -15f,  0f, -30f, -15f, 30f,  15f, -15f,  9f, 15f,  -9f, 1.00f, // 暖流下行：双手收回
+            0.850f, 0f, -13f,  8f, -35f, -45f, 35f,  45f, -18f, 10f, 18f, -10f, 0.94f, // 下端合口：双手按腹
+            1.000f, 0f, -15f,  2f, -25f,  -8f, 25f,   8f, -14f,  8f, 14f,  -8f, 1.00f, // 回稳淡出
+        };
+
+        private static readonly float[] HeatKeys =
+        {
+            0.000f, 0.08f, 0.180f, 0.35f, 0.550f, 0.45f, 0.850f, 0.60f, 1.000f, 0.05f
+        };
+
+        private static readonly float[] AlphaKeys =
+        {
+            0.000f, 0.30f, 0.150f, 0.70f, 0.500f, 0.95f, 0.850f, 0.90f, 1.000f, 0.00f
+        };
 
         public PxTechWenyang(uint[] palette = null, int seed = 7)
         {
@@ -61,6 +81,7 @@ namespace Code.Combat.Fx.PixelFx
             };
             _ember = PxColor.Hex("#B03A10");
             _smoke = PxColor.Hex("#6B5A50");
+            _seed = seed * 17 + 3;
 
             var r = new PxMath.Rng(seed * 17 + 3);
 
@@ -111,20 +132,34 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Update(float dt) { _t += dt; }
 
+        private static uint HeatColor(uint[] hot, float heat)
+        {
+            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
+            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
+            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
+            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
+        }
+
         /// <summary>背层：贴地暗影（标出贴体位置，不勾人体轮廓）。</summary>
         public void DrawBack(PxPainter p)
         {
             p.Ellipse(0f, 1f, 7f, 1.7f, _hot[6], 0.26f);
         }
 
-        /// <summary>前层：体表雾丝、下行暖流带、伤口合拢、上升热丝、收尾余温红点。</summary>
+        /// <summary>前层：骨架、体表雾丝、下行暖流带、伤口合拢、上升热丝、收尾余温红点。</summary>
         public void Draw(PxPainter p)
         {
+            float t = _t, u = t / Meta.Duration;
             float wx, wy;
-            WarmAt(_t, out wx, out wy);
+            WarmAt(t, out wx, out wy);
+
+            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
+            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+
+            PxStick.Shake(t, SinkEnd, 0.18f, 1.0f, _seed + 21, out float shx, out float shy);
 
             // —— 体表雾丝：2–3 条疏密不均的断丝，暖灰到暗橙，低透明度；不是均匀薄片 ——
-            float mistK = PxMath.Smooth(0f, 0.25f, _t) * (1f - PxMath.Smooth(1.70f, Gone, _t));
+            float mistK = PxMath.Smooth(0f, 0.25f, t) * (1f - PxMath.Smooth(1.70f, Gone, t));
             if (mistK > 0.02f)
             {
                 float[] mx = { -5.5f, -1.5f, 5.0f };
@@ -134,7 +169,7 @@ namespace Code.Combat.Fx.PixelFx
                     {
                         if (PxMath.Noise(y * 0.50f + s * 3.7f, 21 + s) < 0.03f) continue; // 断行
                         float v = (y - MistTop) / (MistBot - MistTop); // 0 顶 → 1 底
-                        float sx = mx[s] + 0.25f * (float)Math.Sin(_t * 1.4f + s * 2.1f)
+                        float sx = mx[s] + 0.25f * (float)Math.Sin(t * 1.4f + s * 2.1f)
                                          + 0.12f * (float)Math.Sin(y * 0.4f + s);
                         if (v < 0.5f)
                         {
@@ -150,23 +185,29 @@ namespace Code.Combat.Fx.PixelFx
                 }
             }
 
+            // 主体骨架（暗暖剪影，暖流与伤口叠在体表）
+            float sm = PxMath.Seg(u, 0.78f, 0.84f) * (1f - PxMath.Seg(u, 0.90f, 1.00f));
+            if (sm > 0.01f)
+                PxStick.Smear(p, u, 0.07f, 2, 0.52f, uu => DrawFigureLayer(p, uu, 0.85f * sm, heat, shx, shy));
+            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
+
             // —— 起手：胸口一点余温核聚起来 ——
-            if (_t < Start + 0.05f)
+            if (t < Start + 0.05f)
             {
-                float k = PxMath.Clamp(1f - _t / (Start + 0.05f));
+                float k = PxMath.Clamp(1f - t / (Start + 0.05f));
                 p.Glow(0f, YTop, 5f, _hot[3], 0.30f * k);
                 p.Dot(0f, YTop, _hot[1], 0.88f * k);
             }
 
             // —— 主体：贴着体表的 3–4px 暖流带，沿 S 形往下淌，越往下越暗，外侧薄热晕 ——
-            if (_t > Start)
+            if (t > Start)
             {
                 for (float y = YTop; y >= wy; y -= 1f)
                 {
-                    float u = PxMath.Clamp((y - YTop) / (YBot - YTop)); // 0 上 → 1 下
+                    float uu = PxMath.Clamp((y - YTop) / (YBot - YTop)); // 0 上 → 1 下
                     float cx = 1.4f * (float)Math.Sin((y + 24f) * 0.28f);
-                    uint core = u < 0.45f ? _hot[1] : u < 0.75f ? _hot[3] : _hot[5];
-                    uint edge = u < 0.50f ? _hot[2] : _hot[4];
+                    uint core = uu < 0.45f ? _hot[1] : uu < 0.75f ? _hot[3] : _hot[5];
+                    uint edge = uu < 0.50f ? _hot[2] : _hot[4];
                     p.Px(cx, y, core);
                     p.Px(cx - 1f, y, edge);
                     p.Px(cx + 1f, y, edge);
@@ -174,7 +215,7 @@ namespace Code.Combat.Fx.PixelFx
                     p.Px(cx + 2f, y, _hot[4]);
                     p.Px(cx - 3f, y, _hot[5]);
                     p.Px(cx + 3f, y, _hot[5]);
-                    if (u > 0.55f)
+                    if (uu > 0.55f)
                     {
                         p.Blend(cx - 4f, y, _hot[6], 0.55f);
                         p.Blend(cx + 4f, y, _hot[6], 0.55f);
@@ -187,11 +228,11 @@ namespace Code.Combat.Fx.PixelFx
             }
 
             // —— 伤口合拢：张开的缝 → 两侧暖边向中线靠、缝变窄 → 闭合处亮一下再冷下去 ——
-            if (_t >= _wounds[0].TPass - 0.01f)
+            if (t >= _wounds[0].TPass - 0.01f)
             for (int i = 0; i < _wounds.Length; i++)
             {
                 Wound w = _wounds[i];
-                float age = _t - w.TPass;
+                float age = t - w.TPass;
                 if (age < 0f)
                 {
                     // 张开：左右两段暗红边，中间留一道暗缝
@@ -202,16 +243,16 @@ namespace Code.Combat.Fx.PixelFx
                 else if (age < 0.30f)
                 {
                     // 收拢：内侧边向中线靠，缝由宽变窄，缝里透出的光集中到中线
-                    float u = age / 0.30f;
-                    float inner = 2.5f - 2.0f * u;
-                    uint edge = PxColor.Mix(_hot[5], _hot[3], u);
+                    float uu = age / 0.30f;
+                    float inner = 2.5f - 2.0f * uu;
+                    uint edge = PxColor.Mix(_hot[5], _hot[3], uu);
                     Seg(p, -2.5f, -inner, w.Y, edge);
                     Seg(p, inner, 2.5f, w.Y, edge);
                     Seg(p, -inner * 0.8f, inner * 0.8f, w.Y - 1f, edge);
                     Seg(p, -inner * 0.5f, inner * 0.5f, w.Y + 1f, edge);
-                    p.Glow(0f, w.Y, 4f, _hot[2], 0.30f * u);
-                    p.Dot(0f, w.Y, _hot[2], 0.20f + 0.55f * u);
-                    if (u > 0.35f) p.Dot(0f, w.Y - 1f, _hot[1], 0.55f * u);
+                    p.Glow(0f, w.Y, 4f, _hot[2], 0.30f * uu);
+                    p.Dot(0f, w.Y, _hot[2], 0.20f + 0.55f * uu);
+                    if (uu > 0.35f) p.Dot(0f, w.Y - 1f, _hot[1], 0.55f * uu);
                 }
                 else if (age < 0.55f)
                 {
@@ -228,12 +269,16 @@ namespace Code.Combat.Fx.PixelFx
                 }
             }
 
+            // 下端合口定格：暖流沉到底时核心亮一下（小冲击帧，无强震屏）
+            PxStick.Impact(p, shx, -6f + shy, t, SinkEnd, 14f, 0.70f,
+                PxColor.White, _hot[3], _hot[2], _seed + 31, 7, 0.20f);
+
             // —— 上升薄热丝：体表断续上飘，1px 暖灰偏橙、低透明度，不做蒸汽柱 ——
             for (int i = 0; i < _wisps.Length; i++)
             {
                 Wisp w = _wisps[i];
                 float life = w.Tail ? Gone - w.B0 : w.Life;
-                float age = _t - w.B0;
+                float age = t - w.B0;
                 if (age < 0f || age > life) continue;
                 float k = 1f - age / life;
                 float rise = 7f * age;
@@ -248,26 +293,39 @@ namespace Code.Combat.Fx.PixelFx
             }
 
             // —— 收尾：两三粒烬屑贴着下身慢慢飘，最后留一点余温红点 ——
-            if (_t > 1.10f)
+            if (t > 1.10f)
             {
                 for (int i = 0; i < 3; i++)
                 {
                     float b0 = 1.10f + 0.18f * i;
-                    float a2 = _t - b0;
+                    float a2 = t - b0;
                     if (a2 < 0f || a2 > 0.7f) continue;
                     float k = 1f - a2 / 0.7f;
-                    float ex = (i - 1) * 3.2f + 0.8f * (float)Math.Sin(_t * 3.1f + i);
+                    float ex = (i - 1) * 3.2f + 0.8f * (float)Math.Sin(t * 3.1f + i);
                     float ey = -4f - 9f * a2;
                     PxEmberBrush.Ember(p, ex, ey, k, 1f, _spark, 1.5f);
                 }
             }
 
-            if (_t > 1.45f)
+            if (t > 1.45f)
             {
-                float k = PxMath.Clamp(1f - (_t - 1.45f) / 0.50f);
+                float k = PxMath.Clamp(1f - (t - 1.45f) / 0.50f);
                 p.Dot(0f, -3f, _ember, 0.50f * k);
                 p.Dot(2f, -2f, _hot[5], 0.35f * k);
             }
+        }
+
+        /// <summary>画一层骨架（heat 定色：灰 → 暗红 → 橙 → 白热）。</summary>
+        private void DrawFigureLayer(PxPainter p, float uu, float alpha, float h, float shx, float shy)
+        {
+            PxStick.Figure pose = PxStick.SamplePose(uu, PoseKeys);
+            pose.Hx += shx;
+            pose.Hy += shy;
+            uint body = HeatColor(_hot, h);
+            uint core = h > 0.45f ? (h > 0.82f ? _hot[0] : _hot[1]) : 0u;
+            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
+            if (h > 0.50f)
+                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 12f * pose.Scale, _hot[2], 0.20f * alpha);
         }
     }
 }

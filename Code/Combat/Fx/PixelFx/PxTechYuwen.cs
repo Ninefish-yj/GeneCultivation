@@ -4,10 +4,13 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 余温护体·Lingering Warmth（px-tech-yuwen）：本体是近黑暗红的剪影（几乎沉在黑底里），
-    /// 体表外偏 1–2px 浮起一层暖壳带——外侧亮边缘线（橙→暖白）、中间半透、与本体之间留一条 1px 暗缝；
+    /// 余温护体·Lingering Warmth（px-tech-yuwen）：火柴人逐帧动作重做。
+    /// 动作母题：壳层两拍外弹——火柴人含胸收势护住（预备）→ 壳层第一拍小幅外弹（挺胸张臂）→
+    /// 壳层收回半拍 → 第二拍 Snap 大弹开（展臂 stretch，白闪冲击帧 + 震屏 + 壳屑剥落，受击右肩短促发亮）
+    /// → 壳层呼吸渐弱、身形回稳 → 壳层剥落淡出。
+    /// 现象保留：本体近黑暗红剪影，体表外浮一层暖壳带（外侧亮边、中间半透、与本体留暗缝）；
     /// 壳外缘带缺口剥蚀，边缘按两拍呼吸整体外扩再收回；受击处短促发亮、局部凹陷、掉 3–4 粒壳屑。
-    /// 不是平面色块、不是盾形、不是六边形、不是闭合圆壳、不是蓝膜。88×84、原点 (44,68)、2.4s、30fps、贴地。
+    /// 88×84、原点 (44,68)、2.4s、30fps、贴地。
     /// </summary>
     public sealed class PxTechYuwen : IPxEffect
     {
@@ -20,28 +23,9 @@ namespace Code.Combat.Fx.PixelFx
         private const float Hx = 6f, Hy = -26f;   // 受击点：右肩
         private const int Seed = 419;
 
-        // 躯干轮廓半宽表：脚底 0 → 头顶 -34
-        private static readonly float[][] Body =
-        {
-            new[] { 0f, 6.4f }, new[] { -2f, 6.8f }, new[] { -6f, 6.2f }, new[] { -10f, 5.6f },
-            new[] { -14f, 5.6f }, new[] { -19f, 6.6f }, new[] { -24f, 9.0f }, new[] { -28f, 10.6f },
-            new[] { -30f, 4.6f }, new[] { -32f, 4.4f }, new[] { -34f, 3.4f }
-        };
-
-        private static float BodyHalf(float y)
-        {
-            if (y >= 0f) return Body[0][1];
-            if (y <= -34f) return Body[Body.Length - 1][1];
-            for (int i = 1; i < Body.Length; i++)
-                if (y >= Body[i][0])
-                    return PxMath.Lerp(Body[i][1], Body[i - 1][1],
-                        (y - Body[i][0]) / (Body[i - 1][0] - Body[i][0]));
-            return Body[Body.Length - 1][1];
-        }
-
         private struct Chip
         {
-            public float X, Y, Vx, Vy, B0, Life, Size;
+            public float X, Y, Vx, Vy, B0, Life, Size, Rot;
         }
 
         private readonly uint[] _s;
@@ -50,7 +34,32 @@ namespace Code.Combat.Fx.PixelFx
         private readonly float[][] _veins;
         private readonly List<Chip> _chips = new List<Chip>();
         private readonly PxMath.Rng _r;
+        private readonly int _seed;
         private float _t;
+
+        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        private static readonly float[] PoseKeys =
+        {
+            0.000f, 0f, -15f,  0f, -35f, -60f, 35f,  60f, -14f,  8f, 14f,  -8f, 0.96f, // 抱臂护持
+            0.250f, 0f, -14f, -3f, -40f, -50f, 40f,  50f, -16f,  9f, 16f,  -9f, 0.93f, // 含胸收势
+            0.420f, 0f, -16f,  3f, -60f, -20f, 60f,  20f, -16f,  9f, 16f,  -9f, 1.02f, // 第一拍：挺胸小张臂
+            0.600f, 0f, -15f,  0f, -45f, -35f, 45f,  35f, -15f,  8f, 15f,  -8f, 0.97f, // 回收半拍
+            0.820f, 0f, -17f,  4f, -75f, -12f, 75f,  12f, -18f, 10f, 18f, -10f, 1.10f, // 第二拍：展臂大弹开（stretch）
+            0.980f, 0f, -16f,  2f, -60f, -18f, 60f,  18f, -17f, 10f, 17f, -10f, 1.04f, // hold 呼吸
+            1.000f, 0f, -15f,  0f, -25f,  -8f, 25f,   8f, -14f,  8f, 14f,  -8f, 1.00f, // 垂手淡出
+        };
+
+        // 体温（0 暗 → 1 亮）：护体不爆，两拍渐热，受击瞬间冲一下，随后冷却
+        private static readonly float[] HeatKeys =
+        {
+            0.000f, 0.10f, 0.250f, 0.15f, 0.420f, 0.30f, 0.600f, 0.20f,
+            0.820f, 0.55f, 0.980f, 0.40f, 1.000f, 0.03f
+        };
+
+        private static readonly float[] AlphaKeys =
+        {
+            0.000f, 0.25f, 0.200f, 0.60f, 0.450f, 0.95f, 0.980f, 0.88f, 1.000f, 0.00f
+        };
 
         public PxTechYuwen(uint[] palette = null, int seed = 8)
         {
@@ -62,6 +71,7 @@ namespace Code.Combat.Fx.PixelFx
             _emb = new[] { PxColor.Hex("#FF8A2A"), PxColor.Hex("#FFC06A"), PxColor.White };
             _body = new[] { PxColor.Hex("#1E0D09"), PxColor.Hex("#33170E") };
             _r = new PxMath.Rng(seed);
+            _seed = seed * 13 + 5;
 
             // 壳面火纹：5 条短裂线，固定在壳带上，按各自相位明灭；不铺经纬网格
             _veins = new float[5][];
@@ -81,7 +91,8 @@ namespace Code.Combat.Fx.PixelFx
                 {
                     X = Hx, Y = Hy,
                     Vx = _r.Range(-10f, 16f), Vy = _r.Range(-16f, 4f),
-                    B0 = HitAt, Life = _r.Range(0.5f, 0.8f), Size = _r.Range(0.7f, 1.1f)
+                    B0 = HitAt, Life = _r.Range(0.5f, 0.8f), Size = _r.Range(0.7f, 1.1f),
+                    Rot = _r.Range(0f, PxStick.Tau)
                 });
         }
 
@@ -100,6 +111,15 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
+        /// <summary>两拍壳层外扩量（像素）：第一拍小胀、第二拍 Snap 大弹。</summary>
+        private float ShellExtra()
+        {
+            float beat1 = PxStick.Pulse(_t, 0.30f, 0.12f, 0.10f, 0.16f);
+            float beat2 = PxStick.Pulse(_t, 0.78f, 0.10f, 0.18f, 0.30f);
+            float breath = 0.4f + 0.6f * (float)Math.Sin(_t * 2.2f);
+            return 1.2f * beat1 + 3.0f * beat2 + 0.5f * breath * (1f - PxMath.Seg(1.30f, Gone, _t));
+        }
+
         /// <summary>受击凹陷：受击点一带壳边往里收，收得越深越亮。</summary>
         private float Dent()
         {
@@ -108,68 +128,52 @@ namespace Code.Combat.Fx.PixelFx
             return Math.Min(1f, u) * (1f - PxMath.Smooth(0.5f, 1f, u));
         }
 
-        /// <summary>本体近黑剪影：沉在黑底里，只留轮廓边，不抢壳。</summary>
-        private void DrawBody(PxPainter p, float fade)
+        public void DrawBack(PxPainter p)
         {
-            for (int ny = -34; ny <= 0; ny++)
-            {
-                float hw = BodyHalf(ny);
-                for (int px = (int)-hw; px <= (int)hw; px++)
-                {
-                    if (Math.Abs(px) > hw) continue;
-                    if (ny > -12 && Math.Abs(px) < 1.5f) continue;
-                    float edge = Math.Abs(px) / hw;
-                    p.Blend(px, ny, edge > 0.85f ? _body[1] : _body[0],
-                        (0.50f + 0.15f * edge) * fade);
-                }
-            }
+            float u = _t / Meta.Duration;
+            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
+            if (alpha <= 0.01f) return;
+            // 第二拍展臂残影：2 个错位骨架淡影
+            float sm = PxMath.Seg(u, 0.70f, 0.78f) * (1f - PxMath.Seg(u, 0.90f, 1.00f));
+            if (sm > 0.01f)
+                PxStick.Smear(p, u, 0.07f, 2, 0.52f, uu => DrawGhost(p, uu, 0.85f * sm, heat));
+            DrawGhost(p, u, alpha, heat);
         }
 
-        private void DrawShell(PxPainter p)
+        private void DrawGhost(PxPainter p, float uu, float alpha, float heat)
+        {
+            PxStick.Figure pose = PxStick.SamplePose(uu, PoseKeys);
+            uint body = PxColor.Mix(_body[1], _s[4], heat * 0.65f);
+            PxStick.DrawFigure(p, pose, body, 0u, alpha, 2);
+        }
+
+        public void Draw(PxPainter p)
         {
             float rise = PxMath.Smooth(0f, RiseEnd, _t);
             float fade = 1f - PxMath.Smooth(Gone - 0.3f, Gone, _t);
-            if (rise <= 0f || fade <= 0f) return;
-            // 呼吸：两拍一胀一缩，壳整体外扩/收回 1px 左右
-            float br = 0.5f + 0.5f * (float)Math.Sin(_t * 2.2f);
-            float dent = Dent();
-
-            for (int ny = -34; ny <= 0; ny++)
+            if (rise > 0f && fade > 0f)
             {
-                float hw = BodyHalf(ny);
-                // 受击点附近凹陷：该高度壳边向内收
-                float g = (float)Math.Exp(-((ny - Hy) * (ny - Hy)) / 36f);
-                float dentPull = 0.22f * dent * g;
-                float gap = 1.0f;
-                float off = hw + 1.6f + br * 1.0f - dentPull;
-                if (off < hw + 1.2f) continue;
+            float extra = ShellExtra();
+            float dent = Dent();
+            PxStick.Shake(_t, HitAt, 0.20f, 1.4f, _seed + 21, out float shx, out float shy);
 
-                for (int px = (int)Math.Ceiling(-off); px <= (int)Math.Floor(off); px++)
-                {
-                    float ax = Math.Abs(px);
-                    if (ny > -12 && Math.Abs(px) < 1.5f) continue;
-                    if (ax <= hw) continue; // 本体由 DrawBody 画，留 1px 暗缝
-                    // 外缘剥蚀：随机缺口，不做规整轮廓
-                    if (ax > off - 1.0f && PxMath.Noise(px * 0.7f + Seed, (int)(ny * 0.6f)) < 0.18f) continue;
-                    uint col;
-                    float a;
-                    if (ax > off - 0.8f)
-                    {
-                        col = _s[5]; // 外侧亮边缘线
-                        a = 0.95f;
-                    }
-                    else if (ax > off - 1.6f)
-                    {
-                        col = _s[4];
-                        a = 0.55f;
-                    }
-                    else
-                    {
-                        col = _s[3]; // 中间半透暖带
-                        a = 0.32f;
-                    }
-                    p.Blend(px, ny, col, a * rise * fade);
-                }
+            const float Cx = 0f, Cy = -16f;
+            float rx = 13f + extra;
+            float ry = 21f + extra * 0.85f;
+
+            // 壳带：内侧半透暖带 → 外侧亮边缘线，与本体之间留一条暗缝
+            PxStick.Ring(p, Cx + shx, Cy + shy, Math.Max(6f, rx - 1.6f), Math.Max(9f, ry - 1.4f), 1.6f,
+                _s[3], 0.34f * rise * fade, 0.16f, _t * 0.5f, 0);
+            PxStick.Ring(p, Cx + shx, Cy + shy, rx, ry, 2.2f, _s[5], 0.92f * rise * fade, 0.10f, _t * 0.8f, 0);
+            PxStick.Ring(p, Cx + shx, Cy + shy, rx - 0.8f, ry - 0.7f, 1f, _s[4], 0.55f * rise * fade, 0f, 0f, 0);
+
+            // 受击凹陷：右肩一带壳边向内收一道暗缝，透出暖光
+            if (dent > 0.02f)
+            {
+                float g = (float)Math.Exp(-((Hy - Cy) * (Hy - Cy)) / 40f);
+                p.Dot(Hx + shx, Hy + shy, _s[0], 0.85f * dent * g);
+                PxStick.Ring(p, Cx + shx, Cy + shy, rx * 0.92f, ry * 0.92f, 1.2f, _emb[0], 0.30f * dent * g, 0f, 0f, 0);
             }
 
             // 壳面火纹：短裂线透暗红，重相位亮一点
@@ -188,40 +192,34 @@ namespace Code.Combat.Fx.PixelFx
             if (_t > HitAt - 0.03f && _t < HitAt + 0.30f)
             {
                 float k = 1f - PxMath.Smooth(HitAt, HitAt + 0.30f, _t);
-                p.Glow(Hx, Hy, 8f * k + 3f, _emb[1], 0.45f * k);
-                p.Px(Hx, Hy, _emb[2]);
+                p.Glow(Hx + shx, Hy + shy, 8f * k + 3f, _emb[1], 0.45f * k);
+                p.Px(Hx + shx, Hy + shy, _emb[2]);
             }
-        }
 
-        private void DrawChips(PxPainter p)
-        {
+            // 第二拍受击定格：小冲击帧（白闪锯齿 + 放射）
+            PxStick.Impact(p, Hx + shx, Hy + shy, _t, HitAt, 15f, 0.85f,
+                PxColor.White, _emb[0], _emb[1], _seed + 31, 7, 0.18f);
+
+            // 壳屑剥落：受击点掉出 3–4 粒棱角壳片
             foreach (var c in _chips)
             {
                 float age = _t - c.B0;
                 if (age < 0f || age > c.Life) continue;
                 float k = 1f - age / c.Life;
-                float r = c.Size;
-                p.Shade(c.X - r - 1f, c.Y - r - 1f, c.X + r + 1f, c.Y + r + 1f, (x, y, o) =>
-                {
-                    float d = (float)Math.Sqrt((x - c.X) * (x - c.X) + (y - c.Y) * (y - c.Y));
-                    if (d > r) return;
-                    o.C = d > r - 0.4f ? _s[0] : _s[2];
-                    o.A = 0.9f * k;
-                });
+                PxStick.Shard(p, c.X, c.Y, c.Vx, c.Vy, 160f, age, c.Size,
+                    c.Rot, 10f, _s[2], _s[0], 0.9f * k, -1f);
                 if (k > 0.5f) PxEmberBrush.Ember(p, c.X, c.Y, k, 0.8f, _emb, 0f);
             }
-        }
+            }
 
-        public void DrawBack(PxPainter p)
-        {
-            float fade = 1f - PxMath.Smooth(Gone - 0.3f, Gone, _t);
-            DrawBody(p, fade);
-        }
-
-        public void Draw(PxPainter p)
-        {
-            DrawShell(p);
-            DrawChips(p);
+            // 收尾残温：最后一段留一粒暖核（不透明，保证末帧非空）
+            if (_t > Gone - 0.16f)
+            {
+                float k = PxMath.Clamp(1f - (_t - (Gone - 0.16f)) / 0.16f);
+                p.Glow(0f, -16f, 4f, _emb[0], 0.35f * k);
+                p.Px(0f, -16f, _emb[1]);
+                if (k > 0.4f) p.Px(1f, -15f, _emb[0]);
+            }
         }
     }
 }

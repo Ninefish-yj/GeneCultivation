@@ -4,10 +4,10 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 复燃·Rekindle（px-tech-furan）：目标身上被烫出一处火记——一块不规则凹陷焦面贴在体表，
-    /// 一侧塌得更狠、边缘带缺口；中心暗红余烬按两拍明灭，2–3 条从边缘起步、中途分叉的不对称细裂，
-    /// 只飘 2–3 颗剥下来的烬屑；火记本体不碎、不散。
-    /// 不画符号、不画法阵星阵、不做左右对称几何图案、不从中心均匀放射裂纹。
+    /// 复燃·Rekindle（px-tech-furan）：火柴人逐帧动作重做。
+    /// 关键姿态链：站立抬手（预备预兆）→ 指尖向前第一下轻弹（小闪光）→ 弹回收指再探（蓄势）
+    /// → 第二下发力弹出（2~3 帧大姿态变化 + 姿态错位残影 + 白闪定格 + 震屏 + 冲击环/放射）
+    /// → 指住火记悬停（两拍明灭：lub 重拍透白热、dub 轻拍暗一档）→ 收手回稳、火记冷却成余烬飘散（余韵）。
     /// 112×84、原点 (56,72)、4.2s、30fps、贴地单发。
     /// </summary>
     public sealed class PxTechFuran : IPxEffect
@@ -15,12 +15,12 @@ namespace Code.Combat.Fx.PixelFx
         public static readonly PxEffectMeta Meta = new PxEffectMeta("px-tech-furan", "复燃·Rekindle",
             112, 84, 56, 72, 4.2f, 30, "ground");
 
-        private const float Duration = 4.2f;
-        private const float BurnEnd = 0.45f;
+        private const float Dur = 4.2f;
+        private const float Tap1At = 0.55f;
+        private const float Tap2At = 1.55f;
+        private const float MarkGone = 3.55f;
         private const float HoldPeriod = 1.25f;
-        private const float CY = -22f;
-        private const float Rx = 13f;
-        private const float Ry = 10f;
+        private const float MarkX = 18f, MarkY = -24f;
         private const int Seed = 917;
 
         // [拍点, 强度, 是否重拍(lub)]：lub 整记亮一下，dub 轻一点
@@ -29,29 +29,38 @@ namespace Code.Combat.Fx.PixelFx
             new[] { 0.0f, 1f, 1f }, new[] { 0.30f, 0.5f, 0f }
         };
 
-        // 不对称分叉细裂：都从焦边起步、走向不规则，中途分叉，不从中心均匀放射
-        private static readonly List<float[]> CrackA = new List<float[]>
+        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        private static readonly float[] PoseKeys =
         {
-            new[] { -9f, -7f }, new[] { -5f, -3f }, new[] { -2f, 1f }, new[] { 1f, 5f }
-        };
-        private static readonly List<float[]> ForkA = new List<float[]>
-        {
-            new[] { -5f, -3f }, new[] { -2f, -1f }, new[] { 2f, -4f }
-        };
-        private static readonly List<float[]> CrackB = new List<float[]>
-        {
-            new[] { 10f, -3f }, new[] { 6f, 0f }, new[] { 3f, 4f }
+            0.000f, 0f, -14f,  0f, -8f,  0f, 10f,  0f, -10f, 0f, 10f,  0f, 1.00f, // 站立
+            0.060f, 0f, -14f,  2f, -10f, 0f, 30f,-10f, -10f, 0f, 10f,  0f, 1.00f, // 抬手预兆
+            0.130f, 0f, -14f,  6f, -12f, 0f, 66f, 22f, -12f, 2f, 12f, -2f, 1.02f, // 第一下前点
+            0.210f, 0f, -13f,  2f, -10f, 0f, 36f,-30f, -10f, 0f, 10f,  0f, 0.96f, // 第一下弹回
+            0.300f, 0f, -14f,  4f, -12f, 0f, 58f, 10f, -12f, 2f, 12f, -2f, 1.00f, // 再次探指
+            0.370f, 0f, -15f, 12f, -14f, 0f, 78f,  8f, -14f, 4f, 14f, -4f, 1.10f, // 第二下发力（stretch）
+            0.460f, 0f, -15f,  8f, -12f, 0f, 60f, 16f, -12f, 2f, 12f, -2f, 1.02f, // 指住定格
+            0.720f, 0f, -14f,  6f, -12f, 0f, 58f, 18f, -12f, 2f, 12f, -2f, 1.00f, // 悬停保持
+            0.850f, 0f, -13f,  0f, -8f,  0f, 12f,  0f, -10f, 0f, 10f,  0f, 0.96f, // 收手回稳
+            1.000f, 0f, -14f,  0f, -8f,  0f, 10f,  0f, -10f, 0f, 10f,  0f, 1.00f,
         };
 
-        private struct Ash
+        // 体温（0 灰 → 1 白热）：两次点触渐热 → 第二下到顶 → 悬停保温 → 冷却回灰
+        private static readonly float[] HeatKeys =
         {
-            public float X0, Y0, Vx, Vy, B0, Life, Ph;
-        }
+            0.000f, 0.10f, 0.130f, 0.35f, 0.210f, 0.22f, 0.300f, 0.40f, 0.370f, 0.95f,
+            0.460f, 0.85f, 0.720f, 0.70f, 0.850f, 0.30f, 1.000f, 0.08f
+        };
+
+        private static readonly float[] AlphaKeys =
+        {
+            0.000f, 0.85f, 0.300f, 0.95f, 0.720f, 0.95f, 0.850f, 0.85f, 0.930f, 0.45f, 1.000f, 0.02f
+        };
 
         private readonly uint[] _c;
         private readonly uint[] _spark;
-        private readonly List<Ash> _ashes = new List<Ash>();
-        private readonly float[][] _rim;
+        private readonly uint _white;
+        private readonly int _seed;
+        private readonly List<float[]> _rim = new List<float[]>();
         private float _t;
 
         public PxTechFuran(uint[] palette = null, int seed = 7)
@@ -67,50 +76,30 @@ namespace Code.Combat.Fx.PixelFx
                 PxColor.Hex("#FFF3A6"), PxColor.Hex("#FFE26B"),
                 PxColor.Hex("#FF8A2A"), PxColor.Hex("#F2561D")
             };
+            _white = PxColor.White;
+            _seed = seed * 41 + 13;
 
-            var r = new PxMath.Rng(seed * 41 + 13);
-
-            // 焦边：不规则焦黑点，右下方留出缺口不挂满，读成塌掉的一边
-            int n = 16;
-            _rim = new float[n][];
+            // 火记焦边：不规则焦黑点，右下方留缺口不挂满，读成塌掉的一边
+            var r = new PxMath.Rng(_seed);
+            int n = 14;
             for (int i = 0; i < n; i++)
             {
-                float a = (i / (float)n) * PxMath.TAU + r.Range(-0.16f, 0.16f);
-                _rim[i] = new[]
+                float a = i / (float)n * PxMath.TAU + r.Range(-0.16f, 0.16f);
+                _rim.Add(new[]
                 {
-                    a, Rx * r.Range(0.92f, 1.12f), Ry * r.Range(0.92f, 1.12f),
-                    r.Range(0f, PxMath.TAU)
-                };
-            }
-
-            // 剥下来的烬屑：只 3 颗，错峰从焦边脱开，缓缓上飘再被风带偏；火记本身留在原地
-            for (int i = 0; i < 3; i++)
-            {
-                float a = r.Range(0.3f, 2.6f);
-                _ashes.Add(new Ash
-                {
-                    X0 = (float)Math.Cos(a) * Rx,
-                    Y0 = CY + (float)Math.Sin(a) * Ry,
-                    Vx = r.Range(-7f, 7f),
-                    Vy = -r.Range(8f, 20f),
-                    B0 = 0.6f + i * 1.2f,
-                    Life = r.Range(0.9f, 1.4f),
-                    Ph = r.Range(0f, PxMath.TAU)
+                    a, 8.5f * r.Range(0.92f, 1.12f), 6.5f * r.Range(0.92f, 1.12f), r.Range(0f, PxMath.TAU)
                 });
             }
         }
 
-        public void Update(float dt)
-        {
-            _t += dt;
-        }
+        public void Update(float dt) { _t += dt; }
 
         /// <summary>两拍包络：up 重拍、light 轻拍、h 当前最强重拍（快涨慢落）。</summary>
-        private void Beat(out float up, out float light, out float h)
+        private void MarkBeat(out float up, out float light, out float h)
         {
             up = light = h = 0f;
-            if (_t < BurnEnd) return;
-            float hold = _t - BurnEnd;
+            float hold = _t - Tap2At;
+            if (hold < 0f || hold > MarkGone - Tap2At) return;
             foreach (var b in Beats)
             {
                 float age = PxMath.Wrap(hold - b[0], HoldPeriod);
@@ -126,99 +115,135 @@ namespace Code.Combat.Fx.PixelFx
             h = PxMath.Clamp(h);
         }
 
-        /// <summary>一条不对称细裂：暗底裂一层，暖烬芯一层，沿长度渐暗。</summary>
-        private void DrawCrack(PxPainter p, List<float[]> pts, float k, float heat)
+        private static uint HeatColor(uint[] hot, float heat)
         {
-            for (int i = 1; i < pts.Count; i++)
-            {
-                var a = pts[i - 1]; var b = pts[i];
-                float fade = 1f - i / (float)pts.Count * 0.45f;
-                p.Line(a[0], CY + a[1], b[0], CY + b[1], _c[0], 0.9f * k * fade);
-                p.Line(a[0], CY + a[1], b[0], CY + b[1],
-                    _c[2], k * fade * (0.55f + 0.45f * heat));
-            }
+            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
+            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
+            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
+            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
         }
+
+        // ======================= 背层：影子、火记余光 =======================
 
         public void DrawBack(PxPainter p)
         {
-            float up, light, h;
-            Beat(out up, out light, out h);
-            // 焦记周围一缕暗红火晕，随拍鼓一下；首帧就在，不黑屏
-            float g = 0.10f + 0.20f * h + 0.08f * light;
-            p.Glow(0f, CY, 16f + 4f * h, _c[3], g);
+            // 脚下影子
+            p.Ellipse(0f, 1.2f, 9f, 2.0f, _c[0], 0.30f);
+
+            MarkBeat(out float up, out float light, out float h);
+            if (_t >= Tap2At && _t < MarkGone)
+            {
+                float g = 0.10f + 0.22f * h + 0.08f * light;
+                p.Glow(MarkX, MarkY, 11f + 3f * h, _c[3], g);
+            }
         }
+
+        // ======================= 前层：火柴人 + 火记 + 余韵 =======================
 
         public void Draw(PxPainter p)
         {
-            float up, light, h;
-            Beat(out up, out light, out h);
+            float t = _t, u = t / Dur;
+            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
+            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
 
-            // 烙记段：一小簇火点从上方压下来，把焦面烫出来
-            if (_t < BurnEnd)
+            PxStick.Shake(t, Tap2At, 0.28f, 2.4f, _seed + 21, out float shx, out float shy);
+
+            // 1) 第二下发力前后的姿态错位残影（3 道淡影）
+            float sm = PxMath.Seg(u, 0.335f, 0.365f) * (1f - PxMath.Seg(u, 0.420f, 0.520f));
+            if (sm > 0.01f)
+                PxStick.Smear(p, u, 0.075f, 3, 0.50f, uu => DrawFigureLayer(p, uu, 0.9f * sm, heat * 0.85f + 0.12f, shx, shy));
+
+            // 2) 主体骨架
+            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
+
+            // 3) 第一下轻触：指尖一小簇闪光 + 两颗火星，不做冲击定格
+            float tap1 = PxStick.Hit(t, Tap1At, 0.033f, 0.18f);
+            if (tap1 > 0.02f)
             {
-                float u = PxMath.Smooth(0f, 0.4f, _t);
-                float y = CY - 18f + 18f * u;
-                p.Line(0f, CY - 18f, 0f, y, _c[5], 0.6f * (1f - u * 0.4f));
-                p.Glow(0f, y, 5f, _c[6], 0.55f);
-                p.Px(0f, y, _c[7]);
+                p.Glow(MarkX - 2f, MarkY - 2f, 5f, _c[3], 0.45f * tap1);
+                p.Dot(MarkX - 2f, MarkY - 2f, _c[6], tap1);
             }
+            PxStick.Sparks(p, MarkX - 2f, MarkY - 2f, t, Tap1At, 0.35f, 6,
+                -2.9f, -0.4f, 20f, 60f, 240f, _seed + 11, _spark, 1f, 1.3f, -1f);
 
-            float heat = 0.22f + 0.48f * h + 0.16f * light;
+            // 4) 火记团：第二下弹出后悬停，两拍明灭
+            MarkBeat(out float up, out float light, out float h);
+            if (t >= Tap2At && t < MarkGone)
+                DrawMark(p, h, light, shx, shy);
 
-            // 凹陷焦面：不规则边缘 + 内部余热斑块；整体略向左塌，右下留缺口
-            PxCharBrush.Patch(p, -1.5f, CY, Rx, Ry, Seed, _c[0], _c[1], _c[3], heat);
-            // 右下缺口：压一层 soot 把边缘咬掉一块
-            for (int i = 0; i < 7; i++)
-            {
-                float nx = Rx * 0.55f + i * 1.1f;
-                float ny = CY + Ry * 0.45f + (i % 2) * 1.2f;
-                p.Dot(nx, ny, _c[0], 0.85f);
-            }
-            // 焦面内部炭粒余烬斑点
-            for (int i = 0; i < 9; i++)
-            {
-                float a = PxMath.Rand(Seed, i, 3) * PxMath.TAU;
-                float rr = PxMath.Rand(Seed, i, 5) * 0.85f;
-                float sx = -1.5f + (float)Math.Cos(a) * Rx * rr;
-                float sy = CY + (float)Math.Sin(a) * Ry * rr;
-                float n = PxMath.Noise(sx * 0.5f + Seed, i * 7);
-                p.Dot(sx, sy, n > 0.55f ? _c[2] : _c[1], 0.7f * heat + 0.2f);
-            }
+            // 5) 第二下命中定格白闪
+            PxStick.Impact(p, MarkX + shx, MarkY + shy, t, Tap2At, 14f, 0.95f,
+                _white, _c[2], _c[1], _seed + 31, 9, 0.22f);
 
-            // 不对称分叉细裂：从边缘起步、中途分叉，不从中心放射
-            float ck = 0.35f + 0.55f * h;
-            DrawCrack(p, CrackA, ck, heat);
-            if (ck > 0.5f) DrawCrack(p, ForkA, ck * 0.7f, heat);
-            DrawCrack(p, CrackB, ck * 0.9f, heat);
+            // 6) 第二下火星迸射
+            PxStick.Sparks(p, MarkX, MarkY, t, Tap2At, 0.70f, 20,
+                -3.05f, -0.30f, 30f, 90f, 260f, _seed + 41, _spark, 1f, 1.4f, -1f);
+
+            // 7) 余韵：火记冷却后飘起的余烬
+            DrawRisingEmbers(p, t);
+        }
+
+        /// <summary>画一层骨架（heat 定色：灰 → 暗红 → 橙 → 白热）。</summary>
+        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
+        {
+            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
+            pose.Hx += shx;
+            pose.Hy += shy;
+            uint body = HeatColor(_c, heat);
+            uint core = heat > 0.45f ? (heat > 0.82f ? _c[7] : _c[6]) : 0u;
+            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
+            if (heat > 0.50f)
+                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 12f * pose.Scale, _c[2], 0.20f * alpha);
+        }
+
+        /// <summary>悬停火记：不规则焦记斑 + 明灭焦边 + 重拍透白热的心核。</summary>
+        private void DrawMark(PxPainter p, float h, float light, float shx, float shy)
+        {
+            float heat = 0.20f + 0.55f * h + 0.16f * light;
+            float mx = MarkX + shx, my = MarkY + shy;
+
+            PxCharBrush.Patch(p, mx, my, 8f, 6.5f, Seed, _c[0], _c[1], _c[3], heat);
 
             // 焦边焦黑点：右下缺口段不挂
             foreach (var e in _rim)
             {
                 if (e[0] > 0.2f && e[0] < 1.9f) continue;
-                float x = (float)Math.Cos(e[0]) * e[1] - 1.5f;
-                float y = CY + (float)Math.Sin(e[0]) * e[2];
+                float x = mx + (float)Math.Cos(e[0]) * e[1];
+                float y = my + (float)Math.Sin(e[0]) * e[2];
                 float blink = 0.55f + 0.45f * (float)Math.Sin(_t * 5f + e[3]);
                 uint col = h > 0.55f ? _c[4] : blink > 0.7f ? _c[3] : _c[2];
                 p.Dot(x, y, col, 0.55f + 0.45f * h);
             }
 
             // 记心：暗红余烬明灭，重拍中心透一点白热
-            p.Dot(0f, CY, h > 0.5f ? _c[4] : _c[3], 0.85f);
+            p.Dot(mx, my, h > 0.5f ? _c[4] : _c[3], 0.85f);
             if (h > 0.55f)
             {
-                p.Px(0f, CY, _c[6]);
-                p.Glow(0f, CY, 4f, _c[4], 0.30f * h);
+                p.Px(mx, my, _c[6]);
+                p.Glow(mx, my, 4f, _c[4], 0.30f * h);
             }
+        }
 
-            // 剥下来的烬屑：从焦边脱开，上飘后被风带偏；记本体不随之碎裂
-            foreach (var a in _ashes)
+        /// <summary>余韵：火记冷却后缓缓上飘散掉的余烬，收尾淡出。</summary>
+        private void DrawRisingEmbers(PxPainter p, float t)
+        {
+            if (t < MarkGone - 0.15f) return;
+            float fadeEnd = 1f - PxMath.Seg(t, Dur - 0.30f, Dur);
+            if (fadeEnd <= 0.01f) return;
+            const int N = 12;
+            for (int i = 0; i < N; i++)
             {
-                float age = _t - a.B0;
-                if (age < 0f || age > a.Life) continue;
-                float k = 1f - age / a.Life;
-                float x, y;
-                PxEmberBrush.Fly(a.X0, a.Y0, a.Vx, a.Vy, age, 4f, -9f, out x, out y);
-                PxEmberBrush.Ember(p, x, y, k, 1f + 0.6f * k, _spark, 2f);
+                float life = 0.80f + 0.60f * PxStick.H(_seed, i, 21);
+                float delay = 0.70f * PxStick.H(_seed, i, 22);
+                float a = t - MarkGone - delay;
+                if (a <= 0f) continue;
+                float cyc = (a % life) / life;
+                float k = (1f - cyc) * fadeEnd;
+                if (k <= 0.03f) continue;
+                float x = MarkX + (PxStick.HS(_seed, i, 23) * 10f) * (0.4f + 0.6f * cyc)
+                        + 4f * (float)Math.Sin(cyc * 6f + i);
+                float y = MarkY - (18f + 26f * PxStick.H(_seed, i, 24)) * cyc;
+                PxEmberBrush.Ember(p, x, y, k, 1.0f + 0.6f * k, _spark, 0.6f);
             }
         }
     }

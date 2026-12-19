@@ -1,39 +1,46 @@
 using System;
-using System.Collections.Generic;
 
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 养火环·Kindling Ward（px-tech-yanghuo）：自身位常驻温养。脚下一摊边缘不规则的扁平炭烬床，
-    /// 中央 4 簇矮火舌按两拍呼吸明灭（涨—收），偶尔崩出火星，床沿一圈暗红光晕。
-    /// 不向外扩张、不成环盘、无立柱。
-    /// 造型全部自绘：炭床走 PxCharBrush，火舌走 PxFlameBrush，火星走 PxEmberBrush。
-    /// 128×128、原点 (64,112)、3.0s 循环、30fps、贴地。
+    /// 养火环·Kindling Ward（px-tech-yanghuo）：火柴人逐帧动作重做。
+    /// 动作母题：三拍呼吸——火柴人三次呼吸拍：吸气收身（squash、双臂内收、火缩）
+    /// → 呼气张臂（stretch、双臂张开、火随涨大放亮），三拍过后缓缓收势、余烬消散。
+    /// 关键姿态链：中立预备 → 吸气蜷缩 → 呼气张臂（每拍一轮，共三轮）→ 收臂回稳 → 淡出。
+    /// 128×128、原点 (64,112)、3.0s、30fps、贴地。
     /// </summary>
     public sealed class PxTechYanghuo : IPxEffect
     {
         public static readonly PxEffectMeta Meta = new PxEffectMeta("px-tech-yanghuo", "养火环·Kindling Ward",
             128, 128, 64, 112, 3f, 30, "ground");
 
-        private const float D = 3f;
+        private const float Dur = 3f;
 
-        private struct Clump
-        {
-            public float X, Y, H, W, Lean;
-            public int Seed;
-        }
-
-        private struct Pop
-        {
-            public float X, B0, Vx, Vy, Life;
-        }
+        // 三轮呼吸的吸气起点（秒）：吸气 0.28 → 呼气 0.30 → 歇 0.30
+        private static readonly float[] BreathT0 = { 0.10f, 0.95f, 1.80f };
+        private const float Inhale = 0.28f, ExhRise = 0.10f, ExhHold = 0.12f, ExhFall = 0.30f;
 
         private readonly uint[] _hot;
-        private readonly uint _soot, _char, _ember;
         private readonly uint[] _spark;
-        private readonly List<Clump> _clumps = new List<Clump>();
-        private readonly List<Pop> _pops = new List<Pop>();
+        private readonly uint _soot, _char, _ember;
+        private readonly int _seed;
         private float _t;
+
+        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        private static readonly float[] PoseKeys =
+        {
+            0.000f, 0f, -16f, 0f, -22f, -6f,  22f,  6f, -13f,  4f, 13f, -4f, 1.00f, // 中立预备
+            0.055f, 0f, -13f, 0f, -40f, -62f, 40f, 62f, -26f, 20f, 26f, -20f, 0.90f, // 吸气蜷缩
+            0.155f, 0f, -20f, 0f, -126f, -14f, 126f, 14f, -20f, 2f, 20f, -2f, 1.12f, // 呼气张臂
+            0.255f, 0f, -16f, 0f, -22f, -6f,  22f,  6f, -13f,  4f, 13f, -4f, 1.00f, // 歇
+            0.345f, 0f, -13f, 0f, -40f, -62f, 40f, 62f, -26f, 20f, 26f, -20f, 0.90f,
+            0.445f, 0f, -20f, 0f, -126f, -14f, 126f, 14f, -20f, 2f, 20f, -2f, 1.12f,
+            0.545f, 0f, -16f, 0f, -22f, -6f,  22f,  6f, -13f,  4f, 13f, -4f, 1.00f,
+            0.635f, 0f, -13f, 0f, -40f, -62f, 40f, 62f, -26f, 20f, 26f, -20f, 0.90f,
+            0.735f, 0f, -20f, 0f, -126f, -14f, 126f, 14f, -20f, 2f, 20f, -2f, 1.12f,
+            0.850f, 0f, -16f, 2f, -30f, -8f,  30f,  8f, -14f,  6f, 14f, -6f, 1.00f, // 收臂回稳
+            1.000f, 0f, -16f, 3f, -28f, -8f,  28f,  8f, -14f,  6f, 14f, -6f, 1.00f,
+        };
 
         public PxTechYanghuo(uint[] palette = null, int seed = 7)
         {
@@ -52,130 +59,115 @@ namespace Code.Combat.Fx.PixelFx
                 PxColor.Hex("#FFF3A6"), PxColor.Hex("#FFE26B"),
                 PxColor.Hex("#FF9A3A"), PxColor.Hex("#E06A22")
             };
+            _seed = seed * 29 + 5;
+        }
 
-            var r = new PxMath.Rng(seed * 29 + 5);
-            // 6 簇火舌贴在脚下余烬圈上（不是堆在中央）：沿地面椭圆分布，前后错开
-            float[] angs = { 0.30f, 2.62f, 3.36f, 4.10f, 5.62f, 6.10f };
-            float[] hs = { 11.0f, 8.0f, 12.0f, 7.5f, 9.5f, 7.0f };
-            for (int i = 0; i < angs.Length; i++)
+        public void Update(float dt) { _t += dt; }
+
+        /// <summary>当前呼气涨缩包络（三拍取最大）：0 收缩 → 1 涨满。</summary>
+        private float Beat()
+        {
+            float b = 0f;
+            foreach (float t0 in BreathT0)
             {
-                float ang = angs[i] + r.Range(-0.10f, 0.10f);
-                float rx = 13.5f * r.Range(0.94f, 1.06f);
-                _clumps.Add(new Clump
-                {
-                    X = (float)Math.Cos(ang) * rx,
-                    Y = (float)Math.Sin(ang) * 5.0f,
-                    H = hs[i] * r.Range(0.92f, 1.08f),
-                    W = r.Range(3.4f, 4.6f),
-                    Lean = (float)Math.Cos(ang) * 0.30f + r.Range(-0.15f, 0.15f),
-                    Seed = r.Int(0, 90000)
-                });
+                b = Math.Max(b, PxStick.Pulse(_t, t0 + Inhale, ExhRise, ExhHold, ExhFall));
             }
-
-            // 偶发爆火星：3s 内 6 颗，循环内周期重放
-            for (int i = 0; i < 6; i++)
-            {
-                _pops.Add(new Pop
-                {
-                    X = r.Range(-14f, 14f),
-                    B0 = (i + 0.37f) / 6f * D,
-                    Vx = r.Range(-9f, 9f),
-                    Vy = -r.Range(26f, 46f),
-                    Life = r.Range(0.42f, 0.68f)
-                });
-            }
+            return b;
         }
 
-        /// <summary>两拍呼吸包络：u 为 1.5s 周期内的相位，两拍各自快涨慢落。</summary>
-        private static float Beat(float u)
+        private static uint HeatColor(uint[] hot, float heat)
         {
-            return Math.Max(Pulse(u, 0.10f, 0.05f, 0.28f), Pulse(u, 0.56f, 0.06f, 0.34f) * 0.72f);
+            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
+            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
+            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
+            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
         }
 
-        private static float Pulse(float u, float c, float rise, float fall)
+        /// <summary>全局淡出：末 ~10% 收到接近空。</summary>
+        private float FadeK()
         {
-            if (u < c - rise || u > c + fall) return 0f;
-            return u < c
-                ? PxMath.Smooth(c - rise, c, u)
-                : 1f - PxMath.Smooth(c, c + fall, u);
+            return 1f - PxMath.Seg(_t, 0.88f, Dur);
         }
 
-        public void Update(float dt)
-        {
-            _t += dt;
-            if (_t > D) _t -= D;
-        }
+        // ======================= 背层：炭烬床与贴地余温 =======================
 
-        /// <summary>背层：炭烬床与床沿暗红光晕。</summary>
         public void DrawBack(PxPainter p)
         {
-            float u = PxMath.Wrap(_t, 1.5f) / 1.5f;
-            float beat = Beat(u);
-
-            // 脚下一圈被烧红的余烬：断续的弧，不是圆环也不是炭堆
-            DrawEmberRing(p, beat);
-
-            // 床沿暗红光晕：随呼吸微微起伏
-            PxFireLib.FloorLight(p, 0f, -1f, 27f + 2f * beat, 7.5f, _ember, 0.27f + 0.12f * beat);
+            float b = Beat();
+            float k = FadeK();
+            PxCharBrush.Patch(p, 0f, 0.5f, 15f + 3f * b, 2.2f, _seed + 3, _soot, _char, _ember,
+                0.10f + 0.28f * b);
+            PxFireLib.FloorLight(p, 0f, -1f, 24f + 4f * b, 6.5f, _ember, (0.16f + 0.12f * b) * k);
         }
 
-        /// <summary>
-        /// 脚下余烬圈：9 段长短不一、彼此断开的小弧，半径带噪声，只贴地面一条线。
-        /// 读成"脚下地面被烧红了一圈"，不是"这儿堆了一垛炭"。
-        /// </summary>
-        private void DrawEmberRing(PxPainter p, float beat)
-        {
-            const float rx = 14.5f, ry = 5.0f;
-            for (int a = 0; a < 9; a++)
-            {
-                float a0 = a * (PxMath.TAU / 9f) + 0.22f * (PxMath.Rand(451, a, 3) - 0.5f);
-                float span = 0.16f + 0.22f * PxMath.Rand(451, a, 7);
-                int steps = 5;
-                for (int i = 0; i <= steps; i++)
-                {
-                    float ang = a0 + span * i / steps;
-                    float wob = 0.9f * (PxMath.Noise(ang * 3.1f + _t * 0.7f, 61 + a) - 0.5f) * 2f;
-                    float rr = 1f + wob * 0.06f;
-                    float x = (float)Math.Cos(ang) * rx * rr;
-                    float y = (float)Math.Sin(ang) * ry * rr;
-                    float k = 0.35f + 0.45f * beat + 0.25f * PxMath.Noise(ang * 5.7f + _t * 3.3f, 97 + a);
-                    uint c = k > 0.72f ? _ember : k > 0.45f ? _char : _soot;
-                    p.Blend(x, y, c, 0.55f + 0.42f * k);
-                    if (i % 2 == 1) p.Blend(x, y + 0.6f, _soot, 0.30f);
-                }
-            }
-        }
+        // ======================= 前层：火簇 + 火柴人 + 呼吸环 + 火星 =======================
 
-        /// <summary>前层：矮火舌两拍呼吸、偶发火星。</summary>
         public void Draw(PxPainter p)
         {
-            float u = PxMath.Wrap(_t, 1.5f) / 1.5f;
-            float beat = Beat(u);
-            var nz = PxFireLib.LoopNoiseAt(_t, D);
+            float t = _t, u = t / Dur;
+            float b = Beat();
+            float k = FadeK();
+            if (k <= 0.01f) return;
 
-            // 火舌只在脚边一圈腾起又收：dub 时缩到 2px 几乎灭掉，才不像一直烧着的火堆
-            int idx = 0;
-            foreach (var c in _clumps)
+            // 1) 脚下火簇：随呼气一拍涨缩，吸气时缩到几乎只剩暗核
+            DrawFireCluster(p, t, b, k);
+
+            // 2) 呼吸贴地环：每拍呼气胀出一圈淡暖环
+            DrawBreathRing(p, t, b, k);
+
+            // 3) 姿态残影：张臂发力前后 2 个错位淡影
+            float sm = PxMath.Seg(u, 0.120f, 0.155f) * (1f - PxMath.Seg(u, 0.200f, 0.280f))
+                     + PxMath.Seg(u, 0.410f, 0.445f) * (1f - PxMath.Seg(u, 0.490f, 0.570f))
+                     + PxMath.Seg(u, 0.600f, 0.735f) * (1f - PxMath.Seg(u, 0.780f, 0.860f));
+            if (sm > 0.01f)
+                PxStick.Smear(p, u, 0.075f, 2, 0.50f, uu => DrawFigureLayer(p, uu, 0.85f * sm * k, 0.30f + 0.60f * b));
+
+            // 4) 主体骨架
+            DrawFigureLayer(p, u, k, 0.28f + 0.72f * b);
+
+            // 5) 呼气拍火星上窜
+            foreach (float t0 in BreathT0)
             {
-                float flick = 0.80f + 0.20f * nz(6.8f, c.Seed * 0.01f, 0f);
-                float h = c.H * (0.34f + 0.76f * beat) * flick;
+                PxStick.Sparks(p, 0f, -2f, t, t0 + Inhale + 0.04f, 0.55f, 7,
+                    -2.60f, -0.55f, 30f, 92f, 150f, _seed + 11, _spark, 1f, 1.3f, -1f);
+            }
+        }
+
+        /// <summary>画一层骨架（heat 定色：暗暖 → 橙 → 白热）。</summary>
+        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat)
+        {
+            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
+            uint body = HeatColor(_hot, heat);
+            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
+            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
+            if (heat > 0.50f)
+                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 12f * pose.Scale, _hot[2], 0.18f * alpha);
+        }
+
+        /// <summary>脚下五簇矮火舌：高度/宽度跟呼吸拍。</summary>
+        private void DrawFireCluster(PxPainter p, float t, float b, float k)
+        {
+            float[] off = { -10f, -5f, 0f, 5f, 10f };
+            float[] vh = { 0.78f, 0.95f, 1.10f, 0.95f, 0.78f };
+            for (int i = 0; i < off.Length; i++)
+            {
+                float h = (4.5f + 7.5f * b) * vh[i];
                 if (h < 1.8f) continue;
-                PxFlameBrush.Tongue(p, c.X, c.Y, h, c.W * (0.85f + 0.25f * beat), c.Lean, c.Seed, _t, _hot, 1f);
-                idx++;
+                float lean = off[i] * 0.012f + PxStick.HS(_seed, i, 3) * 0.10f;
+                PxFlameBrush.Tongue(p, off[i], 0.5f, h, 2.1f + 1.4f * b, lean, _seed + 100 + i, t, _hot, 1f);
             }
+            // 中央暗热核：吸气时只余一点暗红
+            p.Glow(0f, -2f, 8f + 4f * b, _hot[3], (0.10f + 0.16f * b) * k);
+            if (b > 0.55f) p.Dot(0f, -2f, _hot[1], 0.55f * b * k);
+        }
 
-            // 中央不点火：只留一层随呼吸亮一下的暗红热光，避免读成"火堆中心"
-            p.Glow(0f, -2f, 9f + 3f * beat, _hot[3], 0.12f + 0.10f * beat);
-
-            foreach (var s in _pops)
-            {
-                float age = PxMath.Wrap(_t - s.B0, D);
-                if (age <= 0f || age > s.Life) continue;
-                float k = 1f - age / s.Life;
-                float x, y;
-                PxEmberBrush.Fly(s.X, -1f, s.Vx, s.Vy, age, 2.5f, -26f, out x, out y);
-                PxEmberBrush.Spark(p, x, y, s.Vx, s.Vy + 26f * age, k, _spark);
-            }
+        /// <summary>呼气拍贴地暖环：胀出一圈后收没，左右两轮错位。</summary>
+        private void DrawBreathRing(PxPainter p, float t, float b, float k)
+        {
+            if (b <= 0.02f) return;
+            float rx = 13f + 7f * b;
+            PxStick.Ring(p, 0f, -1f, rx, rx * 0.30f, 1.4f, _hot[3], 0.55f * b * k, 0.22f, t * 0.8f, 0);
+            PxStick.Ring(p, 0f, -1f, rx + 4f, (rx + 4f) * 0.30f, 1f, _hot[4], 0.30f * b * k, 0f, 0f, 0);
         }
     }
 }
