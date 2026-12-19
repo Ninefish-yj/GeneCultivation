@@ -95,6 +95,7 @@ namespace Code.Combat.Fx.PixelFx
             }
             BuildRevealOrder();
             BuildEdgeWeight();
+            BuildBodyField();
             BuildBreathData();
             uint s = 20261219u;
             for (int i = 0; i < _emX.Length; i++)
@@ -107,7 +108,11 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        public void Update(float dt) { _t = (_t + dt) % Duration; }
+        public void Update(float dt)
+        {
+            _t = (_t + dt) % Duration;
+            _wavePhase += dt * WaveSpeed(_t / Duration);   // 游动行波相位（各阶段变速）
+        }
 
         public void DrawBack(PxPainter p) { }
 
@@ -292,6 +297,7 @@ namespace Code.Combat.Fx.PixelFx
             if (rIn <= 0.002f || hiThr <= 0.002f) return;
             bool appearing = rIn < 0.994f;
             bool dissolving = hiThr < 0.994f;
+            float pDis = Smooth((uT - U_Dissolve) / 0.125f);
             GetBBox(pose, out int x0, out int y0, out int x1, out int y1);
             int bx0 = Math.Max(0, x0), bx1 = Math.Min(FrameW - 1, x1);
             int by0 = Math.Max(0, y0), by1 = Math.Min(FrameH - 1, y1);
@@ -303,8 +309,12 @@ namespace Code.Combat.Fx.PixelFx
                 {
                     float dx = x + 0.5f - pose.X, dy = y + 0.5f - pose.Y;
                     float rx = dx * c + dy * s, ry = -dx * s + dy * c;
-                    int ax = (int)Math.Floor(rx * invSx + PivotX);
-                    int ay = (int)Math.Floor(ry * invSy + PivotY);
+                    float fx = rx * invSx + PivotX, fy = ry * invSy + PivotY;
+                    if (fx < 0f || fy < 0f || fx >= AW || fy >= AH) continue;
+                    // 龙身骨骼式非刚性变形：沿身行波横向弯曲 + 沿身伸缩（头 s<0.10 位移为 0）
+                    WarpDisp(fx, fy, uT, pDis, out float wdx, out float wdy);
+                    int ax = (int)Math.Floor(fx - wdx);
+                    int ay = (int)Math.Floor(fy - wdy);
                     if (ax < 0 || ay < 0 || ax >= AW || ay >= AH) continue;
                     int i0 = ay * AW + ax;
                     if (_idx[i0] < 0) continue;
