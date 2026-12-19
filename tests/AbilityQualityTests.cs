@@ -204,8 +204,13 @@ namespace GeneCultivation.Tests
             var c = Make("new_c", 1, null, "fire_lampwick");
             Assert.Equal("fire_lampwick", c.ChainId);
             Assert.Null(AbilityQuality.NextInChain(c, list));
-            Assert.Equal("火·九律", AbilityQuality.ChainDisplayName("fire_nine_laws"));
-            Assert.Equal("火·灯芯", AbilityQuality.ChainDisplayName("fire_lampwick"));
+            Assert.Equal("九律", AbilityQuality.ChainDisplayName("fire_nine_laws"));
+            Assert.Equal("灯芯", AbilityQuality.ChainDisplayName("fire_lampwick"));
+            Assert.False(AbilityQuality.ChainDisplayName("fire_nine_laws").Contains("火"));
+            Assert.False(AbilityQuality.ChainDisplayName("fire_lampwick").Contains("火"));
+            // 未知链回落逻辑保持
+            Assert.Equal("Element系·通用", AbilityQuality.ChainDisplayName("legacy_Element"));
+            Assert.Equal("whatever", AbilityQuality.ChainDisplayName("whatever"));
         }
     }
 }

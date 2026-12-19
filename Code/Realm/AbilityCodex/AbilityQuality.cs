@@ -170,13 +170,13 @@ namespace Code.Realm.AbilityCodex
             return f < 0.5f ? 0.5f : f;
         }
 
-        /// <summary>传承链展示名（纯逻辑，未知链回落 ChainId 本身）。</summary>
+        /// <summary>传承链展示名（纯逻辑，不带系别前缀；未知 legacy_ 链回落「系别·通用」，其余回落 ChainId 本身）。</summary>
         public static string ChainDisplayName(string pChainId)
         {
             switch (pChainId)
             {
-                case "fire_nine_laws": return "火·九律";
-                case "fire_lampwick": return "火·灯芯";
+                case "fire_nine_laws": return "九律";
+                case "fire_lampwick": return "灯芯";
                 default:
                     if (!string.IsNullOrEmpty(pChainId) && pChainId.StartsWith("legacy_")) return pChainId.Substring(7) + "系·通用";
                     return pChainId ?? string.Empty;
