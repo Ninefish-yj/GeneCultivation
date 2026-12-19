@@ -3017,10 +3017,7 @@
   "freeze_proof": "Frost angepasst",
   "EnableGeneEditorDebug Description": "Verbose gene-editor diagnostics (chromosome/locus/button mounting and layout logs). Use while troubleshooting; keep off for normal play.",
   "EnableTechniqueDemo": "Demo-Schaltfläche",
-  "EnableTechniqueDemo Description": "Demo-Schaltfläche oben links und F8: zeigt Nahkampf- und Bewegungstechniken an einer beliebigen lebenden Einheit. Aus: Schaltfläche verborgen, F8 ohne Wirkung, normales Wirken unverändert.",
-
-  "TechniqueBarInUnitWindow": "Technikleiste im Einheitenfenster",
-  "TechniqueBarInUnitWindow Description": "An: die 9-Feld-Technikleiste wird im Einheitenfenster gezeichnet und folgt ihm; beim Schließen verschwindet sie. Aus: feste Leiste unten am Bildschirm.",  "EnableRichFx": "Reiche Effekte",
+  "EnableTechniqueDemo Description": "Demo-Schaltfläche oben links und F8: zeigt Nahkampf- und Bewegungstechniken an einer beliebigen lebenden Einheit. Aus: Schaltfläche verborgen, F8 ohne Wirkung, normales Wirken unverändert.",  "EnableRichFx": "Reiche Effekte",
   "EnableRichFx Description": "On: layered extra sprites (hit star, sparkles, larger size cap). Off: better performance.",
   "EnableFocusCinema": "Fokus-Kino",
   "EnableFocusCinema Description": "Kinematischer Fokus bei hohen Durchbruechen und Ultimates: Spotlight-Ring, radiale Vignette, Zeitlupe/Einfrieren und Kamera-Zoom, alles in einem Schalter. Aus: keine Kamerabewegung, keine Abdunklung, keine Zeitlupe.",
