@@ -162,6 +162,11 @@ namespace Code.UI
             CosmicWidgets.BlockTitle(__dr, "#" + NumberOf(pEntry).ToString("000") + "  " + DisplayNameOf(pEntry)
                 + "  ·  " + SeriesNameOf(pEntry.Series) + "  ·  " + ChainNameOf(pEntry) + "  ·  " + TierNameOf(pEntry), CosmicCanvas.Gold);
 
+            {
+                var __chain = AbilityCodexDb.ByChain(pEntry.ChainKey);
+                DSGUIHelper.ColoredLabel("品质：" + AbilityQuality.ChainDisplayName(pEntry.ChainKey), CosmicCanvas.GoldBright, _currentFontSize);
+                GUILayout.Space(3f);
+            }
             if (!string.IsNullOrEmpty(pEntry.Appraisal))
             {
                 GUIStyle __q = new GUIStyle(DSGUIStylePool.Label(_currentFontSize, FontStyle.Italic, true));
@@ -273,11 +278,10 @@ namespace Code.UI
             if (pEntry == null) return string.Empty;
             string tierText = pEntry.Tier + Bi("阶", "T");
             var series = AbilityCodexDb.ByChain(pEntry.ChainKey);
-            string quality = Code.Realm.AbilityCodex.AbilityCodexEvolution.QualityNameOf(pEntry);
-            string potential = Bi("潜力 ", "Potential ");
             bool realized = AbilityQuality.IsPotentialRealized(pEntry, series);
-            string suffix = realized ? Bi("（潜力已兑现）", " (realized)") : string.Empty;
-            return tierText + " · " + potential + quality + suffix;
+            string suffix = realized ? Bi("（已兑现）", " (realized)") : string.Empty;
+            // 两层展示：品质=传承链名，品级=F~SSS
+            return tierText + " · " + AbilityQuality.QualityLabel(pEntry, series) + suffix;
         }
 
         private static string ChainNameOf(AbilityCodexEntry pEntry)
