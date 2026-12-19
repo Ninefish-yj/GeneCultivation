@@ -1,76 +1,28 @@
 {
   "ConfigGeneCultivation": [
     {
+      "Id": "GameplayPreset",
+      "Type": "TEXT",
+      "TextVal": "2",
+      "Callback": "GeneCultivationConfig:GameplayPresetCallBack"
+    },
+    {
+      "Id": "AutoFavoriteMinTier",
+      "Type": "TEXT",
+      "TextVal": "10",
+      "Callback": "GeneCultivationConfig:AutoFavoriteMinTierCallBack"
+    },
+    {
+      "Id": "EnableDebugTools",
+      "Type": "SWITCH",
+      "BoolVal": false,
+      "Callback": "GeneCultivationConfig:EnableDebugToolsCallBack"
+    },
+    {
       "Id": "EnableTitleSuffix",
       "Type": "SWITCH",
       "BoolVal": true,
       "Callback": "GeneCultivationConfig:EnableTitleSuffixCallBack"
-    },
-    {
-      "Id": "AutoFavoriteTier8",
-      "Type": "SWITCH",
-      "BoolVal": false,
-      "Callback": "GeneCultivationConfig:AutoFavoriteTier8CallBack"
-    },
-    {
-      "Id": "AutoFavoriteTier9",
-      "Type": "SWITCH",
-      "BoolVal": false,
-      "Callback": "GeneCultivationConfig:AutoFavoriteTier9CallBack"
-    },
-    {
-      "Id": "AutoFavoriteTier10",
-      "Type": "SWITCH",
-      "BoolVal": true,
-      "Callback": "GeneCultivationConfig:AutoFavoriteTier10CallBack"
-    },
-    {
-      "Id": "AutoFavoriteTier11",
-      "Type": "SWITCH",
-      "BoolVal": true,
-      "Callback": "GeneCultivationConfig:AutoFavoriteTier11CallBack"
-    },
-    {
-      "Id": "AutoFavoriteTier12",
-      "Type": "SWITCH",
-      "BoolVal": true,
-      "Callback": "GeneCultivationConfig:AutoFavoriteTier12CallBack"
-    },
-    {
-      "Id": "AutoFavoriteTier13",
-      "Type": "SWITCH",
-      "BoolVal": true,
-      "Callback": "GeneCultivationConfig:AutoFavoriteTier13CallBack"
-    },
-    {
-      "Id": "EnableAutoCultivation",
-      "Type": "SWITCH",
-      "BoolVal": true,
-      "Callback": "GeneCultivationConfig:EnableAutoCultivationCallBack"
-    },
-    {
-      "Id": "EnableAutoAwakening",
-      "Type": "SWITCH",
-      "BoolVal": true,
-      "Callback": "GeneCultivationConfig:EnableAutoAwakeningCallBack"
-    },
-    {
-      "Id": "EnableAutoBreakthrough",
-      "Type": "SWITCH",
-      "BoolVal": true,
-      "Callback": "GeneCultivationConfig:EnableAutoBreakthroughCallBack"
-    },
-    {
-      "Id": "EnableAnimalAwakening",
-      "Type": "SWITCH",
-      "BoolVal": true,
-      "Callback": "GeneCultivationConfig:EnableAnimalAwakeningCallBack"
-    },
-    {
-      "Id": "EnableDisasterSystem",
-      "Type": "SWITCH",
-      "BoolVal": true,
-      "Callback": "GeneCultivationConfig:EnableDisasterSystemCallBack"
     },
     {
       "Id": "EnableRealmSuppression",
@@ -83,18 +35,6 @@
       "Type": "SWITCH",
       "BoolVal": true,
       "Callback": "GeneCultivationConfig:EnableEnergyAbsorbCallBack"
-    },
-    {
-      "Id": "EnableVoidRifts",
-      "Type": "SWITCH",
-      "BoolVal": true,
-      "Callback": "GeneCultivationConfig:EnableVoidRiftsCallBack"
-    },
-    {
-      "Id": "EnableRealmEvents",
-      "Type": "SWITCH",
-      "BoolVal": true,
-      "Callback": "GeneCultivationConfig:EnableRealmEventsCallBack"
     },
     {
       "Id": "EnableGlobalHealthSuppression",
@@ -131,12 +71,6 @@
       "Type": "SWITCH",
       "BoolVal": true,
       "Callback": "GeneCultivationConfig:EnableAbilityEnergyBarCallBack"
-    },
-    {
-      "Id": "EnablePerfProbe",
-      "Type": "SWITCH",
-      "BoolVal": false,
-      "Callback": "GeneCultivationConfig:EnablePerfProbeCallBack"
     },
     {
       "Id": "UiFontScale",
@@ -243,14 +177,6 @@
       "Callback": "GeneCultivationConfig:MortalAwakenChanceCallBack"
     },
     {
-      "Id": "MaxAwakenedRatio",
-      "Type": "SLIDER",
-      "FloatVal": 0.1,
-      "MinFloatVal": 0.0,
-      "MaxFloatVal": 1.0,
-      "Callback": "GeneCultivationConfig:MaxAwakenedRatioCallBack"
-    },
-    {
       "Id": "MaxBreakthroughTier",
       "Type": "SLIDER",
       "FloatVal": 0.0,
@@ -265,14 +191,6 @@
       "Callback": "GeneCultivationConfig:LavaCoolYearsCallBack"
     },
     {
-      "Id": "MagicCircleStrength",
-      "Type": "SLIDER",
-      "FloatVal": 1.0,
-      "MinFloatVal": 0.0,
-      "MaxFloatVal": 2.0,
-      "Callback": "GeneCultivationConfig:MagicCircleStrengthCallBack"
-    },
-    {
       "Id": "AutoSanctuaryOnOvergod",
       "Type": "SWITCH",
       "BoolVal": true,
@@ -283,18 +201,6 @@
       "Type": "TEXT",
       "TextVal": "5",
       "Callback": "GeneCultivationConfig:TurbulenceDecayRateCallBack"
-    },
-    {
-      "Id": "EnableVerboseLog",
-      "Type": "SWITCH",
-      "BoolVal": false,
-      "Callback": "GeneCultivationConfig:EnableVerboseLogCallBack"
-    },
-    {
-      "Id": "EnableGeneEditorDebug",
-      "Type": "SWITCH",
-      "BoolVal": false,
-      "Callback": "GeneCultivationConfig:EnableGeneEditorDebugCallBack"
     },
     {
       "Id": "EnableZergAwakening",
@@ -315,30 +221,10 @@
       "Callback": "GeneCultivationConfig:EnableFocusCinemaCallBack"
     },
     {
-      "Id": "DifficultyScale",
-      "Type": "SLIDER",
-      "FloatVal": 1.0,
-      "MinFloatVal": 0.5,
-      "MaxFloatVal": 3.0,
-      "Callback": "GeneCultivationConfig:DifficultyScaleCallBack"
-    },
-    {
-      "Id": "ShowPerfPanel",
-      "Type": "SWITCH",
-      "BoolVal": false,
-      "Callback": "GeneCultivationConfig:ShowPerfPanelCallBack"
-    },
-    {
       "Id": "EnableTechniqueDemo",
       "Type": "SWITCH",
       "BoolVal": true,
       "Callback": "GeneCultivationConfig:EnableTechniqueDemoCallBack"
-    },
-    {
-      "Id": "StrictExceptionLog",
-      "Type": "SWITCH",
-      "BoolVal": false,
-      "Callback": "GeneCultivationConfig:StrictExceptionLogCallBack"
     }
   ]
 }
