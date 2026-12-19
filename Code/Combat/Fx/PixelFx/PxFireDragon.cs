@@ -3,105 +3,221 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 火龙（2026-12 东方火龙样板特效，v3 像素精灵龙）：不再用火焰笔触堆身体，改为原创像素美术部件拼装的
-    /// 横版火龙——大龙首（鹿角/长须/鬃毛/牙齿/金目/上翘鼻，见 PxFireDragonArt）+ 颈/躯干/尾节段沿 S 形样条
-    /// 依次跟随并随切线旋转（鳞片、背鳍棘、腹鳞板）+ 前后四只带爪龙足 + 尾鬃，附龙口喷息、爆燃火团、余烬与灼痕。
-    /// 320×176、原点 (140, 94)、时长 3.2s 循环、30fps；纯 PxPainter 逐像素，无 UnityEngine 依赖。
-    /// 节奏：起势显形(0~10%)→龙行摆身(10~34%)→喷息爆燃(34~84%)→余烬消散(84~100%)。
+    /// 火龙（2026-12 东方火龙样板特效，v4 火焰缎带炎龙）：不画鳞片与腿，整条龙是一条连续流畅的火焰缎带——
+    /// 龙首在右上朝右下俯冲（楔形长吻、微张上下颌＋尖牙、狭长金目、角鬃向后上方炸开的火焰鹿角、颊鬃、两条火焰长须、鼻息）；
+    /// 躯干由样条中线＋随弧长平滑变化法向半宽的扫掠构成（颈粗→身中段舒展→尾细），外弧一侧长出大小交替、向后倒的焰舌，
+    /// 尾部收成三缕分叉火焰飘带；主体色内芯亮黄 #ffe76a → 橙 #ff9e2e → 橙红 #f2541d → 边缘暗红 #a01a14，
+    /// 整体外圈 2px 深红黑 #2a0808 硬描边＋内侧压暗，四周飘散红色火星焰屑，并带龙口喷息。
+    /// 画布 320×260（竖向 C 弯），原点 (0,0) 局部=画布；3.2s 循环、30fps；纯 PxPainter 逐像素，无 UnityEngine 依赖。
     /// </summary>
     public sealed class PxFireDragon : IPxEffect
     {
         public const int FrameW = 320;
-        public const int FrameH = 176;
-        public const int FrameOx = 140;
-        public const int FrameOy = 94;
+        public const int FrameH = 260;
+        public const int FrameOx = 0;
+        public const int FrameOy = 0;
         public const float Duration = 3.2f;
         public const int Fps = 30;
 
         public static readonly PxEffectMeta Meta = new PxEffectMeta("fire-dragon", "火龙",
             FrameW, FrameH, FrameOx, FrameOy, Duration, Fps, "dark");
 
-        private const float D = Duration;
         private const float Tau = (float)(Math.PI * 2.0);
-        private const float GroundY = 50f;
-        private const int PathN = 240;
-        private const int CtrlN = 9;
+        private const int RibN = 180;
+        private const float BaseAng = 0.6435f;   // 龙首朝向：右下 37°
+        private const float HeadOx = 204f;
+        private const float HeadOy = 74f;
 
-        // 躯干样条控制点（局部坐标，龙首朝左）：粗颈→上扬→俯冲→探底→回挑→收尾的 S 形双弯
+        // 色板（收敛火焰色阶 + 深红黑描边）
+        private static readonly uint OUT = PxColor.Hex("#2a0808");
+        private static readonly uint SHADE = PxColor.Hex("#7a1410");
+        private static readonly uint DKR = PxColor.Hex("#a01a14");
+        private static readonly uint DEEP = PxColor.Hex("#c22a1a");
+        private static readonly uint RED = PxColor.Hex("#f2541d");
+        private static readonly uint ORA = PxColor.Hex("#ff9e2e");
+        private static readonly uint YEL = PxColor.Hex("#ffe76a");
+        private static readonly uint HOT = PxColor.Hex("#fff6b8");
+        private static readonly uint WHT = PxColor.Hex("#ffffff");
+        private static readonly uint IVORY = PxColor.Hex("#fff0c4");
+
+        // 躯干中线（局部=画布坐标；从颈根→尾尖）：颈向右上扬起→左上折→左侧下行→中段回勾→左下摆尾
         private static readonly float[][] Ctrl =
         {
-            new[] { 26f, 0f }, new[] { 44f, -14f }, new[] { 63f, -30f }, new[] { 84f, -29f },
-            new[] { 100f, -11f }, new[] { 104f, 11f }, new[] { 117f, 26f }, new[] { 128f, 20f }, new[] { 134f, 5f }
+            new[] { 206f, 76f }, new[] { 186f, 60f }, new[] { 158f, 52f }, new[] { 124f, 54f }, new[] { 100f, 72f },
+            new[] { 90f, 98f }, new[] { 102f, 124f }, new[] { 132f, 136f }, new[] { 164f, 142f }, new[] { 184f, 162f },
+            new[] { 180f, 188f }, new[] { 158f, 204f }, new[] { 128f, 212f }, new[] { 98f, 218f }, new[] { 72f, 228f }
         };
 
-        // 段位分布：3 颈节 + 8 躯干节 + 3 尾节，百分比沿脊线弧长
-        private static readonly float[] NeckAt = { 0.065f, 0.135f, 0.205f };
-        private static readonly float[] BodyAt = { 0.275f, 0.350f, 0.425f, 0.500f, 0.575f, 0.650f, 0.720f, 0.785f };
-        private static readonly string[][] BodyArt = { PxFireDragonArt.SegA, PxFireDragonArt.SegB, PxFireDragonArt.SegC, PxFireDragonArt.SegB, PxFireDragonArt.SegA, PxFireDragonArt.SegC, PxFireDragonArt.SegB, PxFireDragonArt.SegA };
-        private static readonly float[] TailAt = { 0.845f, 0.895f, 0.940f };
-        private static readonly string[][] TailArt = { PxFireDragonArt.SegT1, PxFireDragonArt.SegT2, PxFireDragonArt.SegT3 };
+        // 半宽随弧长占比 ss 的平滑变化：颈粗 9.5 → 上胸 14.5 → 中段 12.5 → 尾 1.2
+        private static readonly float[][] WidthKeys =
+        {
+            new[] { 0f, 9.5f }, new[] { 0.10f, 12.4f }, new[] { 0.22f, 14.6f }, new[] { 0.36f, 14.2f }, new[] { 0.50f, 12.6f },
+            new[] { 0.62f, 10.6f }, new[] { 0.74f, 8.2f }, new[] { 0.84f, 5.6f }, new[] { 0.92f, 3.3f }, new[] { 1f, 1.2f }
+        };
+
+        // 外弧焰舌：{弧长占比, 长度倍率, 基半宽系数, 相位}
+        private static readonly float[][] Tongues =
+        {
+            new[] { 0.055f, 11f, 0.34f, 0.3f }, new[] { 0.100f, 26f, 0.62f, 1.1f }, new[] { 0.155f, 12f, 0.36f, 2.0f },
+            new[] { 0.205f, 29f, 0.68f, 2.9f }, new[] { 0.260f, 13f, 0.38f, 3.8f }, new[] { 0.310f, 27f, 0.64f, 4.7f },
+            new[] { 0.365f, 12f, 0.36f, 5.6f }, new[] { 0.420f, 26f, 0.62f, 6.4f }, new[] { 0.475f, 12f, 0.34f, 7.3f },
+            new[] { 0.530f, 24f, 0.58f, 8.2f }, new[] { 0.585f, 11f, 0.32f, 9.0f }, new[] { 0.640f, 22f, 0.54f, 9.9f },
+            new[] { 0.695f, 10f, 0.30f, 10.8f }, new[] { 0.750f, 19f, 0.48f, 11.7f }, new[] { 0.805f, 9f, 0.28f, 12.6f },
+            new[] { 0.860f, 15f, 0.40f, 13.5f }, new[] { 0.905f, 8f, 0.24f, 14.2f }
+        };
+
+        // 尾端三缕分叉火焰飘带：{偏转角, 长度, 基半宽, 弯曲, 相位}
+        private static readonly float[][] Streamers =
+        {
+            new[] { -0.30f, 46f, 4.6f, -0.55f, 0.4f }, new[] { 0.04f, 54f, 5.4f, 0.10f, 2.3f }, new[] { 0.42f, 44f, 4.2f, 0.62f, 4.1f }
+        };
+
+        // 龙首火焰鹿角＋鬃毛（头部局部坐标 u=前、v=侧；每行：{基半宽, u0,v0, u1,v1, ...}）
+        private static readonly float[][] Antlers =
+        {
+            new[] { 6.4f, -2f, -8f, -16f, -17f, -30f, -22f, -45f, -21f },
+            new[] { 4.2f, -11f, -14f, -16f, -28f, -18f, -40f },
+            new[] { 3.8f, -30f, -22f, -42f, -29f, -52f, -31f },
+            new[] { 4.4f, 2f, -6f, 7f, -19f, 8f, -34f },
+            new[] { 6.0f, -2f, 8f, -14f, 18f, -27f, 24f, -38f, 26f },
+            new[] { 3.8f, -9f, 15f, -9f, 30f, -6f, 42f },
+            new[] { 3.6f, -27f, 24f, -36f, 31f, -44f, 38f },
+            new[] { 4.0f, 2f, 7f, 6f, 20f, 3f, 34f },
+            new[] { 4.6f, 0f, -2f, -15f, -5f, -28f, -3f },
+            new[] { 4.2f, 0f, 2f, -13f, 8f, -25f, 13f },
+            new[] { 4.6f, 4f, 14f, -7f, 21f, -19f, 25f, -30f, 24f },
+            new[] { 4.2f, 4f, -14f, -7f, -21f, -19f, -24f, -30f, -22f }
+        };
+
+        // 两条火焰长须（头部局部坐标）
+        private static readonly float[][] Whiskers =
+        {
+            new[] { 3.4f, 52f, -3f, 66f, -9f, 80f, -18f, 83f, -30f, 72f, -42f, 56f, -48f },
+            new[] { 3.2f, 44f, 16f, 58f, 25f, 74f, 33f, 92f, 36f, 106f, 30f }
+        };
+
+        private static readonly float[][] UPPER =
+        {
+            new[] { 8f, -14f }, new[] { 20f, -11.5f }, new[] { 34f, -9.5f }, new[] { 46f, -7f }, new[] { 56f, -4.5f }, new[] { 63f, -2.2f },
+            new[] { 64.5f, 0.6f }, new[] { 62f, 3.0f }, new[] { 54f, 4.4f }, new[] { 44f, 5.4f }, new[] { 32f, 6.6f }, new[] { 22f, 8.8f },
+            new[] { 10f, 12f }, new[] { 2f, 13f }, new[] { -6f, 11f }, new[] { -10f, 3f }, new[] { -10f, -5f }, new[] { -4f, -11f }
+        };
+        private static readonly float[][] LOWER =
+        {
+            new[] { 4f, 13f }, new[] { 18f, 13.5f }, new[] { 30f, 15f }, new[] { 42f, 17.5f }, new[] { 50f, 20.5f }, new[] { 53f, 24f },
+            new[] { 48f, 27.5f }, new[] { 38f, 26.5f }, new[] { 24f, 23.5f }, new[] { 10f, 20f }, new[] { 2f, 17f }
+        };
+        private static readonly float[][] CAVITY =
+        {
+            new[] { 18f, 8.8f }, new[] { 30f, 6.6f }, new[] { 44f, 5.3f }, new[] { 58f, 3.0f }, new[] { 60f, 2.4f },
+            new[] { 58f, 9.8f }, new[] { 48f, 16f }, new[] { 38f, 15f }, new[] { 26f, 12.5f }, new[] { 18f, 11f }
+        };
+        private static readonly float[][] TONGUE =
+        {
+            new[] { 19f, 9.8f }, new[] { 28f, 8.4f }, new[] { 36f, 8.2f }, new[] { 39f, 10.5f }, new[] { 33f, 13f }, new[] { 22f, 11.6f }
+        };
+        private static readonly float[][] BROW =
+        {
+            new[] { 8f, -12.5f }, new[] { 18f, -14.2f }, new[] { 28f, -12.2f }, new[] { 34f, -8.6f }, new[] { 30f, -9.2f },
+            new[] { 22f, -11.0f }, new[] { 12f, -11.0f }, new[] { 6f, -10.0f }
+        };
+        private static readonly float[][] BROW_SPIKE =
+        {
+            new[] { 24f, -12.6f }, new[] { 16f, -15.6f }, new[] { 4f, -20.5f }, new[] { 12f, -13.2f }, new[] { 18f, -11.4f }
+        };
+        private static readonly float[][][] UPPER_TEETH =
+        {
+            new[] { new[] { 25.5f, 6.8f }, new[] { 29.5f, 7.0f }, new[] { 27.8f, 11.4f } },
+            new[] { new[] { 35f, 5.2f }, new[] { 40.5f, 5.9f }, new[] { 38.6f, 12.2f } },
+            new[] { new[] { 44f, 4.6f }, new[] { 49.5f, 4.2f }, new[] { 48.0f, 11.4f } },
+            new[] { new[] { 53f, 3.6f }, new[] { 58f, 2.9f }, new[] { 56.6f, 9.6f } }
+        };
+        private static readonly float[][][] LOWER_TEETH =
+        {
+            new[] { new[] { 28.5f, 14.3f }, new[] { 33f, 14.7f }, new[] { 30.8f, 8.8f } },
+            new[] { new[] { 38f, 16.6f }, new[] { 44f, 17.6f }, new[] { 41.2f, 9.0f } },
+            new[] { new[] { 46.5f, 18.6f }, new[] { 52f, 20.0f }, new[] { 49.2f, 11.6f } }
+        };
+        private static readonly float[][] RIDGE_V =
+        {
+            new[] { 8f, -2.6f }, new[] { 16f, -2.6f }, new[] { 24f, -1.4f }, new[] { 34f, -1.0f }, new[] { 44f, -0.8f }, new[] { 54f, -0.2f }, new[] { 62f, 0.6f }
+        };
+        private static readonly float[][] LIP_V =
+        {
+            new[] { 22f, 8.8f }, new[] { 32f, 6.6f }, new[] { 44f, 5.4f }, new[] { 54f, 4.4f }, new[] { 62f, 3.0f }, new[] { 64.5f, 0.6f }
+        };
+        private static readonly float[][] TOP_V =
+        {
+            new[] { 16f, -12.5f }, new[] { 20f, -11.5f }, new[] { 34f, -9.5f }, new[] { 46f, -7f }, new[] { 56f, -4.5f }, new[] { 63f, -2.2f }, new[] { 64.5f, 0.6f }
+        };
+
+        private readonly uint[] _buf = new uint[FrameW * FrameH];
+        private byte[] _mask = new byte[FrameW * FrameH];
+        private byte[] _next = new byte[FrameW * FrameH];
+
+        private readonly float[] _bx = new float[RibN];
+        private readonly float[] _by = new float[RibN];
+        private readonly float[] _sx = new float[RibN];
+        private readonly float[] _sy = new float[RibN];
+        private readonly float[] _tx = new float[RibN];
+        private readonly float[] _ty = new float[RibN];
+        private readonly float[] _nx = new float[RibN];
+        private readonly float[] _ny = new float[RibN];
+        private readonly float[] _wd = new float[RibN];
+        private readonly float[] _cum = new float[RibN];
+        private readonly sbyte[] _os = new sbyte[RibN];
+        private float _total;
 
         private readonly uint[] _hot;
-        private readonly uint _outline;
-        private readonly uint _darkMix;
-        private readonly uint _smoke;
-        private readonly uint[] _emb;
-        private readonly uint[] _spark;
-        private readonly float[] _px = new float[PathN];
-        private readonly float[] _py = new float[PathN];
-        private readonly float[] _tx = new float[PathN];
-        private readonly float[] _ty = new float[PathN];
-        private readonly float[] _cum = new float[PathN];
-        private readonly float _amp;
-        private readonly int _seed;
-        private float _t, _total;
+        private readonly float[] _emX = new float[34];
+        private readonly float[] _emY = new float[34];
+        private readonly float[] _emP = new float[34];
+        private readonly float[] _emS = new float[34];
+        private readonly float[] _emZ = new float[34];
 
-        private float _u, _life, _breathK, _burstK, _expK;
-        private float _hx, _hy, _hAng, _mx, _my, _ex, _ey, _bx, _by;
+        private float _t;
+        private float _hfx, _hfy, _hrx, _hry, _hhx, _hhy;
+        private float _life, _breathK;
 
-        public PxFireDragon(uint[] palette = null, float amplitude = 1f, int seed = 11)
+        public PxFireDragon()
         {
-            var pal = palette ?? new[]
+            _hot = PxFireLib.HotFirst(new[]
             {
-                PxColor.Hex("#4a1712"), PxColor.Hex("#8a1f17"), PxColor.Hex("#c9281f"),
-                PxColor.Hex("#f2561d"), PxColor.Hex("#ff8a2a"), PxColor.Hex("#ffc23d"),
-                PxColor.Hex("#ffe26b"), PxColor.Hex("#fff3a6"), PxColor.Hex("#ffffff")
-            };
-            _hot = PxFireLib.HotFirst(PxColor.Fit(pal, 9));
-            _outline = PxColor.Hex("#160607");
-            _darkMix = PxColor.Hex("#3a0b0a");
-            _smoke = PxColor.Mix(PxColor.Hex("#5b5566"), _hot[6], 0.3f);
-            _emb = new[] { _hot[1], _hot[2], _hot[4], _hot[7] };
-            _spark = new[] { _hot[0], _hot[1], _hot[3], _hot[6] };
-            _amp = amplitude;
-            _seed = seed;
-            BuildPath(0f);
+                PxColor.Hex("#4a1712"), PxColor.Hex("#8a1f17"), PxColor.Hex("#c9281f"), PxColor.Hex("#f2561d"),
+                PxColor.Hex("#ff8a2a"), PxColor.Hex("#ffc23d"), PxColor.Hex("#ffe26b"), PxColor.Hex("#fff3a6"), PxColor.Hex("#ffffff")
+            });
+            BuildBase();
+            uint s = 20261219u;
+            for (int i = 0; i < _emX.Length; i++)
+            {
+                s = s * 1664525u + 1013904223u; _emX[i] = 22f + (s >> 8) % 276;
+                s = s * 1664525u + 1013904223u; _emY[i] = 26f + (s >> 8) % 194;
+                s = s * 1664525u + 1013904223u; _emP[i] = ((s >> 8) & 1023) / 1024f;
+                s = s * 1664525u + 1013904223u; _emS[i] = 0.65f + ((s >> 8) & 255) / 255f * 0.9f;
+                s = s * 1664525u + 1013904223u; _emZ[i] = ((s >> 8) & 1) == 0 ? 1f : 2f;
+            }
         }
 
-        public void Update(float dt)
-        {
-            _t += dt;
-            if (_t > D) _t -= D;
-        }
+        public void Update(float dt) { _t = (_t + dt) % Duration; }
 
-        // ---- 工具 ----
+        public void DrawBack(PxPainter p) { }
+
+        // ============================ 基础几何 / 工具 ============================
 
         private static float Clamp01(float x) { return x < 0f ? 0f : x > 1f ? 1f : x; }
-        private static float Smooth(float x) { x = Clamp01(x); return x * x * (3f - 2f * x); }
-        private static float Lerp(float a, float b, float t) { return a + (b - a) * t; }
 
-        private static float Window(float u, float a, float b, float c, float d)
+        private static float Smooth(float x)
+        {
+            x = Clamp01(x);
+            return x * x * (3f - 2f * x);
+        }
+
+        private static float Win(float u, float a, float b, float c, float d)
         {
             if (u <= a || u >= d) return 0f;
             if (u < b) return Smooth((u - a) / (b - a));
-            if (u > c) return Smooth((d - u) / (d - c));
-            return 1f;
-        }
-
-        private static float Hash(int i, int salt)
-        {
-            float x = (float)Math.Sin(i * 12.9898f + salt * 78.233f + 0.37f) * 43758.5453f;
-            return x - (float)Math.Floor(x);
+            if (u <= c) return 1f;
+            return Smooth((d - u) / (d - c));
         }
 
         private static float Catmull(float p0, float p1, float p2, float p3, float t)
@@ -110,463 +226,612 @@ namespace Code.Combat.Fx.PixelFx
             return 0.5f * ((2f * p1) + (-p0 + p2) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (-p0 + 3f * p1 - 3f * p2 + p3) * t3);
         }
 
-        /// <summary>把当前时刻的姿态（龙首/口/喷息点/样条）都算出来，DrawBack 与 Draw 共用。</summary>
-        private void Prepare()
+        private static bool InPoly(float[][] poly, float x, float y)
         {
-            _u = _t / D;
-            float u = _u;
-            _life = Smooth(u / 0.10f) * Smooth((1f - u) / 0.12f);
-            _breathK = Window(u, 0.34f, 0.42f, 0.76f, 0.84f);
-            _burstK = Window(u, 0.42f, 0.50f, 0.72f, 0.86f);
-            _expK = _burstK;
-
-            float bob = (float)Math.Sin(Tau * u * 2f) * 2.6f + (float)Math.Sin(Tau * u * 3f + 0.7f) * 1.0f;
-            _hx = 2f - 5f * _breathK;
-            _hy = -14f + bob * _amp - 3f * _breathK;
-            _hAng = 0.05f + 0.05f * (float)Math.Sin(Tau * u * 2f) + 0.10f * _breathK;
-
-            // 龙口位置（龙首精灵的嘴部局部点 (-32, +7) 随头部旋转）
-            float ca = (float)Math.Cos(_hAng), sa = (float)Math.Sin(_hAng);
-            _mx = _hx + (-32f) * ca - 7f * sa;
-            _my = _hy + (-32f) * sa + 7f * ca;
-            float len = 50f * _breathK;
-            _ex = _mx - ca * (len + 16f);
-            _ey = _my - sa * (len + 16f) + 2f;
-
-            BuildPath(u);
+            bool inside = false;
+            int n = poly.Length;
+            for (int i = 0, j = n - 1; i < n; j = i++)
+            {
+                float xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+                if (((yi > y) != (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+            }
+            return inside;
         }
 
-        private void BuildPath(float u)
+        private static float Keys(float[][] keys, float x)
         {
-            float swim = u * 1.45f;
-            for (int i = 0; i < PathN; i++)
+            if (x <= keys[0][0]) return keys[0][1];
+            for (int i = 1; i < keys.Length; i++)
             {
-                float s = i / (float)(PathN - 1);
-                float f = s * (CtrlN - 1);
-                int seg = Math.Min(CtrlN - 2, (int)f);
+                if (x <= keys[i][0])
+                {
+                    float a = keys[i - 1][0], b = keys[i][0];
+                    float f = (x - a) / Math.Max(1e-5f, b - a);
+                    return keys[i - 1][1] + (keys[i][1] - keys[i - 1][1]) * f;
+                }
+            }
+            return keys[keys.Length - 1][1];
+        }
+
+        private static uint Mix(uint a, uint b, float k)
+        {
+            int r = (int)((a & 255u) * (1f - k) + (b & 255u) * k);
+            int g = (int)(((a >> 8) & 255u) * (1f - k) + ((b >> 8) & 255u) * k);
+            int bl = (int)(((a >> 16) & 255u) * (1f - k) + ((b >> 16) & 255u) * k);
+            return 0xFF000000u | ((uint)(bl & 255) << 16) | ((uint)(g & 255) << 8) | (uint)(r & 255);
+        }
+
+        // ============================ 躯干缎带 ============================
+
+        private void BuildBase()
+        {
+            int n = Ctrl.Length;
+            for (int i = 0; i < RibN; i++)
+            {
+                float f = i / (float)(RibN - 1) * (n - 1);
+                int seg = Math.Min(n - 2, (int)f);
                 float lt = f - seg;
-                float x0 = Ctrl[Math.Max(0, seg - 1)][0], y0 = Ctrl[Math.Max(0, seg - 1)][1];
-                float x1 = Ctrl[seg][0], y1 = Ctrl[seg][1];
-                float x2 = Ctrl[seg + 1][0], y2 = Ctrl[seg + 1][1];
-                float x3 = Ctrl[Math.Min(CtrlN - 1, seg + 2)][0], y3 = Ctrl[Math.Min(CtrlN - 1, seg + 2)][1];
-                float x = Catmull(x0, x1, x2, x3, lt);
-                float y = Catmull(y0, y1, y2, y3, lt);
-                float env = Smooth(s / 0.12f) * (0.20f + 0.80f * s);
-                float wave = (float)Math.Sin(Tau * (s * 1.55f - swim)) * (2.2f + 6.0f * s) * env;
-                y += wave * _amp;
-                x += (float)Math.Cos(Tau * (s * 1.55f - swim)) * 2.0f * s * env * _amp;
-                _px[i] = x; _py[i] = y;
+                int i0 = Math.Max(0, seg - 1), i3 = Math.Min(n - 1, seg + 2);
+                _bx[i] = Catmull(Ctrl[i0][0], Ctrl[seg][0], Ctrl[seg + 1][0], Ctrl[i3][0], lt);
+                _by[i] = Catmull(Ctrl[i0][1], Ctrl[seg][1], Ctrl[seg + 1][1], Ctrl[i3][1], lt);
             }
+        }
+
+        private void BuildRibbon(float ph, float uT)
+        {
+            // 1) 行波横向位移（幅度随 ss 增大、颈部锚定）
+            for (int i = 0; i < RibN; i++)
+            {
+                int j = Math.Min(RibN - 1, i + 1), k = Math.Max(0, i - 1);
+                float btx = _bx[j] - _bx[k], bty = _by[j] - _by[k];
+                float bl = (float)Math.Sqrt(btx * btx + bty * bty) + 1e-5f;
+                float bnx = -bty / bl, bny = btx / bl;
+                float ss = i / (float)(RibN - 1);
+                float amp = (1.8f + 3.4f * ss) * Math.Min(1f, ss / 0.12f) * (float)Math.Sin(Tau * (1.25f * ss - uT));
+                _sx[i] = _bx[i] + bnx * amp;
+                _sy[i] = _by[i] + bny * amp;
+            }
+            // 2) 弧长
             _cum[0] = 0f;
-            for (int i = 1; i < PathN; i++)
+            for (int i = 1; i < RibN; i++)
+                _cum[i] = _cum[i - 1] + (float)Math.Sqrt((_sx[i] - _sx[i - 1]) * (_sx[i] - _sx[i - 1]) + (_sy[i] - _sy[i - 1]) * (_sy[i] - _sy[i - 1]));
+            _total = _cum[RibN - 1];
+            // 3) 切线 / 法线 / 曲率外侧 / 半宽
+            for (int i = 0; i < RibN; i++)
             {
-                float dx = _px[i] - _px[i - 1], dy = _py[i] - _py[i - 1];
-                _cum[i] = _cum[i - 1] + (float)Math.Sqrt(dx * dx + dy * dy);
-            }
-            _total = Math.Max(1f, _cum[PathN - 1]);
-            for (int i = 0; i < PathN; i++)
-            {
-                int a = Math.Max(0, i - 2), b = Math.Min(PathN - 1, i + 2);
-                float dx = _px[b] - _px[a], dy = _py[b] - _py[a];
-                float l = (float)Math.Sqrt(dx * dx + dy * dy);
-                if (l < 0.0001f) { dx = 1f; dy = 0f; l = 1f; }
-                _tx[i] = dx / l; _ty[i] = dy / l;
+                int j = Math.Min(RibN - 1, i + 1), k = Math.Max(0, i - 1);
+                float tx = _sx[j] - _sx[k], ty = _sy[j] - _sy[k];
+                float l = (float)Math.Sqrt(tx * tx + ty * ty) + 1e-5f;
+                tx /= l; ty /= l;
+                _tx[i] = tx; _ty[i] = ty;
+                _nx[i] = -ty; _ny[i] = tx;
+                int a = Math.Max(0, i - 2), b = Math.Min(RibN - 1, i + 2);
+                float dtx = _tx[b] - _tx[a], dty = _ty[b] - _ty[a];
+                float cross = tx * dty - ty * dtx;
+                _os[i] = (sbyte)(cross >= 0f ? -1 : 1);
+                float ss = _cum[i] / _total;
+                _wd[i] = Keys(WidthKeys, ss) * (1f + 0.045f * (float)Math.Sin(ph * 2f - ss * 4f));
             }
         }
 
-        /// <summary>按弧长比例取脊线上一点及其切线方向（head→tail）。</summary>
-        private void At(float frac, out float x, out float y, out float tx, out float ty)
+        private void SampleRib(float ss, out float x, out float y, out float tx, out float ty, out float nx, out float ny, out float os, out float w)
         {
-            float d = Clamp01(frac) * _total;
-            int lo = 0, hi = PathN - 1;
-            while (hi - lo > 1)
-            {
-                int mid = (lo + hi) >> 1;
-                if (_cum[mid] <= d) lo = mid; else hi = mid;
-            }
-            float seg = _cum[hi] - _cum[lo];
-            float k = seg < 1e-5f ? 0f : (d - _cum[lo]) / seg;
-            x = Lerp(_px[lo], _px[hi], k); y = Lerp(_py[lo], _py[hi], k);
-            float ax = Lerp(_tx[lo], _tx[hi], k), ay = Lerp(_ty[lo], _ty[hi], k);
-            float l = (float)Math.Sqrt(ax * ax + ay * ay);
-            if (l < 1e-4f) { ax = 1f; ay = 0f; l = 1f; }
-            tx = ax / l; ty = ay / l;
+            float f = Clamp01(ss) * (RibN - 1);
+            int i = Math.Min(RibN - 2, (int)f);
+            float lt = f - i;
+            x = _sx[i] + (_sx[i + 1] - _sx[i]) * lt;
+            y = _sy[i] + (_sy[i + 1] - _sy[i]) * lt;
+            tx = _tx[i] + (_tx[i + 1] - _tx[i]) * lt;
+            ty = _ty[i] + (_ty[i + 1] - _ty[i]) * lt;
+            float l = (float)Math.Sqrt(tx * tx + ty * ty) + 1e-5f;
+            tx /= l; ty /= l;
+            nx = -ty; ny = tx;
+            os = _os[i];
+            w = _wd[i] + (_wd[i + 1] - _wd[i]) * lt;
         }
 
-        /// <summary>
-        /// 把一张字符点阵精灵按 angle 旋转后逐像素贴到局部坐标 (tx,ty)（pivot 是精灵上的旋转支点）。
-        /// 采用逆向映射 + 最近邻采样：输出像素格始终落在整像素上，不会出现旋转空洞；颜色取自 26 色板。
-        /// </summary>
-        private void Blit(PxPainter p, string[] rows, float pivotX, float pivotY, float tx, float ty, float angle, float darkK = 0f)
+        private void DrawRibbon(uint[] buf, float ph)
         {
-            int w = rows[0].Length, h = rows.Length;
-            float ca = (float)Math.Cos(angle), sa = (float)Math.Sin(angle);
-            float rad = 0f;
-            for (int c = 0; c < 4; c++)
+            for (int py = 14; py < 252; py++)
             {
-                float cx = (c & 1) == 0 ? -pivotX : w - pivotX;
-                float cy = (c & 2) == 0 ? -pivotY : h - pivotY;
-                float dd = cx * cx + cy * cy;
-                if (dd > rad) rad = dd;
-            }
-            rad = (float)Math.Sqrt(rad) + 1f;
-            int x0 = (int)Math.Floor(tx - rad), x1 = (int)Math.Ceiling(tx + rad);
-            int y0 = (int)Math.Floor(ty - rad), y1 = (int)Math.Ceiling(ty + rad);
-            for (int y = y0; y <= y1; y++)
-            {
-                float dy = y + 0.5f - ty;
-                for (int x = x0; x <= x1; x++)
+                for (int px = 28; px < 240; px++)
                 {
-                    float dx = x + 0.5f - tx;
-                    float rx = dx * ca + dy * sa;
-                    float ry = -dx * sa + dy * ca;
-                    int ix = (int)Math.Floor(rx + pivotX);
-                    int iy = (int)Math.Floor(ry + pivotY);
-                    if (ix < 0 || iy < 0 || ix >= w || iy >= h) continue;
-                    char ch = rows[iy][ix];
-                    if (ch == '.') continue;
-                    uint c = PxFireDragonArt.Color(ch);
+                    int best = 0;
+                    float bd = float.MaxValue;
+                    for (int i = 0; i < RibN; i += 5)
+                    {
+                        float ddx = px - _sx[i], ddy = py - _sy[i];
+                        float d = ddx * ddx + ddy * ddy;
+                        if (d < bd) { bd = d; best = i; }
+                    }
+                    int lo = Math.Max(0, best - 5), hi = Math.Min(RibN - 1, best + 5);
+                    for (int i = lo; i <= hi; i++)
+                    {
+                        float ddx = px - _sx[i], ddy = py - _sy[i];
+                        float d = ddx * ddx + ddy * ddy;
+                        if (d < bd) { bd = d; best = i; }
+                    }
+                    float ddx2 = px - _sx[best], ddy2 = py - _sy[best];
+                    float lat = ddx2 * _nx[best] + ddy2 * _ny[best];
+                    float w = _wd[best];
+                    if (Math.Abs(lat) > w) continue;
+                    float s = _cum[best] + ddx2 * _tx[best] + ddy2 * _ty[best];
+                    if (s < 0f || s > _total) continue;
+                    float qo = lat * _os[best] / w;
+                    float flow = (float)Math.Sin(s * 0.24f + ph * 2f + 1.3f * (float)Math.Sin(s * 0.05f - ph));
+                    float flow2 = (float)Math.Sin(s * 0.11f - ph * 3f + lat * 0.22f);
+                    float q = qo + 0.06f * flow + 0.05f * flow2;
+                    uint c;
+                    if (q < -0.84f) c = DKR;
+                    else if (q < -0.56f) c = RED;
+                    else if (q < -0.34f) c = ORA;
+                    else if (q < 0.20f) c = flow > 0.72f ? HOT : YEL;
+                    else if (q < 0.44f) c = ORA;
+                    else if (q < 0.70f) c = RED;
+                    else c = DKR;
+                    int idx = py * FrameW + px;
+                    buf[idx] = c;
+                    _mask[idx] = 1;
+                }
+            }
+        }
+
+        // ============================ 火焰尖锥（焰舌/角鬃/须/尾缕） ============================
+
+        /// <summary>沿折线画一根锥形火焰：核心亮→中橙→外红，tipStart 之后整体转冷色（尖端转红）。</summary>
+        private void PaintSpine(uint[] buf, float[] xs, float[] ys, float[] hw, int n, uint cCore, uint cMid, uint cEdge, uint cTip, float tipStart)
+        {
+            float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
+            for (int i = 0; i < n; i++)
+            {
+                float m = hw[i] + 1.5f;
+                if (xs[i] - m < x0) x0 = xs[i] - m;
+                if (ys[i] - m < y0) y0 = ys[i] - m;
+                if (xs[i] + m > x1) x1 = xs[i] + m;
+                if (ys[i] + m > y1) y1 = ys[i] + m;
+            }
+            int ix0 = Math.Max(0, (int)x0), iy0 = Math.Max(0, (int)y0);
+            int ix1 = Math.Min(FrameW - 1, (int)x1), iy1 = Math.Min(FrameH - 1, (int)y1);
+            for (int py = iy0; py <= iy1; py++)
+            {
+                for (int px = ix0; px <= ix1; px++)
+                {
+                    float bestD = float.MaxValue, bestH = 0f, bestA = 0f;
+                    for (int i = 0; i < n - 1; i++)
+                    {
+                        float ax = xs[i], ay = ys[i], bx = xs[i + 1], by = ys[i + 1];
+                        float dx = bx - ax, dy = by - ay;
+                        float l2 = dx * dx + dy * dy + 1e-5f;
+                        float t = ((px - ax) * dx + (py - ay) * dy) / l2;
+                        t = t < 0f ? 0f : t > 1f ? 1f : t;
+                        float qx = ax + dx * t - px, qy = ay + dy * t - py;
+                        float d2 = qx * qx + qy * qy;
+                        if (d2 < bestD)
+                        {
+                            bestD = d2;
+                            bestH = hw[i] + (hw[i + 1] - hw[i]) * t;
+                            bestA = (i + t) / (n - 1);
+                        }
+                    }
+                    float h = bestH;
+                    if (h < 0.3f) continue;
+                    float dist = (float)Math.Sqrt(bestD);
+                    if (dist > h) continue;
+                    float r = dist / h;
+                    bool tip = bestA > tipStart;
+                    uint c;
+                    if (r < 0.40f) c = tip ? cMid : cCore;
+                    else if (r < 0.78f) c = tip ? cEdge : cMid;
+                    else c = tip ? cTip : cEdge;
+                    int idx = py * FrameW + px;
+                    buf[idx] = c;
+                    _mask[idx] = 1;
+                }
+            }
+        }
+
+        private void DrawTailStreamers(uint[] buf, float ph)
+        {
+            SampleRib(0.88f, out float x, out float y, out float tx, out float ty, out float nx, out float ny, out float os, out float w);
+            float a0 = (float)Math.Atan2(ty, tx);
+            const int N = 12;
+            float[] xs = new float[N], ys = new float[N], hw = new float[N];
+            for (int k = 0; k < Streamers.Length; k++)
+            {
+                float[] sp = Streamers[k];
+                float ang0 = a0 + sp[0];
+                float len = sp[1] * (1f + 0.08f * (float)Math.Sin(ph + sp[4]));
+                float cx = x + nx * os * 0.5f * (k - 1), cy = y + ny * os * 0.5f * (k - 1);
+                for (int j = 0; j < N; j++)
+                {
+                    float a = j / (float)(N - 1);
+                    float ang = ang0 + sp[3] * a * a + 0.20f * a * (float)Math.Sin(ph + a * 2.6f + sp[4]);
+                    if (j > 0)
+                    {
+                        cx += (float)Math.Cos(ang) * len / (N - 1);
+                        cy += (float)Math.Sin(ang) * len / (N - 1);
+                    }
+                    xs[j] = cx; ys[j] = cy;
+                    hw[j] = sp[2] * (float)Math.Pow(1f - a, 1.15f) + 0.4f;
+                }
+                PaintSpine(buf, xs, ys, hw, N, YEL, ORA, RED, DKR, 0.50f);
+            }
+        }
+
+        private void DrawTongues(uint[] buf, float ph)
+        {
+            const int N = 9;
+            float[] xs = new float[N], ys = new float[N], hw = new float[N];
+            for (int k = 0; k < Tongues.Length; k++)
+            {
+                float[] sp = Tongues[k];
+                SampleRib(sp[0], out float x, out float y, out float tx, out float ty, out float nx, out float ny, out float os, out float w);
+                float ox = nx * os, oy = ny * os;
+                float ws = Math.Min(1.12f, Math.Max(0.5f, w / 12f));
+                float len = sp[1] * ws * (0.9f + 0.12f * (float)Math.Sin(ph * 2f + sp[3]));
+                float wb = sp[2] * w * (0.9f + 0.1f * (float)Math.Sin(ph * 2f + 1f + sp[3]));
+                float cx = x + ox * (w - 1.8f), cy = y + oy * (w - 1.8f);
+                for (int j = 0; j < N; j++)
+                {
+                    float a = j / (float)(N - 1);
+                    float dx = tx * (0.62f + 0.38f * a) + ox * (0.82f * (1f - 0.82f * a));
+                    float dy = ty * (0.62f + 0.38f * a) + oy * (0.82f * (1f - 0.82f * a));
+                    float dl = (float)Math.Sqrt(dx * dx + dy * dy) + 1e-5f;
+                    dx /= dl; dy /= dl;
+                    if (j > 0)
+                    {
+                        cx += dx * len / (N - 1);
+                        cy += dy * len / (N - 1);
+                    }
+                    float wob = 0.9f * a * (float)Math.Sin(ph * 2f + j * 0.55f + sp[3]);
+                    xs[j] = cx + ox * wob;
+                    ys[j] = cy + oy * wob;
+                    hw[j] = wb * (float)Math.Pow(1f - a, 1.05f) + 0.35f;
+                }
+                PaintSpine(buf, xs, ys, hw, N, YEL, ORA, RED, DKR, 0.72f);
+            }
+        }
+
+        // ============================ 龙首 ============================
+
+        private void HeadFrame(float ph, float breath)
+        {
+            float ang = BaseAng + 0.032f * (float)Math.Sin(ph) + 0.05f * breath;
+            _hfx = (float)Math.Cos(ang);
+            _hfy = (float)Math.Sin(ang);
+            _hrx = -_hfy;
+            _hry = _hfx;
+            _hhx = HeadOx + 1.4f * (float)Math.Sin(ph + 0.5f) + 1.6f * breath;
+            _hhy = HeadOy + 1.6f * (float)Math.Sin(ph * 2f) - 1.2f * breath;
+        }
+
+        private void HMap(float u, float v, out float x, out float y)
+        {
+            x = _hhx + _hfx * u + _hrx * v;
+            y = _hhy + _hfy * u + _hry * v;
+        }
+
+        private void DrawHeadFlames(uint[] buf, float ph, bool whiskers)
+        {
+            float[][] defs = whiskers ? Whiskers : Antlers;
+            const int N = 11;
+            float[] xs = new float[N], ys = new float[N], hw = new float[N];
+            for (int k = 0; k < defs.Length; k++)
+            {
+                float[] row = defs[k];
+                int cp = (row.Length - 1) / 2;
+                float w0 = row[0];
+                for (int j = 0; j < N; j++)
+                {
+                    float f = j / (float)(N - 1) * (cp - 1);
+                    int seg = Math.Min(cp - 2, (int)f);
+                    float lt = f - seg;
+                    int i0 = Math.Max(0, seg - 1), i3 = Math.Min(cp - 1, seg + 2);
+                    float u = Catmull(row[1 + i0 * 2], row[1 + seg * 2], row[1 + (seg + 1) * 2], row[1 + i3 * 2], lt);
+                    float v = Catmull(row[2 + i0 * 2], row[2 + seg * 2], row[2 + (seg + 1) * 2], row[2 + i3 * 2], lt);
+                    float a = j / (float)(N - 1);
+                    float wob = (whiskers ? 2.6f : 1.5f) * a * (float)Math.Sin(ph * 2f + k * 1.37f + j * (whiskers ? 0.52f : 0.32f));
+                    HMap(u, v + wob, out xs[j], out ys[j]);
+                    hw[j] = w0 * (float)Math.Pow(1f - a, 0.85f) + 0.55f;
+                }
+                if (whiskers) PaintSpine(buf, xs, ys, hw, N, YEL, ORA, RED, DKR, 0.55f);
+                else PaintSpine(buf, xs, ys, hw, N, YEL, ORA, RED, DKR, 0.70f);
+            }
+        }
+
+        private void DrawHead(uint[] buf, float ph)
+        {
+            for (int py = 30; py <= 156; py++)
+            {
+                for (int px = 156; px <= 290; px++)
+                {
+                    float dx = px - _hhx, dy = py - _hhy;
+                    float u = dx * _hfx + dy * _hfy;
+                    float v = dx * _hrx + dy * _hry;
+                    if (u < -14f || u > 68f || v < -24f || v > 30f) continue;
+                    uint c = EvalHead(u, v);
                     if (c == 0u) continue;
-                    if (darkK > 0f) c = PxColor.Mix(c, _darkMix, darkK);
-                    p.Px(x, y, c);
+                    int idx = py * FrameW + px;
+                    buf[idx] = c;
+                    _mask[idx] = 1;
                 }
             }
         }
 
-        // ---- 背层：地面灼痕、体侧火光 ----
-
-        public void DrawBack(PxPainter p)
+        private uint EvalHead(float u, float v)
         {
-            Prepare();
-            if (_life <= 0.02f) return;
-            float u = _u, life = _life;
-
-            float gk = life * (0.85f + 0.15f * (float)Math.Sin(Tau * u * 3f));
-            for (int i = 0; i <= 10; i++)
+            // 眉骨尖刺
+            if (InPoly(BROW_SPIKE, u, v)) return DKR;
+            // 狭长金目（杏仁形：深色眼眶圈 + 亮金虹膜 + 竖瞳 + 白高光）
+            float e1 = u - 23.5f, e2 = v + 5.6f;
+            float a1 = e1 * 0.989f + e2 * 0.149f;
+            float a2 = -e1 * 0.149f + e2 * 0.989f;
+            float er = (a1 / 10.0f) * (a1 / 10.0f) + (a2 / 5.0f) * (a2 / 5.0f);
+            if (er <= 1f)
             {
-                At(0.06f + (i / 10f) * 0.86f, out float x, out float y, out float tx, out float ty);
-                PxFireLib.FloorLight(p, x + 4f, GroundY, 21f, 6.5f, _hot[3], 0.30f * gk);
-                PxFireLib.FloorLight(p, x + 3f, GroundY, 11f, 3.4f, _hot[1], 0.20f * gk);
-            }
-            if (_expK > 0.01f)
-            {
-                PxFireLib.FloorLight(p, _ex, GroundY + 2f, 30f, 8.5f, _hot[3], 0.55f * _expK * life);
-                PxFireLib.FloorLight(p, _ex, GroundY + 2f, 16f, 4.5f, _hot[1], 0.35f * _expK * life);
-            }
-            // 体侧一圈淡淡的暖光晕（在精灵下面，不洗掉像素轮廓）
-            for (int i = 8; i < PathN; i += 16)
-            {
-                p.Glow(_px[i], _py[i], 17f, _hot[3], 0.06f * life);
-            }
-            p.Glow(_hx + 6f, _hy - 4f, 34f, _hot[4], 0.08f * life);
-            if (_breathK > 0.02f)
-            {
-                float ca = (float)Math.Cos(_hAng), sa = (float)Math.Sin(_hAng);
-                for (int i = 0; i < 5; i++)
+                float ir = (a1 / 7.8f) * (a1 / 7.8f) + (a2 / 3.4f) * (a2 / 3.4f);
+                if (ir <= 1f)
                 {
-                    float k = i / 4f;
-                    p.Glow(_mx - ca * (8f + k * 38f), _my - sa * (8f + k * 38f) + 1f,
-                        13f + 9f * k, _hot[4], 0.13f * _breathK * life);
+                    if (Math.Abs(a1) < 1.2f && Math.Abs(a2) < 3.2f) return OUT;
+                    if (a1 < -2.8f && a1 > -5.2f && a2 < -0.2f && a2 > -2.0f) return WHT;
+                    if ((a1 / 6.2f) * (a1 / 6.2f) + (a2 / 2.1f) * (a2 / 2.1f) <= 1f) return HOT;
+                    return YEL;
                 }
+                return OUT;
             }
+            // 牙：上颌尖牙向下、下颌尖牙向上（先于颌体判定，露在口腔深色背景上）
+            for (int i = 0; i < UPPER_TEETH.Length; i++) if (InPoly(UPPER_TEETH[i], u, v)) return IVORY;
+            for (int i = 0; i < LOWER_TEETH.Length; i++) if (InPoly(LOWER_TEETH[i], u, v)) return WHT;
+            // 鼻孔
+            float nx = (u - 58.5f) / 2.0f, ny = (v + 0.2f) / 1.3f;
+            if (nx * nx + ny * ny <= 1f) return OUT;
+            if (nx * nx + ny * ny <= 3.0f && v < -0.8f) return HOT;
+            // 上颌 / 颅骨
+            if (ex2(u, v) <= 1f || InPoly(UPPER, u, v)) return UpperColor(u, v, ex2(u, v) <= 1f);
+            // 下颌
+            if (InPoly(LOWER, u, v))
+            {
+                if (v > 24.5f || u > 51f) return DKR;
+                float edgeT = 13f + (u - 4f) * 0.115f;
+                if (u > 4f && u < 32f && Math.Abs(v - edgeT) < 1.0f) return ORA;
+                return RED;
+            }
+            // 口腔（暗色）＋口内舌焰
+            if (InPoly(CAVITY, u, v))
+            {
+                if (InPoly(TONGUE, u, v)) return u < 28f ? ORA : DEEP;
+                return u < 24f ? SHADE : OUT;
+            }
+            return 0u;
         }
 
-        // ---- 前层：整条精灵龙 + 须 + 喷息 + 爆燃 + 余烬 ----
+        private uint UpperColor(float u, float v, bool inSkull)
+        {
+            if (!inSkull)
+            {
+                float lip = Keys(LIP_V, u);
+                if (v > lip - 1.7f) return DKR;
+            }
+            // 眉脊（压暗的眉骨，上缘一道橙金边）
+            if (InPoly(BROW, u, v))
+            {
+                if (v < -11.4f || (u > 26f && u < 33f && v < -10.2f)) return ORA;
+                return SHADE;
+            }
+            // 额顶暗纹（两条折弧，压出龙首骨相）
+            if (inSkull && Math.Abs(v) < 9f)
+            {
+                float a1 = 2f + 2.4f * (float)Math.Cos(v * 0.38f);
+                if (Math.Abs(u - a1) < 0.8f) return DKR;
+                float a2 = 9f + 2.2f * (float)Math.Cos(v * 0.42f);
+                if (Math.Abs(u - a2) < 0.7f && Math.Abs(v) < 8f) return DKR;
+            }
+            if (inSkull)
+            {
+                if (ex2(u, v) > 0.72f) return DKR;
+            }
+            // 鼻梁棱线高光（从额顶一路贯通到吻端）
+            if (u > 8f && u < 62f)
+            {
+                float rv = Keys(RIDGE_V, u);
+                float dr = Math.Abs(v - rv);
+                if (dr < 0.8f) return YEL;
+                if (dr < 2.2f) return ORA;
+            }
+            if (!inSkull)
+            {
+                float lip = Keys(LIP_V, u);
+                // 吻部鳞褶（横向暗弧线）
+                float f1 = 34f + 1.3f * (float)Math.Cos((v + 2f) * 0.55f);
+                if (Math.Abs(u - f1) < 0.7f && v > -8f && v < lip - 2f) return DKR;
+                float f2 = 43f + 1.1f * (float)Math.Cos((v + 1.5f) * 0.6f);
+                if (Math.Abs(u - f2) < 0.6f && v > -6.5f && v < lip - 2f) return DKR;
+                float f3 = 52f + 0.9f * (float)Math.Cos((v + 1f) * 0.7f);
+                if (Math.Abs(u - f3) < 0.6f && v > -5f && v < lip - 2f) return DKR;
+            }
+            if (u < 12f && v > 10.5f) return DKR;
+            return RED;
+        }
+
+        private static float ex2(float u, float v)
+        {
+            float ex = (u - 5f) / 17f, ey = v / 12.5f;
+            return ex * ex + ey * ey;
+        }
+
+        // ============================ 描边 / 压暗 / 输出 ============================
+
+        private void FinalizeOutline()
+        {
+            const int W = FrameW, H = FrameH;
+            // 内侧一道压暗：贴着空像素的轮廓内缘与深红黑混合
+            for (int y = 0; y < H; y++)
+            {
+                for (int x = 0; x < W; x++)
+                {
+                    int i = y * W + x;
+                    if (_mask[i] == 0) continue;
+                    bool edge = (x == 0 || _mask[i - 1] == 0 || x == W - 1 || _mask[i + 1] == 0 || y == 0 || _mask[i - W] == 0 || y == H - 1 || _mask[i + W] == 0);
+                    if (edge) _buf[i] = Mix(_buf[i], OUT, 0.45f);
+                }
+            }
+            // 2px 深红黑硬描边（8 邻域膨胀两轮）
+            byte[] cur = _mask, nxt = _next;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                Array.Copy(cur, nxt, W * H);
+                for (int y = 0; y < H; y++)
+                {
+                    for (int x = 0; x < W; x++)
+                    {
+                        int i = y * W + x;
+                        if (cur[i] != 0) continue;
+                        bool touch = false;
+                        for (int dy = -1; dy <= 1 && !touch; dy++)
+                        {
+                            int yy = y + dy;
+                            if (yy < 0 || yy >= H) continue;
+                            for (int dx = -1; dx <= 1; dx++)
+                            {
+                                int xx = x + dx;
+                                if (xx < 0 || xx >= W) continue;
+                                if (cur[yy * W + xx] != 0) { touch = true; break; }
+                            }
+                        }
+                        if (touch)
+                        {
+                            nxt[i] = 1;
+                            _buf[i] = OUT;
+                        }
+                    }
+                }
+                byte[] tmp = cur; cur = nxt; nxt = tmp;
+            }
+            _mask = cur;
+            _next = nxt;
+        }
+
+        private void ClearBuf()
+        {
+            Array.Clear(_buf, 0, _buf.Length);
+            Array.Clear(_mask, 0, _mask.Length);
+            Array.Clear(_next, 0, _next.Length);
+        }
+
+        // ============================ 主绘制 ============================
 
         public void Draw(PxPainter p)
         {
-            if (_life <= 0.02f) return;
-            float u = _u, life = _life;
-            PxFireLib.NoiseFn n = PxFireLib.LoopNoiseAt(_t, D);
-            float fadeK = 1f - Smooth((u - 0.88f) / 0.12f) * 0.85f;   // 末尾余烬消散：整体略淡
+            float uT = _t / Duration;
+            float ph = Tau * uT;
+            _life = Smooth(uT / 0.07f) * Smooth((1f - uT) / 0.10f);
+            _breathK = Win(uT, 0.34f, 0.42f, 0.72f, 0.84f);
 
-            DrawFarLegs(p, u, life, fadeK);
-            DrawTuft(p, u, life);
-            DrawSegments(p, u, life, fadeK);
-            DrawNearLegs(p, u, life, fadeK);
-            DrawEmbers(p, u, life);
-            DrawHead(p, n, u, life, fadeK);
-            DrawBreath(p, n, u, life);
-            DrawExplosion(p, n, u, life);
-            DrawForeEmbers(p, u, life);
-        }
+            ClearBuf();
+            BuildRibbon(ph, uT);
+            HeadFrame(ph, _breathK);
 
-        private void DrawTuft(PxPainter p, float u, float life)
-        {
-            At(1f, out float x, out float y, out float tx, out float ty);
-            float ang = (float)Math.Atan2(ty, tx);
-            float wave = (float)Math.Sin(Tau * (u * 1.6f - 1.35f));
-            float k = life;
-            Blit(p, PxFireDragonArt.Tuft, 6f, 17f, x - tx * 2f, y - ty * 2f, ang + wave * 0.16f);
-        }
+            DrawTailStreamers(_buf, ph);
+            DrawTongues(_buf, ph);
+            DrawRibbon(_buf, ph);
+            DrawHeadFlames(_buf, ph, false);
+            DrawHead(_buf, ph);
+            DrawHeadFlames(_buf, ph, true);
+            FinalizeOutline();
 
-        private void DrawSegments(PxPainter p, float u, float life, float fadeK)
-        {
-            float pulse = (float)Math.Sin(Tau * u * 2f);
-            // 从尾向头画，前节压住后节，保证鳞/背鳍层层叠压
-            for (int i = TailAt.Length - 1; i >= 0; i--)
+            // 逐像素输出（Fade 做起势/收势的 Bayer 点阵淡入淡出）
+            p.Fade = _life;
+            for (int y = 0; y < FrameH; y++)
             {
-                At(TailAt[i], out float x, out float y, out float tx, out float ty);
-                string[] art = TailArt[i];
-                float ang = (float)Math.Atan2(ty, tx);
-                float k = 0.82f + 0.18f * life;
-                BlitScaled(p, art, art[0].Length * 0.5f, art.Length * 0.5f, x, y, ang, k);
-            }
-            for (int i = BodyAt.Length - 1; i >= 0; i--)
-            {
-                At(BodyAt[i], out float x, out float y, out float tx, out float ty);
-                string[] art = BodyArt[i];
-                float ang = (float)Math.Atan2(ty, tx);
-                float k = 0.92f + 0.08f * pulse * (i % 2 == 0 ? 1f : -1f);
-                BlitScaled(p, art, art[0].Length * 0.5f, art.Length * 0.5f, x, y, ang, k);
-            }
-            for (int i = NeckAt.Length - 1; i >= 0; i--)
-            {
-                At(NeckAt[i], out float x, out float y, out float tx, out float ty);
-                string[] art = PxFireDragonArt.SegN;
-                float ang = (float)Math.Atan2(ty, tx);
-                BlitScaled(p, art, art[0].Length * 0.5f, 17f, x, y, ang, 0.95f + 0.05f * pulse);
-            }
-        }
-
-        /// <summary>带缩放（粗细呼吸/龙足放大）与压暗（远侧足）的精灵贴图：逆向映射按 k 缩放源偏移后最近邻采样。</summary>
-        private void BlitScaled(PxPainter p, string[] rows, float pivotX, float pivotY, float tx, float ty, float angle, float k)
-        {
-            BlitMixed(p, rows, pivotX, pivotY, tx, ty, angle, k, false);
-        }
-
-        private void BlitMixed(PxPainter p, string[] rows, float pivotX, float pivotY, float tx, float ty, float angle, float k, bool far)
-        {
-            int w = rows[0].Length, h = rows.Length;
-            float ca = (float)Math.Cos(angle), sa = (float)Math.Sin(angle);
-            float rad = (float)Math.Sqrt(w * w + h * h) * 0.5f * Math.Max(1f, k) + 2f;
-            int x0 = (int)Math.Floor(tx - rad), x1 = (int)Math.Ceiling(tx + rad);
-            int y0 = (int)Math.Floor(ty - rad), y1 = (int)Math.Ceiling(ty + rad);
-            for (int y = y0; y <= y1; y++)
-            {
-                float dy = y + 0.5f - ty;
-                for (int x = x0; x <= x1; x++)
+                for (int x = 0; x < FrameW; x++)
                 {
-                    float dx = x + 0.5f - tx;
-                    float rx = (dx * ca + dy * sa) / k;
-                    float ry = (-dx * sa + dy * ca) / k;
-                    int ix = (int)Math.Floor(rx + pivotX);
-                    int iy = (int)Math.Floor(ry + pivotY);
-                    if (ix < 0 || iy < 0 || ix >= w || iy >= h) continue;
-                    char ch = rows[iy][ix];
-                    if (ch == '.') continue;
-                    uint c = PxFireDragonArt.Color(ch);
-                    if (c == 0u) continue;
-                    if (far) c = PxColor.Mix(c, _darkMix, 0.42f);
-                    p.Px(x, y, c);
+                    uint c = _buf[y * FrameW + x];
+                    if (c != 0u) p.Px(x, y, c);
                 }
             }
+            p.Fade = 1f;
+
+            // 躯干/龙首暖光（写入光照缓冲）
+            uint glow = PxColor.Rgb(255, 120, 40);
+            for (int i = 0; i < RibN; i += 6)
+                p.Add((int)_sx[i], (int)_sy[i], glow, 0.016f * _life);
+            p.Add((int)_hhx, (int)_hhy, glow, 0.05f * _life);
+
+            DrawBreath(p, ph, uT);
+            DrawEmbers(p, ph, uT);
         }
 
-        private void DrawFarLegs(PxPainter p, float u, float life, float fadeK)
-        {
-            // 远侧一对足：先画、整体压暗，被躯干压住根部
-            At(0.395f, out float fx, out float fy, out float ftx, out float fty);
-            float swF = 0.20f * (float)Math.Sin(Tau * (u * 2f + 0.42f));
-            BlitMixed(p, PxFireDragonArt.LegF, 24f, 4f, fx + ftx * 2f, fy + 3f, swF + 0.05f, 1.08f, true);
-            At(0.660f, out float hx, out float hy, out float htx, out float hty);
-            float swH = 0.18f * (float)Math.Sin(Tau * (u * 2f + 0.92f));
-            BlitMixed(p, PxFireDragonArt.LegH, 25f, 4f, hx + htx * 2f, hy + 3f, swH + 0.05f, 1.06f, true);
-        }
-
-        private void DrawNearLegs(PxPainter p, float u, float life, float fadeK)
-        {
-            At(0.355f, out float fx, out float fy, out float ftx, out float fty);
-            float swF = 0.20f * (float)Math.Sin(Tau * (u * 2f + 0.10f));
-            BlitMixed(p, PxFireDragonArt.LegF, 24f, 4f, fx, fy + 3f, swF, 1.18f, false);
-            At(0.610f, out float hx, out float hy, out float htx, out float hty);
-            float swH = 0.18f * (float)Math.Sin(Tau * (u * 2f + 0.60f));
-            BlitMixed(p, PxFireDragonArt.LegH, 25f, 4f, hx, hy + 3f, swH, 1.16f, false);
-        }
-
-        private void DrawHead(PxPainter p, PxFireLib.NoiseFn n, float u, float life, float fadeK)
-        {
-            // 少许淡入淡出：显形初期略小，末尾整体淡出由余烬接替
-            Blit(p, PxFireDragonArt.Head, 45f, 35f, _hx, _hy, _hAng);
-
-            // 口内火光：喷息时白热，平时暗红喉光
-            float ca = (float)Math.Cos(_hAng), sa = (float)Math.Sin(_hAng);
-            if (_breathK > 0.02f)
-            {
-                p.Glow(_mx, _my, 10f + 6f * _breathK, _hot[2], 0.55f * _breathK);
-                p.Disc(_mx + 1f, _my - 0.5f, 3.2f + 1.6f * _breathK, _hot[0], 0.9f * _breathK);
-            }
-            // 两条长须：从鼻端向前飘出，一上一下，随游玩与喷息摆动
-            float nx0 = _hx + (-33f) * ca - (-6f) * sa;
-            float ny0 = _hy + (-33f) * sa + (-6f) * ca;
-            float nnx = _hx + (-33f) * ca - (0f) * sa;
-            float nny = _hy + (-33f) * sa + (0f) * ca;
-            DrawWhisker(p, nx0, ny0 - 1f, -1f, u, _hAng, true);
-            DrawWhisker(p, nnx, nny + 2f, 1f, u, _hAng, false);
-        }
-
-        /// <summary>长须：从鼻端飘向左侧的长弧线，带暗色描边和金→白亮芯，末端收细。</summary>
-        private void DrawWhisker(PxPainter p, float x0, float y0, float dirY, float u, float hAng, bool upper)
-        {
-            const int N = 30;
-            float len = upper ? 44f : 40f;
-            float wave = (float)Math.Sin(Tau * (u * 1.7f + (upper ? 0f : 0.4f)));
-            float ca = (float)Math.Cos(hAng), sa = (float)Math.Sin(hAng);
-            float ax = x0, ay = y0;
-            float px = 0f, py = 0f;
-            for (int i = 0; i <= N; i++)
-            {
-                float t = i / (float)N;
-                float lx = -t * len;
-                float ly = dirY * (t * t * (upper ? 13f : 17f)) + (float)Math.Sin(t * 4.4f + wave * 2.4f) * 2.8f * t;
-                float x = ax + lx * ca - ly * sa;
-                float y = ay + lx * sa + ly * ca;
-                if (i > 0)
-                {
-                    // 暗色描边垫底（下偏 1px）
-                    p.Line(px, py + 1f, x, y + 1f, _outline);
-                    uint c = t > 0.80f ? _hot[5] : (i % 4 == 0 ? _hot[0] : _hot[1]);
-                    p.Line(px, py, x, y, c);
-                }
-                px = x; py = y;
-            }
-            p.Px(px, py, _hot[5]);
-            p.Px(x0 - 1f, y0, _hot[0]);
-        }
-
-        // ---- 余烬 / 火星 ----
-
-        private void DrawEmbers(PxPainter p, float u, float life)
-        {
-            for (int i = 0; i < 28; i++)
-            {
-                float s0 = 0.05f + 0.90f * Hash(i, 3);
-                float ph = Hash(i, 7);
-                float k = 1f - ((u * 1.15f + Hash(i, 13)) % 1f);
-                if (k <= 0.03f) continue;
-                At(s0, out float x, out float y, out float tx, out float ty);
-                float age = 1f - k;
-                float vx = 6f + 14f * Hash(i, 17);
-                float vy = -10f - 18f * Hash(i, 23);
-                float ex = x + 4f + vx * age * 1.2f + (float)Math.Sin(Tau * (u * 2f + ph)) * 2.2f;
-                float ey = y - 8f + vy * age - 5f * age * age;
-                float size = 1.0f + 1.2f * Hash(i, 29) * k;
-                PxFireLib.Ember(p, ex, ey, k * life, size, _emb, Tau * (u * 3f + ph));
-            }
-        }
-
-        private void DrawForeEmbers(PxPainter p, float u, float life)
-        {
-            if (_expK <= 0.02f) return;
-            float burst = Clamp01((u - 0.42f) / 0.44f);
-            for (int i = 0; i < 16; i++)
-            {
-                float ang = Hash(i, 41) * Tau;
-                float sp = 14f + 28f * Hash(i, 47);
-                float age = burst * (0.5f + 0.5f * Hash(i, 53));
-                float ex = _ex + (float)Math.Cos(ang) * sp * age * 1.05f;
-                float ey = _ey + (float)Math.Sin(ang) * sp * age * 0.75f + 12f * age * age;
-                float k = (1f - age) * _expK * life;
-                if (k <= 0.04f) continue;
-                PxFireLib.Spark(p, ex, ey, (float)Math.Cos(ang) * 4f, (float)Math.Sin(ang) * 3f - 2f, k, _spark);
-            }
-        }
-
-        // ---- 龙口喷息（保留火焰笔触做火流，龙本体为像素精灵） ----
-
-        private void DrawBreath(PxPainter p, PxFireLib.NoiseFn n, float u, float life)
+        private void DrawBreath(PxPainter p, float ph, float uT)
         {
             float bk = _breathK;
-            if (bk <= 0.02f) return;
-            float ca = (float)Math.Cos(_hAng), sa = (float)Math.Sin(_hAng);
-            float ux = -ca, uy = -sa + 0.04f;
-            float ul = (float)Math.Sqrt(ux * ux + uy * uy);
-            ux /= ul; uy /= ul;
-            float mx = _mx - ca * 2f, my = _my - sa * 2f;
-            float pulse = 0.86f + 0.14f * (float)Math.Sin(Tau * u * 7f);
-            float len = (50f + 8f * bk) * bk * pulse * life;
-            if (len < 3f) return;
-
-            PxFireLib.FlameBlade(p, mx, my, ux, uy, len * 1.04f, 11f * bk + 2f, -5f, n, _seed + 300, _hot, PxFireLib.BackLayers, 1.0f, 2.4f);
-            PxFireLib.FlameBlade(p, mx, my, ux, uy, len, 8.8f * bk + 1.5f, -4f, n, _seed + 301, _hot, PxFireLib.BigLayers, 0.9f, 2.0f);
-            PxFireLib.FlameBlade(p, mx - ux * 1f, my - uy * 1f, ux, uy, len * 0.80f, 5.0f * bk + 0.8f, 2.0f, n, _seed + 302, _hot, PxFireLib.BigLayers, 0.55f, 1.3f);
-            PxFireLib.FlameBlade(p, mx - ux * 1f, my - uy * 1f, ux, uy, len * 0.64f, 2.4f * bk + 0.3f, 0f, n, _seed + 303, _hot, PxFireLib.Layers, 0.3f, 0.7f);
-
-            float nx = -uy, ny = ux;
-            for (int i = 0; i < 5; i++)
+            if (bk > 0.01f)
             {
-                float t = 0.16f + i * 0.15f;
-                float px = mx + ux * t * len;
-                float py = my + uy * t * len;
-                float side = (i % 2 == 0) ? -1f : 1f;
-                float ang = side * (0.55f + 0.25f * (float)Math.Sin(Tau * (u * 2.4f + i * 0.31f)));
-                float tl = (9f + 6f * (1f - t)) * bk * life;
-                float bx = ux + nx * ang, by = uy + ny * ang;
-                float bl = (float)Math.Sqrt(bx * bx + by * by);
-                PxFireLib.FlameBlade(p, px, py, bx / bl, by / bl, tl, 3.0f, side * 2.5f, n, _seed + 306 + i, _hot, PxFireLib.Layers, 0.4f, 1.0f);
-            }
-            for (int i = 0; i < 4; i++)
-            {
-                float t = ((i / 4f) + u * 1.8f) % 1f;
-                if (t > 0.9f) continue;
-                float px = mx + ux * (4f + t * len * 0.85f) + nx * ((float)Math.Sin(Tau * (t * 2.5f - u * 3f) + i) * (1.0f + 2.5f * t));
-                float py = my + uy * (4f + t * len * 0.85f) + ny * ((float)Math.Sin(Tau * (t * 2.5f - u * 3f) + i) * (1.0f + 2.5f * t));
-                float size = (2.4f + 3.0f * t) * bk * life;
-                if (size < 1f) continue;
-                p.Solid(px, py, size, _hot[3]);
-                p.Solid(px - 0.3f, py - 0.4f, size * 0.62f, _hot[1]);
-                p.Solid(px - 0.5f, py - 0.6f, size * 0.30f, _hot[0]);
-            }
-        }
-
-        // ---- 前方爆燃火团 ----
-
-        private void DrawExplosion(PxPainter p, PxFireLib.NoiseFn n, float u, float life)
-        {
-            float ek = _expK;
-            if (ek <= 0.02f) return;
-            float bx = _ex, by = _ey;
-            float grow = Clamp01((u - 0.42f) / 0.30f);
-            float cool = Clamp01((u - 0.52f) / 0.34f);
-
-            float flash = (1f - grow) * ek;
-            if (flash > 0.03f)
-            {
-                p.Disc(bx, by, 6f + 6f * grow, _hot[2], 0.70f * flash * life);
-                p.Disc(bx, by, 3.5f + 3f * grow, _hot[0], 0.85f * flash * life);
-            }
-            for (int i = 0; i < 14; i++)
-            {
-                float ang = i / 14f * Tau + 0.35f + Hash(i, 61) * 0.4f;
-                float sp = 0.45f + 0.55f * Hash(i, 67);
-                float rr = (5f + 14f * grow * sp) * (0.9f + 0.1f * ek);
-                float x = bx + (float)Math.Cos(ang) * rr * 1.12f;
-                float y = by + (float)Math.Sin(ang) * rr * 0.82f - 2f * grow;
-                float kk = Clamp01(0.92f - cool * (0.78f + 0.26f * sp) + Hash(i, 71) * 0.18f);
-                float size = (6.0f + 5.0f * sp) * (0.55f + 0.45f * ek) * (1f - 0.35f * cool) * life;
-                if (size < 1.2f || kk <= 0.16f) continue;
-                PxFireLib.FirePuff(p, x, y, kk, size, grow, _hot, 0.22f, (float)Math.Cos(ang) * 0.5f, -1f);
-            }
-            if (cool > 0.15f)
-            {
-                for (int i = 0; i < 4; i++)
+                HMap(67f, 8f, out float mx, out float my);
+                float a = BaseAng + 0.30f + 0.05f * (float)Math.Sin(ph * 2f);
+                float bx = (float)Math.Cos(a), by = (float)Math.Sin(a);
+                float px = -by, py = bx;
+                PxFireLib.NoiseFn fn = PxFireLib.LoopNoiseAt(_t, Duration);
+                float grow = 0.35f + 0.65f * bk;
+                p.Fade = _life;
+                // 暖光
+                p.Add((int)(mx + bx * 22f), (int)(my + by * 22f), PxColor.Rgb(255, 150, 50), 0.14f * bk * _life);
+                p.Add((int)(mx + bx * 44f), (int)(my + by * 44f), PxColor.Rgb(255, 120, 40), 0.08f * bk * _life);
+                // 龙息：五股扇形火舌（中间最粗最长）＋白热芯
+                for (int k = 0; k < 5; k++)
                 {
-                    float t = (cool * 0.9f + i * 0.22f) % 1f;
-                    float x = bx + (i - 1.5f) * 5f + (float)Math.Sin(Tau * (u * 2f + i * 0.3f)) * 3f;
-                    float y = by - 7f - t * 18f;
-                    PxFireLib.SmokePuff(p, x, y, 1f - t, 5.5f + 3f * t, _smoke, false, 0.52f * ek * life);
+                    float rk = k - 2f;
+                    float len = (68f - Math.Abs(rk) * 9f) * grow;
+                    float off = rk * 3.4f;
+                    PxFireLib.FlameBlade(p, mx + px * off, my + py * off, bx + px * 0.075f * rk, by + py * 0.075f * rk,
+                        len, 11.5f - Math.Abs(rk) * 2.1f, 0.24f * rk + 0.10f, fn, 21 + k, _hot, PxFireLib.BigLayers, 0.6f, 1.2f);
                 }
-            }
-            if (grow < 0.85f)
-            {
+                PxFireLib.FlameBlade(p, mx + bx * 2f, my + by * 2f, bx, by, 46f * grow, 4.6f, 0.05f, fn, 31, _hot, PxFireLib.Layers, 0.4f, 0.9f);
+                // 口边及流中的火团（循环生灭）
+                PxFireLib.FirePuff(p, mx + bx * 2f, my + by * 2f, 0.96f, 9f + 4f * bk, 0.25f, _hot, 0.14f, bx, by);
                 for (int i = 0; i < 7; i++)
                 {
-                    float ang = i / 7f * Tau + 0.2f;
-                    float ux = (float)Math.Cos(ang), uy = (float)Math.Sin(ang) * 0.8f;
-                    float len = (11f + 12f * grow) * ek * life;
-                    PxFireLib.FlameBlade(p, bx + ux * 3f, by + uy * 3f, ux, uy, len, 3.6f, (i % 2 == 0 ? 2f : -2f), n, _seed + 320 + i, _hot, PxFireLib.Layers, 0.45f, 1.0f);
+                    float fp = uT * 2.7f + i * 0.151f;
+                    fp -= (float)Math.Floor(fp);
+                    float dist = 8f + fp * (62f * grow);
+                    float side = (float)Math.Sin(i * 2.3f + ph * 2f) * (1.5f + fp * 7f);
+                    if (fp < 0.66f)
+                        PxFireLib.FirePuff(p, mx + bx * dist + px * side, my + by * dist + py * side, 1f - fp * 0.72f,
+                            9f + 5f * Math.Min(1f, fp * 3f), fp, _hot, 0.12f, bx, by);
+                }
+                // 喷息火星（沿方向喷射的亮点）
+                for (int i = 0; i < 11; i++)
+                {
+                    float fp = uT * 3.1f + i * 0.173f;
+                    fp -= (float)Math.Floor(fp);
+                    float dist = fp * (72f * grow);
+                    float side = (float)Math.Sin(i * 2.7f + ph * 2f) * (2f + fp * 8f);
+                    float fx = mx + bx * dist + px * side;
+                    float fy = my + by * dist + py * side;
+                    p.Dot(fx, fy, i % 3 == 0 ? YEL : i % 3 == 1 ? ORA : RED, bk * (1f - fp * 0.6f));
                 }
             }
+            p.Fade = 1f;
+        }
+
+        private void DrawEmbers(PxPainter p, float ph, float uT)
+        {
+            p.Fade = _life;
+            for (int i = 0; i < _emX.Length; i++)
+            {
+                float uu = uT * _emS[i] + _emP[i];
+                uu -= (float)Math.Floor(uu);
+                float x = _emX[i] + 7f * (float)Math.Sin(ph + _emP[i] * Tau) + 10f * (_emP[i] - 0.5f) * uu;
+                float y = _emY[i] - uu * 16f;
+                uint c = (i % 4) == 0 ? ORA : (i % 4) == 1 ? RED : (i % 4) == 2 ? DEEP : DKR;
+                float al = 0.55f + 0.4f * (float)Math.Sin(ph * 2f + i);
+                p.Dot(x, y, c, al);
+                if (_emZ[i] > 1.5f)
+                {
+                    p.Dot(x + 1f, y, c, al);
+                    p.Dot(x, y + 1f, c, al * 0.7f);
+                }
+            }
+            p.Fade = 1f;
         }
     }
 }
