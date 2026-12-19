@@ -16,21 +16,20 @@ namespace Code.Realm.AbilityCodex
             return entry == null ? 0 : entry.Tier;
         }
 
+        /// <summary>旧名保留：按当前阶位给出其对应的潜力品级名（1→F级 .. 9→SSS级）。</summary>
         public static string TierName(int pTier)
         {
-            switch (pTier)
-            {
-                case 1: return "F级";
-                case 2: return "E级";
-                case 3: return "D级";
-                case 4: return "C级";
-                case 5: return "B级";
-                case 6: return "A级";
-                case 7: return "S级";
-                case 8: return "SS级";
-                case 9: return "SSS级";
-                default: return "—";
-            }
+            return AbilityQuality.QualityName(AbilityQuality.GradeOfTier(pTier));
+        }
+
+        /// <summary>条目的潜力品质名（走 proto_tier_1..9 本地化，缺省回落中文 F级..SSS级）。</summary>
+        public static string QualityNameOf(AbilityCodexEntry pEntry)
+        {
+            if (pEntry == null) return "—";
+            string grade = AbilityQuality.GradeOf(pEntry, AbilityCodexDb.BySeries(pEntry.Series));
+            string raw = Code.UI.UILocalization.Get(AbilityQuality.LocalizationKey(grade));
+            if (string.IsNullOrEmpty(raw) || raw.StartsWith("proto_tier_")) return AbilityQuality.QualityName(grade);
+            return raw;
         }
 
         public static AbilityCodexEntry GetEvolveTarget(AbilityCodexEntry pEntry)
@@ -57,14 +56,21 @@ namespace Code.Realm.AbilityCodex
             AbilityCodexEntry target = GetEvolveTarget(current);
             if (target == null) return false;
 
-            if (Code.Data.CultivationData.GetRealmTier(pActor) < MinRealm[targetTier]) return false;
+            // 潜力品质联动：不能越过链顶（潜力上限），高品级门槛更优、成功率更高。
+            IReadOnlyList<AbilityCodexEntry> series = AbilityCodexDb.BySeries(current.Series);
+            int ceiling = AbilityQuality.CeilingTier(current, series);
+            if (targetTier > ceiling) return false;
+            string grade = AbilityQuality.GradeOf(current, series);
+            float gateDiscount = AbilityQuality.GateDiscountFactor(grade);
+
+            if (Code.Data.CultivationData.GetRealmTier(pActor) < MinRealm[targetTier] * gateDiscount) return false;
             if (World.world != null && World.world.map_stats != null)
             {
                 int years = World.world.map_stats.year - AbilityCodexIdentity.GetAwakenYear(pActor);
-                if (years < MinYears[targetTier]) return false;
+                if (years < MinYears[targetTier] * gateDiscount) return false;
             }
 
-            float chance = 0.015f * ChanceMul[targetTier]
+            float chance = 0.015f * ChanceMul[targetTier] * AbilityQuality.EvolutionChanceMul(current, series)
                 * (1f + AbilityCodexIdentity.GetEvolveCount(pActor) * 0.15f);
             if (UnityEngine.Random.value > chance) return false;
 

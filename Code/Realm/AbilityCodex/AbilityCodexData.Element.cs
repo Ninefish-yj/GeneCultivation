@@ -18,7 +18,8 @@ namespace Code.Realm.AbilityCodex
                 "一指点出，火从接触处开始算账。",
                 "无",
                 "湿冷、无燃料处、水中",
-                "余温标记由本条自身消费，不跨条目共享"),
+                "余温标记由本条自身消费，不跨条目共享",
+                "微光一点，落在掌心；然星火既起，燎原之势未可量也。"),
 
             new AbilityCodexEntry(
                 "sprite_002", "薪火", "Self Kindling", AbilitySeries.Element, 2,
@@ -31,7 +32,8 @@ namespace Code.Realm.AbilityCodex
                 "人站在原地，火从他脚下长出来。",
                 "体温与行动力",
                 "离场、雨中、水域",
-                "火场定点，人走火不灭"),
+                "火场定点，人走火不灭",
+                "燃己为薪，火不久留；然灰烬深处，自有可续之脉。"),
 
             new AbilityCodexEntry(
                 "sprite_003", "焚风", "Burning Wind", AbilitySeries.Element, 3,
@@ -44,7 +46,8 @@ namespace Code.Realm.AbilityCodex
                 "热浪过境，人退了，劲也没了。",
                 "环境：空气、水汽、可燃物",
                 "密闭无风处、被火焚过的地界",
-                "被焚风吹过的地方短时间内再难点燃"),
+                "被焚风吹过的地方短时间内再难点燃",
+                "借风而行，一吹即散；其势虽广，其根未深。"),
 
             new AbilityCodexEntry(
                 "sprite_004", "熔骨", "Melt Bone", AbilitySeries.Element, 4,
@@ -57,7 +60,8 @@ namespace Code.Realm.AbilityCodex
                 "一线过去，挡的东西先化。",
                 "血",
                 "重甲抗热、分散受击",
-                "极窄命中，只穿一条线"),
+                "极窄命中，只穿一条线",
+                "一线之锐，可破坚壁；惜锋窄而直，难成浩荡之局。"),
 
             new AbilityCodexEntry(
                 "sprite_005", "燎原", "Prairie Fire", AbilitySeries.Element, 5,
@@ -70,7 +74,8 @@ namespace Code.Realm.AbilityCodex
                 "火不追人，火换地方。",
                 "环境：一片地界的生机",
                 "开阔水泽、暴雨、无可燃地界",
-                "可燃物不足时转向承用者寿数"),
+                "可燃物不足时转向承用者寿数",
+                "一点引千顷，火势自成；然焚地伤本，登顶之路须臾而险。"),
 
             new AbilityCodexEntry(
                 "sprite_006", "心火", "Heart Flame", AbilitySeries.Element, 6,
@@ -83,7 +88,8 @@ namespace Code.Realm.AbilityCodex
                 "他胸口亮了一下，随后每一下都带火。",
                 "寿命（按年计）",
                 "冷期、断律期、速杀",
-                "熄灭后进入冷期，冷期内不能再承用任何火律"),
+                "熄灭后进入冷期，冷期内不能再承用任何火律",
+                "以心为炉，久烧不熄；其火在内，不在于外之大小。"),
 
             new AbilityCodexEntry(
                 "sprite_007", "焚天", "Sky Burn", AbilitySeries.Element, 7,
@@ -96,7 +102,8 @@ namespace Code.Realm.AbilityCodex
                 "天上落下来的不是火，是账单。",
                 "血与环境同付",
                 "地下、深层、隔绝天光处",
-                "最容易失律，索取量常超过承用者的账"),
+                "最容易失律，索取量常超过承用者的账",
+                "垂天而落，气象已极；然极易失律，非能自守者莫登。"),
 
             new AbilityCodexEntry(
                 "sprite_008", "余烬不熄", "Undying Ember", AbilitySeries.Element, 8,
@@ -109,7 +116,8 @@ namespace Code.Realm.AbilityCodex
                 "他被烧穿了，但灰里还站着一个人。",
                 "魂（每次折灰损耗一段记忆）",
                 "连续致死、多段爆发、消耗战",
-                "折灰只能一次，第二次就真的烧完了"),
+                "折灰只能一次，第二次就真的烧完了",
+                "灰中尚存一念，死而复起；此火不争焰，只争不绝。"),
 
             new AbilityCodexEntry(
                 "sprite_009", "涅槃", "Nirvana", AbilitySeries.Element, 9,
@@ -122,7 +130,8 @@ namespace Code.Realm.AbilityCodex
                 "他把剩下的年岁全点了，然后站了起来。",
                 "寿数（按十年计）",
                 "断律、寿数耗尽、连续施压",
-                "不可连用，连用者本源不再承认其存在"),
+                "不可连用，连用者本源不再承认其存在",
+                "火之尽头非灭，乃重来；九律圆成，其潜已尽，其光始明。"),
         };
     }
 }

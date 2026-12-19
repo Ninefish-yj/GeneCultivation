@@ -28,6 +28,7 @@ namespace Code.Realm
             {
                 var entry = Code.Realm.AbilityCodex.AbilityCodexIdentity.Get(actor);
                 if (entry == null) return 1;
+                // 战力乘区按当前阶位 Tier；潜力品质只影响成长斜率与进化，不直接放大当前战力。
                 return Mathf.Clamp(entry.Tier, 1, 9);
             }
             catch (System.Exception __safeEx) { Code.Core.Safe.Report("SuperpowerPact", __safeEx); return 1; }

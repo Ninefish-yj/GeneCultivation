@@ -153,6 +153,7 @@ namespace Code.Realm.AbilityCodex
 
         internal static float DamageOf(Actor pCaster, AbilityCodexEntry pEntry)
         {
+            // 当前强度只按当前阶位 Tier 结算（与潜力品质解耦）：潜力 SSS 的新觉醒者 1 阶仍是 1 阶伤害。
             float damage = (72f + pEntry.Tier * 34f) * Mathf.Max(0.2f, pEntry.Power);
             try
             {

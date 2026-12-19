@@ -37,14 +37,15 @@ namespace Code.Realm.AbilityCodex
             UnlockGenes(pActor, picked);
 
             Code.Core.DSDebug.Verbose("[GeneCultivation] " + pActor.getName() + " 觉醒超能=" + picked.Name
-                + "（" + picked.Series + "·" + picked.Tier + "阶）");
+                + "（" + picked.Series + "·" + picked.Tier + "阶·潜力" + AbilityQuality.GradeOf(picked, AbilityCodexDb.BySeries(picked.Series)) + "）");
             return picked;
         }
 
         internal static float WeightOf(Actor pActor, AbilityCodexEntry pEntry, int pRealmTier)
         {
             if (pEntry == null) return 0f;
-            float weight = RarityWeight(pEntry.Tier);
+            // 潜力品质反向加权：F 最常见，SSS 最稀有（按同系链顶派生，不看当前阶位）。
+            float weight = AbilityQuality.RarityWeight(pEntry, AbilityCodexDb.BySeries(pEntry.Series));
             if (CultivationData.IsElementUnlocked(pActor, AbilityCodexGenes.EssenceGeneOf(pEntry))) weight *= 2.2f;
 
             if (IsSignatureSeries(pEntry.Series))
@@ -106,22 +107,6 @@ namespace Code.Realm.AbilityCodex
                 if (pNow - kv.Value.At > 60f) dead.Add(kv.Key);
             for (int i = 0; i < dead.Count; i++) _peekCache.Remove(dead[i]);
             if (_peekCache.Count > 512) _peekCache.Clear();
-        }
-
-        private static float RarityWeight(int pTier)
-        {
-            switch (pTier)
-            {
-                case 1: return 1f;
-                case 2: return 0.45f;
-                case 3: return 0.16f;
-                case 4: return 0.05f;
-                case 5: return 0.016f;
-                case 6: return 0.005f;
-                case 7: return 0.0015f;
-                case 8: return 0.0005f;
-                default: return 0.00015f;
-            }
         }
 
         private static void UnlockGenes(Actor pActor, AbilityCodexEntry pEntry)
