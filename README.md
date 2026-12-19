@@ -38,6 +38,15 @@
 > 只保留 v0.41.0 起的记录。更早的 **426 个版本（v0.11.x ~ v0.39.6）** 已归档到
 > [docs/CHANGELOG-archive.md](docs/开发运维.md)（从 git 历史原样摘出，未改写措辞）。
 
+### v1.5.15（2026-12-19）— 全模组 UI 字号缩放统一 + 手机端自动大字号
+
+- **唯一字号真源**：全部 `fontSize` 硬编码改为走 `GeneCultivationConfig.ScaleFont` / `DSGUIStylePool`（基准字号 `<12` 自动抬到 12，再乘 `UiFontScale`，上限 `MaxFontScale=2.0`）。覆盖 技能栏 TechniqueBar、天赋树 AbilityTreeWindow（含样式按缩放变化重建）、维度领域 DimensionRealmWindow（CosmosTheme/FlowUI）、契约图鉴 PactCodexWindow、能量条 AbilityEnergyBarRegistry 等，消灭绕过缩放的字号写法。
+- **缓存按系数失效**：`DSGUIStylePool` 记录当前字号系数，`UiFontScale` 变化时只清空一次 `Label/Button/Box` 缓存并重建；`SuppressFontScale` 切换同步失效。保留 v1.5.11 的 GUIStyle 缓存/预取策略，不每帧刷新。TechniqueBar 改用 `LabelExact` 避免「屏幕比例 × UiFontScale」二次缩放。
+- **布局随字号缩放**：行高、按钮高、标题行等改用 `DSGUIStylePool.LineH/BtnHeight`、`UIScale.Px/RowH` 或按字号测量取 `Max`，不再写死像素。
+- **手机自动默认字号**（`Code/UI/UiFontAutoScale.cs`，纯逻辑+单测）：PC 保持 1.0；移动端按屏幕短边与 DPI 推导——短边 ≥1080 或 DPI ≥400 → 1.35；短边 ≥720 或 DPI ≥300 → 1.25；其余移动端 1.15；未知 1.25。启动时 `ApplyStartupConfig` 的 E 段把默认值写回 `UiFontScale`；用户在配置里手动调过（`PlayerPrefs gc_ui_font_manual`）则永不覆盖。
+- **回调恢复**：补回 v1.5.14 打包时被误删的 `UiFontScaleCallBack`（同时写入手动标记）。
+- 新增单测 5 条（`tests/Core/UiFontAutoScaleTests.cs`）：设备推导、手动不覆盖、缩放取整与下限、手机/PC 行与块拟合、行高下限。
+
 ### v1.5.14（2026-12-19）— 配置项精简与组合联动：53 项 → 36 项（功能不减）
 
 - **世界节奏档位 `GameplayPreset`**（TEXT，默认 2；0=关闭 / 1=悠闲 / 2=标准 / 3=浩劫 / 4=自定义）：一项替 9 项，一键联动 自动修炼、自动觉醒、自动突破、兽类觉醒、灾难系统、虚空裂隙、境界事件、难度系数 `DifficultyScale`、觉醒人口上限 `MaxAwakenedRatio`。
