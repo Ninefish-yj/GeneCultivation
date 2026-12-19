@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 流矢·Warmth Dart（px-tech-liushi）：火柴人逐帧动作重做。
+    /// 流矢·Warmth Dart（px-tech-liushi）：WorldBox 单位逐帧动作重做。
     /// 关键姿态链：站立（预备）→ 左腿前跨、后手后拉如拉弓、躯干后坐（蓄势 squash）→
     /// 弓拉满、双臂绷紧（蓄势到顶）→ 突刺：身形水平拉长冲出、前手直刺向左（stretch 1.1 +
     /// 水平速度线 + 3 道姿态错位残影）→ 落点撞击（白闪冲击帧 + 震屏 + 径向火星）→
@@ -27,7 +27,7 @@ namespace Code.Combat.Fx.PixelFx
         private const float LandAt = 0.68f;
         private const float LX = -34f, LY = -6f;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f,   0f,  -7f,  0f, -8f,  0f,  8f,  0f, -10f, 0f, 10f,  0f, 0.76f, // 站立

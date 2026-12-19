@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 风口·Gust Mouth（px-tech-fengkou）：火柴人逐帧动作重做。
+    /// 风口·Gust Mouth（px-tech-fengkou）：WorldBox 单位逐帧动作重做。
     /// 现象母题：张掌风口内吸——双掌向两侧张开成风口，气流与火星被吸向掌心/胸口风口。
     /// 关键姿态链：垂臂站立（预备）→ 蹲身收臂拢至胸前（蓄势 squash）→ 双掌向两侧猛然张开
     /// （发力 stretch：3 道姿态错位残影 + 白闪定格 + 小震屏）→ 张掌定格内吸：四周流线向风口收、
@@ -22,7 +22,7 @@ namespace Code.Combat.Fx.PixelFx
         private const float FocusY = -16f;
         private const float Rout = 56f;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f,  0f, -14f,  0f, -12f,  0f,  12f,  0f, -10f, 0f, 10f,  0f, 0.90f, // 站立

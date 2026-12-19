@@ -3,8 +3,8 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 销骨·Bone Melt（px-tech-xiaogu）：火柴人逐帧动作重做。
-    /// 动作母题：点按熔线淌下——火柴人抬指蓄力，随即一指向下点按，指尖触点白热一烫；
+    /// 销骨·Bone Melt（px-tech-xiaogu）：WorldBox 单位逐帧动作重做。
+    /// 动作母题：点按熔线淌下——WorldBox 单位抬指蓄力，随即一指向下点按，指尖触点白热一烫；
     /// 一道熔橙亮线从触点渗出，沿体侧慢慢往下淌，线尖坠下液滴落地散尽；触点发白发软，
     /// 随后亮线冷却结渣，触点留一块暗痂，余温散尽。
     /// 关键姿态链：中立立身 → 抬指蓄势 → 下点触指（stretch + 触点白闪）→ 淌线定格
@@ -38,7 +38,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f,  0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f, // 中立立身

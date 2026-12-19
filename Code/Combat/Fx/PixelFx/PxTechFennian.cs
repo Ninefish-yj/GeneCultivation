@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 焚念·Burn the Thought（px-tech-fennian）：火柴人逐帧动作重做。
+    /// 焚念·Burn the Thought（px-tech-fennian）：WorldBox 单位逐帧动作重做。
     /// 母题：念片逐层上挑烧碎——空中悬着几片虚念，招式自下而上逐片挑起点燃，
     /// 每片先亮橙边、再整体透红，最后碎成灰屑上飘，末段只剩灰屑与一点残红。
     /// 关键姿态链：垂手站立（预备：四片虚念暗灰悬浮）→ 后坐蓄势（右臂后拉）
@@ -37,7 +37,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 0f, -13f, 4f, -28f, -8f, 28f, 8f, -7f, 7f, 7f, -7f, 1.00f, // 垂手站立

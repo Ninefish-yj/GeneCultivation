@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 抽薪·Draw the Fuel（px-tech-chouxin）：抽丝拉回火·火柴人逐帧动作重做。
+    /// 抽薪·Draw the Fuel（px-tech-chouxin）：抽丝拉回火·WorldBox 单位逐帧动作重做。
     /// 关键姿态链：站立右臂前伸（预备）→ 收手抱胸蓄势（预兆）
     /// → 手臂猛甩向右、一根火丝自手边抽出（发力：臂伸直、身子前探，2~3 帧到位）
     /// → 火丝拉到最长绷紧（远端火簇抽虚成几点残火头）
@@ -33,7 +33,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 0f, -14f, 6f, -28f, -10f, 72f, 4f, -6f, 8f, 6f, -8f, 1.00f,  // 站立前伸
@@ -122,7 +122,7 @@ namespace Code.Combat.Fx.PixelFx
             PxCharBrush.Patch(p, 0f, 0.5f, 8f, 1.6f, 313, _soot, _char, _ember, heat);
         }
 
-        // ======================= 前层：火丝 + 火柴人 + 残火复燃 =======================
+        // ======================= 前层：火丝 + WorldBox 单位 + 残火复燃 =======================
 
         public void Draw(PxPainter p)
         {

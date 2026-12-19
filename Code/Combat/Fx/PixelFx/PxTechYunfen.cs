@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 云焚·Cloud Burn（px-tech-yunfen）：火柴人逐帧动作重做。
+    /// 云焚·Cloud Burn（px-tech-yunfen）：WorldBox 单位逐帧动作重做。
     /// 动作母题：天空被烧出焦斑，焦斑里滴落火滴。
     /// 关键姿态链：立身（预备）→ 抬手指天、微仰身（蓄势）→ 维持指天注视火滴坠落（主体）→
     /// 手收回、身形回稳 → 火面逐颗塌尽，天幕焦斑留到最后（余韵）。火滴隔一段落一颗，坠向地面，
@@ -32,7 +32,7 @@ namespace Code.Combat.Fx.PixelFx
             public float X0, B0, LandT, Seed;
         }
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f,  0f, -16f,  0f, -16f,  0f,  16f,  0f, -12f,  0f, 12f,  0f, 1.00f, // 立身
@@ -153,7 +153,7 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        // ======================= 前层：火柴人 + 火滴 + 火面 + 余韵 =======================
+        // ======================= 前层：WorldBox 单位 + 火滴 + 火面 + 余韵 =======================
 
         public void Draw(PxPainter p)
         {

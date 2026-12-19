@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 涅槃归位·Nirvana Rebirth（px-tech-niepan）：火柴人逐帧动作重做。
+    /// 涅槃归位·Nirvana Rebirth（px-tech-niepan）：WorldBox 单位逐帧动作重做。
     /// 关键姿态链：蜷缩灰身（预备）→ 灰烬加速内卷、骨架昂头立起并拢手聚火（蓄势）
     /// → 压低盘膝压紧（压紧 2~3 帧）→ 猛然展臂立起（发力：3 道姿态错位残影 + 白闪定格 + 头顶上挑火弧）
     /// → 火环沿地反冲外扩、展臂定格（撞击 hold 3 帧）→ 收臂回稳、身形冷却成灰、余烬旋升（余韵）。
@@ -25,7 +25,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 0f, -11f, 18f, -35f, -95f, 35f, 95f, -70f, 95f, 70f, -95f, 1.00f, // 蜷缩灰身
@@ -187,7 +187,7 @@ namespace Code.Combat.Fx.PixelFx
                     0.8f * (1f - q * 2f), 0.30f, 0.35f);
         }
 
-        // ======================= 前层：火柴人 + 爆发定格 + 余韵 =======================
+        // ======================= 前层：WorldBox 单位 + 爆发定格 + 余韵 =======================
 
         public void Draw(PxPainter p)
         {

@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 余温护体·Lingering Warmth（px-tech-yuwen）：火柴人逐帧动作重做。
-    /// 动作母题：壳层两拍外弹——火柴人含胸收势护住（预备）→ 壳层第一拍小幅外弹（挺胸张臂）→
+    /// 余温护体·Lingering Warmth（px-tech-yuwen）：WorldBox 单位逐帧动作重做。
+    /// 动作母题：壳层两拍外弹——WorldBox 单位含胸收势护住（预备）→ 壳层第一拍小幅外弹（挺胸张臂）→
     /// 壳层收回半拍 → 第二拍 Snap 大弹开（展臂 stretch，白闪冲击帧 + 震屏 + 壳屑剥落，受击右肩短促发亮）
     /// → 壳层呼吸渐弱、身形回稳 → 壳层剥落淡出。
     /// 现象保留：本体近黑暗红剪影，体表外浮一层暖壳带（外侧亮边、中间半透、与本体留暗缝）；
@@ -37,7 +37,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 0f, -15f,  0f, -35f, -60f, 35f,  60f, -14f,  8f, 14f,  -8f, 0.96f, // 抱臂护持

@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 燎原·Prairie Wildfire（px-tech-liaoyuan）：火柴人逐帧动作重做。
-    /// 动作母题：弹跳火种链式蔓延——火柴人蹲身拢火（预备）→ 甩臂上抛把一粒火种送出（发力：stretch，
+    /// 燎原·Prairie Wildfire（px-tech-liaoyuan）：WorldBox 单位逐帧动作重做。
+    /// 动作母题：弹跳火种链式蔓延——WorldBox 单位蹲身拢火（预备）→ 甩臂上抛把一粒火种送出（发力：stretch，
     /// 2~3 层错位残影）→ 火种沿短弧一跳一落地，落地即燃：每蹦一次砸出一圈贴地环 + 火星迸散，
     /// 前后两路火舌沿地皮继续爬（链式蔓延）→ 首落地白闪定格（Impact 冲击帧 + 震屏 + 放射环扫）
     /// → 火面连片成熟、高舌低抖 → 塌成炭床与余烬，收尾淡出。
@@ -44,7 +44,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f,  0f, -10f,  8f, -35f, -60f, 30f,  75f, -28f, 30f, 28f, -30f, 0.92f, // 蹲身拢火

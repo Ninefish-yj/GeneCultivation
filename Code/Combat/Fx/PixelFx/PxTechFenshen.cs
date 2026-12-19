@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 焚身·Self Immolation（px-tech-fenshen）：火柴人逐帧动作重做。
+    /// 焚身·Self Immolation（px-tech-fenshen）：WorldBox 单位逐帧动作重做。
     /// 母题保留：周身火势一涨，猛然冲刺出去，沿途留下残影与焦黑脚印。
     /// 关键姿态链：垂臂站立（预备）→ 低弓身后摆、双腿蹬地（拉弓蓄势）→ 蹲低压紧（squash）
     /// → 猛然向右冲刺（发力 Snap：前倾弓步、双臂前后抡出，3 道错位残影 + 横向速度线）
@@ -46,7 +46,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f,  0f, -15f,  4f, -22f, -8f,  22f,  8f, -8f, 10f,  8f, -10f, 1.00f, // 垂臂站立

@@ -3,8 +3,8 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 野火·Wildfire（px-tech-yehuo）：火柴人逐帧动作重做。
-    /// 动作母题：跺脚两边分头窜——火柴人提膝收臂蓄力，随即一脚踏地砸落（squash 冲击帧 + 白闪 +
+    /// 野火·Wildfire（px-tech-yehuo）：WorldBox 单位逐帧动作重做。
+    /// 动作母题：跺脚两边分头窜——WorldBox 单位提膝收臂蓄力，随即一脚踏地砸落（squash 冲击帧 + 白闪 +
     /// 贴地冲击波环 + 震屏），野火自脚下向左右两边分头窜出去：两道贴地火束沿地面外窜，
     /// 束头白热、束身错落火舌，左右两片之间留一道暗缝；窜到最远后火体参差塌下，暗红冷却斑浮现，
     /// 余烬旋升、细烟散出，收尾淡出。
@@ -44,7 +44,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f,  0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f, // 中立立身

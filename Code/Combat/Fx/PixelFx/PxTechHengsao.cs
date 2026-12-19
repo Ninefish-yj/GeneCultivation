@@ -3,8 +3,8 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 熔骨横扫·Molten Sweep（px-tech-hengsao）：火柴人逐帧动作重做。
-    /// 动作母题：扭腰 180° 横扫破甲——火柴人侧身扭腰、右臂后挽蓄势，随即拧腰甩臂 180° 横扫，
+    /// 熔骨横扫·Molten Sweep（px-tech-hengsao）：WorldBox 单位逐帧动作重做。
+    /// 动作母题：扭腰 180° 横扫破甲——WorldBox 单位侧身扭腰、右臂后挽蓄势，随即拧腰甩臂 180° 横扫，
     /// 扫出一道低压月牙横斩（前缘白热、后缘橙红），弧上崩出棱角碎甲与余烬；弧落处白闪冲击定格，
     /// 碎块甩落滚停，弧痕冷却成一道贴地扫痕，余韵散尽。
     /// 关键姿态链：中立立身 → 扭腰后挽蓄力 → 拧腰甩臂横扫（stretch + 错位残影 + 月牙弧刃 + 速度线）
@@ -38,7 +38,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f,  0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f, // 中立立身

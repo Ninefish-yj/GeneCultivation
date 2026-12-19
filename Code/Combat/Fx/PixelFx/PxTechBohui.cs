@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 拨灰·Rake Ash（px-tech-bohui）：火柴人逐帧动作重做。
+    /// 拨灰·Rake Ash（px-tech-bohui）：WorldBox 单位逐帧动作重做。
     /// 母题：一脚/一手划地拨开灰层，露出缝隙，缝里窜出火。
     /// 关键姿态链：俯身蹲姿预备（手落到左侧地皮，脚边一摊灰）
     /// → 划地横扫（主体：右臂自左向右贴地拨灰，弓步前探，灰被拨向两侧，缝底透出贴地亮红）
@@ -44,7 +44,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f,  8f, -11f, 12f, -60f, -30f, 30f, -50f, -18f, 14f, 16f, -14f, 0.95f, // 俯身蹲姿

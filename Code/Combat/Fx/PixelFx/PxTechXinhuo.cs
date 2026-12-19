@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 心火燃血·Heartfire（px-tech-xinhuo）：Boon·自身增益 · 火柴人逐帧动作重做。
+    /// 心火燃血·Heartfire（px-tech-xinhuo）：Boon·自身增益 · WorldBox 单位逐帧动作重做。
     /// 动作母题：双拍心跳血丝——两拍心跳，一缩一胀，血丝般的火络从胸口放射。
     /// 关键姿态链：立身虚按胸前（预备）→ 第一拍胸口一胀、双肩张开挺身（lub 发力，stretch）
     /// → dub 回缩 squash → 回稳 → 第二拍再次胀起、白热放射火络（lub 冲击定格 + 轻震屏）
@@ -28,7 +28,7 @@ namespace Code.Combat.Fx.PixelFx
         private const int seedGround = 907;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 0f, -15f,  2f, -38f, -26f,  38f, 26f, -12f, 10f, 12f, -10f, 0.96f, // 预备立身

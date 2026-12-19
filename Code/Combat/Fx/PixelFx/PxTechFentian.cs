@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 焚天落·Skyburn Fall（px-tech-fentian）：火柴人逐帧动作重做。
+    /// 焚天落·Skyburn Fall（px-tech-fentian）：WorldBox 单位逐帧动作重做。
     /// 动作母题：抬手指天召来一颗陨石自天幕砸落，落地大冲击。
     /// 关键姿态链：立身（预备）→ 右臂缓抬指天、双臂上举后仰蓄势 → 扎稳迎击（发力定格：双腿开立、
     /// 双臂压弯）→ 撞击白闪（Impact + 震屏 + 贴地冲击环 + 放射火星 + 碎石抛飞）→ 收臂回弹立身，
@@ -37,7 +37,7 @@ namespace Code.Combat.Fx.PixelFx
             PxColor.Hex("#120E0C"), PxColor.Hex("#2A1E18"), PxColor.Hex("#463026"), PxColor.Hex("#6A4A3A")
         };
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f,  0f, -16f,  0f, -16f,  0f,  16f,  0f, -12f,  0f, 12f,  0f, 1.00f, // 立身
@@ -164,7 +164,7 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        // ======================= 前层：火柴人 + 陨石 + 冲击定格 + 余韵 =======================
+        // ======================= 前层：WorldBox 单位 + 陨石 + 冲击定格 + 余韵 =======================
 
         public void Draw(PxPainter p)
         {

@@ -3,8 +3,8 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 添薪·Feed the Hearth（px-tech-tianxin）：火柴人逐帧动作重做。
-    /// 动作母题：抛薪砸火三连——火柴人抬臂抛出一根薪柴（空中翻转抛物线）→ 砸落火堆 →
+    /// 添薪·Feed the Hearth（px-tech-tianxin）：WorldBox 单位逐帧动作重做。
+    /// 动作母题：抛薪砸火三连——WorldBox 单位抬臂抛出一根薪柴（空中翻转抛物线）→ 砸落火堆 →
     /// 落点左中右三连炸点（各带白闪冲击帧、上窜火星与炭屑），火簇逐次涨高长宽，定帧最旺一拍后回落稳住。
     /// 关键姿态链：抬手预备 → 挥臂前抛（Snap 发力 + 残影）→ 随势前倾 → 收臂回稳 → 余烬消散。
     /// 112×100、原点 (56,88)、2.2s、30fps、贴地。
@@ -31,7 +31,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 0f, -16f,  0f, -14f,  0f, 150f, 15f, -14f,  4f, 14f, -4f, 1.00f, // 抬手预备

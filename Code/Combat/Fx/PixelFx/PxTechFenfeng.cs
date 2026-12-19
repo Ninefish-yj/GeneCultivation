@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 焚风卷·Blazing Gust（px-tech-fenfeng）：火柴人逐帧动作重做。
+    /// 焚风卷·Blazing Gust（px-tech-fenfeng）：WorldBox 单位逐帧动作重做。
     /// 动作母题：摆袖横风卷——侧身压低蓄势（大袖收在腰后）→ 一记摆袖挥臂，卷出一道横向风墙横扫右侧
     /// → 风锋撞定格（白闪冲击帧 + 横扩冲击波环 + 水平速度线 + 火星/尘屑）→ 收臂回弹、风墙散成拖尾余韵。
     /// 128×84、原点 (64,42)、3.0s、30fps、贴地。
@@ -38,7 +38,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, -8f, -11f, -10f, -25f, -75f, -110f,  45f, -24f, 62f,  24f, -62f, 0.92f, // 预备蹲身收袖
@@ -184,7 +184,7 @@ namespace Code.Combat.Fx.PixelFx
                 p.Dot(4f, -4f, _hot[3], 0.60f);
         }
 
-        // ======================= 前层：火柴人 + 风锋 + 冲击定格 =======================
+        // ======================= 前层：WorldBox 单位 + 风锋 + 冲击定格 =======================
 
         public void Draw(PxPainter p)
         {

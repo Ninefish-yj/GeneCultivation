@@ -3,8 +3,8 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 守薪·Guard the Hearth（px-tech-shouxin）：火柴人逐帧动作重做。
-    /// 动作母题：旋身护火——火柴人旋身一转，双臂从身侧兜拢到身前，护住中央火苗；
+    /// 守薪·Guard the Hearth（px-tech-shouxin）：WorldBox 单位逐帧动作重做。
+    /// 动作母题：旋身护火——WorldBox 单位旋身一转，双臂从身侧兜拢到身前，护住中央火苗；
     /// 身前浮起一层半椭圆暖壳（hold 定格 + 白闪小冲击），随后手臂稍松、护壳微光渐冷，余烬消散。
     /// 关键姿态链：中立预备 → 旋身挥臂（转身 + 错位残影 + 旋弧拖迹）→ 兜臂护姿定格
     /// → 松臂回弹 → 护壳余温淡出。
@@ -39,7 +39,7 @@ namespace Code.Combat.Fx.PixelFx
             new[] { 1.5f, -21f }, new[] { -6.0f, -7f }
         };
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f, // 中立预备

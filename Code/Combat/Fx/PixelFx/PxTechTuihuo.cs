@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 退火·Ash Retreat（px-tech-tuihuo）：火柴人逐帧动作重做。
+    /// 退火·Ash Retreat（px-tech-tuihuo）：WorldBox 单位逐帧动作重做。
     /// 关键姿态链：站立（预兆，身形轻沉）→ 塌缩：腰塌下、头垂、双臂松垂，竖直压扁宽度内收（squash），
     /// 骨架逐段散成灰点 → 灰蓬被右侧旋风卷起，沿螺旋弧线向右上旋出，人形不重新聚起（残影淡去）→
     /// 原地只留一摊冒烟余烬：贴地焦面 + 几颗明灭暗红火芯 + 三粒上浮烟，收尾淡出。
@@ -26,7 +26,7 @@ namespace Code.Combat.Fx.PixelFx
         private const float DisperseEnd = 0.90f;
         private const float CY = -17f;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 0f, -16f,  0f, -8f,  0f, 10f,  0f, -10f, 0f, 10f,  0f, 1.00f, // 站立

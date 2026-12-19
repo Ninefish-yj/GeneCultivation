@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 心焰·Heart Flame（px-tech-xinyan）：Melee·Damage 短促爆发·二阶 · 火柴人逐帧动作重做。
+    /// 心焰·Heart Flame（px-tech-xinyan）：Melee·Damage 短促爆发·二阶 · WorldBox 单位逐帧动作重做。
     /// 动作母题：直拳白痕回卷——一拳直直打出，拳路留下一道白痕，末梢回卷。
     /// 关键姿态链：侧身收拳后坐（预备）→ 拧腰前探（预兆）→ 直拳猛打向右、右臂打满、身体前探
     /// （发力 2~3 帧到位，2~3 道错位残影）→ 拳点白闪定格 + 轻震屏 + 前方速度线/放射线
@@ -31,7 +31,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 0f, -13f, -8f, -30f, -10f,  16f, -72f, -18f, 18f, 16f, -16f, 0.94f, // 收拳后坐

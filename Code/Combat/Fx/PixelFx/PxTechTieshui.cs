@@ -3,8 +3,8 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 铁水·Molten Iron（px-tech-tieshui）：火柴人逐帧动作重做。
-    /// 动作母题：甩手泼熔滴摊面——火柴人侧身回腕、掌心压着一团白热熔滴蓄势，随即猛甩手臂泼出，
+    /// 铁水·Molten Iron（px-tech-tieshui）：WorldBox 单位逐帧动作重做。
+    /// 动作母题：甩手泼熔滴摊面——WorldBox 单位侧身回腕、掌心压着一团白热熔滴蓄势，随即猛甩手臂泼出，
     /// 一串熔滴沿短弧抛向落点；落地一圈小珠向上溅射，熔液在地面摊成一片发亮熔滩，
     /// 滩面冒泡明灭，边沿慢慢冷却固化变暗，余温散尽。
     /// 关键姿态链：中立立身 → 回腕压滴蓄势 → 甩臂泼出（stretch + 错位残影 + 滞后滴尾）
@@ -40,7 +40,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f,  0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f, // 中立立身

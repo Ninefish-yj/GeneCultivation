@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 灼环·Scorch Ring（px-tech-zhuohuan）：跺脚震地冲环·火柴人逐帧动作重做。
+    /// 灼环·Scorch Ring（px-tech-zhuohuan）：跺脚震地冲环·WorldBox 单位逐帧动作重做。
     /// 关键姿态链：站立沉身（预备）→ 一脚高抬屈膝、双臂后摆蓄势（压低重心）
     /// → 高抬腿重跺落地（发力：squash 下沉，双臂前甩，2~3 帧大姿态变化）
     /// → 跺地定格 hold（白闪冲击帧 + 震屏 + 贴地冲环两道外扩 + 贴地放射 + 火星碎屑）
@@ -34,7 +34,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 0f, -14f, 3f, -20f, -12f, 20f, 12f, -8f, 14f, 8f, -14f, 1.00f, // 站立沉身
@@ -119,7 +119,7 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        // ======================= 前层：火柴人 + 冲击定格 + 冲环余韵 =======================
+        // ======================= 前层：WorldBox 单位 + 冲击定格 + 冲环余韵 =======================
 
         public void Draw(PxPainter p)
         {

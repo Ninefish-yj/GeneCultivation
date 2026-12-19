@@ -3,12 +3,13 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 九律技巧/领域重做 · 火柴人逐帧手绘动作风共用动作库（纯 PxPainter，无 UnityEngine 依赖）。
+    /// 九律技巧/领域重做 · WorldBox 单位逐帧动作风共用动作库（纯 PxPainter，无 UnityEngine 依赖）。
     /// 动作公式：预备（蓄势/收势/预兆）→ 发力（2~3 帧内大姿态变化）→ 定格/撞击（hold 2~4 帧 + 白闪/高对比冲击帧）
     /// → 缓冲回弹（过冲再回稳）→ 余韵消散。
     /// 提供：关键姿态轨道（Key/Key2/SamplePose）、包络（Pulse/Hit）、多段残影（Smear）、
     /// 冲击定格（Impact/Burst）、放射线与速度线（Rays/SpeedLines）、冲击波环（Ring）、
-    /// 月牙弧刃（Crescent/Arc）、抛体碎片与火星（Shards/Shard/Sparks）、震屏（Shake）、火柴人骨架（DrawFigure/Seg）。
+    /// 月牙弧刃（Crescent/Arc）、抛体碎片与火星（Shards/Shard/Sparks）、震屏（Shake）、
+    /// WorldBox 单位体型块状小人（DrawFigure：大方块头 + 短粗四肢 + 深色描边 + 高光边）。
     /// 所有随机均为确定性哈希（H），同参数逐帧可复现。
     /// </summary>
     internal static class PxStick
@@ -439,12 +440,13 @@ namespace Code.Combat.Fx.PixelFx
             dy = HS(seed, f, 2) * amp * 0.6f * k;
         }
 
-        // ============ 10. 火柴人骨架姿态 ============
+        // ============ 10. WorldBox 单位体型骨架姿态 ============
 
         /// <summary>
-        /// 火柴人姿态（局部坐标，y 向下为正）：Hx/Hy 胯部位置；Lean 脊柱与竖直夹角（度，正向右倾）；
-        /// ArmL1/ArmL2 左臂上斜/前臂角、ArmR1/ArmR2 右臂（0=垂下，正=向 +x 转，左臂常给负值）；
-        /// LegL1/LegL2、LegR1/LegR2 大腿/小腿角；Scale 体型倍率（1=约 40px 高）。
+        /// WorldBox 单位骨架姿态（局部坐标，y 向下为正）：Hx/Hy 胯部参考点（与旧骨架同落地线：站立脚底 ≈ Hy+16·Scale、
+        /// 头顶 ≈ Hy-16·Scale）；Lean 脊柱与竖直夹角（度，正向右倾）；ArmL1/ArmL2 左上臂/前臂角、ArmR1/ArmR2 右臂
+        /// （0=垂下，正=向 +x 转，左臂常给负值）；LegL1/LegL2、LegR1/LegR2 大腿/小腿角；Scale 体型倍率
+        /// （1=总高约 32px，即 WorldBox 单位 16 个像素格 × 2px 画布格）。
         /// </summary>
         public struct Figure
         {
@@ -506,52 +508,130 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        /// <summary>画火柴人剪影：2px 粗骨线 + 实心圆头；colHot 可选在胸口/头部点一点高光（传 0 不点）。</summary>
+        /// <summary>WorldBox 单位像素格换算：1 个原版单位像素格 = 2 画布 px（16 格 ≈ 32px 总高，略收窄以给窄画布特效留边）。</summary>
+        private const float UnitPx = 2.0f;
+
+        /// <summary>定向方块填充：中心 (cx,cy)，转角 ang（弧度，y 向下坐标系的顺时针），半宽 hw、半高 hh。
+        /// 用 BlendPx 真透明混合（不走 Poly 的半透明 Bayer 抖动，否则实心块面在淡出段会被打孔）。</summary>
+        private static void QuadFill(PxPainter p, float cx, float cy, float ang, float hw, float hh, uint col, float a)
+        {
+            float c = (float)Math.Cos(ang), sn = (float)Math.Sin(ang);
+            float ex = hw * Math.Abs(c) + hh * Math.Abs(sn), ey = hw * Math.Abs(sn) + hh * Math.Abs(c);
+            p.Each(cx - ex, cy - ey, cx + ex, cy + ey, (x, y, sx, sy) =>
+            {
+                float dx = x - cx, dy = y - cy;
+                float u = dx * c + dy * sn;      // 局部 x 轴投影
+                float v = -dx * sn + dy * c;     // 局部 y 轴投影
+                if (u >= -hw && u <= hw && v >= -hh && v <= hh) p.BlendPx(sx, sy, col, a);
+            });
+        }
+
+        /// <summary>WorldBox 块面：深色描边（外扩 olw）+ 实心填色 + 顶部高光条 + 底部暗边。</summary>
+        private static void UnitBlock(PxPainter p, float cx, float cy, float ang, float hw, float hh, uint fill, uint hi, uint dk, uint ol, float a, float olw)
+        {
+            QuadFill(p, cx, cy, ang, hw + olw, hh + olw, ol, a);
+            QuadFill(p, cx, cy, ang, hw, hh, fill, a);
+            float sn = (float)Math.Sin(ang), cs = (float)Math.Cos(ang);
+            float dx = -sn, dy = cs;              // 块局部 +y（向下/朝底）
+            float band = Math.Min(olw * 1.15f, hh * 0.42f);
+            float shade = Math.Min(olw * 0.95f, hh * 0.36f);
+            float ty = hh - band * 0.5f, sy = hh - shade * 0.5f;
+            QuadFill(p, cx - dx * ty, cy - dy * ty, ang, hw * 0.74f, band * 0.5f, hi, a);   // 顶边高光
+            QuadFill(p, cx + dx * sy, cy + dy * sy, ang, hw * 0.94f, shade * 0.5f, dk, a);  // 底边暗边
+        }
+
+        /// <summary>WorldBox 粗短肢体块：沿 (x0,y0)→(x1,y1) 的定向厚块（thick 为整宽）+ 受光侧高光条。</summary>
+        private static void UnitLimb(PxPainter p, float x0, float y0, float x1, float y1, float thick, uint fill, uint hi, uint ol, float a, float olw)
+        {
+            float dx = x1 - x0, dy = y1 - y0;
+            float l = (float)Math.Sqrt(dx * dx + dy * dy);
+            if (l < 0.01f) return;
+            float ang = -(float)Math.Atan2(dx, dy);
+            float cx = (x0 + x1) * 0.5f, cy = (y0 + y1) * 0.5f;
+            float hw = thick * 0.5f, hh = l * 0.5f + thick * 0.16f;
+            QuadFill(p, cx, cy, ang, hw + olw, hh + olw, ol, a);
+            QuadFill(p, cx, cy, ang, hw, hh, fill, a);
+            float c = (float)Math.Cos(ang), sn = (float)Math.Sin(ang);
+            QuadFill(p, cx - c * hw * 0.42f, cy - sn * hw * 0.42f, ang, hw * 0.28f, hh * 0.86f, hi, a);
+        }
+
+        private static void DrawUnitArm(PxPainter p, float sx, float sy, float a1Deg, float a2Deg, float ua, float fa, float t, uint col, uint hi, uint ol, float a, float olw)
+        {
+            float a1 = a1Deg * Deg, a2 = a1 + a2Deg * Deg;
+            float ex = sx + (float)Math.Sin(a1) * ua, ey = sy + (float)Math.Cos(a1) * ua;
+            float wx = ex + (float)Math.Sin(a2) * fa, wy = ey + (float)Math.Cos(a2) * fa;
+            UnitLimb(p, sx, sy, ex, ey, t, col, hi, ol, a, olw);
+            UnitLimb(p, ex, ey, wx, wy, t, col, hi, ol, a, olw);
+            float hcx = wx + (float)Math.Sin(a2) * t * 0.42f, hcy = wy + (float)Math.Cos(a2) * t * 0.42f;
+            QuadFill(p, hcx, hcy, -a2, t * 0.55f + olw, t * 0.55f + olw, ol, a);
+            QuadFill(p, hcx, hcy, -a2, t * 0.55f, t * 0.55f, hi, a);
+        }
+
+        private static void DrawUnitLeg(PxPainter p, float hx, float hy, float l1Deg, float l2Deg, float th, float sh, float t, float footL, float footH, uint col, uint hi, uint ol, float a, float olw)
+        {
+            float g1 = l1Deg * Deg, g2 = g1 + l2Deg * Deg;
+            float nx = (float)Math.Sin(g1), ny = (float)Math.Cos(g1);
+            float kx = hx + nx * th, ky = hy + ny * th;
+            float mx = (float)Math.Sin(g2), my = (float)Math.Cos(g2);
+            float ax = kx + mx * sh, ay = ky + my * sh;
+            UnitLimb(p, hx, hy, kx, ky, t, col, hi, ol, a, olw);
+            UnitLimb(p, kx, ky, ax, ay, t * 0.92f, col, hi, ol, a, olw);
+            // 脚掌：顺小腿朝前（站立时朝 +x）伸出的短方块
+            float fcx = ax + (float)Math.Cos(g2) * footL * 0.28f + mx * footH * 0.10f;
+            float fcy = ay - (float)Math.Sin(g2) * footL * 0.28f + my * footH * 0.10f;
+            QuadFill(p, fcx, fcy, -g2, footL * 0.62f + olw, footH * 0.55f + olw, ol, a);
+            QuadFill(p, fcx, fcy, -g2, footL * 0.62f, footH * 0.55f, hi, a);
+        }
+
+        /// <summary>
+        /// 画 WorldBox 单位体型块状小人：大方块头（6.8 格 ≈ 13.6px）+ 方块躯干（5.6×4.9 格）+ 2 格粗短四肢与脚掌
+        /// （腿 3.85 格、上/前臂 2.35/2.25 格，总高 15.9 格 ≈ 32px）；深色 2px 描边 + 实心主题色 + 顶边高光/底边暗边。
+        /// colHot 非 0 时胸口点核心色、额头加亮。无五官。整体占位与旧细线骨架同落地线（脚底 ≈ Hy+16·Scale、头顶 ≈ Hy-16·Scale）。
+        /// </summary>
         public static void DrawFigure(PxPainter p, Figure f, uint col, uint colHot, float a, int thick = 2)
         {
             if (a <= 0.01f) return;
             float s = f.Scale;
+            float u = UnitPx * s;
             float lean = f.Lean * Deg;
-            float sl = 13f * s, ua = 7.5f * s, fa = 7f * s, th = 8f * s, sh = 8f * s, hr = 3.1f * s;
-            float hx = f.Hx, hy = f.Hy;
-            float nx = hx + (float)Math.Sin(lean) * sl;
-            float ny = hy - (float)Math.Cos(lean) * sl;
-            // 头
-            float hcx = nx + (float)Math.Sin(lean) * (hr + 0.8f);
-            float hcy = ny - (float)Math.Cos(lean) * (hr + 0.8f);
-            p.Circle(hcx, hcy, hr, col, a);
-            // 脊柱
-            Seg(p, hx, hy, nx, ny, thick, col, a);
-            // 左臂（画面左）
-            float sx0 = nx - (float)Math.Sin(lean) * 1.6f * s, sy0 = ny + (float)Math.Cos(lean) * 1.6f * s;
-            float l1 = f.ArmL1 * Deg, l2 = l1 + f.ArmL2 * Deg;
-            float elx = sx0 + (float)Math.Sin(l1) * ua, ely = sy0 + (float)Math.Cos(l1) * ua;
-            float lhx = elx + (float)Math.Sin(l2) * fa, lhy = ely + (float)Math.Cos(l2) * fa;
-            Seg(p, sx0, sy0, elx, ely, thick, col, a);
-            Seg(p, elx, ely, lhx, lhy, thick, col, a);
-            // 右臂（画面右）
-            float r1 = f.ArmR1 * Deg, r2 = r1 + f.ArmR2 * Deg;
-            float erx = sx0 + (float)Math.Sin(r1) * ua, ery = sy0 + (float)Math.Cos(r1) * ua;
-            float rhx = erx + (float)Math.Sin(r2) * fa, rhy = ery + (float)Math.Cos(r2) * fa;
-            Seg(p, sx0, sy0, erx, ery, thick, col, a);
-            Seg(p, erx, ery, rhx, rhy, thick, col, a);
-            // 左腿（画面左）
-            float g1 = f.LegL1 * Deg, g2 = g1 + f.LegL2 * Deg;
-            float klx = hx + (float)Math.Sin(g1) * th, kly = hy + (float)Math.Cos(g1) * th;
-            float flx = klx + (float)Math.Sin(g2) * sh, fly = kly + (float)Math.Cos(g2) * sh;
-            Seg(p, hx, hy, klx, kly, thick, col, a);
-            Seg(p, klx, kly, flx, fly, thick, col, a);
-            // 右腿（画面右）
-            float h1 = f.LegR1 * Deg, h2 = h1 + f.LegR2 * Deg;
-            float krx = hx + (float)Math.Sin(h1) * th, kry = hy + (float)Math.Cos(h1) * th;
-            float frx = krx + (float)Math.Sin(h2) * sh, fry = kry + (float)Math.Cos(h2) * sh;
-            Seg(p, hx, hy, krx, kry, thick, col, a);
-            Seg(p, krx, kry, frx, fry, thick, col, a);
+            float sn = (float)Math.Sin(lean), cs = (float)Math.Cos(lean);
+            float upX = sn, upY = -cs;            // 沿脊柱向上
+            float rtX = cs, rtY = sn;             // 横向向右
+            float tweak = 1f + (thick - 2) * 0.10f;
+
+            float legLen = 3.85f * u, torH = 4.9f * u, torW = 5.6f * u, headS = 6.8f * u, neck = 0.35f * u;
+            float armUa = 2.35f * u, armFa = 2.25f * u, armT = 1.9f * u * tweak;
+            float legT = 2.1f * u * tweak, thL = 1.95f * u, shL = 1.30f * u, footL = 1.45f * u, footH = 1.0f * u;
+
+            uint ol = PxColor.Scale(col, 0.32f);
+            uint hi = PxColor.Scale(col, 1.42f);
+            uint dk = PxColor.Scale(col, 0.64f);
+            float olw = 1.7f * s;
+
+            float hipX = f.Hx, hipY = f.Hy + 16f * s - legLen;
+            float shX = hipX + upX * torH, shY = hipY + upY * torH;
+            float tcX = hipX + upX * (torH * 0.5f), tcY = hipY + upY * (torH * 0.5f);
+            float hcX = shX + upX * (neck + headS * 0.5f), hcY = shY + upY * (neck + headS * 0.5f);
+            float armBase = torW * 0.5f - armT * 0.18f;
+            float armUp = torH * 0.5f - armT * 0.62f;
+
+            // 1) 左臂（画面左，在躯干后）
+            DrawUnitArm(p, tcX - rtX * armBase + upX * armUp, tcY - rtY * armBase + upY * armUp,
+                f.ArmL1, f.ArmL2, armUa, armFa, armT, col, hi, ol, a, olw);
+            // 2) 双腿（腿根在胯两侧）
+            float hipOff = legT * 0.62f;
+            DrawUnitLeg(p, hipX - rtX * hipOff, hipY - rtY * hipOff, f.LegL1, f.LegL2, thL, shL, legT, footL, footH, col, hi, ol, a, olw);
+            DrawUnitLeg(p, hipX + rtX * hipOff, hipY + rtY * hipOff, f.LegR1, f.LegR2, thL, shL, legT, footL, footH, col, hi, ol, a, olw);
+            // 3) 躯干方块 + 胸口核心
+            UnitBlock(p, tcX, tcY, lean, torW * 0.5f, torH * 0.5f, col, hi, dk, ol, a, olw);
             if (colHot != 0u)
-            {
-                p.Dot(nx, ny + 2f * s, colHot, a);
-                p.Dot(hcx, hcy, colHot, a * 0.8f);
-            }
+                QuadFill(p, tcX + upX * 0.45f * u, tcY + upY * 0.45f * u, lean, 0.95f * u, 0.95f * u, colHot, a);
+            // 4) 头（大方块，中心略偏上）
+            uint headHi = colHot != 0u ? PxColor.Mix(hi, colHot, 0.45f) : hi;
+            UnitBlock(p, hcX, hcY, lean, headS * 0.5f, headS * 0.5f, col, headHi, dk, ol, a, olw);
+            // 5) 右臂（画面右，在躯干前）
+            DrawUnitArm(p, tcX + rtX * armBase + upX * armUp, tcY + rtY * armBase + upY * armUp,
+                f.ArmR1, f.ArmR2, armUa, armFa, armT, col, hi, ol, a, olw);
         }
     }
 }

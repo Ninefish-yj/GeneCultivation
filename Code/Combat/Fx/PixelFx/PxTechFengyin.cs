@@ -3,8 +3,8 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 风引·Wind Draw（px-tech-fengyin）：火柴人逐帧动作重做。
-    /// 动作母题：万线归一——起手四周散着方向不一的短乱流线、火柴人张臂拢势 → 风线被拉向中心加速收拢，
+    /// 风引·Wind Draw（px-tech-fengyin）：WorldBox 单位逐帧动作重做。
+    /// 动作母题：万线归一——起手四周散着方向不一的短乱流线、WorldBox 单位张臂拢势 → 风线被拉向中心加速收拢，
     /// 双手收至胸前压成一团亮核 → 归一冲击定格（白闪爆点 + 外扩环 + 放射线）→ 松手回弹、风线散成短纹余韵。
     /// 220×80、原点 (24,44)、1.0s、30fps、贴地单发。
     /// </summary>
@@ -27,7 +27,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 10f, -14f,  0f, -38f, -20f,  38f,  20f, -16f, 12f,  16f, -12f, 1.00f, // 张臂拢势

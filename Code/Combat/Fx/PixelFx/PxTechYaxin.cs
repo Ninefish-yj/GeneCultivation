@@ -3,8 +3,8 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 压薪·Press the Fire（px-tech-yaxin）：火柴人逐帧动作重做。
-    /// 动作母题：劈掌压火——火簇先直立，火柴人侧身把一只手刀高举过头顶；
+    /// 压薪·Press the Fire（px-tech-yaxin）：WorldBox 单位逐帧动作重做。
+    /// 动作母题：劈掌压火——火簇先直立，WorldBox 单位侧身把一只手刀高举过头顶；
     /// Snap 发力自上而下劈落（速度线 + 错位残影），掌落火顶白闪冲击定格（震屏），
     /// 火头肉眼可见压扁横铺、两侧挤出短须；随后掌稍抬，压扁亮堆维持，余烬散出、淡出。
     /// 关键姿态链：举手刀预备 → 劈落发力（Snap）→ 压火定格 hold → 松掌回弹 → 余韵消散。
@@ -21,7 +21,7 @@ namespace Code.Combat.Fx.PixelFx
         private const float HitAt = 0.30f;     // 掌落冲击时刻
         private const float Gone = 0.90f;
         private const float Cx = 44f;          // 火簇中心（局部）
-        private const float FigX = 30f;         // 火柴人站位（局部）
+        private const float FigX = 30f;         // WorldBox 单位站位（局部）
 
         private readonly uint[] _hot;
         private readonly uint[] _spark;
@@ -29,7 +29,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, FigX, -17f,  6f, -16f,  0f, 172f,  0f, -14f,  4f, 14f, -4f, 1.02f, // 手刀高举预备

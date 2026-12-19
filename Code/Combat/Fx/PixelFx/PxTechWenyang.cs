@@ -4,7 +4,7 @@ namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
     /// 温养·Warmth Mend（px-tech-wenyang）：Boon·自身增益，火之引火·二阶。
-    /// 动作母题：胸核沿 S 下行合口——火柴人垂手蓄势（预备）→ 双手抬至胸前聚起一点余温核
+    /// 动作母题：胸核沿 S 下行合口——WorldBox 单位垂手蓄势（预备）→ 双手抬至胸前聚起一点余温核
     /// → 火核贴体沿 S 形向下行进，双手缓缓收回、身体放松（主体）→ 核心在下端合口收束、亮一下
     /// → 薄热丝上升散尽，尾段留一点余温红点，收尾淡出。
     /// 现象保留：胸口余温往下走，伤口边缘被烘得收住，体表浮起一层薄薄热气；暖流带 3–4px 贴体 S 形下行，
@@ -45,7 +45,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 0f, -14f,  0f, -25f,  -8f, 25f,   8f, -14f,  8f, 14f,  -8f, 0.96f, // 垂手蓄势

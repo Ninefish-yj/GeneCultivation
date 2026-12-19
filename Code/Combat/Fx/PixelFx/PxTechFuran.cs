@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 复燃·Rekindle（px-tech-furan）：火柴人逐帧动作重做。
+    /// 复燃·Rekindle（px-tech-furan）：WorldBox 单位逐帧动作重做。
     /// 关键姿态链：站立抬手（预备预兆）→ 指尖向前第一下轻弹（小闪光）→ 弹回收指再探（蓄势）
     /// → 第二下发力弹出（2~3 帧大姿态变化 + 姿态错位残影 + 白闪定格 + 震屏 + 冲击环/放射）
     /// → 指住火记悬停（两拍明灭：lub 重拍透白热、dub 轻拍暗一档）→ 收手回稳、火记冷却成余烬飘散（余韵）。
@@ -29,7 +29,7 @@ namespace Code.Combat.Fx.PixelFx
             new[] { 0.0f, 1f, 1f }, new[] { 0.30f, 0.5f, 0f }
         };
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 0f, -14f,  0f, -8f,  0f, 10f,  0f, -10f, 0f, 10f,  0f, 1.00f, // 站立
@@ -138,7 +138,7 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        // ======================= 前层：火柴人 + 火记 + 余韵 =======================
+        // ======================= 前层：WorldBox 单位 + 火记 + 余韵 =======================
 
         public void Draw(PxPainter p)
         {

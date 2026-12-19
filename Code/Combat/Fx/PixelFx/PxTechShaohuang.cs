@@ -3,8 +3,8 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 烧荒·Burn the Field（px-tech-shaohuang）：火柴人逐帧动作重做。
-    /// 动作母题：镰刀式烧荒锋横扫——火柴人压低收弓、把长镰举过左后上方蓄势，随即拧腰前探，
+    /// 烧荒·Burn the Field（px-tech-shaohuang）：WorldBox 单位逐帧动作重做。
+    /// 动作母题：镰刀式烧荒锋横扫——WorldBox 单位压低收弓、把长镰举过左后上方蓄势，随即拧腰前探，
     /// 大弧线一记镰刀式横扫整片地面，锋头扫出一道长长的烧荒锋线；弧上崩出棱角碎块与火星，
     /// 落端白闪冲击定格，锋后留下斑驳焦带与复燃余温，碎块甩落滚停，焦带渐冷成余烬细烟。
     /// 关键姿态链：中立立身 → 压低收弓后倾 → 拉满蓄势（squash）→ 拧腰甩镰横扫（stretch + 错位残影 +
@@ -53,7 +53,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f,  0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f, // 中立立身

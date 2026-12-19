@@ -4,7 +4,7 @@ namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
     /// 火种·Ember Seed（px-tech-huozhong）：Ranged·Projectile，火之引火·二阶。
-    /// 动作母题：搓火压点抛投——火柴人双手在胸前搓动聚火（预备）→ 双手合拢下压把火压成一个白热小点
+    /// 动作母题：搓火压点抛投——WorldBox 单位双手在胸前搓动聚火（预备）→ 双手合拢下压把火压成一个白热小点
     /// → 发力甩臂前抛（2~3 帧大姿态变化，stretch，2 层错位残影）→ 火点沿短弧飞出落地，
     /// 落地白芯爆一下（冲击帧 + 震屏 + 贴地环扫）→ 落点腾起一簇矮火，塌成炭痕与余烬，收尾淡出。
     /// 现象保留：一点火种离手划一道短弧落地，落地处先亮一下，再腾起一小簇火；尾端冷却成烟丝。
@@ -45,7 +45,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, -2f, -13f,  6f, -35f, -70f, 35f,  70f, -16f,  8f, 16f,  -8f, 0.95f, // 双手搓火预备

@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 余烬折壳·Ember Shell（px-tech-yujin）：火柴人逐帧动作重做。
+    /// 余烬折壳·Ember Shell（px-tech-yujin）：WorldBox 单位逐帧动作重做。
     /// 母题：一块斜置护板斜着挡下，格挡震裂 → 折裂 → 被抛飞。
     /// 关键姿态链：侧身蓄势举板（预备：弓步后拉、双臂斜架板）
     /// → 板正中受击（发力：白闪冲击帧 + 震屏 + 冲击环，人被震得后仰 squash）
@@ -51,7 +51,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 0f, -15f, -7f, -105f, -18f, 58f, -28f, -16f, 12f, 14f, -12f, 0.98f, // 侧身蓄力举板

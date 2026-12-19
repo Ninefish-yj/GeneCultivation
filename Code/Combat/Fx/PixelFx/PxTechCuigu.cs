@@ -3,8 +3,8 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 淬骨·Quenched Bone（px-tech-cuigu）：火柴人逐帧动作重做。
-    /// 动作母题：硬壳逐片包身——火柴人立身抬手承接，一圈硬壳/骨甲片自身体四周逐片飞拢合拢，
+    /// 淬骨·Quenched Bone（px-tech-cuigu）：WorldBox 单位逐帧动作重做。
+    /// 动作母题：硬壳逐片包身——WorldBox 单位立身抬手承接，一圈硬壳/骨甲片自身体四周逐片飞拢合拢，
     /// 一片片扣住躯干、肩臂、双腿与头颅；合壳后缝里透出橙光随呼吸明暗起伏，壳缘留翘边碎屑，
     /// 随后壳面由亮转冷成哑光，余温散尽。
     /// 关键姿态链：中立立身 → 抬手承接（双臂外抬）→ 甲片飞拢（双臂回落）→ 合壳锁定定格
@@ -33,7 +33,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f,  0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f, // 中立立身

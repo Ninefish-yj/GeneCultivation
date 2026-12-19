@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 日灼·Sun Scorch（px-tech-rizhuo）：火柴人逐帧动作重做。
+    /// 日灼·Sun Scorch（px-tech-rizhuo）：WorldBox 单位逐帧动作重做。
     /// 动作母题：双手上举蓄一团光，随后下压，一道光柱从顶直压下来。
     /// 关键姿态链：立身（预备）→ 双手上举过头托光、仰身蓄势 → 猛然下压（发力 stretch：双臂压落身前、
     /// 身体前压）→ 落点撞击定格（Impact 白闪 + 震屏 + 贴地环扫 + 溅火星 + 暖灰烟）→ 光柱收回高处，
@@ -30,7 +30,7 @@ namespace Code.Combat.Fx.PixelFx
             public float X0, B0, Life, Seed;
         }
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f,  0f, -16f,  0f, -16f,  0f,  16f,  0f, -12f,  0f, 12f,  0f, 1.00f, // 立身
@@ -147,7 +147,7 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        // ======================= 前层：火柴人 + 光柱 + 命中定格 + 余韵 =======================
+        // ======================= 前层：WorldBox 单位 + 光柱 + 命中定格 + 余韵 =======================
 
         public void Draw(PxPainter p)
         {

@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 拾烬·Gather Ash（px-tech-shijin）：火柴人逐帧动作重做。
+    /// 拾烬·Gather Ash（px-tech-shijin）：WorldBox 单位逐帧动作重做。
     /// 母题：灰从地上升起，贴住身体化成一层薄光。
     /// 关键姿态链：静立（预备：脚边散一层灰粒带）
     /// → 沉身抬手引势（主体：灰粒自地面飘起，快慢不一、左右轻摆，越高越稀）
@@ -40,7 +40,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 0f, -16f, 2f, -30f,  -8f, 30f,  -8f, -10f,  8f, 10f, -8f, 1.00f, // 静立

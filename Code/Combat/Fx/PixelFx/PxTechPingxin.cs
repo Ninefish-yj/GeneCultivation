@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 平心·Still Heart（px-tech-pingxin）：火柴人逐帧动作重做。
+    /// 平心·Still Heart（px-tech-pingxin）：WorldBox 单位逐帧动作重做。
     /// 母题：一团红光被压瘪、收成一条细线。
     /// 关键姿态链：拢手站立（预备：胸口红光团两拍搏动、雾环向内收拢）
     /// → 沉身蓄势（squash 压低、双臂内收）→ 发力压瘪（2~3 帧 Snap：双手下压、球身纵向塌扁，
@@ -31,7 +31,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 0f, -14f, 5f, -44f, -36f, 44f, 36f, -8f, 8f, 8f, -8f, 1.00f, // 站立拢手

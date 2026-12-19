@@ -3,8 +3,8 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 熔骨穿·Molten Pierce（px-tech-ronggu）：火柴人逐帧动作重做。
-    /// 动作母题：收拳直刺贯穿——火柴人侧身收拳蓄力（压身、拳拉回腰侧），随即拧腰一拳直刺贯穿目标，
+    /// 熔骨穿·Molten Pierce（px-tech-ronggu）：WorldBox 单位逐帧动作重做。
+    /// 动作母题：收拳直刺贯穿——WorldBox 单位侧身收拳蓄力（压身、拳拉回腰侧），随即拧腰一拳直刺贯穿目标，
     /// 拳路一道灼白贯穿线；命中端白闪冲击定格 + 火星碎甲外崩，拳路余温收拢回弹，熔边熔滴余韵散尽。
     /// 关键姿态链：中立预备 → 收拳蓄力（squash）→ 拧腰直刺（stretch + 错位残影 + 贯穿线）
     /// → 贯穿定格（冲击帧 hold）→ 收拳回弹 → 余温淡出。
@@ -32,7 +32,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f,  0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f, // 中立预备

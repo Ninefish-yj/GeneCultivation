@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 灰生·Ash Born（px-tech-huisheng）：火柴人逐帧动作重做。
+    /// 灰生·Ash Born（px-tech-huisheng）：WorldBox 单位逐帧动作重做。
     /// 母题保留：烧伤痂壳合拢收口，四周光点向中心汇聚，愈合回生。
     /// 关键姿态链：蜷缩蹲低（预备）→ 弓身抱手、双肘内收（收势）→ 压紧蓄势（squash）
     /// → 胸口一挺、双手合胸收合（发力 Snap：3 道姿态错位残影 + 白闪定格 + 内收冲击波环）
@@ -38,7 +38,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 0f, -8f,  8f, -28f, -18f,  28f,  18f, -32f, 42f, 32f, -42f, 0.90f, // 蜷缩蹲低

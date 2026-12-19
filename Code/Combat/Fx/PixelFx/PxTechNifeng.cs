@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 逆风·Against the Wind（px-tech-nifeng）：火柴人逐帧动作重做。
+    /// 逆风·Against the Wind（px-tech-nifeng）：WorldBox 单位逐帧动作重做。
     /// 现象母题：蹬地滑退残影——前蹬跃起后滑退，身后拖出一串残影。
     /// 关键姿态链：站立（预备）→ 沉身后坐、双臂后摆蓄力（squash）→ 蹬地发力：身形向后滑出、
     /// 躯干后仰（stretch + 3 道姿态错位残影 + 身后平行速度线）→ 滑退定格（hold + 轻冲击帧 +
@@ -21,7 +21,7 @@ namespace Code.Combat.Fx.PixelFx
         private const float Gone = 1.00f;
         private const float Step = 26f;   // 滑退距离
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f,  0f, -14f,  0f, -12f,  0f,  12f,  0f, -10f,  0f, 10f,  0f, 0.90f, // 站立

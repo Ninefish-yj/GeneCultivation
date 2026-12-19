@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 燎刃·Blazing Slash（px-tech-liaoren）：火柴人逐帧动作重做。
+    /// 燎刃·Blazing Slash（px-tech-liaoren）：WorldBox 单位逐帧动作重做。
     /// 关键姿态链：站立（预备）→ 侧身举臂过顶、上身后仰压腿（蓄势 squash）→
     /// 一记斜下劈斩：右臂由右上扫向左下、身形前压 stretch（2~3 帧大姿态变化 + 3 道姿态错位残影 +
     /// 月牙弧刃贴目标划下 + 平行速度线）→ 命中定格（白闪冲击帧 + 震屏 + 冲击环/火星）→
@@ -54,7 +54,7 @@ namespace Code.Combat.Fx.PixelFx
             _seed = seed * 17 + 5;
         }
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 0f, -16f,  0f, -8f,  0f, 10f,  0f, -10f, 0f, 10f,  0f, 1.00f, // 站立

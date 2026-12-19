@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 引燃·Kindle Field（px-tech-yinran）：火柴人逐帧动作重做。
-    /// 动作母题：火线贴地奔涌分叉——火柴人蹲伏拉弓蓄势 → 贴地低姿俯冲冲出（2~3 帧大姿态变化，
+    /// 引燃·Kindle Field（px-tech-yinran）：WorldBox 单位逐帧动作重做。
+    /// 动作母题：火线贴地奔涌分叉——WorldBox 单位蹲伏拉弓蓄势 → 贴地低姿俯冲冲出（2~3 帧大姿态变化，
     /// 2~3 层错位残影）→ 前锋火线爆一下（白闪冲击帧 + 震屏 + 贴地环扫 + 火星）→ 起身回弹回稳 →
     /// 火线塌成连片炭痕与余烬，收尾淡出。
     /// 现象保留：细火线自落点向前奔涌，前锋撕裂成数条分叉火舌；线过之处留下连片炭红火面，面上舔 1–2px 小火苗；
@@ -40,11 +40,11 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
-            0.000f,  6f, -10f, -14f, -55f, -30f, 55f, 30f, -30f, 35f, 38f, -30f, 0.92f, // 蹲伏拉弓
-            0.180f,  6f, -11f, -18f, -70f, -20f, 70f, 20f, -32f, 38f, 40f, -32f, 0.88f, // 蓄势压低（squash）
+            0.000f,  9f, -10f, -14f, -55f, -30f, 55f, 30f, -30f, 35f, 38f, -30f, 0.92f, // 蹲伏拉弓
+            0.180f,  9f, -11f, -18f, -70f, -20f, 70f, 20f, -32f, 38f, 40f, -32f, 0.88f, // 蓄势压低（squash）
             0.300f, 16f,  -9f,  28f, -80f,  10f, 80f, -10f, -55f, 40f, 55f, -35f, 1.10f, // 俯冲发力（stretch）
             0.420f, 28f,  -8f,  34f, -95f,   5f, 95f,  -5f, -62f, 30f, 60f, -28f, 1.08f, // 大步俯冲
             0.550f, 32f, -11f,  10f, -70f, -25f, 70f,  25f, -35f, 30f, 38f, -28f, 0.95f, // 定帧半蹲

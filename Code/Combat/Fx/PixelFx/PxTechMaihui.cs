@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 埋灰·Buried Ash（px-tech-maihui）：火柴人逐帧动作重做。
+    /// 埋灰·Buried Ash（px-tech-maihui）：WorldBox 单位逐帧动作重做。
     /// 母题：灰从上落下，堆起来把人半埋住。
     /// 关键姿态链：正面站立（预备：稀疏灰幕自上方落下）
     /// → 收势半蹲（主体：灰成片落下，灰堆自脚踝爬到小腿、膝盖，人双臂内收）
@@ -40,7 +40,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 0f, -16f, 2f, -32f, -10f, 32f, -10f, -10f, 8f, 10f, -8f, 1.00f, // 正面站立

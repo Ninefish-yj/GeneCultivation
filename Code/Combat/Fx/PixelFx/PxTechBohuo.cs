@@ -3,8 +3,8 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 播火·Seed the Flames（px-tech-bohuo）：火柴人逐帧动作重做。
-    /// 动作母题：三连抛撒火星——火柴人拢火收臂（预备）→ 右腕一甩、左腕一甩、双手齐甩（发力：
+    /// 播火·Seed the Flames（px-tech-bohuo）：WorldBox 单位逐帧动作重做。
+    /// 动作母题：三连抛撒火星——WorldBox 单位拢火收臂（预备）→ 右腕一甩、左腕一甩、双手齐甩（发力：
     /// 每次 2~3 帧大姿态变化，stretch，2 层错位残影），一阵接一阵把火星扇形撒出 → 三团火种
     /// 各走短弧抛物线落地，落地白芯爆一下（扁环 + 小冲击帧 + 震屏）→ 落点 0.4s 内自己长成
     /// 一小片 3–4 条火舌的 patch，火头高低不齐 → 末段各 patch 塌成余烬，收尾淡出。
@@ -34,7 +34,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f,  2f, -13f,  4f, -30f, -70f, 30f,  70f, -16f,  8f, 16f,  -8f, 0.94f, // 拢火收臂

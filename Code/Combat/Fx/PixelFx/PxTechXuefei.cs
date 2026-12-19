@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 血沸·Blood Boil（px-tech-xuefei）：Boon·自身增益·二阶 · 火柴人逐帧动作重做。
+    /// 血沸·Blood Boil（px-tech-xuefei）：Boon·自身增益·二阶 · WorldBox 单位逐帧动作重做。
     /// 动作母题：血泡鼓胀破裂——血泡鼓胀到极限 → 猛然破裂四溅。
     /// 关键姿态链：立身微僵（起手）→ 胸腹血泡逐处渗出、身体被泡顶得微后仰（鼓胀）
     /// → 泡胀到极限定格（蓄力顶点）→ 猛然破裂：白闪冲击帧 + 碎片血滴四溅 + 震屏（hold 2~4 帧）
@@ -31,7 +31,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 0f, -15f,  2f, -20f,  -6f,  20f,   6f, -10f, 10f, 10f, -10f, 0.98f, // 起手微僵

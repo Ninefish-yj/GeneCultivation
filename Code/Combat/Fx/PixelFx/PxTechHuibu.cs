@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 灰步·Ash Step（px-tech-huibu）：火柴人逐帧动作重做。
+    /// 灰步·Ash Step（px-tech-huibu）：WorldBox 单位逐帧动作重做。
     /// 现象母题：塌灰窜位聚形——原地身形塌成一蓬灰，灰团低弧窜到另一处，重新聚回人形。
     /// 关键姿态链：站立（预备）→ 蹲身收臂、身形压扁内收成灰蓬（塌缩 squash 0.70）→
     /// 灰团/碎灰点沿低弧窜向落点（拖一道贴地灰痕 + 姿态残影消散）→ 落点灰烬从地面重新立起

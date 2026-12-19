@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 焚风刃·Gust Lash（px-tech-fengren）：火柴人逐帧动作重做。
+    /// 焚风刃·Gust Lash（px-tech-fengren）：WorldBox 单位逐帧动作重做。
     /// 动作母题：侧甩回旋风刃——侧身压肘蓄势（手收腰后）→ 一记侧甩，甩出一道回旋风刃沿上弧飞出
     /// → 刃尖命中定格（白闪冲击帧 + 横向风丝 + 火星）→ 风刃沿下弧绕回手侧、收臂回弹 → 余韵消散。
     /// 128×96、原点 (36,84)、1.0s、30fps、贴地。
@@ -27,7 +27,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f,  0f, -20f,  -8f,  35f, -30f, -80f,  50f, -22f, 55f,  22f, -55f, 0.93f, // 侧身压肘

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 焚天火沼·Ember Mire（px-tech-huozhao）：火柴人逐帧动作重做。
+    /// 焚天火沼·Ember Mire（px-tech-huozhao）：WorldBox 单位逐帧动作重做。
     /// 动作母题：重重一脚踩裂地面，裂缝里涌出一片火沼。
     /// 关键姿态链：立身（预备）→ 提膝高抬、后仰张臂平衡（蓄势 squash）→ 重脚跺下（发力 stretch：
     /// 腿蹬直、身体前压）→ 着地定格（Impact 白闪 + 震屏 + 贴地冲击环 + 火星碎石）→ 收腿回稳，
@@ -38,7 +38,7 @@ namespace Code.Combat.Fx.PixelFx
             public float X0, Y0, Vx, Vy, B0, Life;
         }
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f,  0f, -16f,  0f, -16f,  0f,  16f,  0f, -12f,  0f, 12f,  0f, 1.00f, // 立身
@@ -211,7 +211,7 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        // ======================= 前层：火柴人 + 冲击定格 + 火沼 =======================
+        // ======================= 前层：WorldBox 单位 + 冲击定格 + 火沼 =======================
 
         public void Draw(PxPainter p)
         {

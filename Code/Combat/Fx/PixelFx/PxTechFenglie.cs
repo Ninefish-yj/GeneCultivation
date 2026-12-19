@@ -3,7 +3,7 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 风裂·Wind Shear（px-tech-fenglie）：火柴人逐帧动作重做。
+    /// 风裂·Wind Shear（px-tech-fenglie）：WorldBox 单位逐帧动作重做。
     /// 现象母题：手撕风束二股——双手抓住一道风束向两边一撕，分成上下两股撇开打卷。
     /// 关键姿态链：站立探手（预备）→ 双手前伸攥住风束、躯干后坐蓄势（squash）→
     /// 攥紧绷紧（hold）→ 猛撕：左手上挑、右手下压，躯干反拧（发力 stretch + 3 道错位残影 +
@@ -23,7 +23,7 @@ namespace Code.Combat.Fx.PixelFx
         private const float Sy = -12f;
         private const float Reach = 90f;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f,  0f, -14f,  0f, -20f, -10f, 20f, 10f, -10f,  0f, 10f,  0f, 0.90f, // 探手

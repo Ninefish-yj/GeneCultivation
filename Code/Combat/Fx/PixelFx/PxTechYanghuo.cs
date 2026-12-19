@@ -3,8 +3,8 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 养火环·Kindling Ward（px-tech-yanghuo）：火柴人逐帧动作重做。
-    /// 动作母题：三拍呼吸——火柴人三次呼吸拍：吸气收身（squash、双臂内收、火缩）
+    /// 养火环·Kindling Ward（px-tech-yanghuo）：WorldBox 单位逐帧动作重做。
+    /// 动作母题：三拍呼吸——WorldBox 单位三次呼吸拍：吸气收身（squash、双臂内收、火缩）
     /// → 呼气张臂（stretch、双臂张开、火随涨大放亮），三拍过后缓缓收势、余烬消散。
     /// 关键姿态链：中立预备 → 吸气蜷缩 → 呼气张臂（每拍一轮，共三轮）→ 收臂回稳 → 淡出。
     /// 128×128、原点 (64,112)、3.0s、30fps、贴地。
@@ -26,7 +26,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
         private static readonly float[] PoseKeys =
         {
             0.000f, 0f, -16f, 0f, -22f, -6f,  22f,  6f, -13f,  4f, 13f, -4f, 1.00f, // 中立预备
@@ -100,7 +100,7 @@ namespace Code.Combat.Fx.PixelFx
             PxFireLib.FloorLight(p, 0f, -1f, 24f + 4f * b, 6.5f, _ember, (0.16f + 0.12f * b) * k);
         }
 
-        // ======================= 前层：火簇 + 火柴人 + 呼吸环 + 火星 =======================
+        // ======================= 前层：火簇 + WorldBox 单位 + 呼吸环 + 火星 =======================
 
         public void Draw(PxPainter p)
         {
