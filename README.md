@@ -38,6 +38,18 @@
 > 只保留 v0.41.0 起的记录。更早的 **426 个版本（v0.11.x ~ v0.39.6）** 已归档到
 > [docs/CHANGELOG-archive.md](docs/开发运维.md)（从 git 历史原样摘出，未改写措辞）。
 
+### v1.5.14（2026-12-19）— 配置项精简与组合联动：53 项 → 36 项（功能不减）
+
+- **世界节奏档位 `GameplayPreset`**（TEXT，默认 2；0=关闭 / 1=悠闲 / 2=标准 / 3=浩劫 / 4=自定义）：一项替 9 项，一键联动 自动修炼、自动觉醒、自动突破、兽类觉醒、灾难系统、虚空裂隙、境界事件、难度系数 `DifficultyScale`、觉醒人口上限 `MaxAwakenedRatio`。
+  - 0 关闭：上述自动/事件全关，难度 0.5、觉醒上限 1%；1 悠闲：自动修炼/觉醒/兽类觉醒/境界事件开，自动突破与灾难/裂隙关，难度 0.75、上限 6%；2 标准（默认）：全开，难度 1.0、上限 10%；3 浩劫：全开，难度 1.5、上限 25%。
+  - 4 自定义：不再查表，沿用旧配置里的细项键（没有旧键则保持标准档组合）。
+- **自动收藏最低境界 `AutoFavoriteMinTier`**（TEXT，默认 10；0=关，8~13=达到该境界及以上自动收藏）：一项替 6 项 `AutoFavoriteTier8..13`（旧默认 10~13 开 → 阈值 10）。
+- **调试模式总开关 `EnableDebugTools`**（默认关）：一项替 5 项 `EnableVerboseLog / EnablePerfProbe / ShowPerfPanel / StrictExceptionLog / EnableGeneEditorDebug`；关闭时子项一律不生效（保留子项意向，重开恢复），子项改在调试面板「调试工具」页签内逐项开关。
+- **删除死配置** `MagicCircleStrength`（全库零读取方，已下线；字段保留仅为旧文件反序列化兼容）。
+- **旧键兼容迁移**（`DSConfigManager.ApplyStartupConfig`，启动时自动运行）：旧文件的 9 项节奏开关按组合表精确匹配映射到 0~3 档；组合不在表内则落到 4=自定义并原样保留旧值；`AutoFavoriteTier8..13` 取最低为 true 的境界，全 false 映射 0=关；任一调试子项为 true 则打开总开关并恢复对应子项意向；迁移结果写回新键，旧键不再影响行为。
+- 保留全部玩法平衡开关（`EnableXxx`、信仰六档、`UiFontScale`、`CultivationRateMultiplier`、`MortalAwakenChance`、`TurbulenceDecayRate` 等）；`EnableTechniqueDemo` 作为面向玩家的演武按钮独立保留，未并入调试总开关。
+- 9 语言文案同步：新增 3 个条目文案，清理 21 个已合并/删除旧 Id 的配置文案键。
+
 ### v1.5.13（2026-12-19）— 异常处理规范化：静默吞错改为可见、可限流
 
 - 全仓约 1255 处 catch 统一走现有安全边界 `Code.Core.Safe.Report(tag, e)`（按 tag 限流 + 5 秒 200 次熔断）：320 处空 catch / 只 return 的静默 catch 不再吞错，保留原返回值语义；单行 `catch { DSDebug.Warning(...) }` 样板批量收拢为 `Safe.Run(tag, () => ...)`（241 处）或 `Safe.Report`，其余带恢复逻辑的 catch 保留原逻辑、仅把日志换成 `Safe.Report`。日志 tag 按模块名（AnnualTick / CombatFx / GeneReg / 各文件名模块）。
