@@ -76,3 +76,6 @@ verification/domain_motto/field_*.gif
 verification/tech37/**/frames/
 verification/tech37/**/_plain/
 verification/tech37/**/*.log
+
+# 火柴人动作风重做：逐帧 ppm 只作本地复现，入库仅保留拼图/统计/GIF
+verification/stickfx/**/frames/
