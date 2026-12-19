@@ -512,7 +512,7 @@ namespace Code.Combat.Fx.PixelFx
 
             // 顶点放射光线（0.448–0.560）
             float rayW = Win(uT, 0.446f, 0.462f, 0.500f, 0.570f);
-            if (rayW > 0.02f) DrawRays(p, ax, ay, 78f + 86f * Smooth((uT - 0.446f) / 0.09f), rayW * 0.9f);
+            if (rayW > 0.02f) DrawRays(p, ax, ay, 78f + 86f * Smooth((uT - 0.446f) / 0.09f), rayW * 0.58f);
 
             // 顶点碎石飞溅
             float dt = (uT - 0.452f) / 0.24f;
@@ -645,7 +645,7 @@ namespace Code.Combat.Fx.PixelFx
                 float ang = k * Tau / 28f + 0.17f * (k & 1);
                 float len = maxR * (0.52f + 0.48f * Hash(k + 3));
                 uint c = k % 3 == 0 ? WHT : k % 3 == 1 ? HOT : YEL;
-                for (float r = 8f; r < len; r += 1f)
+                for (float r = (alpha >= 0.9f ? 8f : 34f); r < len; r += 1f)
                 {
                     float x = cx + r * (float)Math.Cos(ang);
                     float y = cy + r * 0.92f * (float)Math.Sin(ang);
