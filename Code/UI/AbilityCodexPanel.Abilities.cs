@@ -160,11 +160,11 @@ namespace Code.UI
             float __dh = Mathf.Max(20f, DSGUIStylePool.LineH(13));
             Rect __dr = GUILayoutUtility.GetRect(10f, __dh, GUILayout.ExpandWidth(true), GUILayout.Height(__dh));
             CosmicWidgets.BlockTitle(__dr, "#" + NumberOf(pEntry).ToString("000") + "  " + DisplayNameOf(pEntry)
-                + "  ·  " + SeriesNameOf(pEntry.Series) + "  ·  " + ChainNameOf(pEntry) + "  ·  " + TierNameOf(pEntry), CosmicCanvas.Gold);
+                + "  ·  " + SeriesNameOf(pEntry.Series) + "  ·  " + TierNameOf(pEntry), CosmicCanvas.Gold);
 
             {
                 var __chain = AbilityCodexDb.ByChain(pEntry.ChainKey);
-                DSGUIHelper.ColoredLabel("品质：" + AbilityQuality.ChainDisplayName(pEntry.ChainKey), CosmicCanvas.GoldBright, _currentFontSize);
+                DSGUIHelper.ColoredLabel(AbilityQuality.QualityLabel(pEntry, __chain), CosmicCanvas.GoldBright, _currentFontSize);
                 GUILayout.Space(3f);
             }
             if (!string.IsNullOrEmpty(pEntry.Appraisal))
@@ -278,15 +278,12 @@ namespace Code.UI
             if (pEntry == null) return string.Empty;
             string tierText = pEntry.Tier + Bi("阶", "T");
             var series = AbilityCodexDb.ByChain(pEntry.ChainKey);
-            bool realized = AbilityQuality.IsPotentialRealized(pEntry, series);
-            string suffix = realized ? Bi("（已兑现）", " (realized)") : string.Empty;
-            // 两层展示：品质=传承链名，品级=F~SSS
-            return tierText + " · " + AbilityQuality.QualityLabel(pEntry, series) + suffix;
+            return tierText + " · " + AbilityQuality.QualityLabel(pEntry, series);
         }
 
         private static string ChainNameOf(AbilityCodexEntry pEntry)
         {
-            return pEntry != null ? AbilityQuality.ChainDisplayName(pEntry.ChainKey) : string.Empty;
+            return pEntry != null ? AbilityQuality.GradeOf(pEntry, AbilityCodexDb.ByChain(pEntry.ChainKey)) : string.Empty;
         }
 
         private static string SeriesNameOf(AbilitySeries pSeries)
