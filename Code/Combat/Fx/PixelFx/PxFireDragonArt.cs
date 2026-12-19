@@ -1,0 +1,481 @@
+using System;
+
+namespace Code.Combat.Fx.PixelFx
+{
+    /// <summary>
+    /// 火龙样板的原创像素美术部件（v3）：龙首、颈/躯干/尾节段、前足/后足、尾鬃。
+    /// 全部为自绘像素点阵（单字符=调色板一色，'.' 透明），由 PxFireDragon 运行时逐像素旋转贴到画布上，
+    /// 不依赖任何外部贴图或 UnityEngine；色板 26 色（暗描边→赤红→橙金→白热 + 角/爪的铜与象牙色）。
+    /// </summary>
+    internal static class PxFireDragonArt
+    {
+        // Head: 90x70
+        public static readonly string[] Head =
+        {
+            "..........................................................................................",
+            "..........................................................................................",
+            "..........................................................................................",
+            "..........................................................................................",
+            "....................................................KK........KK..............KK..........",
+            "...................................................KbbKKKKKKKKbbK..KKKK.....KKbbK.........",
+            "..................................................KbBHbbbbbbbbBBbKKbbbbKKKKKbbBHbKKK......",
+            ".........................................KKKK.....KbHIHbHHHHHHHHBbKbHBbKbbbbBHHIHbbbK.....",
+            "........................................KbbbbK.....KbBBHbHBBBBBIHbbBHIHbbbBHHBbbHHHBbK....",
+            "........................................KbBHbbK...KbBbBBbBBBBBBBbKbHBBbbBHHBbbHHHHHHBbK...",
+            "........................................KbHIHbbK.KbBHHbbbbbbbbbbKbBHBbHbBBbbBBBBBBBIHbK...",
+            "........................................KbbBBHHbKbBHHBBbKKKKKKKKbbHBbbHBbbBBBBBBBBBBbK....",
+            ".........................................KKbBBHHbBHHBBbK.......KbHHBbBBBbbbbbbbbbbbbK.....",
+            "...........................................KbBBHHbbBBbK.......KbBHBbBBbbKYGOOOKKKKKK......",
+            "............................................KbbBBBbBbK.......KbbBBBbBbbKOOOOOOOOOOOKK.....",
+            ".............................................KbbBBbbK........KbbBBbbbKKOOOFFOOOOOOOOOK....",
+            "..............................................KbbbbbK........KbbbbbKKOOOFFFFFFFFOOOKK.....",
+            "..............................................KbBHHbK........KbHHBbOOOOFFFFFFFOOOOK.......",
+            "..............................................KbBHHBbKKKKKKKKbBHHBbOOFFFFFFFFOOOKK........",
+            "...............................................KbBHBbrrrrrrrrbBHBbOFFFFFFFFOOOKK..........",
+            "...............................................KbBrrrrrrrrrrrrrrBbOFFFFFFOOOKK............",
+            "..............................................KKrrrrrrrrrrrOOOOOOrOOOFFOOKKK..KKK.........",
+            ".............................................KrrrrrrOOOOOOOGGGGOOOrrOOOKKKKKKKOYGK........",
+            ".......................................KKKKKKrrrrrOOOOGGGGGGGGGGOOOrrKKKKOOOOOOOOOK.......",
+            "....................................KKKrrrrrrrrrrOOOOGGGOOOOOGGGGOOOrrOOOOOOFFFOOOOK......",
+            "..................................KKrrrrrrrrrAAMMOOGGGOOGGGGGGGOOOOOOrrFFFFFFFFOOOOOK.....",
+            "...........KK.................KKKKrrrrGMMMMMMMMMMOGGGGGGGGGGGGGGGGAArrrrrrrFFFFFOOOOOK....",
+            ".........KKVVKKK........KKKKKKrrGGGGMMMMMGGOSSSSSSGAAAAGGGGGGGGAAAArrrrrrrrrrFFFFOOOOOK...",
+            "........KVVVVVVrKK.KKKKKrrAGGGGGGGMMMMSSSSSSGGGGOOrrrrrAAAAAAAAMrrrMrrMMrrrrrrOOOKKKKK....",
+            "........KVVVVVVrrrKrrAAGGGGGGGAOOMOOSSGKGGGGGGGMGOrMrrrrrrrrrrrrMrMrrrrMrrrrrrKKK.........",
+            "........KVVVVYDDrrAAAAAAAAAAAArMOOOOOKOOKKKKKGGOMOMrrrrrrrrrrrrrrMrrrrrMMrrrrrrK..........",
+            "........KVVVVDGDDrrrAAAAAOOrOOrSSSKKOOOEEEMOKKMOOMrrrrrrMrrrMrrrrArrrrrrMrrrrrrrKKK.......",
+            "........KrrVVDKKDrrOOrOOrrOOOrSSGGGGEEeEeeEMrMrrrArrrrrrrMrMrrrrrrrrrrrrMrrrrrrrOYGK......",
+            "........KrrrrrDDrrrrOOOrrrrrrrrOOGGEeeEwweeeMrrrrrrrrrrrrrMrrrrrrrrrrrrrMMrrrrrrOOOOK.....",
+            ".........KrrrrrrrrrrrrrrrrrrrrrrOOrEeEWEEEeeArrrrrrrrrrrrrArrMrrrrrrrrrrrMrrrrrrrOOOK.....",
+            "..........KrrrrrrrrrrrrrrrrrrrrrrrEEeEEEEEeeEErrrrrrrrrrrrrrrrMrMrrrrrrrrMrrrrrrrOOOK.....",
+            "...........KrrrrrrrrrrrrrrrrrrrrrrrEeEEEEEeeErrrrrrrrrrrrrrrrrrMrrrrrrrrrMMrrrrrrOOOOK....",
+            "...........KrrrrrrrrrrrrrrrrrrrrrrrEeggggggGErrrrrrMrrrMrrrrrrrArrrrrrrrrrMrrrrrrOOOOK....",
+            "...........KrrrrrrrrrrrrrrrrrrrrrrrrEEeEeeGErrrrrrrrMrMrrrrrrrrrrrrrrrrrrrMMrrrrrOOOOK....",
+            "............KrrrrSSSSSSrrrrrrrrrrrrrrEEEEEErrrrMMrSrrMrrrrMrrrMrrrrrrrrrrrMMrrrrrKKKOOK...",
+            ".............KrDDDDDSSSSSSSSSSSSSSrrrrrrrrrrrrrrrMMrrArrrrrMrMrrrrrrrrrrrrMrrrrrrK..KK....",
+            "..............KDDDDDDDDDDDDDDSSSSSSSSSSSSSSrrrrrSSrMMMMMMMMMMrrrrrrrrrrrrMMrrrrrrK........",
+            "..............KDDEEEEIIIIDDDDDDDDDDSSSSSSSSSSSSSSSSSSMMMMMMMMrrrrrrrrrrrrMrrrrrrrKK.......",
+            ".............KIIIIEEEEIwEEEEIIIIDDDDDDDDSSSSSSSSSSSSSSSSSSSSrrrrrrrrrrrrrMrrrrrrrYGK......",
+            ".............KIIwIEEEEIIEEEEEIwEEEEIIDDDDDDDSSSSSSSSSSSSSSSSrrrrrrrrrrrrMMrrrrrrOOOK......",
+            "..............KIIEEEEEEEEEEEEIIEEEEIwEEDIIDDDDSSSSSSSSSSSSSrrrrrrrrrrrrrMrrrrrrrOOOK......",
+            "..............KIIEEEEEEEEEEEEEEEEEEEEEEEIwrrDSSSSSSSSSSSSrrrrrrrrrrrrrrrMrrrrrrrOOOK......",
+            "..............KIIEEEEEEEEEEEEEEEEEEEEEEOOrrrrrrSSSSSSSSrrrrrrrrrrrrrrrrMMrrrrrrFOOOOK.....",
+            "..............KDDEEEEEEEEEEEEEEEEEEEEOOGGrrrrrrrKKKKKrrrrrrrrKKKOOOOrrrMrrrrrrFFOOOOK.....",
+            "..............KDDDDDEEEEEEEEEDDDDIIOOGGGrrSrrrrrrK...KKKKKKKK..KOOOOrrMMrrrrrrKOOOOOK.....",
+            "..............KDDDDDDDDDDDDIIDDDOIwGGrrrSSSSrrrrK.........KK...KOOOOFrrrrrrrrK.KKOOOK.....",
+            "...............KKKDDIIDDDDDIIDOOGGGrrrSSSSSSrrrK.........KVVKKKOOOOFFFFrrrrOKK...KKOK.....",
+            "..................KKIIKKDDDIwOGGGrrrSSSSSSSSrrK.........KVVVVVVOOOOFFFFFFOOOOOK....K......",
+            "...................KIIKKKOOGGGGrrrSSSSSSSSSSSK.........KVVVVVVVVVOOFFFFFFFFOOYGK..........",
+            "..................KIIwIOGGGGrrrSSSSSSSSSSSSSK.........KVVVVVFFFVVVVOOFFFFFFOOOOK..........",
+            "................KKKOOGGGGrrrSSSSSSSSSSSSSKKK..........KVVVVFFFFFFFVVVVOFFFFOOOOK..........",
+            "...............KrOOOGGrrrSSSSSSSSSSSOOOKKK............KVVKVVFFFFFFFFVVVVFFFOOOOK..........",
+            "..............KOOOOrrrSSSSSSSSSSSSSOOOOOOOKKK........KVVVVKOVVFFFFFFFVVVVFFOOOOK..........",
+            ".............KrOOrSSSSSSSSSSSSSSKKKKOOOVVVOOOKKK.....KVVFVVKOFVVFFFFFVVVVKOOOOK...........",
+            ".............KrrSSSSSSSSSSOOOKKK....KKOOVVVVVOOOK....KVVFFVVKOFFVFFFFVVVK.KOOOK...........",
+            "..............KSOOOOSSSSKOOOOOOOKKK...KKKOVVVVVOOK...KVVFFFVVOOFFVFFFVVVK..KOOK...........",
+            ".............KOOOOOVOOKK.KOOOVVVOOOKKK...KKOVVVOOOK.KVVFFFFFVVOOFFVVVVVVK...KOK...........",
+            "..............KOOVVVVVOOKKKKOOVVVVVOOOK....KKOVVOOOKKVVFFFFFFVVOFFOOVVVVK....K............",
+            "...............KOOVVVVVOOOK.KKOOVVVVVOOK.....KKOVOOK.KVVFFFFFFVVOFOOOVVK..................",
+            "................KOOVVVVVOOOK..KKOOVVVVOOK......KKKOOK.KVVFFFFVVVVOOOOKVK..................",
+            ".................KKOOVVOOOK.....KKKOOVOOOK........KKOK.KVVFVVVVVKKOOK.K...................",
+            "...................KKOOOOOK........KKKOOOOK.........K...KVVVVVKK..KK......................",
+            ".....................KKKOK............KKKOOK.............KVVKK............................",
+            "........................K................KK...............KK..............................",
+            "..........................................................................................",
+        };
+        // SegA: 30x34
+        public static readonly string[] SegA =
+        {
+            "..............K....KYK........",
+            ".............KYK..KGK.....K...",
+            "............KGK..KOFK....KYK..",
+            "...........KOFK.KFGFK...KGK...",
+            "..........KOGFK.KGOFK..KOFK...",
+            ".........KGGOFKKGOOFK.KGGFK.KK",
+            "........KFGOOFKGGOOFKKGGOFKKFG",
+            ".......KFGAOOFOGAOOFKGGOOFKFOF",
+            "......KFGAAOOFGAAOOFGAAOOGGGGF",
+            ".....KFOGOrrrrrrrrrrGOOOOGOOOO",
+            "....KFFrrrOOOOOOOOOOrrrFFFFFFF",
+            "....KKrOOAAGGGGGGGGAAOOrKKKKKK",
+            "...KrOOAAGGGGGGGGGGGGAAOOrK...",
+            "..KrOOAAAAGGGGGGGGGGAAAAOOrK..",
+            "..KrOOOAAAAAAAAAAAAAAAAOOOrK..",
+            ".KrMOOOMMSSSMMSSSMMSSOMOOOrrK.",
+            ".KrMGOMMMGSMMMGSMMMGSMMSOrrrK.",
+            ".KrrMMMSSMMMSSMMMSSMMMSSSSrrK.",
+            ".KrSSDSSSSDDDDDDDDDDDSSSSSSrK.",
+            "..KSSDDDDDDDDDDDDDDDDDDDDSSK..",
+            "..KSDAAAAAAAAAAAAAAAAAAAADSK..",
+            "...KDAAMMAAMMAAMMAAMMAAMADK...",
+            "....KKDDMDDDMDDDMDDDMDDDKK....",
+            "......KMMGGMMGGMMGGMMGGK......",
+            ".......KKKrrrrrrrrrrKKK.......",
+            ".........KOOOOOOOOOOK.........",
+            "..........KKKKKKKKKK..........",
+            "..............................",
+            "..............................",
+            "..............................",
+            "..............................",
+            "..............................",
+            "..............................",
+            "..............................",
+        };
+        // SegB: 30x34
+        public static readonly string[] SegB =
+        {
+            "............KYK..KOFK...KYK...",
+            "...........KGK..KFGFK..KGK....",
+            "..........KOFK.KGGFFK.KOFK....",
+            ".........KOGFK.KGOFFKKOGFK...K",
+            "........KGGOFKKGAOFFKGGOFK.KKG",
+            ".......KFGOOFKGGAOFFFGOOFKKFOF",
+            "......KFGAOOFOGAOOFFGAOOFKFGGF",
+            ".....KFGAAOOFGAAOOFGAAOOFGGAOF",
+            "....KFOGOOrrrrrrrrrrOOOOOGOOOO",
+            "...KFFFrrrrrrOOOOrrrrrrFFFFFFF",
+            "....KrrrOOOOAAAAAAOOOOrrrKKKKK",
+            "...KrOOAAAGGGGGGGGGGAAAOOrK...",
+            "..KrOAAAGGGGGGGGGGGGGGAAAOrK..",
+            ".KrOOAAAAGGGGGGGGGGGGAAAAOOrK.",
+            ".KrOOOAAAAASSSSSSSSAAAAAOOOrK.",
+            "KrMOOOMMSSSMMSSSMMSSSMMOOOMrrK",
+            "KrMGSMMMGSMMMGSMMMGSMMMGSMMrrK",
+            "KrrMMMSSMMMSSMMMSSMMMSSMMMSrrK",
+            "KrSSDSSDDDDDDDDDDDDDDDDSDSSSrK",
+            ".KSSDDDDDDDDDDDDDDDDDDDDDDSSDK",
+            ".KSDAAAAAAAAAAAAAAAAAAAAAADDK.",
+            "..KDDDRMDDDMDDDMRDDMDRDDDDRK..",
+            "...KAAAMAAAMAAAMAAAMAAAMAAK...",
+            "....KrrMDDDMDDDMDDDMDDDrrK....",
+            ".....KGMGGGMGGGMGGGMGGGMK.....",
+            "......KKKKrrrrrrrrrrKKKK......",
+            "........KOOOOOOOOOOOOK........",
+            ".........KKKKKKKKKKKK.........",
+            "..............................",
+            "..............................",
+            "..............................",
+            "..............................",
+            "..............................",
+            "..............................",
+        };
+        // SegC: 30x34
+        public static readonly string[] SegC =
+        {
+            "..............KYK....K........",
+            ".............KGK....KYK....K..",
+            "............KOFK...KGK....KYK.",
+            "...........KFGFK..KOFK...KGK..",
+            "...........KGOFK.KOGFK..KOFK..",
+            "..........KGOOFKKGGOFK.KGGFK..",
+            ".........KGGOOFKFGOOFKKGGOFK..",
+            "........KOGAOOFFGAOOFKGGOOFK..",
+            ".......KFGAAOOFGAAOOFGAAOOFK..",
+            "......KFOGrrrrrrrrrrOGOOOOFK..",
+            ".....KFrrrOOOOOOOOOOrrrFFFFK..",
+            "....KKrOOAAGGGGGGGGAAOOrKKK...",
+            "...KrOOAAGGGGGGGGGGGGAAOOrK...",
+            "..KrOOAAAAGGGGGGGGGGAAAAOOrK..",
+            "..KrOOOAAAAAAAAAAAAAAAAOOOrK..",
+            ".KrrOMOOOMMSSSMMSSSMMOOOMOrrK.",
+            ".KrrrMGSMMMGSMMMGSMMMGSMMrrrK.",
+            ".KrrSSMMMSSMMMSSMMMSSMMMSSrrK.",
+            ".KrSSSSDSSDDDDDDDDDDSSDSSSSrK.",
+            "..KSSSDDDDDDDDDDDDDDDDDDSSDK..",
+            "..KSDAAAAAAAAAAAAAAAAAAAADSK..",
+            "...KDAAMMAAMMAAMMAAMMAAMADK...",
+            "....KKDDMDDDMDDDMDDDMDDDKK....",
+            "......KMMGGMMGGMMGGMMGGK......",
+            ".......KKKrrrrrrrrrrKKK.......",
+            ".........KOOOOOOOOOOK.........",
+            "..........KKKKKKKKKK..........",
+            "..............................",
+            "..............................",
+            "..............................",
+            "..............................",
+            "..............................",
+            "..............................",
+            "..............................",
+        };
+        // SegN: 28x34
+        public static readonly string[] SegN =
+        {
+            "..................K.........",
+            ".................KYK...K....",
+            ".............K..KGK...KYK...",
+            "............KYKKOFK..KGK....",
+            "...........KGKKFGFK.KOFK...K",
+            "..........KOFKKGOFKKOGFK..KY",
+            ".........KGGFKGOOFKGGOFKKKGF",
+            "........KGGOFGGOOFFGOOFKFOFF",
+            "......KKGGOOOGAOOFGAOOFFGGFF",
+            ".....KFGAAOFGAAOFGAAOOGGAOFF",
+            "....KFOGOOrrrrrrrrOOOOGOOOOF",
+            "...KFFFOOAAAGGGGAAAOOFFFFFFF",
+            "....KOOAAGGGGGGGGGGAAOOKKKKK",
+            "...KOOAAAAAGGGGGGAAAAAOOK...",
+            "..KrOOOAAAAAAAAAAAAAAOOOrK..",
+            ".KrMOOOMMOAAMMSSAMMOOOMOrrK.",
+            ".KrMGrMMMGSMMMGSMMMGSMMrrrK.",
+            ".KrrMMMSSMMMSSMMMSSMMMSSrrK.",
+            ".KrSSDSSSSDSSDDDSSSSDSSSSrK.",
+            "..KSSAAAAAAAAAAAAAAAAAASDK..",
+            "..KSDDDDMDDDMDDDMDDDDDDDSK..",
+            "...KDAMAMAMAMAMAMAMAAAMDK...",
+            "....KKDGMGMGMGMGMGMGGDKK....",
+            "......KKKKrrSDDSrrKKKK......",
+            "........KOOOOOOOOOOK........",
+            ".........KKKKKKKKKK.........",
+            "............................",
+            "............................",
+            "............................",
+            "............................",
+            "............................",
+            "............................",
+            "............................",
+            "............................",
+        };
+        // SegT1: 24x28
+        public static readonly string[] SegT1 =
+        {
+            "................K.......",
+            "...............KFK......",
+            "...........K..KGYK...K..",
+            "..........KFK.KFFK..KFK.",
+            ".........KGYKKOFFK.KGYK.",
+            "........KFFFKGGFFKKFFFK.",
+            ".......KOGFFGAOFFKOOFFK.",
+            ".....KKGGOFGGAOFFGGGFFK.",
+            "....KFGAAOOOOOOFGAAOFFK.",
+            "...KFOAAAGGGGGGAAAOFFFK.",
+            "...KOOAAAAAGGAAAAAOOKK..",
+            "..KrOOOAAAAAAAAAAOOOrK..",
+            ".KMrOOMMOOOMMOOOMMOOrMK.",
+            ".KMGrMMMGSMMMGSMMMGrMMK.",
+            ".KrMMMSSMMMSSMMMSSMMMrK.",
+            ".KrSDSSSSDSSSSDSSSSDSrKK",
+            ".KSSAAAAAAAAAAAAAAAADSKD",
+            "..KSDAAMMAAMMAAMMAADDDDK",
+            "...KDDGGMGGGMGGGMGDDKRK.",
+            "....KKDDOOOOOOOODDKK.K..",
+            "......KKKKKKKKKKKK......",
+            "........................",
+            "........................",
+            "........................",
+            "........................",
+            "........................",
+            "........................",
+            "........................",
+        };
+        // SegT2: 20x24
+        public static readonly string[] SegT2 =
+        {
+            "....................",
+            "....................",
+            ".............KK.....",
+            ".........KK.KFYK....",
+            "........KFYKGFK..K..",
+            ".......KGFKFFFFKKYK.",
+            ".....KKOOFOGOFFFGFK.",
+            "....KGAAGGGGAAFOFFFK",
+            "..KKOAAAAAAAAAAOOFFK",
+            ".KFOOOOAAAAAAOOOOFFK",
+            ".KMrOOMMOOOMMOOOMrK.",
+            "KrMGrMMMGOMMMGrMMrrK",
+            "KrrMMMSSMMMSSMMMrrrK",
+            ".KrSAAAAAAAAAAAASrK.",
+            ".KSSAAMMAAMMAAMASSDK",
+            "..KDDGMGGGMGGGMDDDK.",
+            "..KDDDROOOOOODDDRK..",
+            "...KKKKKKKKKKKKKK...",
+            "....................",
+            "....................",
+            "....................",
+            "....................",
+            "....................",
+            "....................",
+        };
+        // SegT3: 16x20
+        public static readonly string[] SegT3 =
+        {
+            "................",
+            "................",
+            "................",
+            "........K...K...",
+            ".......KYK.KYK..",
+            "....KKKGGKKGFK..",
+            "..KKAAAAAAAAFK..",
+            ".KOOOOOOOOOOOOK.",
+            "KMrrOMMOOOMOrrK.",
+            "KMGrMMMGrMMrrrrK",
+            "KrMMMrrMMMrrrrrK",
+            ".KrAMAAAMAAAArK.",
+            "KSSDMOOOOOOGDSSK",
+            ".KKDDDDDDDDDDKK.",
+            "..KDDRDDDDRDDK..",
+            "...KKKKKKKKKK...",
+            "................",
+            "................",
+            "................",
+            "................",
+        };
+        // Tuft: 42x34
+        public static readonly string[] Tuft =
+        {
+            ".....................KKK..................",
+            "...................KKOGYK.................",
+            ".................KKOOOOOOKK...............",
+            "...............KKOOFFOOOOKYKKKKKK.........",
+            "..............KOOFFFFFOOKKOOOOGYOKKKKK....",
+            ".............KOFFFFFFOOOOOOOOOOOOOOOOOK.K.",
+            "............KOFFFFFOOOFFFFFFFFOOOOOOOOOKYK",
+            "..........KKOFFFFFFFFFFFFFFFFFFFFOOOKKK.K.",
+            ".........KOOFFFFFFFFFFFFFFFFFFFOOOKK......",
+            "........KOFFFFFFFFFFFFFFFFFFOOOKKK........",
+            ".......KOOFFFFFFFFFFFFFFOOOKKKK...........",
+            "......KOOOOFFFFFFFOOOKKKKKK...............",
+            ".....KOOOOFFFFFFOKOOOOOOOOOKKKKKKKKK......",
+            "....KOOOOOOFFOOOOOOOFFOOOOOOOOOOOOGYK.....",
+            "....KOOOOOOOOOOFFFFFFFFFFFFFFFFOOOOOKK....",
+            ".....KOOOOOFFFFFFFFFFFFFFFFFFFFFOOOOOOK...",
+            "......KOOOOOFFFFFFFFFFFFFFFFFFFFFFOOOOOK..",
+            "......KKOOOOOFFFFFFFFFFFFFFFFFFFFFOOOOOOKK",
+            ".....KOOOKKKOOOOOOOOOOOOOOOOOOOOOOOKKKKKKY",
+            ".....KOOOOOOOOOKKKKKKKKKKKKKKKKKKKK......K",
+            ".....KOOOOFFFFFOOOOOKKK...................",
+            "......KKOOFFFFFFFFFOOOOKKK................",
+            ".......KOOKKOFFFFFFFFFOOOOKKK.............",
+            "........KOFOKKKOFFFFFFFFFOOOOKKK..........",
+            "........KOFFOOKKKKOFFFFFFFFOOOGYK.........",
+            "........KOFFFFOK..KKOFFFFFFFOOOK..........",
+            ".........KOFFFFOK...KKKOFFFFFOOOK.........",
+            "..........KOFFFFOK.....KKOFFFOOOOK........",
+            "...........KOFFFFOK......KKKOFOOOK........",
+            "............KOOOFFOK........KKOOOOK.......",
+            ".............KKKOOOOK.........KKOOOK......",
+            "................KKKOOKK.........KKKOK.....",
+            "...................KKYYK...........KYK....",
+            ".....................KK.............K.....",
+        };
+        // LegF: 34x36
+        public static readonly string[] LegF =
+        {
+            "......................KKKK........",
+            ".....................KrrrrK.......",
+            "....................KrrrrrrK......",
+            "...................KrrAArrrK......",
+            "...................KrAAArrrK......",
+            "..................KrAAArrrrK......",
+            ".................KrrAAArrrK.......",
+            ".................KrAAArrrrK.......",
+            "................KrAAArrrrK........",
+            "...............KrrAAArrrK.........",
+            "...............KKKKKrrrrK.........",
+            "..............KKrrrrKOrKKKK.......",
+            "..............KKrrrrKOOOOOOKK.....",
+            "..............KrOOrrKOFFFFFOOK....",
+            "..............KrOOrrKOFFFFFFOOK...",
+            ".............KrOOrrKOKOOOFFFOOK...",
+            ".............KrOOrrKOOOKKKOOOOK...",
+            "............KrOOrrrKOFFOOKKKKOOK..",
+            "............KrOOrrKKOFFFOOK..KK...",
+            "K..........KrOOrrrK.KOFFFOOK......",
+            "CK.........KrOOrrK..KOOFFOOK......",
+            "IK.........KOOrrrK...KOOFOOK......",
+            "CCK.......KKOOrrK.....KOOOK.......",
+            "CCKK...KKKrrKKKrK......KOOK.......",
+            "KCcCKKKKAAAArrKK........KOK.......",
+            "KCcccccCAAAArrrK.........K........",
+            "CKKKKCcCrrrrrrrK..................",
+            "ICKKKKCcCrrrrCCK..................",
+            "KCCcccccCKCCKcCK..................",
+            ".KCcCKKKKccCCcK...................",
+            "..KKK.KKccKKcCK...................",
+            "...KKKCccKKCcK....................",
+            "..KCCCCCKKCCCK....................",
+            "..KCIKKKKCCCK.....................",
+            "...KK..KCCCK......................",
+            ".......KCIK.......................",
+        };
+        // LegH: 36x38
+        public static readonly string[] LegH =
+        {
+            "....................................",
+            ".....................KKKKKK.........",
+            "...................KKrrrrrrKK.......",
+            "...................KrOOOOrrrK.......",
+            "..................KrOAKKKKrrrK......",
+            "..................KrOKrrrrKrrK......",
+            "..................KrKrrrrrrKrK......",
+            "..................KrKrrrrrrKrK......",
+            "..................KKrrOOrrrKrK......",
+            "..................KrrOOOrrrKrK......",
+            "..................KrrOOrrrKrK.......",
+            ".................KrrOOOrrKKKK.......",
+            "................KKrOOOrrrKK.........",
+            "................KKKKOOOOOKKKK.......",
+            "...............KKrrrOOVOOOOOOK......",
+            "...............KKrrrOOVVVVVVOOK.....",
+            "...............KrAArOOVVVVVVOOK.....",
+            "...............KrAAOrKOOOVVVVOOK....",
+            "..............KrAArrOKKKKKOOOOOK....",
+            "KK............KrAArrOOOKK.KKKKOOK...",
+            "CCK..........KrrArrrOVVOOK....KK....",
+            "CIK..........KrAArrKKOVVOOK.........",
+            "KCCK.........KrAArrKKOVVVOOK........",
+            ".KCCK......KKKKArrK..KOVVOOK........",
+            "..KCCKK..KKrrrrKKrK...KVVOK.........",
+            "..KCcccKKrAAAArrrK....KOOOK.........",
+            "...KKKcccCAAAArrrK.....KOOK.........",
+            "KK....KKCCrrrrrrrK......KK..........",
+            "CCKKKKKKCcCrrrrCCK..................",
+            "CICCCcccccCKCCKcCK..................",
+            "KKKKCcCKKKKccCKcK...................",
+            "....KKK.KKccKKKcK...................",
+            "......KKCccK.KCcK...................",
+            "....KKCCCCK.KCCCK...................",
+            "...KCCCCKK.KCCCK....................",
+            "...KCIKK..KCCCK.....................",
+            "....KK....KCIK......................",
+            "...........KK.......................",
+        };
+
+        private static readonly uint[] Pal = BuildPalette();
+
+        private static uint[] BuildPalette()
+        {
+            var p = new uint[128];
+            p['K'] = PxColor.Hex("#160607");
+            p['D'] = PxColor.Hex("#3f0b0b");
+            p['M'] = PxColor.Hex("#64100e");
+            p['R'] = PxColor.Hex("#8a1713");
+            p['r'] = PxColor.Hex("#b32318");
+            p['V'] = PxColor.Hex("#d93a1b");
+            p['O'] = PxColor.Hex("#f2561d");
+            p['A'] = PxColor.Hex("#ff8a2a");
+            p['G'] = PxColor.Hex("#ffc23d");
+            p['Y'] = PxColor.Hex("#ffe26b");
+            p['W'] = PxColor.Hex("#fff3a6");
+            p['w'] = PxColor.Hex("#ffffff");
+            p['b'] = PxColor.Hex("#5c2d12");
+            p['B'] = PxColor.Hex("#a85a1c");
+            p['H'] = PxColor.Hex("#e8a848");
+            p['I'] = PxColor.Hex("#fff4d2");
+            p['E'] = PxColor.Hex("#2a0a06");
+            p['e'] = PxColor.Hex("#ffc24a");
+            p['g'] = PxColor.Hex("#fff29a");
+            p['F'] = PxColor.Hex("#c9301a");
+            p['C'] = PxColor.Hex("#7a4420");
+            p['c'] = PxColor.Hex("#fff0c8");
+            p['S'] = PxColor.Hex("#9a2a1a");
+            return p;
+        }
+
+        /// <summary>取点阵字符对应的颜色；'.' 或未知返回 0（透明）。</summary>
+        public static uint Color(char c)
+        {
+            if (c == '.' || c >= 128) return 0u;
+            return Pal[c];
+        }
+    }
+}
