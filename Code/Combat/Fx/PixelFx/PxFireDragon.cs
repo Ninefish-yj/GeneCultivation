@@ -37,21 +37,29 @@ namespace Code.Combat.Fx.PixelFx
         private static readonly uint HOT = PxColor.Hex("#fff6c0");
         private static readonly uint WHT = PxColor.Hex("#ffffff");
 
-        private readonly sbyte[] _idx = new sbyte[AW * AH];
         private readonly uint[] _pal = PxFireDragonArt.Pal;
         private readonly sbyte[] _bidx = new sbyte[BW * BH];
+        // 四姿态实绘分件索引（0 Coil / 1 Dash / 2 Apex / 3 Breath）
+        private readonly sbyte[][] _pi = new sbyte[4][];
+        private readonly int[] _pw = new int[4];
+        private readonly int[] _ph = new int[4];
 
         private float _t;
 
         public PxFireDragon()
         {
-            for (int y = 0; y < AH; y++)
+            string[][] rowsArr = { PxFireDragonPoseArt.CoilRows, PxFireDragonPoseArt.DashRows, PxFireDragonPoseArt.ApexRows, PxFireDragonPoseArt.BreathRows };
+            int[] ws = { PxFireDragonPoseArt.CoilW, PxFireDragonPoseArt.DashW, PxFireDragonPoseArt.ApexW, PxFireDragonPoseArt.BreathW };
+            int[] hs = { PxFireDragonPoseArt.CoilH, PxFireDragonPoseArt.DashH, PxFireDragonPoseArt.ApexH, PxFireDragonPoseArt.BreathH };
+            for (int k = 0; k < 4; k++)
             {
-                string row = PxFireDragonArt.Rows[y];
-                for (int x = 0; x < AW; x++)
+                _pw[k] = ws[k]; _ph[k] = hs[k];
+                _pi[k] = new sbyte[ws[k] * hs[k]];
+                for (int y = 0; y < hs[k]; y++)
                 {
-                    int i = y * AW + x;
-                    _idx[i] = row != null && x < row.Length ? PxFireDragonArt.IndexOf(row[x]) : (sbyte)-1;
+                    string row = rowsArr[k][y];
+                    for (int x = 0; x < ws[k]; x++)
+                        _pi[k][y * ws[k] + x] = row != null && x < row.Length ? PxFireDragonArt.IndexOf(row[x]) : (sbyte)-1;
                 }
             }
             for (int y = 0; y < BH; y++)
