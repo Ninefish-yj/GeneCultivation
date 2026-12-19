@@ -3008,7 +3008,8 @@
   "freeze_proof": "Frost Adapted",
   "EnableGeneEditorDebug Description": "Verbose gene-editor diagnostics (chromosome/locus/button mounting and layout logs). Use while troubleshooting; keep off for normal play.",
   "EnableTechniqueDemo": "Demo moves button",
-  "EnableTechniqueDemo Description": "Top-left demo button and F8: plays melee and mobility move animations on any selected living unit. Off: button hidden, F8 ignored, normal casting unaffected.",  "EnableRichFx": "Rich effects",
+  "EnableTechniqueDemo Description": "Top-left demo button and F8: plays melee and mobility move animations on any selected living unit. Off: button hidden, F8 ignored, normal casting unaffected.",
+  "EnableRichFx": "Rich effects",
   "EnableRichFx Description": "On: layered extra sprites (hit star, sparkles, larger size cap). Off: better performance.",
   "EnableFocusCinema": "Focus cinema",
   "EnableFocusCinema Description": "Cinematic focus for high-tier breakthroughs and ultimate moves: subject spotlight ring, radial vignette dimming, slow motion/freeze and camera push-in, all in one switch. Off: no camera move, no dim, no slow motion.",
@@ -3217,5 +3218,10 @@
   "gene_ess_wind_5_name": "Wind Ⅴ",
   "gene_ess_wind_6_name": "Wind Ⅵ",
   "gene_ess_wood_5_name": "Wood Ⅴ",
-  "gene_ess_wood_6_name": "Wood Ⅵ"
+  "gene_ess_wood_6_name": "Wood Ⅵ",
+  "StrictExceptionLog": "Strict exception log",
+  "StrictExceptionLog_desc": "When enabled, exceptions are written immediately to GeneCultivation/breadcrumb.txt with tag, message and first stack frame (for troubleshooting, off by default)",
+  "StrictExceptionLog Description": "When enabled, exceptions are written immediately to GeneCultivation/breadcrumb.txt with tag, message and first stack frame (for troubleshooting, off by default)",
+  "gene_cultivation_config_strict_exception_log": "Strict exception log",
+  "gene_cultivation_config_strict_exception_log Description": "When enabled, exceptions are written immediately to GeneCultivation/breadcrumb.txt with tag, message and first stack frame (for troubleshooting, off by default)"
 }

@@ -3018,7 +3018,8 @@
   "freeze_proof": "Adapté au givre",
   "EnableGeneEditorDebug Description": "Verbose gene-editor diagnostics (chromosome/locus/button mounting and layout logs). Use while troubleshooting; keep off for normal play.",
   "EnableTechniqueDemo": "Bouton démo",
-  "EnableTechniqueDemo Description": "Bouton de démonstration en haut à gauche et F8 : joue les techniques de mêlée et de déplacement sur une unité vivante sélectionnée. Désactivé : bouton masqué, F8 ignoré, lancement normal inchangé.",  "EnableRichFx": "Effets riches",
+  "EnableTechniqueDemo Description": "Bouton de démonstration en haut à gauche et F8 : joue les techniques de mêlée et de déplacement sur une unité vivante sélectionnée. Désactivé : bouton masqué, F8 ignoré, lancement normal inchangé.",
+  "EnableRichFx": "Effets riches",
   "EnableRichFx Description": "On: layered extra sprites (hit star, sparkles, larger size cap). Off: better performance.",
   "EnableFocusCinema": "Cinematique de focus",
   "EnableFocusCinema Description": "Focus cinematique pour les percees de haut palier et les ultimes : anneau de projecteur, vignette radiale, slow motion/gel et zoom camera, reunis dans un seul interrupteur. Off : camera immobile, sans obscurcissement ni slow motion.",
@@ -3217,5 +3218,10 @@
   "gene_ess_wind_5_name": "Vent Ⅴ",
   "gene_ess_wind_6_name": "Vent Ⅵ",
   "gene_ess_wood_5_name": "Bois Ⅴ",
-  "gene_ess_wood_6_name": "Bois Ⅵ"
+  "gene_ess_wood_6_name": "Bois Ⅵ",
+  "StrictExceptionLog": "Journal strict des exceptions",
+  "StrictExceptionLog_desc": "Une fois activé, les exceptions sont écrites immédiatement dans GeneCultivation/breadcrumb.txt avec étiquette, message et première frame de pile (pour le dépannage, désactivé par défaut)",
+  "StrictExceptionLog Description": "Une fois activé, les exceptions sont écrites immédiatement dans GeneCultivation/breadcrumb.txt avec étiquette, message et première frame de pile (pour le dépannage, désactivé par défaut)",
+  "gene_cultivation_config_strict_exception_log": "Journal strict des exceptions",
+  "gene_cultivation_config_strict_exception_log Description": "Une fois activé, les exceptions sont écrites immédiatement dans GeneCultivation/breadcrumb.txt avec étiquette, message et première frame de pile (pour le dépannage, désactivé par défaut)"
 }

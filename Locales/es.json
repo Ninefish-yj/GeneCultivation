@@ -3018,7 +3018,8 @@
   "freeze_proof": "Adaptado al hielo",
   "EnableGeneEditorDebug Description": "Verbose gene-editor diagnostics (chromosome/locus/button mounting and layout logs). Use while troubleshooting; keep off for normal play.",
   "EnableTechniqueDemo": "Botón de demostración",
-  "EnableTechniqueDemo Description": "Botón de demostración arriba a la izquierda y F8: muestra técnicas cuerpo a cuerpo y de movimiento en cualquier unidad viva seleccionada. Apagado: botón oculto, F8 sin efecto, el lanzamiento normal no cambia.",  "EnableRichFx": "Efectos ricos",
+  "EnableTechniqueDemo Description": "Botón de demostración arriba a la izquierda y F8: muestra técnicas cuerpo a cuerpo y de movimiento en cualquier unidad viva seleccionada. Apagado: botón oculto, F8 sin efecto, el lanzamiento normal no cambia.",
+  "EnableRichFx": "Efectos ricos",
   "EnableRichFx Description": "On: layered extra sprites (hit star, sparkles, larger size cap). Off: better performance.",
   "EnableFocusCinema": "Cine de enfoque",
   "EnableFocusCinema Description": "Enfoque cinematografico en avances de nivel alto y definitivas: anillo de foco, vineta radial, camara lenta/congelado y zoom, todo en un interruptor. Off: camara quieta, sin oscurecer ni camara lenta.",
@@ -3217,5 +3218,10 @@
   "gene_ess_wind_5_name": "Viento Ⅴ",
   "gene_ess_wind_6_name": "Viento Ⅵ",
   "gene_ess_wood_5_name": "Madera Ⅴ",
-  "gene_ess_wood_6_name": "Madera Ⅵ"
+  "gene_ess_wood_6_name": "Madera Ⅵ",
+  "StrictExceptionLog": "Registro estricto de excepciones",
+  "StrictExceptionLog_desc": "Al activarlo, las excepciones se escriben de inmediato en GeneCultivation/breadcrumb.txt con etiqueta, mensaje y primer fotograma de pila (para diagnóstico, desactivado por defecto)",
+  "StrictExceptionLog Description": "Al activarlo, las excepciones se escriben de inmediato en GeneCultivation/breadcrumb.txt con etiqueta, mensaje y primer fotograma de pila (para diagnóstico, desactivado por defecto)",
+  "gene_cultivation_config_strict_exception_log": "Registro estricto de excepciones",
+  "gene_cultivation_config_strict_exception_log Description": "Al activarlo, las excepciones se escriben de inmediato en GeneCultivation/breadcrumb.txt con etiqueta, mensaje y primer fotograma de pila (para diagnóstico, desactivado por defecto)"
 }

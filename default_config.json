@@ -333,6 +333,12 @@
       "Type": "SWITCH",
       "BoolVal": true,
       "Callback": "GeneCultivationConfig:EnableTechniqueDemoCallBack"
+    },
+    {
+      "Id": "StrictExceptionLog",
+      "Type": "SWITCH",
+      "BoolVal": false,
+      "Callback": "GeneCultivationConfig:StrictExceptionLogCallBack"
     }
   ]
 }

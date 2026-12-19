@@ -3018,7 +3018,8 @@
   "freeze_proof": "Frost angepasst",
   "EnableGeneEditorDebug Description": "Verbose gene-editor diagnostics (chromosome/locus/button mounting and layout logs). Use while troubleshooting; keep off for normal play.",
   "EnableTechniqueDemo": "Demo-Schaltfläche",
-  "EnableTechniqueDemo Description": "Demo-Schaltfläche oben links und F8: zeigt Nahkampf- und Bewegungstechniken an einer beliebigen lebenden Einheit. Aus: Schaltfläche verborgen, F8 ohne Wirkung, normales Wirken unverändert.",  "EnableRichFx": "Reiche Effekte",
+  "EnableTechniqueDemo Description": "Demo-Schaltfläche oben links und F8: zeigt Nahkampf- und Bewegungstechniken an einer beliebigen lebenden Einheit. Aus: Schaltfläche verborgen, F8 ohne Wirkung, normales Wirken unverändert.",
+  "EnableRichFx": "Reiche Effekte",
   "EnableRichFx Description": "On: layered extra sprites (hit star, sparkles, larger size cap). Off: better performance.",
   "EnableFocusCinema": "Fokus-Kino",
   "EnableFocusCinema Description": "Kinematischer Fokus bei hohen Durchbruechen und Ultimates: Spotlight-Ring, radiale Vignette, Zeitlupe/Einfrieren und Kamera-Zoom, alles in einem Schalter. Aus: keine Kamerabewegung, keine Abdunklung, keine Zeitlupe.",
@@ -3217,5 +3218,10 @@
   "gene_ess_wind_5_name": "Ventus Ⅴ",
   "gene_ess_wind_6_name": "Ventus Ⅵ",
   "gene_ess_wood_5_name": "Silva Ⅴ",
-  "gene_ess_wood_6_name": "Silva Ⅵ"
+  "gene_ess_wood_6_name": "Silva Ⅵ",
+  "StrictExceptionLog": "Strenges Ausnahmeprotokoll",
+  "StrictExceptionLog_desc": "Wenn aktiviert, werden Ausnahmen sofort mit Tag, Meldung und erstem Stack-Frame in GeneCultivation/breadcrumb.txt geschrieben (zur Fehlersuche, standardmäßig aus)",
+  "StrictExceptionLog Description": "Wenn aktiviert, werden Ausnahmen sofort mit Tag, Meldung und erstem Stack-Frame in GeneCultivation/breadcrumb.txt geschrieben (zur Fehlersuche, standardmäßig aus)",
+  "gene_cultivation_config_strict_exception_log": "Strenges Ausnahmeprotokoll",
+  "gene_cultivation_config_strict_exception_log Description": "Wenn aktiviert, werden Ausnahmen sofort mit Tag, Meldung und erstem Stack-Frame in GeneCultivation/breadcrumb.txt geschrieben (zur Fehlersuche, standardmäßig aus)"
 }

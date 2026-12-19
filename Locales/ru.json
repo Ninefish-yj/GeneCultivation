@@ -3018,7 +3018,8 @@
   "freeze_proof": "Морозоустойчив",
   "EnableGeneEditorDebug Description": "Verbose gene-editor diagnostics (chromosome/locus/button mounting and layout logs). Use while troubleshooting; keep off for normal play.",
   "EnableTechniqueDemo": "Кнопка показа",
-  "EnableTechniqueDemo Description": "Кнопка показа в левом верхнем углу и F8: поочерёдно проигрывает анимации ближних и подвижных техник на выбранном живом юните. Выкл.: кнопка скрыта, F8 не работает, обычное применение не меняется.",  "EnableRichFx": "Богатые эффекты",
+  "EnableTechniqueDemo Description": "Кнопка показа в левом верхнем углу и F8: поочерёдно проигрывает анимации ближних и подвижных техник на выбранном живом юните. Выкл.: кнопка скрыта, F8 не работает, обычное применение не меняется.",
+  "EnableRichFx": "Богатые эффекты",
   "EnableRichFx Description": "On: layered extra sprites (hit star, sparkles, larger size cap). Off: better performance.",
   "EnableFocusCinema": "Кинематографичный фокус",
   "EnableFocusCinema Description": "Кинематографичный фокус для высоких прорывов и ультимейтов: кольцо прожектора, радиальная виньетка, замедление/стоп и приближение камеры — всё одним переключателем. Выкл.: камера не двигается, без затемнения и замедления.",
@@ -3217,5 +3218,10 @@
   "gene_ess_wind_5_name": "Ветер Ⅴ",
   "gene_ess_wind_6_name": "Ветер Ⅵ",
   "gene_ess_wood_5_name": "Дерево Ⅴ",
-  "gene_ess_wood_6_name": "Дерево Ⅵ"
+  "gene_ess_wood_6_name": "Дерево Ⅵ",
+  "StrictExceptionLog": "Строгий журнал исключений",
+  "StrictExceptionLog_desc": "При включении исключения сразу записываются в GeneCultivation/breadcrumb.txt с тегом, сообщением и первым кадром стека (для диагностики, по умолчанию выкл.)",
+  "StrictExceptionLog Description": "При включении исключения сразу записываются в GeneCultivation/breadcrumb.txt с тегом, сообщением и первым кадром стека (для диагностики, по умолчанию выкл.)",
+  "gene_cultivation_config_strict_exception_log": "Строгий журнал исключений",
+  "gene_cultivation_config_strict_exception_log Description": "При включении исключения сразу записываются в GeneCultivation/breadcrumb.txt с тегом, сообщением и первым кадром стека (для диагностики, по умолчанию выкл.)"
 }

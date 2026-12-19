@@ -3019,7 +3019,8 @@
   "freeze_proof": "防凍適應",
   "EnableGeneEditorDebug Description": "開啟基因編輯器的除錯資訊（染色體/位點/按鈕掛載與佈局日誌），排錯時用，正常遊玩保持關閉",
   "EnableTechniqueDemo": "演武按鈕",
-  "EnableTechniqueDemo Description": "左上角演示按鈕與 F8：選取任意存活單位依次演示近戰與身法招式動作；關掉後按鈕隱藏、F8 不回應，正常施放不受影響。",  "EnableRichFx": "豐富特效模式",
+  "EnableTechniqueDemo Description": "左上角演示按鈕與 F8：選取任意存活單位依次演示近戰與身法招式動作；關掉後按鈕隱藏、F8 不回應，正常施放不受影響。",
+  "EnableRichFx": "豐富特效模式",
   "EnableRichFx Description": "開：多層圖元疊加（命中星/閃光點/更大尺寸上限）；關：更省效能",
   "EnableFocusCinema": "高光聚焦演出",
   "EnableFocusCinema Description": "高階突破與終極招式的聚焦演出：主體聚光光環、背景徑向暗角壓暗、慢放定格與鏡頭推近統一開關；關閉後機位不動、不壓暗、不慢放。",
@@ -3217,5 +3218,10 @@
   "gene_ess_wind_5_name": "風Ⅴ",
   "gene_ess_wind_6_name": "風Ⅵ",
   "gene_ess_wood_5_name": "木Ⅴ",
-  "gene_ess_wood_6_name": "木Ⅵ"
+  "gene_ess_wood_6_name": "木Ⅵ",
+  "StrictExceptionLog": "嚴格異常日誌",
+  "StrictExceptionLog_desc": "開啟後異常會連同標籤、訊息與首帧堆疊即時寫入 GeneCultivation/breadcrumb.txt（排障用，預設關）",
+  "StrictExceptionLog Description": "開啟後異常會連同標籤、訊息與首帧堆疊即時寫入 GeneCultivation/breadcrumb.txt（排障用，預設關）",
+  "gene_cultivation_config_strict_exception_log": "嚴格異常日誌",
+  "gene_cultivation_config_strict_exception_log Description": "開啟後異常會連同標籤、訊息與首帧堆疊即時寫入 GeneCultivation/breadcrumb.txt（排障用，預設關）"
 }
