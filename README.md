@@ -38,6 +38,15 @@
 > 只保留 v0.41.0 起的记录。更早的 **426 个版本（v0.11.x ~ v0.39.6）** 已归档到
 > [docs/CHANGELOG-archive.md](docs/开发运维.md)（从 git 历史原样摘出，未改写措辞）。
 
+### v1.5.16（2026-12-19）— 超能品质系统重构：当前阶位与潜力品质两轴分离 + 每律评语
+
+- **潜力品质纯逻辑 `Code/Realm/AbilityCodex/AbilityQuality.cs`**（无 UnityEngine，可单测）：`GradeOfTier` 1→F、2→E、3→D、4→C、5→B、6→A、7→S、8→SS、9→SSS；`CeilingTier` 沿同 Series 的 Tier+1 链找最高可达阶位（visited 防环，无后继则=自身 Tier）；`GradeOf` 优先显式 `Potential` 覆写否则按链顶派生；`RemainingSteps`、`GrowthFactor`（F=.85→SSS=1.45）、`EvolutionChanceBonus`（每级 +6%）、`GateDiscountFactor`（每级 -4%，下限 50%）。
+- **火之九律口径**：整条链顶到涅槃(Tier9)，9 条潜力均为 SSS；图鉴/超能树展示「当前阶位 · 潜力品质」，如引火=「1阶 · 潜力 SSS」、涅槃=「9阶 · 潜力 SSS（潜力已兑现）」。`AbilityCodexEvolution.TierName` 改为复用 `AbilityQuality.QualityName`；`QualityNameOf` 经 `proto_tier_1..9` 本地化键取名（9 语言已有译文，代码现真正引用）。
+- **功能联动**：① 觉醒/定相 `AbilityCodexAffinity.RarityWeight` 改按潜力品质反向加权（F=1 最常见 → SSS=0.005 最稀有）；② 进化 `TryEvolve` 不可越过链顶，成功率 × `EvolutionChanceMul`、门槛 × `GateDiscountFactor`；③ 当前强度仍严格按当前 `Tier` 结算（`AbilityKit.DamageOf` 72+Tier×34，`SuperpowerPact.GetQualityMultiplier` = Clamp(Tier)），潜力只影响成长斜率与进化，不再与当前强度等价。
+- **每律评语 `Appraisal`**：新增字段（构造参数可选、空则回落不显示）；火之九律 9 条各配一句古雅简练的潜力判词（约 20~45 字，各不相同、不重复机制说明），图鉴详情与超能树以「评语：—— 「……」」斜体引文样式展示。
+- 扩展指南同步口径：新增超能条目时评语按潜力品质写。
+- 新增 `tests/AbilityQualityTests.cs` 10 条：映射、全链链顶、断链、单条目、防环、覆写、权重反序、成长/进化单调、本地化键、九律评语齐全且唯一；tests 385 全绿。
+
 ### v1.5.15（2026-12-19）— 全模组 UI 字号缩放统一 + 手机端自动大字号
 
 - **唯一字号真源**：全部 `fontSize` 硬编码改为走 `GeneCultivationConfig.ScaleFont` / `DSGUIStylePool`（基准字号 `<12` 自动抬到 12，再乘 `UiFontScale`，上限 `MaxFontScale=2.0`）。覆盖 技能栏 TechniqueBar、天赋树 AbilityTreeWindow（含样式按缩放变化重建）、维度领域 DimensionRealmWindow（CosmosTheme/FlowUI）、契约图鉴 PactCodexWindow、能量条 AbilityEnergyBarRegistry 等，消灭绕过缩放的字号写法。
