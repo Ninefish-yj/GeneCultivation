@@ -38,6 +38,13 @@
 > 只保留 v0.41.0 起的记录。更早的 **426 个版本（v0.11.x ~ v0.39.6）** 已归档到
 > [docs/CHANGELOG-archive.md](docs/开发运维.md)（从 git 历史原样摘出，未改写措辞）。
 
+### v1.5.13（2026-12-19）— 异常处理规范化：静默吞错改为可见、可限流
+
+- 全仓约 1255 处 catch 统一走现有安全边界 `Code.Core.Safe.Report(tag, e)`（按 tag 限流 + 5 秒 200 次熔断）：320 处空 catch / 只 return 的静默 catch 不再吞错，保留原返回值语义；单行 `catch { DSDebug.Warning(...) }` 样板批量收拢为 `Safe.Run(tag, () => ...)`（241 处）或 `Safe.Report`，其余带恢复逻辑的 catch 保留原逻辑、仅把日志换成 `Safe.Report`。日志 tag 按模块名（AnnualTick / CombatFx / GeneReg / 各文件名模块）。
+- 基础设施与纯逻辑层有意保留原样：`Safe.cs`、`DSDebug.cs`、`BootTrace.cs`（日志自身递归保护）、`GenomeCodec.cs`（存档解码容错边界）、`PxEffect.cs`（测试链接的纯逻辑反射兜底）；`GeneRegulationCore.cs` 等纯逻辑类保持零 try/catch，异常直接冒泡给单测。
+- 新增配置开关 `StrictExceptionLog`（严格异常日志，默认关）：开启后 `Safe.Report` 会把 tag + 异常类型/消息 + 首帧堆栈即时写入 `GeneCultivation/breadcrumb.txt`（复用 DSDebug 面包屑环形缓冲与落盘封装）；9 语言文案同步。
+- 新增 4 条 Safe 单元测试（吞错上报、泛型回退、严格日志面包屑、按 tag 计数）。
+
 ### v1.5.12（2026-12-19）— B 级·调控者：第 5 阶起真实改写基因组（基因调控）
 
 - 新增「基因调控」系统（`Code/Realm/Genome/GeneRegulationCore.cs` 纯逻辑 + `GeneRegulationSystem.cs` 宿主接线）：入道且达第 5 阶（调控者）解锁。
