@@ -82,6 +82,15 @@ namespace Code.UI
             DrawStatusRow("Mastery", CultivationData.GetMastery(actor).ToString("F1") + "/100", Color.cyan);
             DrawStatusRow("DeepAwaken", CultivationData.GetEnlightenmentExp(actor).ToString("F0"), new Color(0.7f, 0.55f, 1f));
             DrawStatusRow("Genes", geneCount.ToString(), Color.white);
+            bool canRegulate = Code.Realm.Genome.GeneRegulationSystem.CanRegulate(actor);
+            DrawStatusRow("GeneReg",
+                canRegulate
+                    ? string.Format("可调控 进度 {0:F0}/{1:F0} 待调控 {2} 格",
+                        Code.Realm.Genome.GeneRegulationSystem.GetProgress(actor),
+                        Code.Realm.Genome.GeneRegulationSystem.GetStepRequirement(actor),
+                        Code.Realm.Genome.GeneRegulationSystem.GetPendingStepCount(actor))
+                    : "未解锁（需入道且达第 5 阶）",
+                canRegulate ? new Color(0.5f, 0.85f, 1f) : Color.gray);
 
             DrawStatusRow("Faith", CultivationData.GetFaith(actor).ToString("F0"), Color.yellow);
             float piety = CultivationData.GetPiety(actor);
@@ -175,6 +184,21 @@ namespace Code.UI
             {
                 var result = RealmJudge.DoEnlightenmentBreakthrough(actor);
                 SetStatus("Enlighten: " + result);
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("基因调控 推一格", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                bool ok = Code.Realm.Genome.GeneRegulationSystem.ForceRegulateStep(actor);
+                SetStatus(ok
+                    ? string.Format("已推进一格（待调控剩 {0} 格）", Code.Realm.Genome.GeneRegulationSystem.GetPendingStepCount(actor))
+                    : "推进失败（无可用基因或已全满）");
+            }
+            if (GUILayout.Button("调控进度 蓄满1格", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                Code.Realm.Genome.GeneRegulationSystem.AddProgress(actor, Code.Realm.Genome.GeneRegulationSystem.GetStepRequirement(actor));
+                SetStatus(string.Format("调控进度 {0:F0}/{1:F0}", Code.Realm.Genome.GeneRegulationSystem.GetProgress(actor), Code.Realm.Genome.GeneRegulationSystem.GetStepRequirement(actor)));
             }
             GUILayout.EndHorizontal();
 
