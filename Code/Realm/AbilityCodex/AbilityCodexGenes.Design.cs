@@ -103,6 +103,8 @@ namespace Code.Realm.AbilityCodex
                 { "sprite_007", "gene_ess_fire_4" }, // 焚天
                 { "sprite_008", "gene_ess_fire_4" }, // 余烬不熄
                 { "sprite_009", "gene_ess_fire_4" }, // 涅槃
+                { "sprite_010", "gene_ess_fire_1" }, // 灯芯（火·灯芯链）
+                { "sprite_011", "gene_ess_fire_2" }, // 长明（火·灯芯链）
             };
 
         internal static bool TrySourceEssence(string pId, out string pEssence)

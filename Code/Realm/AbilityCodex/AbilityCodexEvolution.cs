@@ -26,7 +26,7 @@ namespace Code.Realm.AbilityCodex
         public static string QualityNameOf(AbilityCodexEntry pEntry)
         {
             if (pEntry == null) return "—";
-            string grade = AbilityQuality.GradeOf(pEntry, AbilityCodexDb.BySeries(pEntry.Series));
+            string grade = AbilityQuality.GradeOf(pEntry, AbilityCodexDb.ByChain(pEntry.ChainKey));
             string raw = Code.UI.UILocalization.Get(AbilityQuality.LocalizationKey(grade));
             if (string.IsNullOrEmpty(raw) || raw.StartsWith("proto_tier_")) return AbilityQuality.QualityName(grade);
             return raw;
@@ -35,13 +35,8 @@ namespace Code.Realm.AbilityCodex
         public static AbilityCodexEntry GetEvolveTarget(AbilityCodexEntry pEntry)
         {
             if (pEntry == null || pEntry.Tier >= MaxTier) return null;
-            IReadOnlyList<AbilityCodexEntry> series = AbilityCodexDb.BySeries(pEntry.Series);
-            for (int i = 0; i < series.Count; i++)
-            {
-                AbilityCodexEntry candidate = series[i];
-                if (candidate != null && candidate.Tier == pEntry.Tier + 1) return candidate;
-            }
-            return null;
+            // 只认同传承链（ChainId）的 Tier+1，避免同系多链串链。
+            return AbilityQuality.NextInChain(pEntry, AbilityCodexDb.ByChain(pEntry.ChainKey));
         }
 
         public static bool TryEvolve(Actor pActor, out AbilityCodexEntry pResult)
@@ -57,7 +52,7 @@ namespace Code.Realm.AbilityCodex
             if (target == null) return false;
 
             // 潜力品质联动：不能越过链顶（潜力上限），高品级门槛更优、成功率更高。
-            IReadOnlyList<AbilityCodexEntry> series = AbilityCodexDb.BySeries(current.Series);
+            IReadOnlyList<AbilityCodexEntry> series = AbilityCodexDb.ByChain(current.ChainKey);
             int ceiling = AbilityQuality.CeilingTier(current, series);
             if (targetTier > ceiling) return false;
             string grade = AbilityQuality.GradeOf(current, series);

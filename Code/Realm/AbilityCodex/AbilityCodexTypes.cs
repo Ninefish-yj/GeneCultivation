@@ -50,6 +50,9 @@ namespace Code.Realm.AbilityCodex
         public readonly string Potential;
         /// <summary>潜力评语：鉴评者就本条发展潜力/成长上限给出的一句判词式点评（非机制说明）。</summary>
         public readonly string Appraisal;
+        /// <summary>传承链标识：同链 Tier 连续构成进化链，链顶决定潜力品质；老条目留空按 legacy_&lt;Series&gt; 兼容。</summary>
+        public readonly string ChainId;
+        public string ChainKey { get { return string.IsNullOrEmpty(ChainId) ? "legacy_" + Series : ChainId; } }
 
         public readonly string Mechanism;
         public readonly string Scene;
@@ -65,7 +68,7 @@ namespace Code.Realm.AbilityCodex
             float pPower, float pRadius, float pDuration,
             string pStatusId, float pStatusDuration, bool pTuned,
             string pMechanism, string pScene, string pCostText, string pCounter, string pNote,
-            string pAppraisal = null, string pPotential = null)
+            string pAppraisal = null, string pPotential = null, string pChainId = null)
         {
             Id = pId; Name = pName; NameEn = pNameEn; Series = pSeries; Tier = pTier;
             CostKind = pCostKind; CostValue = pCostValue;
@@ -76,6 +79,7 @@ namespace Code.Realm.AbilityCodex
             Mechanism = pMechanism; Scene = pScene; CostText = pCostText;
             Counter = pCounter; Note = pNote; Potential = pPotential ?? string.Empty;
             Appraisal = pAppraisal ?? string.Empty;
+            ChainId = string.IsNullOrEmpty(pChainId) ? "legacy_" + pSeries : pChainId;
         }
 
         public bool HasStatus { get { return !string.IsNullOrEmpty(StatusId); } }

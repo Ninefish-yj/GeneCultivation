@@ -37,7 +37,7 @@ namespace Code.Realm.AbilityCodex
             UnlockGenes(pActor, picked);
 
             Code.Core.DSDebug.Verbose("[GeneCultivation] " + pActor.getName() + " 觉醒超能=" + picked.Name
-                + "（" + picked.Series + "·" + picked.Tier + "阶·潜力" + AbilityQuality.GradeOf(picked, AbilityCodexDb.BySeries(picked.Series)) + "）");
+                + "（" + picked.Series + "·" + picked.Tier + "阶·潜力" + AbilityQuality.GradeOf(picked, AbilityCodexDb.ByChain(picked.ChainKey)) + "）");
             return picked;
         }
 
@@ -45,7 +45,7 @@ namespace Code.Realm.AbilityCodex
         {
             if (pEntry == null) return 0f;
             // 潜力品质反向加权：F 最常见，SSS 最稀有（按同系链顶派生，不看当前阶位）。
-            float weight = AbilityQuality.RarityWeight(pEntry, AbilityCodexDb.BySeries(pEntry.Series));
+            float weight = AbilityQuality.RarityWeight(pEntry, AbilityCodexDb.ByChain(pEntry.ChainKey));
             if (CultivationData.IsElementUnlocked(pActor, AbilityCodexGenes.EssenceGeneOf(pEntry))) weight *= 2.2f;
 
             if (IsSignatureSeries(pEntry.Series))

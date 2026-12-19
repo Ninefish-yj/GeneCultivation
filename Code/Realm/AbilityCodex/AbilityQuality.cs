@@ -54,9 +54,24 @@ namespace Code.Realm.AbilityCodex
             return idx <= 0 ? "—" : GradeNamesZh[idx - 1];
         }
 
+        /// <summary>同传承链（ChainKey）内的下一阶条目（Tier+1）；无则返回 null。纯逻辑，供进化与测试共用。</summary>
+        public static AbilityCodexEntry NextInChain(AbilityCodexEntry pEntry, IReadOnlyList<AbilityCodexEntry> pChain)
+        {
+            if (pEntry == null || pChain == null) return null;
+            if (pEntry.Tier >= MaxTier) return null;
+            for (int i = 0; i < pChain.Count; i++)
+            {
+                AbilityCodexEntry c = pChain[i];
+                if (c == null) continue;
+                if (c.ChainKey != pEntry.ChainKey) continue;
+                if (c.Tier == pEntry.Tier + 1) return c;
+            }
+            return null;
+        }
+
         /// <summary>
-        /// 沿同 Series 的 Tier+1 链往上找最高可达阶位；防环（访问集合 + 步数上限）。
-        /// 无后续进化条目则 ceiling = 自身 Tier。
+        /// 沿同 ChainKey（ChainId）的 Tier+1 链往上找最高可达阶位；防环（访问集合 + 步数上限）。
+        /// 无后续进化条目则 ceiling = 自身 Tier。传入 ByChain 列表即可（传 BySeries 亦可，仍按同链过滤）。
         /// </summary>
         public static int CeilingTier(AbilityCodexEntry pEntry, IReadOnlyList<AbilityCodexEntry> pSeries)
         {
@@ -75,7 +90,7 @@ namespace Code.Realm.AbilityCodex
                 {
                     AbilityCodexEntry c = pSeries[i];
                     if (c == null) continue;
-                    if (c.Series != cur.Series) continue;
+                    if (c.ChainKey != cur.ChainKey) continue;
                     if (c.Tier != cur.Tier + 1) continue;
                     if (!string.IsNullOrEmpty(c.Id) && visited.Contains(c.Id)) continue;
                     next = c;
@@ -153,6 +168,19 @@ namespace Code.Realm.AbilityCodex
             if (idx <= 0) return 1f;
             float f = 1f - (idx - 1) * GateDiscountPerStep;
             return f < 0.5f ? 0.5f : f;
+        }
+
+        /// <summary>传承链展示名（纯逻辑，未知链回落 ChainId 本身）。</summary>
+        public static string ChainDisplayName(string pChainId)
+        {
+            switch (pChainId)
+            {
+                case "fire_nine_laws": return "火·九律";
+                case "fire_lampwick": return "火·灯芯";
+                default:
+                    if (!string.IsNullOrEmpty(pChainId) && pChainId.StartsWith("legacy_")) return pChainId.Substring(7) + "系·通用";
+                    return pChainId ?? string.Empty;
+            }
         }
 
         private static int ClampTier(int pTier)
