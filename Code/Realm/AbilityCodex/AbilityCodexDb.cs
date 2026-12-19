@@ -6,9 +6,9 @@ namespace Code.Realm.AbilityCodex
 {
     public static partial class AbilityCodexDb
     {
-        // 《火本源论篇章》：九律 9 条（各自独立单条目链、品质皆为九律）+ 8 条链式传承共 36 条 = 45 条。
+        // 《火本源论篇章》135 条：九律 9 条（独立单链、品质皆为九律）+ 50 条传承链 126 条（品质 F~SSS 递减金字塔）。
         // 数量不符只打 Verbose 日志，不阻碍运行。
-        private const int _expectedEntryCount = 45;
+        private const int _expectedEntryCount = 135;
 
         private static readonly List<AbilityCodexEntry> _all = new List<AbilityCodexEntry>(396);
         private static readonly Dictionary<string, AbilityCodexEntry> _byId =
@@ -20,7 +20,9 @@ namespace Code.Realm.AbilityCodex
 
         static AbilityCodexDb()
         {
-            Add(Element); Add(Beast); Add(Body); Add(Perception);
+            Add(Element);
+            Add(ElementF); Add(ElementE); Add(ElementD); Add(ElementCB); Add(ElementASSS);
+            Add(Beast); Add(Body); Add(Perception);
             Add(Mind); Add(Space); Add(Time); Add(Life);
             Add(Death); Add(Fate); Add(Machine); Add(Concept);
             Validate();
