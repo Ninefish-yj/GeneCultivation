@@ -4,9 +4,10 @@ namespace Code.Realm.AbilityCodex
 {
     /// <summary>
     /// 超能纹章图标库（纯数据，无 UnityEngine 依赖）：
-    /// 136 条超能各配一枚 512×512 RGBA 高清矢量火焰纹章 PNG（透明底、抗锯齿、深红→橙红→橙金渐变 +
-    /// 内焰亮部；sprite_136 火主为专属深红+暖金），落盘 GameResources/ui/ability_icons/&lt;id&gt;.png。
-    /// 源脚本 tools/ability_icon_src/g01~g07.py + flame_hi.py，由 python3 tools/ability_icons.py render 生成；
+    /// 136 条超能各配一枚 512×512 RGBA 火焰纹章 PNG（AI 生图：平涂矢量插画感、透明底、
+    /// 深红主色 + 橙红过渡 + 暖金内焰高光），落盘 GameResources/ui/ability_icons/&lt;id&gt;.png。
+    /// 生图管线：tools/ability_icon_src/ai_prompt.py（统一 STYLE + 每枚母题）→ image_gen 逐枚生成
+    /// → tools/ability_icon_src/icon_post.py 归一化为 512×512 居中留白 PNG；校验见 tools/ability_icons.py validate。
     /// 运行时 UI 走 Code.UI.AbilityIconCache.Get(id)（经 GeneIconCache.GetUiIcon 同一 Sprite 加载路径）。
     /// </summary>
     public static class AbilityIconDb
