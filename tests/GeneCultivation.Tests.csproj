@@ -42,7 +42,6 @@
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexData.*.cs" Link="Source/AbilityCodexData.%(Filename).cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexDb.cs" Link="Source/AbilityCodexDb.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityIconDb.cs" Link="Source/AbilityIconDb.cs" />
-    <Compile Include="../Code/Realm/AbilityCodex/AbilityIconArt*.cs" Link="Source/AbilityIconArt.%(Filename).cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexGenes.cs" Link="Source/AbilityCodexGenes.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexGenes.Design.cs" Link="Source/AbilityCodexGenes.Design.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/CodexSkill.cs" Link="Source/CodexSkill.cs" />

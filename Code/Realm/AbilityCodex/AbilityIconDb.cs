@@ -3,72 +3,55 @@ using System.Collections.Generic;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>
-    /// 超能纹样图标库（纯数据，无 UnityEngine 依赖）：
-    /// 每条超能各配一枚 32×32 单色火焰纹章（实心流线火舌 + 卷涡 + 镂空负形），
-    /// 本体只存 0/1 掩码（'#' 实心笔画 / '.' 留白负形），运行时可按条目 Rgb、品质色或专属强调色整体着色。
-    /// 点阵源文件：verification/ability_icons/src/batch_*.txt（经 tools/ability_icon_src/flame_kit 生成）；
-    /// 由 tools/ability_icons.py gen 生成 AbilityIconArt01.cs ~ AbilityIconArt07.cs。
+    /// 超能纹章图标库（纯数据，无 UnityEngine 依赖）：
+    /// 136 条超能各配一枚 512×512 RGBA 高清矢量火焰纹章 PNG（透明底、抗锯齿、深红→橙红→橙金渐变 +
+    /// 内焰亮部；sprite_136 火主为专属深红+暖金），落盘 GameResources/ui/ability_icons/&lt;id&gt;.png。
+    /// 源脚本 tools/ability_icon_src/g01~g07.py + flame_hi.py，由 python3 tools/ability_icons.py render 生成；
+    /// 运行时 UI 走 Code.UI.AbilityIconCache.Get(id)（经 GeneIconCache.GetUiIcon 同一 Sprite 加载路径）。
     /// </summary>
-    public static partial class AbilityIconDb
+    public static class AbilityIconDb
     {
-        public const int IconSize = 32;
-        public const int LineLength = 32;
+        /// <summary>PNG 边长（px）。</summary>
+        public const int IconSize = 512;
 
-        private static readonly string[] _empty = new string[0];
-        private static Dictionary<string, string[]> _map;
+        /// <summary>图标相对 GameResources/ 的目录（含结尾斜杠）。</summary>
+        public const string RelDir = "ui/ability_icons/";
 
-        /// <summary>每图标专属强调色覆写：缺省 0 表示沿用条目 Rgb / 品质色；火主（主宰）用深红主色。</summary>
-        private static readonly Dictionary<string, uint> TintMap = new Dictionary<string, uint>()
+        private static readonly string[] Ids =
         {
-            { "sprite_136", 0x9B1C16u }, // 火主：深红主色（亮部暖红金 #E0A34A 由 UI 渐层/高光叠加）
+            "sprite_001", "sprite_002", "sprite_003", "sprite_004", "sprite_005", "sprite_006", "sprite_007", "sprite_008",
+            "sprite_009", "sprite_010", "sprite_011", "sprite_012", "sprite_013", "sprite_014", "sprite_015", "sprite_016",
+            "sprite_017", "sprite_018", "sprite_019", "sprite_020", "sprite_021", "sprite_022", "sprite_023", "sprite_024",
+            "sprite_025", "sprite_026", "sprite_027", "sprite_028", "sprite_029", "sprite_030", "sprite_031", "sprite_032",
+            "sprite_033", "sprite_034", "sprite_035", "sprite_036", "sprite_037", "sprite_038", "sprite_039", "sprite_040",
+            "sprite_041", "sprite_042", "sprite_043", "sprite_044", "sprite_045", "sprite_046", "sprite_047", "sprite_048",
+            "sprite_049", "sprite_050", "sprite_051", "sprite_052", "sprite_053", "sprite_054", "sprite_055", "sprite_056",
+            "sprite_057", "sprite_058", "sprite_059", "sprite_060", "sprite_061", "sprite_062", "sprite_063", "sprite_064",
+            "sprite_065", "sprite_066", "sprite_067", "sprite_068", "sprite_069", "sprite_070", "sprite_071", "sprite_072",
+            "sprite_073", "sprite_074", "sprite_075", "sprite_076", "sprite_077", "sprite_078", "sprite_079", "sprite_080",
+            "sprite_081", "sprite_082", "sprite_083", "sprite_084", "sprite_085", "sprite_086", "sprite_087", "sprite_088",
+            "sprite_089", "sprite_090", "sprite_091", "sprite_092", "sprite_093", "sprite_094", "sprite_095", "sprite_096",
+            "sprite_097", "sprite_098", "sprite_099", "sprite_100", "sprite_101", "sprite_102", "sprite_103", "sprite_104",
+            "sprite_105", "sprite_106", "sprite_107", "sprite_108", "sprite_109", "sprite_110", "sprite_111", "sprite_112",
+            "sprite_113", "sprite_114", "sprite_115", "sprite_116", "sprite_117", "sprite_118", "sprite_119", "sprite_120",
+            "sprite_121", "sprite_122", "sprite_123", "sprite_124", "sprite_125", "sprite_126", "sprite_127", "sprite_128",
+            "sprite_129", "sprite_130", "sprite_131", "sprite_132", "sprite_133", "sprite_134", "sprite_135", "sprite_136",
         };
 
-        private static Dictionary<string, string[]> Map
+        private static readonly HashSet<string> _set = new HashSet<string>(Ids);
+
+        /// <summary>取某条超能的图标资源相对路径（不含扩展名，供 GeneIconCache.GetUiIcon 使用）；未知 id 返回空串。</summary>
+        public static string GetPath(string pAbilityId)
         {
-            get
-            {
-                if (_map == null)
-                {
-                    Dictionary<string, string[]> map = new Dictionary<string, string[]>(168);
-                    AddBatch(map, Ids01, Art01);
-                    AddBatch(map, Ids02, Art02);
-                    AddBatch(map, Ids03, Art03);
-                    AddBatch(map, Ids04, Art04);
-                    AddBatch(map, Ids05, Art05);
-                    AddBatch(map, Ids06, Art06);
-                    AddBatch(map, Ids07, Art07);
-                    _map = map;
-                }
-                return _map;
-            }
+            return Has(pAbilityId) ? RelDir + pAbilityId : string.Empty;
         }
 
-        /// <summary>取某条超能的纹样图标：返回 32 行字符串（每行 32 字符，'#' 实心 / '.' 留白）；未知 id 返回空数组。</summary>
-        public static string[] Get(string pAbilityId)
-        {
-            if (string.IsNullOrEmpty(pAbilityId)) return _empty;
-            string[] rows;
-            return Map.TryGetValue(pAbilityId, out rows) ? rows : _empty;
-        }
-
-        /// <summary>取某条超能的图标强调色（0xRRGGBB）；0 表示沿用条目 Rgb / 品质色。</summary>
-        public static uint GetTint(string pAbilityId)
-        {
-            uint rgb;
-            if (string.IsNullOrEmpty(pAbilityId)) return 0u;
-            return TintMap.TryGetValue(pAbilityId, out rgb) ? rgb : 0u;
-        }
-
+        /// <summary>图标资源是否登记（136 条图鉴 id 全覆盖）。</summary>
         public static bool Has(string pAbilityId)
         {
-            return !string.IsNullOrEmpty(pAbilityId) && Map.ContainsKey(pAbilityId);
+            return !string.IsNullOrEmpty(pAbilityId) && _set.Contains(pAbilityId);
         }
 
-        public static int Count { get { return Map.Count; } }
-
-        private static void AddBatch(Dictionary<string, string[]> pMap, string[] pIds, string[][] pArt)
-        {
-            for (int i = 0; i < pIds.Length && i < pArt.Length; i++) pMap[pIds[i]] = pArt[i];
-        }
+        public static int Count { get { return _set.Count; } }
     }
 }

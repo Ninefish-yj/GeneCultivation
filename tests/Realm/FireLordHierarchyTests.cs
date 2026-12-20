@@ -35,7 +35,7 @@ namespace GeneCultivation.Tests.Realm
             Assert.Equal("主宰", AbilityQuality.QualityLabel(e, chain).Substring(3));
             Assert.Equal("火主", AbilityQuality.ChainDisplayName("fire_lord_01"));
             Assert.True(AbilityIconDb.Has(LordId));
-            Assert.Equal(AbilityIconDb.IconSize, AbilityIconDb.Get(LordId).Length);
+            Assert.Equal(AbilityIconDb.RelDir + LordId, AbilityIconDb.GetPath(LordId));
             Assert.StartsWith("gene_ess_fire_", AbilityCodexGenes.EssenceGeneOf(e));
         }
 
