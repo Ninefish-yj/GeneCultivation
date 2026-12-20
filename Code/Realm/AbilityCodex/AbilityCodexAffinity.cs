@@ -33,36 +33,22 @@ namespace Code.Realm.AbilityCodex
             }
 
             AbilityCodexIdentity.Set(pActor, picked);
+            // 主超能（各系 *_lord_01）：觉醒时品质随机落定（F..SSS/九律/主宰），随单位存档；普通超能维持链顶派生。
+            if (AbilityHierarchy.IsLordEntry(picked))
+                AbilityCodexIdentity.SetQuality(pActor, AbilityQuality.RollAwakenGrade(UnityEngine.Random.value));
             AbilityCodexIdentity.RecordOrigin(pActor, false);
             UnlockGenes(pActor, picked);
 
+            string grade = AbilityQuality.GradeOf(picked, AbilityCodexDb.ByChain(picked.ChainKey), AbilityCodexIdentity.GetQuality(pActor));
             Code.Core.DSDebug.Verbose("[GeneCultivation] " + pActor.getName() + " 觉醒超能=" + picked.Name
-                + "（" + picked.Series + "·" + picked.Tier + "阶·潜力" + AbilityQuality.GradeOf(picked, AbilityCodexDb.ByChain(picked.ChainKey)) + "）");
+                + "（" + picked.Series + "·" + picked.Tier + "阶·潜力" + grade + "）");
             return picked;
         }
 
         internal static float WeightOf(Actor pActor, AbilityCodexEntry pEntry, int pRealmTier)
         {
             if (pEntry == null) return 0f;
-            // 潜力品质反向加权：F 最常见，SSS 最稀有（按同系链顶派生，不看当前阶位）。
-            float weight = AbilityQuality.RarityWeight(pEntry, AbilityCodexDb.ByChain(pEntry.ChainKey));
-            if (CultivationData.IsElementUnlocked(pActor, AbilityCodexGenes.EssenceGeneOf(pEntry))) weight *= 2.2f;
-
-            if (IsSignatureSeries(pEntry.Series))
-            {
-                if (pRealmTier <= 3) weight *= 1.9f;
-                else if (pRealmTier <= 6) weight *= 1.3f;
-            }
-            return weight;
-        }
-
-        private static bool IsSignatureSeries(AbilitySeries pSeries)
-        {
-            return pSeries == AbilitySeries.Machine
-                || pSeries == AbilitySeries.Concept
-                || pSeries == AbilitySeries.Fate
-                || pSeries == AbilitySeries.Space
-                || pSeries == AbilitySeries.Time;
+            return AbilityAffinityRules.WeightOf(pEntry, CultivationData.GetUnlockedElements(pActor), pRealmTier);
         }
 
         public static string PeekForActor(Actor pActor, int pCount)

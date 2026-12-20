@@ -11,6 +11,8 @@ namespace Code.Realm.AbilityCodex
         public const string KeyEvolveCount = "ds_codex_evolve_count";
         public const string KeyAwakenYear = "ds_codex_awaken_year";
         public const string KeyTechnique = "ds_codex_technique";
+        /// <summary>主超能觉醒时随机落定的品质（F..SSS/九律/主宰）；普通超能不写此键，缺省回落链顶派生。</summary>
+        public const string KeyQuality = "ds_codex_quality";
 
         public static string GetId(Actor pActor)
         {
@@ -122,6 +124,18 @@ namespace Code.Realm.AbilityCodex
             string raw = GetString(pActor, KeyAwakenYear);
             int value;
             return int.TryParse(raw, out value) ? value : 0;
+        }
+
+        /// <summary>读取单位持久化的超能品质（仅主超能会写入）；未写/非法返回 null。</summary>
+        public static string GetQuality(Actor pActor)
+        {
+            return AbilityQuality.NormalizeGrade(GetString(pActor, KeyQuality));
+        }
+
+        /// <summary>写入单位超能品质（主超能觉醒随机结果）；非法/空值移除该键。</summary>
+        public static void SetQuality(Actor pActor, string pGrade)
+        {
+            SetRaw(pActor, KeyQuality, AbilityQuality.NormalizeGrade(pGrade));
         }
 
         /// <summary>读取单位已绑技巧；读不到/无法解析/空白回落 <see cref="TechniqueId.None"/>。事实来源即本 key。</summary>

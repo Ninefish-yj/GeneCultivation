@@ -355,6 +355,19 @@ namespace Code.Realm.AbilityCodex
                 "焚世只余回响，不再长高，也不再回头",
                 "焚世已是顶尖火种；可惜形已定死，前面再无可长得更高的一步。",
                 null, "sss_lone"),
+            new AbilityCodexEntry(
+                "sprite_136", "火主", "Fire Lord", AbilitySeries.Element, 9,
+                AbilityCostKind.Soul, 0.10f,
+                AbilityEffectKind.Damage, AbilityFxPattern.Burst,
+                "HandDivineCircle", "DetailedFireVortex", 0xFFE2A0,
+                3.30f, 6.5f, 6.0f,
+                "burning", 10.0f, false,
+                "万火之主：一切火系超能皆为它的下位，觉醒时品质自行显化（F级至SSS级、九律或主宰），并总揽全部火系超能的技巧为己所用。",
+                "他不执一火，而万火自朝；举手之间，百链同燃，如百川归海，尽奉一主。",
+                "魂（统领万火，耗神最巨）",
+                "无物可克，唯以高境压制",
+                "火主不增新技巧，其库即全体火系超能之技巧；品质落定后随单位存档。",
+                "万火归宗，一主临之；火道之巅，唯其独尊。", "主宰", "fire_lord_01"),
         };
     }
 }

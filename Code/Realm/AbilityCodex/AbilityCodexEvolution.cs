@@ -27,8 +27,9 @@ namespace Code.Realm.AbilityCodex
         {
             if (pEntry == null) return "—";
             string grade = AbilityQuality.GradeOf(pEntry, AbilityCodexDb.ByChain(pEntry.ChainKey));
-            string raw = Code.UI.UILocalization.Get(AbilityQuality.LocalizationKey(grade));
-            if (string.IsNullOrEmpty(raw) || raw.StartsWith("proto_tier_")) return AbilityQuality.QualityName(grade);
+            string key = AbilityQuality.LocalizationKey(grade);
+            string raw = Code.UI.UILocalization.Get(key);
+            if (string.IsNullOrEmpty(raw) || raw == key || raw.StartsWith("proto_tier_")) return AbilityQuality.QualityName(grade);
             return raw;
         }
 
@@ -55,7 +56,8 @@ namespace Code.Realm.AbilityCodex
             IReadOnlyList<AbilityCodexEntry> series = AbilityCodexDb.ByChain(current.ChainKey);
             int ceiling = AbilityQuality.CeilingTier(current, series);
             if (targetTier > ceiling) return false;
-            string grade = AbilityQuality.GradeOf(current, series);
+            string storedGrade = AbilityCodexIdentity.GetQuality(pActor);
+            string grade = AbilityQuality.GradeOf(current, series, storedGrade);
             float gateDiscount = AbilityQuality.GateDiscountFactor(grade);
 
             if (Code.Data.CultivationData.GetRealmTier(pActor) < MinRealm[targetTier] * gateDiscount) return false;
@@ -65,7 +67,7 @@ namespace Code.Realm.AbilityCodex
                 if (years < MinYears[targetTier] * gateDiscount) return false;
             }
 
-            float chance = 0.015f * ChanceMul[targetTier] * AbilityQuality.EvolutionChanceMul(current, series)
+            float chance = 0.015f * ChanceMul[targetTier] * AbilityQuality.EvolutionChanceMul(current, series, storedGrade)
                 * (1f + AbilityCodexIdentity.GetEvolveCount(pActor) * 0.15f);
             if (UnityEngine.Random.value > chance) return false;
 

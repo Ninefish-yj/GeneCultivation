@@ -15,17 +15,20 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
-        public void GradeOfTier_MapsTenTiers()
+        public void GradeOfTier_MapsElevenTiers()
         {
-            string[] expected = { "F", "E", "D", "C", "B", "A", "S", "SS", "SSS", "九律" };
-            for (int t = 1; t <= 10; t++) Assert.Equal(expected[t - 1], AbilityQuality.GradeOfTier(t));
+            string[] expected = { "F", "E", "D", "C", "B", "A", "S", "SS", "SSS", "九律", "主宰" };
+            for (int t = 1; t <= 11; t++) Assert.Equal(expected[t - 1], AbilityQuality.GradeOfTier(t));
             Assert.Equal("—", AbilityQuality.GradeOfTier(0));
-            Assert.Equal("—", AbilityQuality.GradeOfTier(11));
+            Assert.Equal("—", AbilityQuality.GradeOfTier(12));
             Assert.Equal(9, AbilityQuality.GradeIndexOf("SSS"));
             Assert.Equal(10, AbilityQuality.GradeIndexOf("九律"));
+            Assert.Equal(11, AbilityQuality.GradeIndexOf("主宰"));
             Assert.Equal("proto_tier_9", AbilityQuality.LocalizationKey("SSS"));
             Assert.Equal("proto_quality_10", AbilityQuality.LocalizationKey("九律"));
+            Assert.Equal("proto_quality_11", AbilityQuality.LocalizationKey("主宰"));
             Assert.Equal("九律", AbilityQuality.QualityName("九律"));
+            Assert.Equal("主宰", AbilityQuality.QualityName("主宰"));
         }
 
         [Fact]
@@ -60,6 +63,7 @@ namespace GeneCultivation.Tests
             foreach (var e in all)
             {
                 if (e.ChainId.StartsWith("fire_law_")) continue;
+                if (AbilityHierarchy.IsLordEntry(e)) continue; // 主超能（火主）品质按单位随机覆写，不走链顶派生
                 if (!seenChains.Add(e.ChainId)) continue;
                 var list = AbilityCodexDb.ByChain(e.ChainId);
                 int maxTier = 0;
@@ -110,15 +114,15 @@ namespace GeneCultivation.Tests
                 string g = AbilityQuality.GradeOf(e, AbilityCodexDb.ByChain(e.ChainKey));
                 counts[g] = (counts.TryGetValue(g, out int n) ? n : 0) + 1;
             }
-            string[] order = { "F", "E", "D", "C", "B", "A", "S", "SS", "SSS", "九律" };
-            int[] expect = { 18, 17, 16, 15, 14, 13, 12, 11, 10, 9 };
+            string[] order = { "F", "E", "D", "C", "B", "A", "S", "SS", "SSS", "九律", "主宰" };
+            int[] expect = { 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 1 };
             for (int i = 0; i < order.Length; i++)
             {
                 int actual = counts.TryGetValue(order[i], out int c) ? c : 0;
                 Assert.Equal(expect[i], actual);
                 if (i > 0) Assert.True(expect[i] < expect[i - 1], "分布应严格递减");
             }
-            Assert.Equal(135, AbilityCodexDb.BySeries(AbilitySeries.Element).Count);
+            Assert.Equal(136, AbilityCodexDb.BySeries(AbilitySeries.Element).Count);
         }
 
         [Fact]
@@ -177,7 +181,7 @@ namespace GeneCultivation.Tests
         public void RarityWeight_IsReverseByGrade_NinefoldRarest()
         {
             float prev = float.MaxValue;
-            string[] grades = { "F", "E", "D", "C", "B", "A", "S", "SS", "SSS", "九律" };
+            string[] grades = { "F", "E", "D", "C", "B", "A", "S", "SS", "SSS", "九律", "主宰" };
             for (int i = 0; i < grades.Length; i++)
             {
                 float w = AbilityQuality.RarityWeightForGrade(grades[i]);
@@ -187,6 +191,7 @@ namespace GeneCultivation.Tests
             Assert.Equal(1f, AbilityQuality.RarityWeightForGrade("F"));
             Assert.Equal(0.005f, AbilityQuality.RarityWeightForGrade("SSS"), 3);
             Assert.Equal(0.003f, AbilityQuality.RarityWeightForGrade("九律"), 3);
+            Assert.Equal(0.001f, AbilityQuality.RarityWeightForGrade("主宰"), 3);
             var law = AbilityCodexDb.ByChain("fire_law_01");
             var wick = AbilityCodexDb.ByChain("fire_lampwick");
             Assert.Equal(0.003f, AbilityQuality.RarityWeight(law[0], law), 3);
@@ -196,7 +201,7 @@ namespace GeneCultivation.Tests
         [Fact]
         public void GrowthAndEvolutionBonus_RiseWithGrade()
         {
-            string[] grades = { "F", "E", "D", "C", "B", "A", "S", "SS", "SSS", "九律" };
+            string[] grades = { "F", "E", "D", "C", "B", "A", "S", "SS", "SSS", "九律", "主宰" };
             float prevG = 0f, prevM = 0f;
             for (int i = 0; i < grades.Length; i++)
             {
@@ -207,6 +212,8 @@ namespace GeneCultivation.Tests
             }
             Assert.True(AbilityQuality.GateDiscountFactor("九律") <= AbilityQuality.GateDiscountFactor("SSS"));
             Assert.True(AbilityQuality.GateDiscountFactor("九律") >= 0.5f);
+            Assert.True(AbilityQuality.GateDiscountFactor("主宰") <= AbilityQuality.GateDiscountFactor("九律"));
+            Assert.True(AbilityQuality.GateDiscountFactor("主宰") >= 0.5f);
         }
 
         [Fact]
@@ -220,6 +227,7 @@ namespace GeneCultivation.Tests
             var c = Make("new_c", 1, null, "f_f_b_cook");
             Assert.Null(AbilityQuality.NextInChain(c, list));
             Assert.Equal("九律", AbilityQuality.ChainDisplayName("fire_law_09"));
+            Assert.Equal("火主", AbilityQuality.ChainDisplayName("fire_lord_01"));
             Assert.Equal("Element系·通用", AbilityQuality.ChainDisplayName("legacy_Element"));
             Assert.Equal("whatever", AbilityQuality.ChainDisplayName("whatever"));
         }

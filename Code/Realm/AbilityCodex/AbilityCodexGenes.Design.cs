@@ -86,6 +86,7 @@ namespace Code.Realm.AbilityCodex
             "gene_ess_celestial_4", "gene_ess_fate_4", "gene_ess_myth_3", "gene_ess_celestial_3", "gene_ess_light_4",
             "gene_ess_psychic_4", "gene_ess_psychic_4", "gene_ess_fate_3", "gene_ess_spacetime_4", "gene_ess_myth_4",
             "gene_ess_celestial_4",
+            "gene_ess_fire_6", // sprite_136 火主（主超能，承火本源）
         };
 
         // 本源篇章显式亲和表：优先于上面按编号的旧表。
@@ -229,6 +230,7 @@ namespace Code.Realm.AbilityCodex
                 { "sprite_133", "gene_ess_fire_6" }, // 火系金字塔扩展
                 { "sprite_134", "gene_ess_fire_6" }, // 火系金字塔扩展
                 { "sprite_135", "gene_ess_fire_6" }, // 火系金字塔扩展
+                { "sprite_136", "gene_ess_fire_6" }, // 火主（主超能）
             };
 
         internal static bool TrySourceEssence(string pId, out string pEssence)

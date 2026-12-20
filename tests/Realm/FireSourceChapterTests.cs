@@ -6,7 +6,7 @@ using Xunit;
 namespace GeneCultivation.Tests.Realm
 {
     /// <summary>
-    /// 《火本源论篇章》数据自检（v1.5.21）：135 条 = 九律 9（独立单链皆九律）+ 50 条传承链 126 条（F~SSS 金字塔）。
+    /// 《火本源论篇章》数据自检：136 条 = 九律 9（独立单链皆九律）+ 50 条传承链 126 条（F~SSS 金字塔）+ 主超能火主 1 条。
     /// </summary>
     public class FireSourceChapterTests
     {
@@ -22,17 +22,18 @@ namespace GeneCultivation.Tests.Realm
         };
 
         [Fact]
-        public void Element_Has135Entries_59Chains()
+        public void Element_Has136Entries_60Chains()
         {
-            Assert.Equal(135, AbilityCodexDb.BySeries(AbilitySeries.Element).Count);
+            Assert.Equal(136, AbilityCodexDb.BySeries(AbilitySeries.Element).Count);
             var chains = new HashSet<string>();
             foreach (var e in AbilityCodexDb.BySeries(AbilitySeries.Element)) chains.Add(e.ChainId);
-            Assert.Equal(59, chains.Count);
+            Assert.Equal(60, chains.Count);
+            Assert.Single(AbilityCodexDb.ByChain("fire_lord_01"));
             for (int i = 1; i <= 9; i++) Assert.Single(AbilityCodexDb.ByChain("fire_law_" + i.ToString("00")));
         }
 
         [Fact]
-        public void Ids_AreSequentialFromSprite001To135()
+        public void Ids_AreSequentialFromSprite001To136()
         {
             var list = AbilityCodexDb.BySeries(AbilitySeries.Element);
             for (int i = 0; i < list.Count; i++)
@@ -54,7 +55,8 @@ namespace GeneCultivation.Tests.Realm
                     Assert.Equal(e.ChainId, list[i].ChainId);
                 }
                 if (e.ChainId.StartsWith("fire_law_")) { Assert.Single(list); Assert.Equal("九律", list[0].Potential); }
-                else Assert.Equal(string.Empty, list[0].Potential); // 非九律按链顶派生，不显式覆写
+                else if (AbilityHierarchy.IsLordEntry(e)) { Assert.Single(list); Assert.Equal("主宰", list[0].Potential); } // 主超能专属最高档
+                else Assert.Equal(string.Empty, list[0].Potential); // 非九律/主超能按链顶派生，不显式覆写
             }
         }
 
@@ -102,18 +104,19 @@ namespace GeneCultivation.Tests.Realm
                 Assert.InRange(e.Appraisal.Length, 15, 45);
                 Assert.True(seen.Add(e.Appraisal), "评语重复：" + e.Appraisal);
             }
-            Assert.Equal(135, seen.Count);
+            Assert.Equal(136, seen.Count);
         }
 
         [Fact]
         public void Db_TotalCountMatchesRegisteredEntries()
         {
-            Assert.Equal(135, AbilityCodexDb.Count);
+            Assert.Equal(136, AbilityCodexDb.Count);
             Assert.NotNull(AbilityCodexDb.Get("sprite_001"));
             Assert.NotNull(AbilityCodexDb.Get("sprite_045"));
             Assert.NotNull(AbilityCodexDb.Get("sprite_046"));
             Assert.NotNull(AbilityCodexDb.Get("sprite_135"));
-            Assert.Null(AbilityCodexDb.Get("sprite_136"));
+            Assert.NotNull(AbilityCodexDb.Get("sprite_136"));
+            Assert.Null(AbilityCodexDb.Get("sprite_137"));
         }
     }
 }
