@@ -5,7 +5,7 @@ using Xunit;
 
 namespace GeneCultivation.Tests.Realm
 {
-    /// <summary>超能纹样图标库：135 条全覆盖、24×24 合法点阵、旋转/镜像下仍不重复。</summary>
+    /// <summary>超能纹样图标库：136 条全覆盖、32×32 合法点阵、旋转/镜像下仍不重复。</summary>
     public class AbilityIconTests
     {
         private const int N = AbilityIconDb.IconSize;
@@ -23,7 +23,7 @@ namespace GeneCultivation.Tests.Realm
         public void AllCodexEntries_HaveValidIcon()
         {
             var all = AbilityCodexDb.All;
-            Assert.Equal(135, all.Count);
+            Assert.Equal(136, all.Count);
             foreach (var e in all)
             {
                 string[] rows = AbilityIconDb.Get(e.Id);
@@ -45,7 +45,7 @@ namespace GeneCultivation.Tests.Realm
                 }
                 // 非空且墨量适中（不糊成实心块、不空到看不清）
                 int ink = Ink(rows);
-                Assert.InRange(ink, 60, 250);
+                Assert.InRange(ink, 120, 520);
             }
         }
 
@@ -60,7 +60,7 @@ namespace GeneCultivation.Tests.Realm
                 Assert.False(seen.TryGetValue(key, out other), e.Id + " 与 " + other + " 纹样重复（含旋转/镜像）");
                 seen[key] = e.Id;
             }
-            Assert.Equal(135, seen.Count);
+            Assert.Equal(136, seen.Count);
         }
 
         [Fact]
@@ -71,7 +71,17 @@ namespace GeneCultivation.Tests.Realm
             Assert.Empty(AbilityIconDb.Get(null));
             Assert.True(AbilityIconDb.Has("sprite_001"));
             Assert.False(AbilityIconDb.Has("sprite_999"));
-            Assert.Equal(135, AbilityIconDb.Count);
+            Assert.Equal(136, AbilityIconDb.Count);
+        }
+
+        [Fact]
+        public void Tint_DefaultsToZero_FireLordIsDeepRed()
+        {
+            // 火主（主宰）专属强调色：深红主色；其余条目 0 表示沿用条目 Rgb / 品质色
+            Assert.Equal(0x9B1C16u, AbilityIconDb.GetTint("sprite_136"));
+            Assert.Equal(0u, AbilityIconDb.GetTint("sprite_001"));
+            Assert.Equal(0u, AbilityIconDb.GetTint("sprite_999"));
+            Assert.Equal(0u, AbilityIconDb.GetTint(null));
         }
 
         private static string Canonical(string[] pRows)

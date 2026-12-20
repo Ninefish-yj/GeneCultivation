@@ -5,7 +5,9 @@
 #
 # 源文件：verification/ability_icons/src/batch_*.txt
 #   @@@ <abilityId> <名称>
-#   24 行 ASCII 点阵，每行严格 24 字符，'#' = 实心笔画，'.' = 留白
+#   N 行 ASCII 点阵（N = AbilityIconDb.IconSize，当前 32），每行严格 N 字符，
+#   '#' = 实心笔画，'.' = 留白。点阵由 tools/ability_icon_src/build.py 的火焰纹章
+#   源脚本（flame_kit 贝塞尔火舌/卷涡/刻刀）生成。
 #
 # 用法：
 #   python tools/ability_icons.py validate [src/batch_01.txt ...]
@@ -13,7 +15,7 @@
 #   python tools/ability_icons.py gen
 #       由 src/batch_*.txt 生成 Code/Realm/AbilityCodex/AbilityIconArt*.cs（单文件 ≤800 行）
 #   python tools/ability_icons.py render [--out x.png] [--white] [--ids ...] [--cols 15] [--scale 4]
-#       渲染网格预览（默认 15 列 × 9 行，按条目 Rgb 着色；--white 为纯白单色版）
+#       渲染网格预览（按条目 Rgb 着色，火主等专属强调色见 AbilityIconDb.TintMap；--white 为纯白单色版）
 #   python tools/ability_icons.py stats
 #       汇总墨量分布、最小汉明距离（查重）等
 # ============================================================
@@ -26,15 +28,50 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_DIR = os.path.join(ROOT, "verification", "ability_icons", "src")
 ART_DIR = os.path.join(ROOT, "Code", "Realm", "AbilityCodex")
 CODEX_GLOB = os.path.join(ART_DIR, "AbilityCodexData*.cs")
+DB_PATH = os.path.join(ART_DIR, "AbilityIconDb.cs")
 
-SIZE = 24
-# 硬门槛
-MIN_INK = 60          # 24×24=576 格，至少 10.4%
-MAX_INK = 250         # 至多 43.4%，防糊成实心块
-MIN_MAIN_COMP = 0.55  # 最大连通块占墨量比例
+
+def _detect_size():
+    """点阵边长以 AbilityIconDb.IconSize 为唯一口径。"""
+    try:
+        s = open(DB_PATH, encoding="utf-8").read()
+        m = re.search(r"IconSize\s*=\s*(\d+)", s)
+        if m:
+            return int(m.group(1))
+    except OSError:
+        pass
+    return 32
+
+
+def _detect_tints():
+    """读取 AbilityIconDb.TintMap（每图标专属强调色；0/缺省=沿用条目 Rgb）。"""
+    out = {}
+    try:
+        s = open(DB_PATH, encoding="utf-8").read()
+    except OSError:
+        return out
+    m = re.search(r"TintMap\s*=[^{]*\{(.*?)\n\s*\};", s, re.S)
+    if not m:
+        return out
+    for mm in re.finditer(r'\{\s*"(sprite_\d+)"\s*,\s*(0x[0-9A-Fa-f]+|0)u?\s*\}', m.group(1)):
+        v = int(mm.group(2), 0)
+        if v:
+            out[mm.group(1)] = v
+    return out
+
+
+SIZE = _detect_size()
+CELLS = SIZE * SIZE
+TINTS = _detect_tints()
+# 硬门槛（按分辨率折算：32×32=1024 格）
+MIN_INK = max(24, round(0.12 * CELLS))   # 至少 12%，防过空看不清
+MAX_INK = round(0.50 * CELLS)            # 至多 50%，防糊成实心块
+MIN_MAIN_COMP = 0.55                     # 最大连通块占墨量比例
 # 软提示
-GOOD_INK = (100, 215)
+GOOD_INK = (round(0.18 * CELLS), round(0.40 * CELLS))
 WARN_MAIN_COMP = 0.72
+MIN_HAMMING = max(20, round(0.03 * CELLS))  # 两条纹样过近的提示线（32×32 → 30）
+MAX_CHUNK = 20                           # 每个 AbilityIconArtNN.cs 最多枚数（≤800 行）
 
 
 # ---------------------------------------------------------- 图鉴数据
@@ -141,10 +178,18 @@ def parse_file(path):
                 parts = line.lstrip("@").strip().split(None, 1)
                 cur = Icon(parts[0] if parts else "", parts[1] if len(parts) > 1 else "", [], os.path.basename(path), ln)
                 icons.append(cur)
-            elif line.strip() == "" or line.lstrip().startswith("#"):
                 continue
-            elif cur is not None:
-                cur.rows.append(line.strip())
+            st = line.strip()
+            if st == "":
+                continue
+            # 点阵行优先于注释判定（行首 '#' 是合法笔画，不是注释）
+            if cur is not None and len(st) == SIZE and not (set(st) - set(".#")):
+                cur.rows.append(st)
+                continue
+            if st.startswith("#"):
+                continue
+            if cur is not None:
+                cur.rows.append(st)  # 长度/字符非法的行也收下，交给校验报错
     return icons
 
 
@@ -205,11 +250,11 @@ def check_icon(ic):
     """返回 (errors, warnings)。"""
     errs, warns = [], []
     if len(ic.rows) != SIZE:
-        errs.append("行数=%d（应为 24）" % len(ic.rows))
+        errs.append("行数=%d（应为 %d）" % (len(ic.rows), SIZE))
         return errs, warns
     for i, r in enumerate(ic.rows):
         if len(r) != SIZE:
-            errs.append("第 %d 行长度=%d（应为 24）" % (i + 1, len(r)))
+            errs.append("第 %d 行长度=%d（应为 %d）" % (i + 1, len(r), SIZE))
         bad = set(r) - set(".#")
         if bad:
             errs.append("第 %d 行含非法字符 %r" % (i + 1, "".join(sorted(bad))))
@@ -274,8 +319,8 @@ def validate(icons, codex=None, require_all=False):
                 best = (d, valid[i].id, valid[j].id)
     if best:
         print("[info] 最小汉明距离: %d (%s ↔ %s)" % best)
-        if best[0] < 20:
-            print("[WARN] 有两条纹样过于接近（汉明距离 <20），请加强区分")
+        if best[0] < MIN_HAMMING:
+            print("[WARN] 有两条纹样过于接近（汉明距离 <%d），请加强区分" % MIN_HAMMING)
     if codex is not None:
         codex_ids = set(e["id"] for e in codex)
         for ic in valid:
@@ -291,9 +336,9 @@ def validate(icons, codex=None, require_all=False):
     if inks:
         print("[info] 图标数=%d 墨量 min/median/max = %d/%d/%d（占比 %.1f%%/%.1f%%/%.1f%%）" % (
             len(valid), inks[0], inks[len(inks) // 2], inks[-1],
-            inks[0] * 100.0 / 576, inks[len(inks) // 2] * 100.0 / 576, inks[-1] * 100.0 / 576))
+            inks[0] * 100.0 / CELLS, inks[len(inks) // 2] * 100.0 / CELLS, inks[-1] * 100.0 / CELLS))
     if ok:
-        print("[ OK ] 校验通过：%d 枚" % len(valid))
+        print("[ OK ] 校验通过：%d 枚（%d×%d）" % (len(valid), SIZE, SIZE))
     return ok
 
 
@@ -312,17 +357,18 @@ def gen():
     all_icons = load_all(files)
     if not validate(all_icons, codex, require_all=True):
         return 1
+    # 按 MAX_CHUNK 切块（保持 id 顺序），生成 AbilityIconArt01..NN.cs
+    chunks = [all_icons[i:i + MAX_CHUNK] for i in range(0, len(all_icons), MAX_CHUNK)]
     # 清掉旧的生成文件（保留 AbilityIconDb.cs）
     for old in glob.glob(os.path.join(ART_DIR, "AbilityIconArt*.cs")):
         os.remove(old)
     written = []
-    for idx, f in enumerate(files, 1):
-        icons = parse_file(f)
+    for idx, icons in enumerate(chunks, 1):
         b = "AbilityIconArt%02d" % idx
         lines = [
             "// <auto-generated>",
-            "// 由 tools/ability_icons.py gen 自 verification/ability_icons/src/%s 生成，请勿手改。" % os.path.basename(f),
-            "// 24×24 单色纹样点阵：'#' 实心笔画 / '.' 留白；纯数据，无 UnityEngine 依赖。",
+            "// 由 tools/ability_icons.py gen 自 verification/ability_icons/src/batch_*.txt 生成，请勿手改。",
+            "// %d×%d 单色火焰纹章点阵：'#' 实心笔画 / '.' 留白；纯数据，无 UnityEngine 依赖。" % (SIZE, SIZE),
             "// </auto-generated>",
             "namespace Code.Realm.AbilityCodex",
             "{",
@@ -354,13 +400,13 @@ def gen():
         out = "\n".join(lines) + "\n"
         nlines = out.count("\n")
         if nlines > 800:
-            print("[FAIL] %s 行数=%d 超过 800，请拆分源批次" % (b, nlines))
+            print("[FAIL] %s 行数=%d 超过 800，请减小 MAX_CHUNK" % (b, nlines))
             return 1
         path = os.path.join(ART_DIR, b + ".cs")
         with open(path, "w", encoding="utf-8") as fp:
             fp.write(out)
         written.append((b + ".cs", nlines, len(icons)))
-    print("[ OK ] 生成 C# 点阵数据：")
+    print("[ OK ] 生成 C# 点阵数据（%d 个文件）：" % len(written))
     for name, n, cnt in written:
         print("   %-26s %4d 行  %d 枚" % (name, n, cnt))
     return 0
@@ -376,8 +422,22 @@ def _font(size, bold=True, serif=False):
     return ImageFont.truetype(p, size, index=2)  # SC 字面
 
 
-def render(out_path, white=False, ids=None, cols=15, scale=4, only_icons=None, label=True, bg="#15151a"):
-    from PIL import Image, ImageDraw, ImageFont
+def _color_of(iid, e, white):
+    if white:
+        return (245, 245, 240)
+    rgb = TINTS.get(iid, 0)
+    if not rgb:
+        rgb = e.get("rgb", 0xFFFFFF)
+    color = ((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255)
+    # 过暗的 Rgb 稍微提亮，保证预览可读
+    if max(color) < 90:
+        color = tuple(min(255, c + 90) for c in color)
+    return color
+
+
+def render(out_path, white=False, ids=None, cols=15, scale=4, only_icons=None, label=True,
+           bg="#15151a", title=None):
+    from PIL import Image, ImageDraw
     codex = load_codex()
     by = {e["id"]: e for e in codex}
     icons = only_icons if only_icons is not None else load_all()
@@ -402,22 +462,14 @@ def render(out_path, white=False, ids=None, cols=15, scale=4, only_icons=None, l
     dr = ImageDraw.Draw(img)
     f_title = _font(18, serif=True)
     f_label = _font(13, bold=True)
-    f_num = _font(11, bold=False)
-    title = "超能纹样图标 · %s · %d 枚（%d×%d 原尺寸 %d×，网格 %d 列）" % (
+    title = title or "超能纹样图标 · %s · %d 枚（%d×%d 原尺寸 %d×，网格 %d 列）" % (
         "纯白单色版" if white else "Rgb 着色版", len(icons), SIZE, SIZE, scale, cols)
     dr.text((pad + 4, 12), title, font=f_title, fill="#e8e4dc")
     for i, ic in enumerate(icons):
         cx = pad + (i % cols) * cell_w + cell_w // 2
         cy = 34 + pad + (i // cols) * cell_h + pad
         e = by.get(ic.id, {})
-        if white:
-            color = (245, 245, 240)
-        else:
-            rgb = e.get("rgb", 0xFFFFFF)
-            color = ((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255)
-            # 过暗的 Rgb 稍微提亮，保证预览可读
-            if max(color) < 90:
-                color = tuple(min(255, c + 90) for c in color)
+        color = _color_of(ic.id, e, white)
         # 画点阵：先用 1px 小图再缩放，保持像素硬边
         tile = Image.new("RGB", (SIZE, SIZE), bg)
         px = tile.load()
