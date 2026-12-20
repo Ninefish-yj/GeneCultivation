@@ -27,7 +27,7 @@ namespace Code.Combat
                 float health = baseHealth + geHealth;
                 float armor = baseArmor + geArmor;
                 float healing = baseHealing;
-                float attackSpeed = baseAttackSpeed + geSpeed;
+                float attackSpeed = Code.Core.AttackSpeedUtil.GetPowerRatingAttackSpeed(baseAttackSpeed, geSpeed);
 
                 return CalculateCore(health, damage, attackSpeed, armor, healing);
             }

@@ -11,7 +11,7 @@ namespace Code.Core
     [HarmonyPatch(typeof(Actor), "updateStats")]
     public static class GeneEnergyAttributeApplier
     {
-        public const float MAX_ATTACK_SPEED = 40f;
+        public const float MAX_ATTACK_SPEED = AttackSpeedUtil.MAX_ATTACK_SPEED;
 
         private static readonly string[] STAT_BOOST_KEYS = new string[]
         {
@@ -68,9 +68,7 @@ namespace Code.Core
                 float attackSpeedBonus = GeneEnergyCalculator.GetAttackSpeedBonus(actor);
                 if (attackSpeedBonus > 0f)
                 {
-                    float newAttackSpeed = stats["attack_speed"] * (1f + Mathf.Min(0.5f, attackSpeedBonus * 0.1f));
-                    if (newAttackSpeed > MAX_ATTACK_SPEED) newAttackSpeed = MAX_ATTACK_SPEED;
-                    stats["attack_speed"] = newAttackSpeed;
+                    stats[AttackSpeedUtil.STAT_KEY] = AttackSpeedUtil.ApplyGeneBonus(stats[AttackSpeedUtil.STAT_KEY], attackSpeedBonus);
                 }
                 float rangeBonus = GeneEnergyCalculator.GetRangeBonus(actor);
                 if (rangeBonus > 0f)

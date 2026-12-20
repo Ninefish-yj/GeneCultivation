@@ -63,7 +63,7 @@ namespace Code.UI
             AddPct(lines, en ? "Gene: Energy Max" : UILocalization.Get("boost_gene_enmax"),
                 GeneExpressionSystem.GetIndividualEffectSum(actor, GeneEffectType.EnergyMaxBonus));
 
-            float atkSpd = Mathf.Min(0.5f, GeneEnergyCalculator.GetAttackSpeedBonus(actor) * 0.1f);
+            float atkSpd = Code.Core.AttackSpeedUtil.GetGenePercentBonus(GeneEnergyCalculator.GetAttackSpeedBonus(actor));
             float rng = Mathf.Min(0.3f, GeneEnergyCalculator.GetRangeBonus(actor) * 0.05f);
             float spd = Mathf.Min(0.3f, GeneEnergyCalculator.GetSpeedBonus(actor) * 0.05f);
             AddPct(lines, en ? "Energy: AtkSpd" : UILocalization.Get("boost_en_atkspd"), atkSpd);
