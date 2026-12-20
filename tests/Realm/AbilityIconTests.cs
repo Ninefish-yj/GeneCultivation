@@ -19,8 +19,13 @@ namespace GeneCultivation.Tests.Realm
     {
         private const int N = AbilityIconDb.IconSize;      // 512
         private const int Border = 8;                      // 四边至少 8px 全透明
-        private const double MinCov = 0.06;                // 放宽的覆盖率区间（AI 平涂纹章实测约 0.28~0.45）
-        private const double MaxCov = 0.60;
+        private const double MinCov = 0.025;               // 覆盖率宽松区间（单色纹样笔画细，极简枚如香头约 3%，多数 0.10~0.32）
+        private const double MaxCov = 0.45;
+        // 单色深红 #9B1C16 口径（sRGB 155,28,22）
+        private const int MonoR = 155, MonoG = 28, MonoB = 22, MonoTol = 4;
+        private const double MonoMin = 0.995;              // 实心像素命中单色深红的占比下限
+        private const double OrangeMax = 0.005;            // 橙/黄高光像素占比上限
+        private const double SatMin = 90.0;                // R-G / R-B 饱和下限
 
         // ---------------- 路径 ----------------
         private static string RepoRoot()
@@ -148,8 +153,8 @@ namespace GeneCultivation.Tests.Realm
                 Assert.Equal(N, p.W);
                 Assert.Equal(N, p.H);
 
-                int opaque = 0, solid = 0, warm = 0;
-                long sumR = 0, sumB = 0;
+                int opaque = 0, solid = 0, mono = 0, orange = 0;
+                long sumR = 0, sumG = 0, sumB = 0;
                 for (int y = 0; y < p.H; y++)
                 {
                     for (int x = 0; x < p.W; x++)
@@ -167,17 +172,21 @@ namespace GeneCultivation.Tests.Realm
                             int r = p.Rgba[i], g = p.Rgba[i + 1], bl = p.Rgba[i + 2];
                             solid++;
                             sumR += r;
+                            sumG += g;
                             sumB += bl;
-                            if (r >= g - 4 && r >= bl - 4) warm++;
+                            if (Math.Abs(r - MonoR) <= MonoTol && Math.Abs(g - MonoG) <= MonoTol && Math.Abs(bl - MonoB) <= MonoTol) mono++;
+                            if (g > 80 || r > 210) orange++;
                         }
                     }
                 }
                 double cov = opaque / (double)(p.W * p.H);
                 Assert.InRange(cov, MinCov, MaxCov);
                 Assert.True(solid > 4000, e.Id + " 实心像素过少: " + solid);
-                // 暖色为主（深红/橙红/暖金）：不透明像素红占优（R≥G 且 R≥B）占比 ≥92%，且 R-B 饱和 ≥55
-                Assert.True(warm >= solid * 0.92, e.Id + " 存在非暖色像素 warm=" + warm + "/" + solid);
-                Assert.True((sumR - sumB) > 55.0 * solid, e.Id + " 色彩饱和不足或偏冷");
+                // 单色平涂深红纹样：实心像素必须是 #9B1C16（色相收紧、无渐变/无高光），不得有橙黄多色
+                Assert.True(mono >= solid * MonoMin, e.Id + " 非单色深红 #9B1C16（命中 " + mono + "/" + solid
+                    + "，均值 RGB=" + (sumR / solid) + "," + (sumG / solid) + "," + (sumB / solid) + "）");
+                Assert.True(orange <= solid * OrangeMax, e.Id + " 存在橙/黄多色高光像素 orange=" + orange + "/" + solid);
+                Assert.True((sumR - sumG) > SatMin * solid && (sumR - sumB) > SatMin * solid, e.Id + " 色彩饱和不足或发灰");
             }
         }
 

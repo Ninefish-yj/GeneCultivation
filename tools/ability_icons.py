@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # ============================================================
-# 超能纹章图标校验工坊（纯开发工具，不参与构建/打包）—— AI 生图版
+# 超能火焰纹样图标校验工坊（纯开发工具，不参与构建/打包）—— AI 生图单色纹样版
 #
 # 成品：GameResources/ui/ability_icons/<id>.png（512×512 RGBA 透明底 PNG，136 枚）
-#   - 由 AI 生图（image_gen，透明底）逐枚生成 → tools/ability_icon_src/icon_post.py
-#     清 alpha 噪点 / 裁包围盒 / 预乘缩放 / 居中留白 → 覆盖落盘
-#   - 提示词：tools/ability_icon_src/ai_prompt.py（统一 STYLE + 每枚母题 SUBJECTS）
+#   - 图标 = 单色平涂火焰纹样 / 纹章印记（tribal flame sigil），唯一颜色深红 #9B1C16，
+#     无渐变 / 无高光 / 无橙黄 / 无描边 / 无文字
+#   - 由 AI 生图（image_gen，透明底）逐枚生成 → tools/ability_icon_src/sigil_post.py
+#     清 alpha 噪点 / 裁包围盒 / 居中留白 / 整枚强制填回单色 #9B1C16 → 覆盖落盘
+#   - 提示词：tools/ability_icon_src/sigil_prompt.py（统一 STYLE + 每枚纹样结构 SUBJECTS）
 #   - 运行时：AbilityIconDb.GetPath(id) → "ui/ability_icons/<id>" → AbilityIconCache.Get(id)
 #
 # 用法：
 #   python3 tools/ability_icons.py validate
-#       校验：与图鉴 136 条一一对应 / PNG 存在 / 512×512 RGBA-8 / 非隔行 /
-#             四边透明边距 / 覆盖率宽松区间 / 实心像素量 / 暖色为主 / 文件字节不重复
+#       校验：与图鉴 136 条一一对应 / PNG 存在 / 512×512 RGBA-8 / 非隔行 / 四边透明边距 /
+#             覆盖率宽松区间 / 实心像素量 / 单色深红（色相收紧、无橙黄高光）/ 文件字节不重复
 #   python3 tools/ability_icons.py stats
 #       覆盖率 / 透明边距 / 文件体积分布
 # ============================================================
@@ -35,7 +37,7 @@ REL_PREFIX = "ui/ability_icons/"
 LORD_ID = "sprite_136"
 
 sys.path.insert(0, SRC_DIR)
-import ai_prompt  # noqa: E402
+import sigil_prompt  # noqa: E402
 
 
 def _detect_size():
@@ -51,14 +53,18 @@ def _detect_size():
 
 
 SIZE = _detect_size()
-# 覆盖率宽松区间（AI 平涂纹章实测约 0.28~0.45；过空/过满都提示重生成）
-MIN_COV = 0.06
-MAX_COV = 0.60
-GOOD_COV = (0.12, 0.50)
-MARGIN_MIN = 16  # 四边至少 16px 无可见像素（icon_post 归一化保证 ≥28px）
+# 覆盖率宽松区间（单色纹样笔画较细，实测约 0.10~0.32；过空/过满都提示重生成）
+MIN_COV = 0.025
+MAX_COV = 0.45
+GOOD_COV = (0.045, 0.36)
+MARGIN_MIN = 16  # 四边至少 16px 无可见像素（sigil_post 归一化保证 ≥28px）
 SOLID_MIN = 4000  # alpha>200 的实心像素下限（≈ 512² 的 1.5%）
-WARM_MIN = 0.95  # 实心像素「红占优」(R≥G 且 R≥B) 占比下限（深红阴影 B 可略高于 G，故不要求 G≥B）
-SAT_MIN = 55.0  # 实心像素 R-B 均值下限
+# 单色深红 #9B1C16 口径（sRGB 155,28,22）：实心像素必须命中断言色
+MONO_RGB = (155, 28, 22)
+MONO_TOL = 4  # 单通道容差（PNG 8bit 取整误差）
+MONO_MIN = 0.995  # 实心像素命中单色深红的占比下限
+ORANGE_MAX = 0.005  # 实心像素中「橙/黄高光」(G>80 或 R>210) 占比上限
+SAT_MIN = 90.0  # 实心像素 R-G / R-B 饱和下限（防止发灰/降饱和）
 
 
 def png_path(iid):
@@ -70,8 +76,8 @@ def png_rel(iid):
 
 
 def motif_of(iid):
-    """中文纹章构图说明（来自 ai_prompt.MOTIFS）。"""
-    return ai_prompt.MOTIFS.get(iid, "—")
+    """中文纹章构图说明（来自 sigil_prompt.MOTIFS）。"""
+    return sigil_prompt.MOTIFS.get(iid, "—")
 
 
 # ---------------------------------------------------------- 图鉴解析（AbilityCodexData*.cs）
@@ -199,11 +205,17 @@ def check_one(iid, im):
     if len(px) < SOLID_MIN:
         errs.append("实心像素过少（%d < %d）" % (len(px), SOLID_MIN))
         return errs, warns, mt
-    warm = float(np.mean((r >= g - 4) & (r >= b - 4)))
-    if warm < WARM_MIN:
-        errs.append("存在非暖色像素（红占优 R≥G 且 R≥B 占比 %.1f%% < %.1f%%）" % (warm * 100, WARM_MIN * 100))
-    if float(np.mean(r - b)) < SAT_MIN:
-        errs.append("色彩饱和不足（R-B 均值 %.0f < %.0f）" % (float(np.mean(r - b)), SAT_MIN))
+    mr, mg, mb = MONO_RGB
+    hit = (np.abs(r - mr) <= MONO_TOL) & (np.abs(g - mg) <= MONO_TOL) & (np.abs(b - mb) <= MONO_TOL)
+    mono = float(np.mean(hit))
+    if mono < MONO_MIN:
+        errs.append("非单色深红 #9B1C16（命中占比 %.2f%% < %.1f%%，实心像素均值 RGB=(%.0f,%.0f,%.0f)）" % (
+            mono * 100, MONO_MIN * 100, float(r.mean()), float(g.mean()), float(b.mean())))
+    orange = float(np.mean((g > 80) | (r > 210)))
+    if orange > ORANGE_MAX:
+        errs.append("存在橙/黄多色高光像素（占比 %.2f%% > %.1f%%）" % (orange * 100, ORANGE_MAX * 100))
+    if float(np.mean(r - g)) < SAT_MIN or float(np.mean(r - b)) < SAT_MIN:
+        errs.append("色彩饱和不足（R-G=%.0f R-B=%.0f，下限 %.0f）" % (float(np.mean(r - g)), float(np.mean(r - b)), SAT_MIN))
     return errs, warns, mt
 
 
@@ -243,7 +255,7 @@ def cmd_validate():
         print("[FAIL] 图标文件字节完全相同（疑似误复制）：%s" % ",".join(d))
         n_fail += len(d)
     if n_fail == 0:
-        print("[ OK ] 校验通过：%d 枚（%d×%d RGBA PNG，AI 生图）" % (len(hashes), SIZE, SIZE))
+        print("[ OK ] 校验通过：%d 枚（%d×%d RGBA PNG，单色深红 #9B1C16 火焰纹样）" % (len(hashes), SIZE, SIZE))
     else:
         print("[FAIL] 校验未通过：%d 项问题" % n_fail)
     if covs:

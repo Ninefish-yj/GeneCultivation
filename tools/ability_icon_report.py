@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""超能纹章图标交付物生成器（纯开发工具，不参与构建/打包）—— AI 生图版。
+"""超能火焰纹样图标交付物生成器（纯开发工具，不参与构建/打包）—— AI 生图单色纹样版。
 
-读取落盘 PNG：GameResources/ui/ability_icons/sprite_001.png ~ sprite_136.png（512×512 RGBA，AI 逐枚生成）
+读取落盘 PNG：GameResources/ui/ability_icons/sprite_001.png ~ sprite_136.png（512×512 RGBA，单色深红 #9B1C16 火焰纹样，AI 逐枚生成）
 
 产出（写到 verification/ability_icons/）：
   全量预览_深色底.png    136 枚，15×10 网格，深色底（#141418）更显火焰
@@ -16,6 +16,8 @@
 import glob
 import os
 import sys
+
+import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -80,7 +82,7 @@ def img_full():
     f_title = _font(24, serif=True)
     f_lab = _font(15)
     dr.text((pad + 8, 12),
-            "超能纹章图标总览 · %d 枚 · AI 生图火焰纹章 %d×%d PNG（深色底）" % (len(ids), ai.SIZE, ai.SIZE),
+            "超能火焰纹样总览 · %d 枚 · 单色深红 #9B1C16 平涂纹样 %d×%d PNG（深色底）" % (len(ids), ai.SIZE, ai.SIZE),
             font=f_title, fill="#ece6dc")
     for k, iid in enumerate(ids):
         col, row = k % cols, k // cols
@@ -122,7 +124,7 @@ def img_by_tier():
     f_head = _font(19, serif=True)
     f_lab = _font(14)
     dr.text((pad + 8, 10),
-            "超能纹章图标 · 分品阶总览（T1~T9 · %d 枚 · AI 生图 %d×%d PNG 缩览）" % (len(ids), ai.SIZE, ai.SIZE),
+            "超能火焰纹样 · 分品阶总览（T1~T9 · %d 枚 · 单色深红纹样 %d×%d PNG 缩览）" % (len(ids), ai.SIZE, ai.SIZE),
             font=f_title, fill="#ece6dc")
     y = 54
     for t, arr in bands:
@@ -159,7 +161,7 @@ def img_reps():
     f_title = _font(24, serif=True)
     f_lab = _font(17)
     dr.text((pad + 8, 14),
-            "超能纹章图标 · 代表十三枚（AI 生图 %d×%d PNG · 深色底展示）" % (ai.SIZE, ai.SIZE),
+            "超能火焰纹样 · 代表十三枚（单色深红纹样 %d×%d PNG · 深色底展示）" % (ai.SIZE, ai.SIZE),
             font=f_title, fill="#ece6dc")
     for k, iid in enumerate(ids):
         col, row = k % cols, k // cols
@@ -187,7 +189,7 @@ def img_compare():
     f_title = _font(26, serif=True)
     f_head = _font(19)
     f_small = _font(15)
-    dr.text((28, 16), "风格对照：用户参考图（左） ↔ 火主 sprite_136 与代表纹章（右 · AI 生图 512×512 PNG 深色底）",
+    dr.text((28, 16), "风格对照：用户参考图（左） ↔ 火主 sprite_136 与代表纹样（右 · 单色深红 AI 火焰纹样 512×512 PNG 深色底）",
             font=f_title, fill="#ece6dc")
 
     rh = 860
@@ -200,11 +202,11 @@ def img_compare():
 
     lord = _load(LORD)
     _paste_rgba(img, lord, (x0, 88), size=480, bg=BG)
-    dr.text((x0, 88 + 480 + 8), "sprite_136 火主 · AI 生图 · #9B1C16 + 暖金内焰", font=f_head, fill="#f0c070")
+    dr.text((x0, 88 + 480 + 8), "sprite_136 火主 · 单色深红 #9B1C16 · 火焰纹样", font=f_head, fill="#f0c070")
     dr.text((x0, 88 + 480 + 36), "GameResources/ui/ability_icons/sprite_136.png", font=f_small, fill="#a8a39c")
 
     gx = x0 + 480 + 26
-    dr.text((gx, 66), "代表纹章 11 枚（同一 style bible：平涂矢量火舌 + 卷涡 + 镂空负形 + 暖金内焰）", font=f_small, fill="#a8a39c")
+    dr.text((gx, 66), "代表纹样 11 枚（同一 style bible：单色平涂火舌笔画 + 卷涡 + 留白负形 + 收尖火舌）", font=f_small, fill="#a8a39c")
     for i, iid in enumerate(REPS[:11]):
         col, row = i % 4, i // 4
         px = gx + col * 238
@@ -229,6 +231,7 @@ def write_md():
     margins = []
     vmargin = []
     sizes = []
+    mono_all = []
     for iid in ids:
         im = ai.load_rgba(iid)
         mt = ai.metrics(im)
@@ -237,16 +240,21 @@ def write_md():
         margins.append(min(mt["margins"]))
         vmargin.append(mt.get("visible_margin", min(mt["margins"])))
         sizes.append(os.path.getsize(os.path.join(ICON_DIR, iid + ".png")))
+        arr = np.asarray(im.convert("RGBA"), dtype=np.uint8)
+        px = arr[arr[..., 3] > 200][:, :3].astype(np.int32)
+        mr, mg, mb = ai.MONO_RGB
+        hit = (np.abs(px[:, 0] - mr) <= ai.MONO_TOL) & (np.abs(px[:, 1] - mg) <= ai.MONO_TOL) & (np.abs(px[:, 2] - mb) <= ai.MONO_TOL)
+        mono_all.append(float(np.mean(hit)))
     covs.sort()
     sizes.sort()
     L = []
-    L.append("# 超能纹章图标清单（136 条 · AI 生图 512×512 火焰纹章 PNG）")
+    L.append("# 超能火焰纹样图标清单（136 条 · 单色深红平涂火焰纹样 512×512 PNG）")
     L.append("")
-    L.append("- 图标为 **AI 生图**（image_gen，transparent=true）逐枚生成的最终成品 PNG：平涂矢量插画感火焰纹章，深红 `#7A1410~#9B1C16` 主体 + 橙红过渡 `#D6421A` + 暖金/亮橙内焰高光 `#F79A30~#FFD47A`，边缘利落、无描边、无文字、无水印、无背景杂物；风格基准为用户参考图（深红双火焰纹章）。")
-    L.append("- 落盘路径：`GameResources/ui/ability_icons/<id>.png`（如 `GameResources/ui/ability_icons/sprite_136.png`），512×512 RGBA，四边 ≥ %d px 全透明（任意 alpha>0 的可见边距 ≥ %d px）。" % (min(margins), min(vmargin)))
+    L.append("- 图标为 **单色平涂火焰纹样 / 纹章印记（tribal flame sigil）**，不是插画：全图唯一颜色 = 深红 `#9B1C16`（sRGB 155,28,22），无渐变、无高光、无橙黄、无描边、无外发光、无文字、无背景杂物；由 2~5 根粗细渐收、尖端如针的火焰笔画/卷须构成，靠透明留白负形切分，含 S 曲线、钩形、螺旋卷心、分叉火舌等部落字纹语言，风格基准为用户参考图（深红双火焰纹章）。")
+    L.append("- 落盘路径：`GameResources/ui/ability_icons/<id>.png`（如 `GameResources/ui/ability_icons/sprite_136.png`），512×512 RGBA，四边透明边距 ≥ %d px（任意 alpha>0 的可见边距 ≥ %d px）。" % (min(margins), min(vmargin)))
     L.append("- 运行时接口不变：`AbilityIconDb.GetPath(id)` → `\"ui/ability_icons/<id>\"`（未知 id 返回空串）；UI 取图走 `Code.UI.AbilityIconCache.Get(id)` → `GeneIconCache.GetUiIcon(rel)`。")
-    L.append("- 生图管线（纯开发工具）：`tools/ability_icon_src/ai_prompt.py`（统一 STYLE 风格圣经 + 每枚母题 SUBJECTS，136 条）→ `image_gen` 单枚生成透明底原图（1536×1536）→ `tools/ability_icon_src/icon_post.py`（清 alpha 噪点 / 裁包围盒 / 预乘缩放 / 居中 512、四周留白 ≥28px）→ 覆盖落盘；`tools/ability_icon_src/ai_sheet.py` 深色底拼版目检。")
-    L.append("- 上一版程序化渲染器（`flame_hi.py` / `g01~g07.py` 曲线栅格）已整体下线，旧 32×32 点阵口径亦已下线，仅保留 AI 生图单一管线。")
+    L.append("- 生图管线（纯开发工具）：`tools/ability_icon_src/sigil_prompt.py`（统一 STYLE 单色纹样圣经 + 每枚纹样结构 SUBJECTS，136 条）→ `image_gen` 单枚生成透明底原图（1536×1536）→ `tools/ability_icon_src/sigil_post.py`（清 alpha 噪点 / 裁包围盒 / 等比缩放居中 512、四周留白 ≥28px / 整枚强制填回单色 `#9B1C16`、只保留 alpha 形状）→ 覆盖落盘；`tools/ability_icon_src/ai_sheet.py` 深色底拼版目检。")
+    L.append("- 上一版橙红渐变立体火焰插画（AI 生图插画口径）已被用户否决并整体替换；更早的程序化曲线栅格 / 32×32 点阵口径均已下线，现只保留单色纹样单一管线。")
     L.append("")
     L.append("| 序号 | id | 名称 | 英文 | 品阶/链 | PNG | 覆盖率 | 纹章构图 |")
     L.append("|---|---|---|---|---|---|---|---|")
@@ -259,10 +267,11 @@ def write_md():
     L.append("")
     L.append("## 质检记录")
     L.append("")
-    L.append("- 自动校验（`python3 tools/ability_icons.py validate`）：136/136 通过；512×512 RGBA-8 非隔行 PNG、四边透明边距 ≥ %d px（覆盖率按 alpha>128 计 %.1f%%~%.1f%%，中位 %.1f%%，宽松区间 %.0f%%~%.0f%%）、实心像素 > 4000、暖色为主（实心像素红占优 R≥G 且 R≥B 占比 ≥95%% 且 R-B 均值 ≥55）、136 个文件字节两两不同。" % (
-        min(margins), covs[0] * 100, covs[-1] * 100, covs[len(covs) // 2] * 100, ai.MIN_COV * 100, ai.MAX_COV * 100))
-    L.append("- 人工目检：每枚 AI 原图与归一化成品均经深色底拼版目检（畸形 / 带文字 / 带背景 / 偏色 / 母题雷同者重生成）；136 枚按母题分族设计并两两目检可区分（S 火舌、卷涡、双翼焰、环焰、钩焰、螺旋焰、分叉焰、火炬、烛泪、冠冕、鼎炉、狼烟、符纸、龙凤等）。")
-    L.append("- AI 生图口径不要求 8 变换形状签名唯一，`tests/Realm/AbilityIconTests.cs` 改为：136 条图鉴 id 全覆盖、`GetPath` 格式、PNG 存在、头/尺寸 512×512 RGBA-8 非隔行、四边 8px 全透明、覆盖率宽松区间 6%~60%、实心像素非空、暖色为主（红占优 R≥G 且 R≥B 占比 ≥92% 且饱和）、文件字节两两不同。")
+    L.append("- 自动校验（`python3 tools/ability_icons.py validate`）：136/136 通过；512×512 RGBA-8 非隔行 PNG、四边透明边距 ≥ %d px、覆盖率（alpha>128）%.1f%%~%.1f%%（中位 %.1f%%，宽松区间 %.0f%%~%.0f%%）、实心像素 > 4000、**单色深红 #9B1C16 命中占比最低 %.2f%%**（容差 ±%d/通道，阈值 ≥%.1f%%）、橙/黄多色高光像素占比 ≤ %.1f%%、R-G/R-B 饱和 ≥ %.0f、136 个文件字节两两不同。" % (
+        min(margins), covs[0] * 100, covs[-1] * 100, covs[len(covs) // 2] * 100, ai.MIN_COV * 100, ai.MAX_COV * 100,
+        min(mono_all) * 100, ai.MONO_TOL, ai.MONO_MIN * 100, ai.ORANGE_MAX * 100, ai.SAT_MIN))
+    L.append("- 人工目检：每枚 AI 原图与归一化成品均经深色底拼版目检（写实火团/插画/渐变/多色/带文字/带背景/母题雷同者重生成）；136 枚按纹样结构分族并两两目检可辨（冠冕、卷心、环焰、螺旋、双翼火舌、分叉火舌、钩焰、折角、器物/兽首火焰笔画符号等）。")
+    L.append("- `tests/Realm/AbilityIconTests.cs`（单色纹样口径）：136 条图鉴 id 全覆盖、`GetPath` 格式、PNG 存在、头/尺寸 512×512 RGBA-8 非隔行、四边 8px 全透明、覆盖率宽松区间 2.5%%~45%%、实心像素 > 4000、单色深红 #9B1C16 命中 ≥99.5%%（色相收紧、无橙黄多色高光）、饱和 ≥90、文件字节两两不同；不再做形状签名唯一硬断言。")
     L.append("- 预览：`全量预览_深色底.png`（15×10 深色底）、`分品阶预览.png`（T1~T9 分带）、`代表放大_十三枚.png`（火主 + 12 代表 400px）、`参考图对照_火主.png`（用户参考图 ↔ 火主 480px + 11 代表）。")
     L.append("")
     L.append("## 覆盖率分布（最薄 6 枚 / 最厚 4 枚）")
@@ -277,10 +286,10 @@ def write_md():
     L.append("")
     L.append("## 说明")
     L.append("")
-    L.append("- PNG 为最终成品着色（深红主体 / 橙红过渡 / 暖金内焰已烘焙进像素），无描边无外发光；UI 若需要 tint/灰度变体另出。")
-    L.append("- 文件体积 min/median/max = %d / %d / %d KB（136 枚合计 %.1f MB）。" % (
+    L.append("- PNG 为最终成品：全图像素 RGB 恒为 `#9B1C16`，alpha 承载纹样形状与边缘抗锯齿；如 UI 需要其它着色（tint）可直接对 alpha 重新着色。")
+    L.append("- 文件体积 min/median/max = %d / %d / %d KB（136 枚合计 %.2f MB）。" % (
         sizes[0] // 1024, sizes[len(sizes) // 2] // 1024, sizes[-1] // 1024, sum(sizes) / 1048576.0))
-    L.append("- 每枚的英文生图提示词见 `tools/ability_icon_src/ai_prompt.py`（`STYLE` + `SUBJECTS[id]`），中文构图见上表「纹章构图」列。")
+    L.append("- 每枚的英文生图提示词见 `tools/ability_icon_src/sigil_prompt.py`（`STYLE` + `SUBJECTS[id]`），中文构图见上表「纹章构图」列。")
     L.append("")
     out = os.path.join(OUT_DIR, "超能纹样图标清单.md")
     with open(out, "w", encoding="utf-8") as fp:
