@@ -3,12 +3,10 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 灰生·Ash Born（px-tech-huisheng）：WorldBox 单位逐帧动作重做。
+    /// 灰生·Ash Born（px-tech-huisheng）：纯特效层。
     /// 母题保留：烧伤痂壳合拢收口，四周光点向中心汇聚，愈合回生。
-    /// 关键姿态链：蜷缩蹲低（预备）→ 弓身抱手、双肘内收（收势）→ 压紧蓄势（squash）
-    /// → 胸口一挺、双手合胸收合（发力 Snap：3 道姿态错位残影 + 白闪定格 + 内收冲击波环）
-    /// → 抱胸定格、胸口愈核脉动（hold 3 帧）→ 肩松臂垂、回稳回弹（OutBack）
-    /// → 垂臂静立、体温冷却成灰、余烬缓升（余韵淡出）。
+    /// 保留特效：背层灰斑与向内收拢环、汇聚光粒、愈核脉动暖光、回升光点与余烬。
+    /// 单位本身姿态由 ActorPosture 姿态控制器直接驱动，本层不再自绘单位剪影。
     /// 104×104、原点 (52,88)、2.2s、30fps、贴地自身。
     /// </summary>
     public sealed class PxTechHuisheng : IPxEffect
@@ -37,35 +35,6 @@ namespace Code.Combat.Fx.PixelFx
         private readonly Grain[] _grains;
         private readonly int _seed;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f, 0f, -8f,  8f, -28f, -18f,  28f,  18f, -32f, 42f, 32f, -42f, 0.90f, // 蜷缩蹲低
-            0.140f, 0f, -8f,  4f, -42f, -12f,  42f,  12f, -36f, 48f, 36f, -48f, 0.88f, // 收势加深
-            0.280f, 0f, -12f,-6f, -55f,   8f,  55f,  -8f, -24f, 32f, 24f, -32f, 0.96f, // 弓身抱手
-            0.400f, 0f, -9f,  0f, -40f, -30f,  40f,  30f, -30f, 40f, 30f, -40f, 0.90f, // 压紧蓄势
-            0.435f, 0f, -16f, 0f, -18f,  55f,  18f, -55f,  -6f,  8f,  6f,  -8f, 1.10f, // 发力合胸
-            0.480f, 0f, -17f, 0f, -16f,  62f,  16f, -62f,  -6f,  8f,  6f,  -8f, 1.06f, // 定格过冲
-            0.600f, 0f, -16f, 0f, -16f,  58f,  16f, -58f,  -6f,  8f,  6f,  -8f, 1.00f, // hold
-            0.740f, 0f, -15f, 2f, -30f, -18f,  30f,  18f,  -8f, 10f,  8f, -10f, 1.00f, // 肩松回弹
-            0.880f, 0f, -15f, 3f, -22f,  -8f,  22f,   8f,  -8f, 10f,  8f, -10f, 0.98f, // 垂臂静立
-            1.000f, 0f, -15f, 3f, -22f,  -8f,  22f,   8f,  -8f, 10f,  8f, -10f, 0.96f,
-        };
-
-        // 体温（0 灰 → 1 白热）：抱手渐暖 → 合拢到顶 → 冷却回灰
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.08f, 0.140f, 0.18f, 0.280f, 0.34f, 0.400f, 0.55f,
-            0.435f, 0.92f, 0.520f, 0.96f, 0.620f, 0.80f, 0.740f, 0.40f,
-            0.880f, 0.12f, 1.000f, 0.03f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.35f, 0.140f, 0.68f, 0.400f, 0.95f, 0.600f, 0.95f,
-            0.800f, 0.55f, 0.930f, 0.20f, 1.000f, 0.00f
-        };
 
         public PxTechHuisheng(uint[] palette = null, int seed = 7)
         {
@@ -101,14 +70,6 @@ namespace Code.Combat.Fx.PixelFx
         }
 
         public void Update(float dt) { _t += dt; }
-
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
 
         // ======================= 背层：暗影、痂壳、内收环 =======================
 
@@ -151,28 +112,18 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        // ======================= 前层：汇心光点、愈核、骨架、定格 =======================
+        // ======================= 前层：汇心光点、愈核、定格 =======================
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
 
             PxStick.Shake(t, CloseAt, 0.26f, 1.8f, _seed + 21, out float shx, out float shy);
 
             // 1) 四周光点汇向胸口
             DrawGatherGrains(p, t, shx, shy);
 
-            // 2) 姿态残影（smear）：合胸发力前后 2~3 个错位骨架淡影
-            float sm = PxMath.Seg(u, 0.400f, 0.430f) * (1f - PxMath.Seg(u, 0.500f, 0.600f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.075f, 3, 0.50f, uu => DrawFigureLayer(p, uu, 0.85f * sm, heat * 0.85f + 0.12f, shx, shy));
-
-            // 3) 主体骨架
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
-
-            // 4) 合拢定格白闪（胸口冲击帧）
+            // 2) 合拢定格白闪（胸口冲击帧）
             PxStick.Impact(p, CX + shx, CY - 2f + shy, t, CloseAt, 20f, 0.90f,
                 PxColor.White, _hot[2], _hot[1], _seed + 31, 8, 0.18f);
 
@@ -187,18 +138,6 @@ namespace Code.Combat.Fx.PixelFx
             DrawRisingEmbers(p, t);
         }
 
-        /// <summary>画一层骨架（heat 定色：灰 → 暗红 → 橙 → 白热）。</summary>
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 12f * pose.Scale, _hot[2], 0.20f * alpha);
-        }
 
         /// <summary>光点汇心：每颗沿角度加速收向胸口，亮头带短淡尾。</summary>
         private void DrawGatherGrains(PxPainter p, float t, float shx, float shy)

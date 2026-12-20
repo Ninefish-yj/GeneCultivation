@@ -3,14 +3,12 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 焚念·Burn the Thought（px-tech-fennian）：WorldBox 单位逐帧动作重做。
+    /// 焚念·Burn the Thought（px-tech-fennian）：纯特效层。
     /// 母题：念片逐层上挑烧碎——空中悬着几片虚念，招式自下而上逐片挑起点燃，
     /// 每片先亮橙边、再整体透红，最后碎成灰屑上飘，末段只剩灰屑与一点残红。
-    /// 关键姿态链：垂手站立（预备：四片虚念暗灰悬浮）→ 后坐蓄势（右臂后拉）
-    /// → 发力上挑（Snap：身形拔起、右臂自左下划弧挑到右上，月牙斩带两道拖影，
-    /// 挑起点燃第一片，小冲击白闪 + 轻震屏）→ 挑举定格（火焰沿念片自下而上烧穿）
-    /// → 松臂回落（OutBack 回稳）→ 灰屑缓飘、残红余烬（余韵淡出）。
+    /// 保留特效：上挑月牙斩与速度线、四片虚念烧穿、灰屑碎片、挑斩白闪、错峰火星与残红余烬。
     /// 动作方向与「内收下压」类特效区分：本式是一条向上的挑斩弧线。
+    /// 单位本身姿态由 ActorPosture 姿态控制器直接驱动，本层不再自绘单位剪影。
     /// 112×96、原点 (56,76)、1.8s、30fps、贴地单发。
     /// </summary>
     public sealed class PxTechFennian : IPxEffect
@@ -36,30 +34,6 @@ namespace Code.Combat.Fx.PixelFx
         private readonly float[][][] _debris;
         private readonly int _seed;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f, 0f, -13f, 4f, -28f, -8f, 28f, 8f, -7f, 7f, 7f, -7f, 1.00f, // 垂手站立
-            0.100f, 0f, -11f, -10f, -42f, -10f, -30f, 70f, -10f, 12f, 10f, -12f, 0.92f, // 后坐蓄势
-            0.200f, 0f, -16f, 12f, -55f, -20f, 118f, -10f, -14f, 16f, 10f, -12f, 1.12f, // 发力上挑
-            0.340f, 0f, -15f, 16f, -60f, -16f, 88f, -24f, -14f, 16f, 10f, -12f, 1.08f, // 挑到右上
-            0.500f, 0f, -15f, 10f, -52f, -14f, 100f, -18f, -10f, 12f, 8f, -10f, 1.04f, // 举臂定格
-            0.700f, 0f, -13f, 4f, -34f, -10f, 34f, 10f, -8f, 10f, 8f, -10f, 1.00f,   // 回落
-            1.000f, 0f, -13f, 3f, -30f, -8f, 30f, 8f, -7f, 7f, 7f, -7f, 0.98f,       // 垂手
-        };
-
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.20f, 0.100f, 0.25f, 0.200f, 0.70f, 0.340f, 0.85f,
-            0.500f, 0.70f, 0.700f, 0.35f, 1.000f, 0.05f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.55f, 0.100f, 0.80f, 0.200f, 1.00f, 0.700f, 0.90f,
-            0.900f, 0.50f, 1.000f, 0.00f
-        };
 
         public PxTechFennian(uint[] palette = null, int seed = 7)
         {
@@ -127,14 +101,6 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Update(float dt) { _t += dt; }
 
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
-
         // ======================= 背层：暖灰雾 =======================
 
         public void DrawBack(PxPainter p)
@@ -143,22 +109,13 @@ namespace Code.Combat.Fx.PixelFx
             p.Glow(0f, -22f, 12f, _ashBit, 0.10f * PxMath.Smooth(0f, 0.3f, _t));
         }
 
-        // ======================= 前层：挑斩骨架 + 念片烧碎 + 灰屑 =======================
+        // ======================= 前层：挑斩 + 念片烧碎 + 灰屑 =======================
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
 
             PxStick.Shake(t, IgniteAt, 0.22f, 1.5f, _seed + 21, out float shx, out float shy);
-
-            // 姿态残影（smear）：上挑发力段 2~3 个错位骨架淡影
-            float sm = PxMath.Seg(u, 0.150f, 0.190f) * (1f - PxMath.Seg(u, 0.340f, 0.460f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.070f, 3, 0.50f, uu => DrawFigureLayer(p, uu, 0.85f * sm, heat * 0.85f + 0.12f, shx, shy));
-
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
 
             DrawUppercutArc(p, t, shx, shy);
 
@@ -186,19 +143,6 @@ namespace Code.Combat.Fx.PixelFx
                 p.Dot(0f, -20f, _hot[5], 0.55f * rest);
                 p.Glow(0f, -20f, 3.2f, _hot[6], 0.18f * rest);
             }
-        }
-
-        /// <summary>画一层骨架（heat 定色：灰 → 暗红 → 橙 → 白热）。</summary>
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 12f * pose.Scale, _hot[2], 0.20f * alpha);
         }
 
         /// <summary>上挑月牙斩：自左腰下扫到右上，随挑斩进度展开，带两道拖影 + 斜向速度线。</summary>

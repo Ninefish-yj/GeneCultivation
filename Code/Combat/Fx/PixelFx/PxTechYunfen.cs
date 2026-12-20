@@ -3,11 +3,11 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 云焚·Cloud Burn（px-tech-yunfen）：WorldBox 单位逐帧动作重做。
-    /// 动作母题：天空被烧出焦斑，焦斑里滴落火滴。
-    /// 关键姿态链：立身（预备）→ 抬手指天、微仰身（蓄势）→ 维持指天注视火滴坠落（主体）→
-    /// 手收回、身形回稳 → 火面逐颗塌尽，天幕焦斑留到最后（余韵）。火滴隔一段落一颗，坠向地面，
-    /// 落地塌成小片火面与炭痕；不画连片地面火池，不画字形。
+    /// 云焚·Cloud Burn（px-tech-yunfen）：纯特效层。
+    /// 母题：天空被烧出焦斑，焦斑里滴落火滴。
+    /// 保留特效：天幕焦斑与落点炭痕、坠落火滴、落地矮火舌、飘起余烬与薄烟。
+    /// 火滴隔一段落一颗，坠向地面，落地塌成小片火面与炭痕；不画连片地面火池，不画字形。
+    /// 单位本身姿态由 ActorPosture 姿态控制器直接驱动，本层不再自绘单位剪影。
     /// 200×116、原点 (100,100)、3.0s、30fps、贴地单发。
     /// </summary>
     public sealed class PxTechYunfen : IPxEffect
@@ -31,27 +31,6 @@ namespace Code.Combat.Fx.PixelFx
         {
             public float X0, B0, LandT, Seed;
         }
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f,  0f, -16f,  0f, -16f,  0f,  16f,  0f, -12f,  0f, 12f,  0f, 1.00f, // 立身
-            0.050f,  0f, -16f, -2f, -20f,  0f,  70f,  0f, -12f,  0f, 12f,  0f, 0.98f, // 抬手起步
-            0.120f,  0f, -16f, -6f, -22f,  0f, 172f, -8f, -14f,  4f, 14f, -4f, 0.96f, // 指天仰身
-            0.400f,  0f, -16f, -4f, -24f,  0f, 160f, -6f, -14f,  4f, 14f, -4f, 0.97f, // 维持指天
-            0.700f,  0f, -16f,  2f, -20f,  0f,  26f,  0f, -13f,  3f, 13f, -3f, 0.98f, // 手收回
-            1.000f,  0f, -16f,  0f, -16f,  0f,  16f,  0f, -12f,  0f, 12f,  0f, 1.00f,
-        };
-
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.10f, 0.120f, 0.35f, 0.400f, 0.45f, 0.700f, 0.20f, 1.000f, 0.06f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.85f, 0.400f, 0.92f, 0.800f, 0.55f, 0.950f, 0.22f, 1.000f, 0.07f
-        };
 
         private readonly uint[] _hot;
         private readonly uint[] _spark;
@@ -107,14 +86,6 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Update(float dt) { _t += dt; }
 
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
-
         // ======================= 背层：天幕焦斑、落点炭痕 =======================
 
         public void DrawBack(PxPainter p)
@@ -153,18 +124,13 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        // ======================= 前层：WorldBox 单位 + 火滴 + 火面 + 余韵 =======================
+        // ======================= 前层：火滴 + 火面 + 余韵 =======================
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
 
-            // 1) 主体骨架（指天注视姿态）
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat);
-
-            // 2) 坠落火滴：从天幕焦斑里一颗一颗坠下，带短拖线
+            // 1) 坠落火滴：从天幕焦斑里一颗一颗坠下，带短拖线
             for (int i = 0; i < _drops.Length; i++)
             {
                 Drop d = _drops[i];
@@ -229,15 +195,5 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        /// <summary>画一层骨架（heat 定色：灰 → 暗红 → 橙 → 白热）。</summary>
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 8f * pose.Scale, _hot[2], 0.20f * alpha);
-        }
     }
 }

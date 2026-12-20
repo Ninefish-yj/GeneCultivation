@@ -3,12 +3,10 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 拾烬·Gather Ash（px-tech-shijin）：WorldBox 单位逐帧动作重做。
-    /// 母题：灰从地上升起，贴住身体化成一层薄光。
-    /// 关键姿态链：静立（预备：脚边散一层灰粒带）
-    /// → 沉身抬手引势（主体：灰粒自地面飘起，快慢不一、左右轻摆，越高越稀）
-    /// → 回落贴体（灰粒落回贴住躯干，化成窄长暗红薄光裹住身体，hold 片刻）
-    /// → 余韵（薄光转暗，灰屑落回地面，淡出）。
+    /// 拾烬·Gather Ash（px-tech-shijin）：纯特效层。
+    /// 母题：灰从地上升起，贴住轮廓化成一层薄光。
+    /// 保留特效：脚边灰粒带、自地面飘起的灰粒、贴体窄长暗红薄光。
+    /// 单位本身姿态由 ActorPosture 姿态控制器直接驱动，本层不再自绘单位剪影。
     /// 112×100、原点 (56,84)、2.2s、30fps、贴地。
     /// </summary>
     public sealed class PxTechShijin : IPxEffect
@@ -39,29 +37,6 @@ namespace Code.Combat.Fx.PixelFx
         private readonly Speck[] _band;
         private readonly int _seed;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f, 0f, -16f, 2f, -30f,  -8f, 30f,  -8f, -10f,  8f, 10f, -8f, 1.00f, // 静立
-            0.300f, 0f, -13f, 4f, -46f, -24f, 46f, -24f, -14f, 12f, 14f, -12f, 0.95f, // 沉身抬手
-            0.750f, 0f, -14f, 3f, -42f, -20f, 42f, -20f, -12f, 10f, 12f, -10f, 0.96f, // 引势 hold
-            1.200f, 0f, -15f, 2f, -34f, -14f, 34f, -14f, -10f,  8f, 10f, -8f, 0.98f, // 灰贴体
-            1.650f, 0f, -15f, 2f, -30f, -10f, 30f, -10f, -10f,  8f, 10f, -8f, 0.99f, // 薄光 hold
-        };
-
-        // 体温（0 灰褐 → 1 暗红暖）：引势渐暖 → 贴体到顶 → 冷却回暗
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.10f, 0.300f, 0.28f, 0.750f, 0.45f, 1.200f, 0.82f,
-            1.650f, 0.55f, 1.000f, 0.08f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.50f, 0.300f, 0.90f, 1.200f, 1.00f, 1.650f, 0.90f,
-            1.900f, 0.40f, 1.000f, 0.00f
-        };
 
         public PxTechShijin(uint[] palette = null, int seed = 7)
         {
@@ -126,38 +101,16 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        // ======================= 前层：骨架 + 灰流 + 贴体薄光 =======================
+        // ======================= 前层：灰流 + 贴体薄光 =======================
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
-
-            // 姿态残影（smear）：引势抬手段 2~3 个错位骨架淡影
-            float sm = PxMath.Seg(u, 0.260f, 0.360f) * (1f - PxMath.Seg(u, 0.700f, 0.900f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.075f, 3, 0.50f, uu => DrawFigureLayer(p, uu, 0.85f * sm, heat * 0.8f + 0.12f));
-
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat);
+            float t = _t;
 
             DrawRisingMotes(p, t);
 
             // 回落贴体：窄长暗红薄光裹住躯干
             DrawCoat(p, t);
-        }
-
-        /// <summary>画一层骨架（heat 定色：褐灰 → 暗红暖）。</summary>
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            uint body = heat < 0.5f
-                ? PxColor.Mix(_ash[3], _ash[2], heat / 0.5f)
-                : PxColor.Mix(_ash[2], _ember, (heat - 0.5f) / 0.5f);
-            uint core = heat > 0.62f ? _ember : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 11f * pose.Scale, _ember, 0.16f * alpha);
         }
 
         /// <summary>灰粒成片离地：快慢不一、左右摆，越高越稀；到顶后回落贴体。</summary>

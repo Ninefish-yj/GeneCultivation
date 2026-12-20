@@ -3,12 +3,10 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 余烬折壳·Ember Shell（px-tech-yujin）：WorldBox 单位逐帧动作重做。
+    /// 余烬折壳·Ember Shell（px-tech-yujin）：纯特效层。
     /// 母题：一块斜置护板斜着挡下，格挡震裂 → 折裂 → 被抛飞。
-    /// 关键姿态链：侧身蓄势举板（预备：弓步后拉、双臂斜架板）
-    /// → 板正中受击（发力：白闪冲击帧 + 震屏 + 冲击环，人被震得后仰 squash）
-    /// → 板沿裂纹折成两瓣向外翻折（缓冲回弹：后仰回稳、手臂松开）
-    /// → 两瓣板抛飞落地成残片（余韵：残片烬火渐灭、人回静立淡出）。
+    /// 保留特效：折裂护板两瓣与裂纹、受击白闪与冲击环、火星、落地残片烬火。
+    /// 单位本身姿态由 ActorPosture 姿态控制器直接驱动，本层不再自绘单位剪影。
     /// 148×104、原点 (40,88)、1.1s、30fps、贴地。
     /// </summary>
     public sealed class PxTechYujin : IPxEffect
@@ -24,7 +22,6 @@ namespace Code.Combat.Fx.PixelFx
             FrameW, FrameH, FrameOx, FrameOy, Duration, Fps, "ground");
 
         private const float Dur = 1.10f;
-        private const float GuardAt = 0.16f;   // 板举稳 hold
         private const float HitAt = 0.24f;     // 受击拍
         private const float SplitEnd = 0.36f;  // 裂纹走满
         private const float DetachEnd = 0.55f; // 两瓣外翻脱开
@@ -51,31 +48,6 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f, 0f, -15f, -7f, -105f, -18f, 58f, -28f, -16f, 12f, 14f, -12f, 0.98f, // 侧身蓄力举板
-            0.160f, 0f, -16f, -4f, -112f, -8f, 62f, -18f, -15f, 10f, 13f, -10f, 1.00f, // 举板定住
-            0.250f, 2f, -13f, 15f, -72f, -40f, 48f, -44f, -14f, 14f, 16f, -14f, 0.92f, // 受击后仰（squash）
-            0.360f, 1f, -15f, 5f, -52f, -30f, 40f, -24f, -12f, 10f, 12f, -10f, 0.97f, // 缓冲回稳
-            0.520f, 0f, -15f, 2f, -34f, -12f, 30f, -10f, -10f, 8f, 10f, -8f, 1.00f, // 松手垂臂
-            0.720f, 0f, -16f, 2f, -30f, -8f, 28f, -8f, -10f, 8f, 10f, -8f, 1.00f,   // 回稳站立
-            1.000f, 0f, -16f, 3f, -28f, -6f, 26f, -6f, -10f, 8f, 10f, -8f, 0.98f,   // 垂手静立
-        };
-
-        // 体温（0 灰 → 1 白热）：举板偏冷 → 受击到顶 → 冷却回暗
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.12f, 0.160f, 0.20f, 0.250f, 0.95f, 0.360f, 0.55f,
-            0.520f, 0.30f, 0.720f, 0.15f, 1.000f, 0.05f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.60f, 0.160f, 0.95f, 0.250f, 1.00f, 0.720f, 0.90f,
-            0.920f, 0.40f, 1.000f, 0.00f
-        };
-
         public PxTechYujin(uint[] palette = null, int seed = 7)
         {
             _s = PxColor.Fit(palette ?? new[]
@@ -93,14 +65,6 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Update(float dt) { _t += dt; }
 
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[5], hot[4], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[4], hot[3], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[3], hot[1], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[1], hot[0], (heat - 0.86f) / 0.14f);
-        }
-
         // ======================= 背层：脚下灼痕 =======================
 
         public void DrawBack(PxPainter p)
@@ -110,24 +74,15 @@ namespace Code.Combat.Fx.PixelFx
                 0.10f + 0.16f * cool);
         }
 
-        // ======================= 前层：骨架 + 折板 + 冲击定格 =======================
+        // ======================= 前层：折板 + 冲击定格 =======================
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
 
             PxStick.Shake(t, HitAt, 0.28f, 2.4f, _seed + 21, out float shx, out float shy);
 
-            // 姿态残影（smear）：受击后仰段 2~3 个错位骨架淡影
-            float sm = PxMath.Seg(u, 0.200f, 0.240f) * (1f - PxMath.Seg(u, 0.340f, 0.460f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.070f, 3, 0.50f, uu => DrawFigureLayer(p, uu, 0.85f * sm, heat * 0.85f + 0.12f, shx, shy));
-
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
-
-            // 护板（受击前在身前；受击后折裂外翻；脱开后抛飞落地）
+            // 护板（受击前在中央；受击后折裂外翻；脱开后抛飞落地）
             DrawBoard(p, t, shx, shy);
 
             // 受击定格白闪 + 冲击环 + 火星
@@ -139,19 +94,6 @@ namespace Code.Combat.Fx.PixelFx
 
             // 落地残片余烬
             DrawLandedShards(p, t);
-        }
-
-        /// <summary>画一层骨架（heat 定色：褐灰 → 橙 → 白热）。</summary>
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_s, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _s[4] : _s[3]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 12f * pose.Scale, _emb[0], 0.18f * alpha);
         }
 
         // ======================= 护板 =======================

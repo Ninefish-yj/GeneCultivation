@@ -3,13 +3,11 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 平心·Still Heart（px-tech-pingxin）：WorldBox 单位逐帧动作重做。
+    /// 平心·Still Heart（px-tech-pingxin）：纯特效层。
     /// 母题：一团红光被压瘪、收成一条细线。
-    /// 关键姿态链：拢手站立（预备：胸口红光团两拍搏动、雾环向内收拢）
-    /// → 沉身蓄势（squash 压低、双臂内收）→ 发力压瘪（2~3 帧 Snap：双手下压、球身纵向塌扁，
-    /// 内缩冲击环 + 白闪小定格 + 轻震屏）→ 收拢成短细红核（hold）→ 松手回弹（OutBack 回稳）
-    /// → 红光化为一条横向平静暗红细带，余温淡尽（余韵淡出）。
+    /// 保留特效：胸口搏动火团、内收雾环、瘪收内缩环、压瘪白闪小定格、暗红细带与沉落余烬。
     /// 动作方向与「上挑」类特效区分：本式全程内收、下压、横向收束，无外扩爆点。
+    /// 单位本身姿态由 ActorPosture 姿态控制器直接驱动，本层不再自绘单位剪影。
     /// 104×96、原点 (52,84)、2.0s、30fps、贴地。
     /// </summary>
     public sealed class PxTechPingxin : IPxEffect
@@ -18,7 +16,7 @@ namespace Code.Combat.Fx.PixelFx
             104, 96, 52, 84, 2.0f, 30, "ground");
 
         private const float Dur = 2.00f;
-        private const float Deflate = 0.50f;   // 开始瘪身
+        private const float Deflate = 0.50f;   // 开始瘪收
         private const float Gather = 1.05f;    // 收成短细核
         private const float Band = 1.50f;      // 化为横向细带
         private const float Gone = 2.00f;
@@ -30,33 +28,6 @@ namespace Code.Combat.Fx.PixelFx
         private readonly uint _white;
         private readonly int _seed;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f, 0f, -14f, 5f, -44f, -36f, 44f, 36f, -8f, 8f, 8f, -8f, 1.00f, // 站立拢手
-            0.100f, 0f, -15f, 4f, -50f, -32f, 50f, 32f, -8f, 8f, 8f, -8f, 1.03f, // 第一拍涨
-            0.260f, 0f, -12f, -3f, -34f, -66f, 34f, 66f, -10f, 12f, 10f, -12f, 0.94f, // 第二拍后收
-            0.400f, 0f, -10f, 7f, -36f, -76f, 36f, 76f, -10f, 12f, 10f, -12f, 0.88f, // 蓄势下压
-            0.530f, 0f, -10f, 8f, -22f, -96f, 22f, -96f, -10f, 12f, 10f, -12f, 0.88f, // 发力压瘪
-            0.600f, 0f, -11f, 6f, -24f, -88f, 24f, -88f, -10f, 12f, 10f, -12f, 0.90f, // 压紧定格
-            0.750f, 0f, -13f, 3f, -30f, -60f, 30f, -60f, -8f, 10f, 8f, -10f, 0.97f, // 收束 hold
-            0.840f, 0f, -14f, 2f, -34f, -18f, 34f, 18f, -7f, 8f, 7f, -8f, 1.02f,   // 回弹
-            1.000f, 0f, -14f, 3f, -30f, -10f, 30f, 10f, -7f, 7f, 7f, -7f, 0.98f,   // 垂手静立
-        };
-
-        // 体温（0 灰 → 1 白热）：搏动渐热 → 压瘪到顶 → 冷却回暗
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.25f, 0.100f, 0.35f, 0.260f, 0.50f, 0.400f, 0.62f,
-            0.530f, 0.95f, 0.600f, 0.90f, 0.750f, 0.55f, 0.840f, 0.30f, 1.000f, 0.05f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.55f, 0.100f, 0.85f, 0.530f, 1.00f, 0.750f, 0.92f,
-            0.900f, 0.55f, 1.000f, 0.00f
-        };
 
         public PxTechPingxin(uint[] palette = null, int seed = 7)
         {
@@ -74,14 +45,6 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Update(float dt) { _t += dt; }
 
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
-
         // ======================= 背层：地面余温 + 内收雾环 =======================
 
         public void DrawBack(PxPainter p)
@@ -94,7 +57,7 @@ namespace Code.Combat.Fx.PixelFx
             DrawMistRing(p, _t);
         }
 
-        /// <summary>绕身热雾：自外往里塌，比火团先一步收束。</summary>
+        /// <summary>绕中热雾：自外往里塌，比火团先一步收束。</summary>
         private void DrawMistRing(PxPainter p, float t)
         {
             if (t > Gather + 0.05f) return;
@@ -115,22 +78,13 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        // ======================= 前层：骨架 + 火团瘪收 + 细带余韵 =======================
+        // ======================= 前层：火团瘪收 + 细带余韵 =======================
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
 
             PxStick.Shake(t, CrushAt, 0.20f, 1.4f, _seed + 21, out float shx, out float shy);
-
-            // 姿态残影（smear）：压瘪发力段 2~3 个错位骨架淡影
-            float sm = PxMath.Seg(u, 0.460f, 0.520f) * (1f - PxMath.Seg(u, 0.600f, 0.700f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.070f, 3, 0.50f, uu => DrawFigureLayer(p, uu, 0.85f * sm, heat * 0.85f + 0.12f, shx, shy));
-
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
 
             DrawOrb(p, t, shx, shy);
 
@@ -142,19 +96,6 @@ namespace Code.Combat.Fx.PixelFx
                 _seed + 31, 8, 0.14f);
 
             DrawSettlingEmbers(p, t);
-        }
-
-        /// <summary>画一层骨架（heat 定色：灰 → 暗红 → 橙 → 白热）。</summary>
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 12f * pose.Scale, _hot[2], 0.20f * alpha);
         }
 
         /// <summary>

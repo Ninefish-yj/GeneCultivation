@@ -3,11 +3,9 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 火种·Ember Seed（px-tech-huozhong）：Ranged·Projectile，火之引火·二阶。
-    /// 动作母题：搓火压点抛投——WorldBox 单位双手在胸前搓动聚火（预备）→ 双手合拢下压把火压成一个白热小点
-    /// → 发力甩臂前抛（2~3 帧大姿态变化，stretch，2 层错位残影）→ 火点沿短弧飞出落地，
-    /// 落地白芯爆一下（冲击帧 + 震屏 + 贴地环扫）→ 落点腾起一簇矮火，塌成炭痕与余烬，收尾淡出。
-    /// 现象保留：一点火种离手划一道短弧落地，落地处先亮一下，再腾起一小簇火；尾端冷却成烟丝。
+    /// 火种·Ember Seed（px-tech-huozhong）：纯特效形状层。
+    /// 掌心压核光点、短弧白热点与细热丝、冷却尾迹与薄烟、落地白芯爆闪与贴地环扫、落点火星与矮火簇、收尾余烬；
+    /// 单位本身姿态由 ActorPosture 姿态控制器驱动，本层不再绘制自绘单位剪影。
     /// 176×88、原点 (24,72)、1.2s、30fps、贴地单发。
     /// </summary>
     public sealed class PxTechHuozhong : IPxEffect
@@ -18,7 +16,6 @@ namespace Code.Combat.Fx.PixelFx
         private const float Launch = 0.10f;   // 掌心里压成一点
         private const float FlyEnd = 0.62f;   // 落地
         private const float FlashEnd = 0.78f; // 落地白芯与环扫
-        private const float Gone = 1.20f;
 
         private const float X0 = 4f;
         private const float X1 = 126f;
@@ -44,29 +41,6 @@ namespace Code.Combat.Fx.PixelFx
         private readonly Flame[] _cluster;
         private readonly int _seed;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f, -2f, -13f,  6f, -35f, -70f, 35f,  70f, -16f,  8f, 16f,  -8f, 0.95f, // 双手搓火预备
-            0.100f, -2f, -14f, 10f, -30f, -80f, 30f,  80f, -18f,  9f, 18f,  -9f, 0.90f, // 压成火点（squash）
-            0.200f,  2f, -13f, 24f, -70f, -10f, 75f, -20f, -30f, 20f, 32f, -22f, 1.10f, // 甩臂前抛（stretch）
-            0.350f,  6f, -14f, 18f, -55f,  -8f, 55f, -12f, -26f, 16f, 28f, -18f, 1.04f, // 随势前送
-            0.600f,  4f, -15f,  4f, -35f, -12f, 35f,  12f, -16f,  9f, 16f,  -9f, 1.00f, // 回稳
-            1.000f,  2f, -15f,  2f, -25f,  -8f, 25f,   8f, -14f,  8f, 14f,  -8f, 1.00f, // 垂臂淡出
-        };
-
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.20f, 0.100f, 0.50f, 0.200f, 0.90f, 0.350f, 0.70f,
-            0.600f, 0.30f, 1.000f, 0.05f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.30f, 0.100f, 0.70f, 0.200f, 0.95f, 0.600f, 0.80f,
-            0.900f, 0.35f, 1.000f, 0.00f
-        };
 
         public PxTechHuozhong(uint[] palette = null, int seed = 7)
         {
@@ -131,14 +105,6 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Update(float dt) { _t += dt; }
 
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
-
         /// <summary>背层：落点炭痕（落地后才出现）与飞行影子。</summary>
         public void DrawBack(PxPainter p)
         {
@@ -168,26 +134,16 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        /// <summary>前层：骨架残影、压核、飞行头与尾迹、落地白芯与环扫、落点火簇、余烬。</summary>
+        /// <summary>前层：压核、飞行头与尾迹、落地白芯与环扫、落点火簇、余烬。</summary>
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Meta.Duration;
+            float t = _t;
             float x, y;
             HeadAt(t, out x, out y);
 
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
             PxStick.Shake(t, FlyEnd, 0.22f, 2.0f, _seed + 21, out float shx, out float shy);
 
-            // 发力段姿态残影（smear）：甩臂前后 2 个错位骨架淡影
-            float sm = PxMath.Seg(u, 0.105f, 0.150f) * (1f - PxMath.Seg(u, 0.260f, 0.360f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.070f, 2, 0.52f, uu => DrawFigureLayer(p, uu, 0.9f * sm, heat * 0.85f + 0.12f, shx, shy));
-
-            // 主体骨架
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
-
-            // —— 起手：掌心的火被压成一点，外圈收进来 ——
+            // —— 起手：起手处的火被压成一点，外圈收进来 ——
             if (t <= Launch + 0.04f)
             {
                 float uu = PxMath.Clamp(t / Launch);
@@ -314,17 +270,5 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        /// <summary>画一层骨架（heat 定色：灰 → 暗红 → 橙 → 白热）。</summary>
-        private void DrawFigureLayer(PxPainter p, float uu, float alpha, float h, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(uu, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, h);
-            uint core = h > 0.45f ? (h > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (h > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 12f * pose.Scale, _hot[2], 0.20f * alpha);
-        }
     }
 }

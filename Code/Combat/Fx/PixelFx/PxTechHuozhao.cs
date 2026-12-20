@@ -4,11 +4,10 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 焚天火沼·Ember Mire（px-tech-huozhao）：WorldBox 单位逐帧动作重做。
-    /// 动作母题：重重一脚踩裂地面，裂缝里涌出一片火沼。
-    /// 关键姿态链：立身（预备）→ 提膝高抬、后仰张臂平衡（蓄势 squash）→ 重脚跺下（发力 stretch：
-    /// 腿蹬直、身体前压）→ 着地定格（Impact 白闪 + 震屏 + 贴地冲击环 + 火星碎石）→ 收腿回稳，
-    /// 火沼翻卷呼吸、外缘低舌快舔，塌冷余烬消散（余韵）。
+    /// 焚天火沼·Ember Mire（px-tech-huozhao）：纯特效层。
+    /// 母题：重重一脚踩裂地面，裂缝里涌出一片火沼。
+    /// 保留特效：焦土池底与放射裂纹、跺地白闪与冲击环、火星碎石、三沼层火舌、沼面翻卷亮纹、蹦起烬屑。
+    /// 单位本身姿态由 ActorPosture 姿态控制器直接驱动，本层不再自绘单位剪影。
     /// 184×104、原点 (92,86)、时长 2.5s、30fps、贴地单发。
     /// </summary>
     public sealed class PxTechHuozhao : IPxEffect
@@ -17,7 +16,7 @@ namespace Code.Combat.Fx.PixelFx
             184, 104, 92, 86, 2.5f, 30, "ground");
 
         private const float Dur = 2.5f;
-        private const float Charge = 0.25f;   // 提膝蓄势
+        private const float Charge = 0.25f;   // 蓄力节拍
         private const float Stomp = 0.50f;    // 跺下撞击
         private const float Spread = 0.45f;   // 火沼铺开
         private const float Fall = 1.90f;     // 塌冷起
@@ -37,29 +36,6 @@ namespace Code.Combat.Fx.PixelFx
         {
             public float X0, Y0, Vx, Vy, B0, Life;
         }
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f,  0f, -16f,  0f, -16f,  0f,  16f,  0f, -12f,  0f, 12f,  0f, 1.00f, // 立身
-            0.070f,  0f, -16f, -4f, -30f,  0f,  30f,  0f, -12f,  0f, 82f, 55f, 0.94f, // 提膝起步
-            0.150f,  0f, -16f,-10f, -60f, -8f,  60f,  8f, -14f,  4f, 88f, 50f, 0.90f, // 抬腿到顶后仰
-            0.210f,  2f, -16f, 10f, -55f,  0f,  50f, 16f, -20f,  6f, 20f,  0f, 1.08f, // 跺下发力
-            0.270f,  0f, -16f,  6f, -70f,  6f,  70f,  6f, -24f,  8f, 24f, -8f, 1.02f, // 着地定格
-            0.500f,  0f, -16f,  2f, -24f,  0f,  24f,  0f, -14f,  4f, 14f, -4f, 0.98f, // 收腿回稳
-            1.000f,  0f, -16f,  0f, -16f,  0f,  16f,  0f, -12f,  0f, 12f,  0f, 1.00f,
-        };
-
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.10f, 0.150f, 0.30f, 0.210f, 1.00f, 0.270f, 0.80f,
-            0.500f, 0.25f, 1.000f, 0.06f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.85f, 0.270f, 0.95f, 0.800f, 0.55f, 0.950f, 0.22f, 1.000f, 0.07f
-        };
 
         private readonly uint[] _hot;
         private readonly uint[] _spark;
@@ -167,14 +143,6 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Update(float dt) { _t += dt; }
 
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
-
         // ======================= 背层：焦土池底、放射裂缝、后半圈低舌 =======================
 
         public void DrawBack(PxPainter p)
@@ -211,25 +179,15 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        // ======================= 前层：WorldBox 单位 + 冲击定格 + 火沼 =======================
+        // ======================= 前层：冲击定格 + 火沼 =======================
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
 
             PxStick.Shake(t, Stomp, 0.22f, 2.4f, _seed + 21, out float shx, out float shy);
 
-            // 1) 跺下途中的姿态错位残影（3 道淡影）
-            float sm = PxMath.Seg(u, 0.150f, 0.200f) * (1f - PxMath.Seg(u, 0.270f, 0.360f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.070f, 3, 0.50f, uu => DrawFigureLayer(p, uu, 0.9f * sm, heat * 0.85f + 0.12f, shx, shy));
-
-            // 2) 主体骨架
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
-
-            // 3) 跺地冲击定格（白闪 + 贴地环 + 放射火星）
+            // 1) 跺地冲击定格（白闪 + 贴地环 + 放射火星）
             PxStick.Impact(p, 4f + shx, -3f + shy, t, Stomp, 20f, 0.80f,
                 _hot[0], _hot[2], _hot[1], _seed + 31, 9, 0.22f);
             DrawShockRing(p, t, shx, shy);
@@ -286,19 +244,6 @@ namespace Code.Combat.Fx.PixelFx
                     PxEmberBrush.Ember(p, x, y, k, 1f + 0.6f * k, _spark, 3f);
                 }
             }
-        }
-
-        /// <summary>画一层骨架（heat 定色：灰 → 暗红 → 橙 → 白热）。</summary>
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 9f * pose.Scale, _hot[2], 0.20f * alpha);
         }
 
         /// <summary>跺地冲击环：贴地大环外扩 + 延迟残环。</summary>

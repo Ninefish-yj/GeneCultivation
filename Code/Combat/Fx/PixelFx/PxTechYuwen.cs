@@ -4,12 +4,9 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 余温护体·Lingering Warmth（px-tech-yuwen）：WorldBox 单位逐帧动作重做。
-    /// 动作母题：壳层两拍外弹——WorldBox 单位含胸收势护住（预备）→ 壳层第一拍小幅外弹（挺胸张臂）→
-    /// 壳层收回半拍 → 第二拍 Snap 大弹开（展臂 stretch，白闪冲击帧 + 震屏 + 壳屑剥落，受击右肩短促发亮）
-    /// → 壳层呼吸渐弱、身形回稳 → 壳层剥落淡出。
-    /// 现象保留：本体近黑暗红剪影，体表外浮一层暖壳带（外侧亮边、中间半透、与本体留暗缝）；
-    /// 壳外缘带缺口剥蚀，边缘按两拍呼吸整体外扩再收回；受击处短促发亮、局部凹陷、掉 3–4 粒壳屑。
+    /// 余温护体·Lingering Warmth（px-tech-yuwen）：纯特效形状层。
+    /// 体表暖壳带（外侧亮边、中间半透、内侧留暗缝）、壳缘缺口剥蚀与两拍呼吸外扩、受击处短促发亮与凹陷、
+    /// 壳面火纹、剥落壳屑、收尾暖核；单位本身姿态由 ActorPosture 姿态控制器驱动，本层不再绘制自绘单位剪影。
     /// 88×84、原点 (44,68)、2.4s、30fps、贴地。
     /// </summary>
     public sealed class PxTechYuwen : IPxEffect
@@ -21,7 +18,6 @@ namespace Code.Combat.Fx.PixelFx
         private const float HitAt = 1.00f;
         private const float Gone = 2.40f;
         private const float Hx = 6f, Hy = -26f;   // 受击点：右肩
-        private const int Seed = 419;
 
         private struct Chip
         {
@@ -30,36 +26,11 @@ namespace Code.Combat.Fx.PixelFx
 
         private readonly uint[] _s;
         private readonly uint[] _emb;
-        private readonly uint[] _body;
         private readonly float[][] _veins;
         private readonly List<Chip> _chips = new List<Chip>();
         private readonly PxMath.Rng _r;
         private readonly int _seed;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f, 0f, -15f,  0f, -35f, -60f, 35f,  60f, -14f,  8f, 14f,  -8f, 0.96f, // 抱臂护持
-            0.250f, 0f, -14f, -3f, -40f, -50f, 40f,  50f, -16f,  9f, 16f,  -9f, 0.93f, // 含胸收势
-            0.420f, 0f, -16f,  3f, -60f, -20f, 60f,  20f, -16f,  9f, 16f,  -9f, 1.02f, // 第一拍：挺胸小张臂
-            0.600f, 0f, -15f,  0f, -45f, -35f, 45f,  35f, -15f,  8f, 15f,  -8f, 0.97f, // 回收半拍
-            0.820f, 0f, -17f,  4f, -75f, -12f, 75f,  12f, -18f, 10f, 18f, -10f, 1.10f, // 第二拍：展臂大弹开（stretch）
-            0.980f, 0f, -16f,  2f, -60f, -18f, 60f,  18f, -17f, 10f, 17f, -10f, 1.04f, // hold 呼吸
-            1.000f, 0f, -15f,  0f, -25f,  -8f, 25f,   8f, -14f,  8f, 14f,  -8f, 1.00f, // 垂手淡出
-        };
-
-        // 体温（0 暗 → 1 亮）：护体不爆，两拍渐热，受击瞬间冲一下，随后冷却
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.10f, 0.250f, 0.15f, 0.420f, 0.30f, 0.600f, 0.20f,
-            0.820f, 0.55f, 0.980f, 0.40f, 1.000f, 0.03f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.25f, 0.200f, 0.60f, 0.450f, 0.95f, 0.980f, 0.88f, 1.000f, 0.00f
-        };
 
         public PxTechYuwen(uint[] palette = null, int seed = 8)
         {
@@ -69,7 +40,6 @@ namespace Code.Combat.Fx.PixelFx
                 PxColor.Hex("#A87E5C"), PxColor.Hex("#D2A87C"), PxColor.Hex("#EECFA4")
             }, 6);
             _emb = new[] { PxColor.Hex("#FF8A2A"), PxColor.Hex("#FFC06A"), PxColor.White };
-            _body = new[] { PxColor.Hex("#1E0D09"), PxColor.Hex("#33170E") };
             _r = new PxMath.Rng(seed);
             _seed = seed * 13 + 5;
 
@@ -130,22 +100,7 @@ namespace Code.Combat.Fx.PixelFx
 
         public void DrawBack(PxPainter p)
         {
-            float u = _t / Meta.Duration;
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            if (alpha <= 0.01f) return;
-            // 第二拍展臂残影：2 个错位骨架淡影
-            float sm = PxMath.Seg(u, 0.70f, 0.78f) * (1f - PxMath.Seg(u, 0.90f, 1.00f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.07f, 2, 0.52f, uu => DrawGhost(p, uu, 0.85f * sm, heat));
-            DrawGhost(p, u, alpha, heat);
-        }
-
-        private void DrawGhost(PxPainter p, float uu, float alpha, float heat)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(uu, PoseKeys);
-            uint body = PxColor.Mix(_body[1], _s[4], heat * 0.65f);
-            PxStick.DrawFigure(p, pose, body, 0u, alpha, 2);
+            // 本特效背层不绘制自绘单位；单位姿态由 ActorPosture 驱动。
         }
 
         public void Draw(PxPainter p)
@@ -162,13 +117,13 @@ namespace Code.Combat.Fx.PixelFx
             float rx = 13f + extra;
             float ry = 21f + extra * 0.85f;
 
-            // 壳带：内侧半透暖带 → 外侧亮边缘线，与本体之间留一条暗缝
+            // 壳带：内侧半透暖带 → 外侧亮边缘线，内侧留一条暗缝
             PxStick.Ring(p, Cx + shx, Cy + shy, Math.Max(6f, rx - 1.6f), Math.Max(9f, ry - 1.4f), 1.6f,
                 _s[3], 0.34f * rise * fade, 0.16f, _t * 0.5f, 0);
             PxStick.Ring(p, Cx + shx, Cy + shy, rx, ry, 2.2f, _s[5], 0.92f * rise * fade, 0.10f, _t * 0.8f, 0);
             PxStick.Ring(p, Cx + shx, Cy + shy, rx - 0.8f, ry - 0.7f, 1f, _s[4], 0.55f * rise * fade, 0f, 0f, 0);
 
-            // 受击凹陷：右肩一带壳边向内收一道暗缝，透出暖光
+            // 受击凹陷：受击处一带壳边向内收一道暗缝，透出暖光
             if (dent > 0.02f)
             {
                 float g = (float)Math.Exp(-((Hy - Cy) * (Hy - Cy)) / 40f);

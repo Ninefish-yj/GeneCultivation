@@ -3,11 +3,10 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 风口·Gust Mouth（px-tech-fengkou）：WorldBox 单位逐帧动作重做。
-    /// 现象母题：张掌风口内吸——双掌向两侧张开成风口，气流与火星被吸向掌心/胸口风口。
-    /// 关键姿态链：垂臂站立（预备）→ 蹲身收臂拢至胸前（蓄势 squash）→ 双掌向两侧猛然张开
-    /// （发力 stretch：3 道姿态错位残影 + 白闪定格 + 小震屏）→ 张掌定格内吸：四周流线向风口收、
-    /// 火星螺旋卷向胸口（hold 至 1.18s）→ 收臂回稳（OutBack 回弹）→ 余尘落定、身形淡出（余韵）。
+    /// 风口·Gust Mouth（px-tech-fengkou）：张掌风口内吸特效。
+    /// 现象母题：气流与火星被吸向胸口风口——四周流线向风口收、火星螺旋卷进；张掌瞬间白闪定格 + 小震屏 + 外扩冲击环，
+    /// 内吸 hold 段一圈一圈往里收，收尾余尘落定、风口淡出。
+    /// 单位本身姿态由 ActorPosture 姿态控制器驱动，本特效只画内吸流线、风口环、螺旋火星、冲击环、贴地淡痕等纯特效形状。
     /// 220×104、原点 (60,80)、2.2s、30fps、贴地。
     /// </summary>
     public sealed class PxTechFengkou : IPxEffect
@@ -21,32 +20,6 @@ namespace Code.Combat.Fx.PixelFx
         private const float HoldEnd = 1.18f;   // 内吸定格结束
         private const float FocusY = -16f;
         private const float Rout = 56f;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f,  0f, -14f,  0f, -12f,  0f,  12f,  0f, -10f, 0f, 10f,  0f, 0.90f, // 站立
-            0.140f,  0f, -11f,  6f, -42f, -52f, 42f, 52f, -16f,18f, 16f,-18f, 0.86f, // 蹲身拢臂
-            0.280f,  0f, -13f,  2f, -28f, -78f, 28f, 78f, -14f,10f, 14f,-10f, 0.92f, // 双臂收至胸前
-            0.360f,  0f, -15f,  0f, -60f, -20f, 60f, 20f, -18f, 8f, 18f, -8f, 1.00f, // 张开起势
-            0.520f,  0f, -15f,  0f, -92f, -8f, 92f, -8f, -22f, 6f, 22f, -6f, 1.10f, // 双掌大张（stretch）
-            0.620f,  0f, -15f,  0f, -96f,-10f, 96f,-10f, -22f, 6f, 22f, -6f, 1.06f, // 定格内吸
-            0.800f,  0f, -15f,  0f, -90f,-12f, 90f,-12f, -20f, 6f, 20f, -6f, 1.02f, // hold
-            0.950f,  0f, -14f,  2f, -38f,-48f, 38f, 48f, -14f,10f, 14f,-10f, 0.94f, // 收臂回弹
-            1.000f,  0f, -13f,  4f, -16f, -6f, 16f,  6f, -10f, 0f, 10f,  0f, 0.90f,
-        };
-
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.10f, 0.140f, 0.20f, 0.280f, 0.38f, 0.360f, 0.55f, 0.520f, 0.92f,
-            0.620f, 0.72f, 0.800f, 0.45f, 0.950f, 0.20f, 1.000f, 0.08f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.30f, 0.140f, 0.60f, 0.360f, 0.90f, 0.520f, 1.00f,
-            0.800f, 0.92f, 0.950f, 0.55f, 1.000f, 0.05f
-        };
 
         private readonly uint[] _hot;
         private readonly uint[] _spark;
@@ -67,14 +40,6 @@ namespace Code.Combat.Fx.PixelFx
         }
 
         public void Update(float dt) { _t += dt; }
-
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
 
         /// <summary>内吸强度：蓄势渐起，张掌到顶，收臂后回落。</summary>
         private float SuckEnv()
@@ -116,30 +81,20 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
             float suck = SuckEnv();
             float env = 1f - PxMath.Seg(t, HoldEnd + 0.35f, Dur);
 
             PxStick.Shake(t, SnapAt, 0.22f, 2.4f, _seed + 21, out float shx, out float shy);
 
-            // 1) 张掌瞬间的姿态错位残影（3 道淡影）
-            float sm = PxMath.Seg(u, 0.340f, 0.460f) * (1f - PxMath.Seg(u, 0.580f, 0.700f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.075f, 3, 0.50f, uu => DrawFigureLayer(p, uu, 0.9f * sm, heat * 0.85f + 0.12f, shx, shy));
-
-            // 2) 主体骨架
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
-
-            // 3) 内吸流线（前层：近端亮头）
+            // 1) 内吸流线（前层：近端亮头）
             DrawInflow(p, suck, env, shx, shy);
 
-            // 4) 张掌定格白闪冲击帧
+            // 2) 张掌定格白闪冲击帧
             PxStick.Impact(p, shx, FocusY + shy, t, SnapAt, 21f, 0.92f, _hot[0], _hot[2], _hot[1],
                 _seed + 31, 9, 0.22f);
 
-            // 5) 冲击外扩环
+            // 3) 冲击外扩环
             float age = t - SnapAt;
             if (age > 0f && age < 0.55f)
             {
@@ -149,20 +104,8 @@ namespace Code.Combat.Fx.PixelFx
                     2.5f - 1.6f * q, q < 0.35f ? _hot[1] : _hot[3], (float)Math.Pow(1f - q, 1.2f), 0f, 0f, 0);
             }
 
-            // 6) 被吸向胸口的火星/尘点（螺旋卷进）
+            // 4) 被吸向胸口的火星/尘点（螺旋卷进）
             DrawInspiraling(p, suck, env);
-        }
-
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 10f * pose.Scale, _hot[2], 0.20f * alpha);
         }
 
         /// <summary>四周流线：外沿往风口收，近端一段亮头。</summary>

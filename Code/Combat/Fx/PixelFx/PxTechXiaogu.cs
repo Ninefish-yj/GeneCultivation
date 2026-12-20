@@ -3,12 +3,10 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 销骨·Bone Melt（px-tech-xiaogu）：WorldBox 单位逐帧动作重做。
-    /// 动作母题：点按熔线淌下——WorldBox 单位抬指蓄力，随即一指向下点按，指尖触点白热一烫；
-    /// 一道熔橙亮线从触点渗出，沿体侧慢慢往下淌，线尖坠下液滴落地散尽；触点发白发软，
+    /// 销骨·Bone Melt（px-tech-xiaogu）：点按熔线淌下特效。
+    /// 母题：触点白热一烫，一道熔橙亮线从触点渗出慢慢往下淌，线尖坠下液滴落地散尽；触点发白发软，
     /// 随后亮线冷却结渣，触点留一块暗痂，余温散尽。
-    /// 关键姿态链：中立立身 → 抬指蓄势 → 下点触指（stretch + 触点白闪）→ 淌线定格
-    /// → 收指回弹 → 结渣余韵淡出。
+    /// 单位本身姿态由 ActorPosture 姿态控制器驱动，本特效只画触点压核、软化斑、熔线液滴、冲击帧、烬屑、暗痂等纯特效形状。
     /// 112×96、原点 (56,78)、1.6s、30fps、贴地单发。
     /// </summary>
     public sealed class PxTechXiaogu : IPxEffect
@@ -33,27 +31,10 @@ namespace Code.Combat.Fx.PixelFx
 
         private readonly uint[] _hot;
         private readonly uint[] _spark;
-        private readonly uint _soot, _char, _ember, _smoke;
+        private readonly uint _soot, _char, _ember;
         private readonly Seam[] _seams;
         private readonly int _seed;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f,  0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f, // 中立立身
-            0.150f, -1f, -16f, -4f, -24f, -6f, -35f,-25f, -14f,  4f, 14f, -4f, 0.98f, // 抬指蓄势
-            0.280f,  2f, -15f,  8f, -28f, -6f,  38f,  6f, -18f,  6f, 18f, -6f, 1.06f, // 下点触指
-            0.460f,  2f, -16f,  6f, -26f, -6f,  34f, 10f, -16f,  6f, 16f, -6f, 1.00f, // 淌线定格
-            0.750f,  0f, -16f,  2f, -22f,  0f,  26f, 16f, -15f,  5f, 15f, -5f, 0.98f, // 收指回弹
-            1.000f,  0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f,
-        };
-
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.10f, 0.150f, 0.28f, 0.280f, 1.00f, 0.460f, 0.72f,
-            0.750f, 0.25f, 1.000f, 0.08f
-        };
 
         private static readonly float[] AlphaKeys =
         {
@@ -78,7 +59,6 @@ namespace Code.Combat.Fx.PixelFx
             _soot = PxColor.Hex("#3A1E12");
             _char = PxColor.Hex("#2B0C05");
             _ember = PxColor.Hex("#8A2A08");
-            _smoke = PxColor.Hex("#6B5A50");
             _seed = seed * 17 + 3;
 
             // 熔线六根：根绕触点外缘，方向以向下、略向外为主，长短错开
@@ -101,14 +81,6 @@ namespace Code.Combat.Fx.PixelFx
         }
 
         public void Update(float dt) { _t += dt; }
-
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
 
         // ======================= 背层：脚边暗影、收尾暗痂 =======================
 
@@ -133,9 +105,8 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
+            float alpha = PxStick.Key(t / Dur, PxStick.Ease.InOut, AlphaKeys);
             if (alpha <= 0.01f) return;
 
             PxStick.Shake(t, TapAt, 0.18f, 1.6f, _seed + 21, out float shx, out float shy);
@@ -168,15 +139,7 @@ namespace Code.Combat.Fx.PixelFx
             PxStick.Impact(p, CX + shx, CY + shy, t, TapAt, 11f, 0.95f, PxColor.White, _hot[2], _hot[1],
                 _seed + 31, 8, 0.18f);
 
-            // 5) 抬指/触指残影：发力前后 2 个错位淡骨架
-            float sm = PxMath.Seg(u, 0.220f, 0.270f) * (1f - PxMath.Seg(u, 0.340f, 0.460f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.070f, 2, 0.50f, uu => DrawFigureLayer(p, uu, 0.80f * sm * alpha, heat * 0.85f + 0.12f, shx, shy));
-
-            // 6) 主体骨架
-            DrawFigureLayer(p, u, alpha, heat, shx, shy);
-
-            // 7) 触点偶发溅出的烬屑，量小
+            // 5) 触点偶发溅出的烬屑，量小
             if (t > Windup && t < 0.75f)
             {
                 for (int i = 0; i < 2; i++)
@@ -190,23 +153,13 @@ namespace Code.Combat.Fx.PixelFx
                 }
             }
 
-            // 8) 余韵：触点最后一点暗红余温，随冷却退掉
+            // 6) 余韵：触点最后一点暗红余温，随冷却退掉
             if (t > TrickEnd)
             {
                 float k = PxMath.Clamp(1f - (t - TrickEnd) / (Gone - TrickEnd));
                 p.Dot(CX - 2f, CY + 2f, _ember, 0.5f * k);
                 p.Dot(CX + 3f, CY + 3f, _hot[5], 0.4f * k);
             }
-        }
-
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
         }
 
         /// <summary>熔线：六根自触点渗出下淌，错拍延迟；满长后线尖坠液滴。</summary>

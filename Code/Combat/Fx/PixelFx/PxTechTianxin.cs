@@ -3,10 +3,9 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 添薪·Feed the Hearth（px-tech-tianxin）：WorldBox 单位逐帧动作重做。
-    /// 动作母题：抛薪砸火三连——WorldBox 单位抬臂抛出一根薪柴（空中翻转抛物线）→ 砸落火堆 →
-    /// 落点左中右三连炸点（各带白闪冲击帧、上窜火星与炭屑），火簇逐次涨高长宽，定帧最旺一拍后回落稳住。
-    /// 关键姿态链：抬手预备 → 挥臂前抛（Snap 发力 + 残影）→ 随势前倾 → 收臂回稳 → 余烬消散。
+    /// 添薪·Feed the Hearth（px-tech-tianxin）：纯特效形状层。
+    /// 空中翻转的薪柴、逐次抬高铺宽的火簇、三连炸点白闪冲击帧、上窜火星与棱角炭屑、收尾余烬与暖灰烟；
+    /// 单位本身姿态由 ActorPosture 姿态控制器驱动，本层不再绘制自绘单位剪影。
     /// 112×100、原点 (56,88)、2.2s、30fps、贴地。
     /// </summary>
     public sealed class PxTechTianxin : IPxEffect
@@ -14,8 +13,6 @@ namespace Code.Combat.Fx.PixelFx
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
             "px-tech-tianxin", "添薪·Feed the Hearth", 112, 100, 56, 88, 2.2f, 30, "ground");
 
-        private const float Dur = 2.20f;
-        private const float ThrowAt = 0.18f;   // 挥臂发力
         private const float LogLaunch = 0.20f; // 薪柴出手
         private const float LogFly = 0.32f;    // 薪柴飞行时长
         private const float PeakEnd = 1.45f;
@@ -30,18 +27,6 @@ namespace Code.Combat.Fx.PixelFx
         private readonly uint _soot, _char, _ember;
         private readonly int _seed;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f, 0f, -16f,  0f, -14f,  0f, 150f, 15f, -14f,  4f, 14f, -4f, 1.00f, // 抬手预备
-            0.080f, 0f, -16f,  0f, -14f,  0f, 150f, 15f, -14f,  4f, 14f, -4f, 1.00f, // 预备 hold
-            0.180f, 0f, -15f, 10f, -30f, 10f,  35f, -25f, -16f,  6f, 16f, -6f, 1.04f, // 挥臂前抛（Snap）
-            0.320f, 0f, -15f, 14f, -26f,  8f,  18f, -10f, -17f,  6f, 17f, -6f, 1.02f, // 随势前倾
-            0.500f, 0f, -16f,  2f, -18f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f, // 收臂回稳
-            0.800f, 0f, -16f,  0f, -18f,  0f,  18f,  0f, -14f,  4f, 14f, -4f, 1.00f,
-            1.000f, 0f, -16f,  1f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f,
-        };
 
         public PxTechTianxin(uint[] palette = null, int seed = 7)
         {
@@ -73,14 +58,6 @@ namespace Code.Combat.Fx.PixelFx
             return PxMath.Clamp(landed / 3f);
         }
 
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
-
         private float FadeK()
         {
             return 1f - PxMath.Seg(_t, PeakEnd + 0.30f, Gone);
@@ -95,11 +72,11 @@ namespace Code.Combat.Fx.PixelFx
                 0.14f + 0.30f * fed);
         }
 
-        // ======================= 前层：薪柴 + 火簇 + 三连炸点 + 骨架 =======================
+        // ======================= 前层：薪柴 + 火簇 + 三连炸点 =======================
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
+            float t = _t;
             float fed = FedK();
             float k = FadeK();
             if (k <= 0.01f) return;
@@ -123,16 +100,7 @@ namespace Code.Combat.Fx.PixelFx
                     _hot[5], _hot[6], 1f, 1f, -1f, 0.55f);
             }
 
-            // 4) 抛臂残影：挥臂前后 2 个错位骨架淡影
-            float sm = PxMath.Seg(u, 0.150f, 0.180f) * (1f - PxMath.Seg(u, 0.240f, 0.360f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.070f, 2, 0.50f, uu => DrawFigureLayer(p, uu, 0.85f * sm * k, 0.45f, shx, shy));
-
-            // 5) 主体骨架
-            float throwHeat = 0.30f + 0.70f * PxStick.Hit(t, ThrowAt, 0.04f, 0.30f);
-            DrawFigureLayer(p, u, k, throwHeat, shx, shy);
-
-            // 6) 收尾余烬上窜 + 一缕暖灰烟
+            // 4) 收尾余烬上窜 + 一缕暖灰烟
             if (t > PeakEnd)
             {
                 float sk = 1f - PxMath.Smooth(PeakEnd, Gone, t);
@@ -140,16 +108,6 @@ namespace Code.Combat.Fx.PixelFx
                 p.Dot(-3f, -9f - 4f * st, _char, 0.22f * sk);
                 p.Dot(-4f, -12f - 4f * st, _char, 0.14f * sk);
             }
-        }
-
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx = 0f, float shy = 0f)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
         }
 
         /// <summary>火簇：五舌，居中高两侧渐矮；高度/宽度跟 fed。</summary>

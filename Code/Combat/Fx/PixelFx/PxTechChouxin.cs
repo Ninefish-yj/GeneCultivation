@@ -3,12 +3,9 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 抽薪·Draw the Fuel（px-tech-chouxin）：抽丝拉回火·WorldBox 单位逐帧动作重做。
-    /// 关键姿态链：站立右臂前伸（预备）→ 收手抱胸蓄势（预兆）
-    /// → 手臂猛甩向右、一根火丝自手边抽出（发力：臂伸直、身子前探，2~3 帧到位）
-    /// → 火丝拉到最长绷紧（远端火簇抽虚成几点残火头）
-    /// → 往回一拽：手臂收臂回弹（OutBack），火丝拖着火核拉回脚边，拽回瞬间小冲击白闪 + 轻震屏
-    /// → 脚下火苗立起稳住、余烬散（余韵淡出）。
+    /// 抽薪·Draw the Fuel（px-tech-chouxin）：纯特效形状层。
+    /// 抽丝火绳（暖光晕外层 + 橙红中绳 + 白热芯线 + 丝头亮核 + 顺丝亮点）、远端火簇抽虚残火头与暖灰烟、
+    /// 拽回小冲击白闪、脚下火苗立起、脚边零星余烬；单位本身姿态由 ActorPosture 姿态控制器驱动，本层不再绘制自绘单位剪影。
     /// 196×100、原点 (26,88)、1.6s、30fps、贴地。
     /// </summary>
     public sealed class PxTechChouxin : IPxEffect
@@ -33,32 +30,6 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f, 0f, -14f, 6f, -28f, -10f, 72f, 4f, -6f, 8f, 6f, -8f, 1.00f,  // 站立前伸
-            0.100f, 0f, -12f, -8f, -40f, -14f, 22f, -72f, -10f, 14f, 10f, -14f, 0.96f, // 收手蓄势
-            0.240f, 0f, -14f, 15f, -52f, -16f, 86f, 6f, -8f, 10f, 8f, -10f, 1.08f, // 甩出臂伸直
-            0.420f, 0f, -13f, 17f, -48f, -14f, 78f, 10f, -8f, 10f, 8f, -10f, 1.04f, // 丝到最长
-            0.520f, 0f, -11f, -13f, -30f, -12f, -22f, -80f, -14f, 18f, 14f, -18f, 0.94f, // 回拽收臂
-            0.680f, 0f, -15f, 2f, -26f, -10f, 36f, -38f, -6f, 8f, 6f, -8f, 1.00f,  // 拽回定格
-            0.820f, 0f, -15f, 3f, -22f, -8f, 22f, -6f, -6f, 8f, 6f, -8f, 1.00f,   // 垂臂回稳
-            1.000f, 0f, -15f, 3f, -22f, -8f, 22f, -6f, -6f, 8f, 6f, -8f, 0.98f,
-        };
-
-        // 体温（0 灰 → 1 白热）：甩出渐热 → 拽回到顶 → 冷却
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.20f, 0.100f, 0.30f, 0.240f, 0.65f, 0.420f, 0.55f,
-            0.520f, 0.90f, 0.680f, 0.70f, 0.820f, 0.35f, 1.000f, 0.05f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.50f, 0.100f, 0.80f, 0.240f, 1.00f, 0.600f, 0.95f,
-            0.850f, 0.55f, 0.940f, 0.20f, 1.000f, 0.00f
-        };
-
         public PxTechChouxin(uint[] palette = null, int seed = 7)
         {
             var pal = palette ?? new[]
@@ -82,14 +53,6 @@ namespace Code.Combat.Fx.PixelFx
         }
 
         public void Update(float dt) { _t += dt; }
-
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
 
         /// <summary>火丝丝头当前 x：抽出 → 绷紧 → 回拽拉回。</summary>
         private float TipX()
@@ -122,46 +85,22 @@ namespace Code.Combat.Fx.PixelFx
             PxCharBrush.Patch(p, 0f, 0.5f, 8f, 1.6f, 313, _soot, _char, _ember, heat);
         }
 
-        // ======================= 前层：火丝 + WorldBox 单位 + 残火复燃 =======================
+        // ======================= 前层：火丝 + 残火复燃 =======================
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
 
             PxStick.Shake(t, YankAt, 0.22f, 1.6f, _seed + 21, out float shx, out float shy);
 
             DrawThread(p, t, shx, shy);
             DrawRemoteFlame(p, t);
 
-            // 姿态残影（smear）：甩出与回拽两个发力段各留 2~3 个错位骨架淡影
-            float sm = PxMath.Seg(u, 0.180f, 0.230f) * (1f - PxMath.Seg(u, 0.300f, 0.400f))
-                     + PxMath.Seg(u, 0.480f, 0.520f) * (1f - PxMath.Seg(u, 0.560f, 0.660f));
-            sm = Math.Min(1f, sm);
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.070f, 3, 0.50f, uu => DrawFigureLayer(p, uu, 0.85f * sm, heat * 0.85f + 0.12f, shx, shy));
-
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
-
             // 拽回瞬间小冲击白闪
             PxStick.Impact(p, 6f + shx, -12f + shy, t, YankAt, 18f, 0.90f, _white, _hot[2], _hot[1], _seed + 31, 8, 0.18f);
 
             DrawOwnFlame(p, t);
             DrawPullEmbers(p, t);
-        }
-
-        /// <summary>画一层骨架（heat 定色：灰 → 暗红 → 橙 → 白热）。</summary>
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 12f * pose.Scale, _hot[2], 0.20f * alpha);
         }
 
         /// <summary>抽丝火绳：暖光晕外层 + 橙红中绳 + 白热芯线，丝头一颗亮核；两端亮点顺丝走。</summary>

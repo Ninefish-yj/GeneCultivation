@@ -3,12 +3,10 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 铁水·Molten Iron（px-tech-tieshui）：WorldBox 单位逐帧动作重做。
-    /// 动作母题：甩手泼熔滴摊面——WorldBox 单位侧身回腕、掌心压着一团白热熔滴蓄势，随即猛甩手臂泼出，
-    /// 一串熔滴沿短弧抛向落点；落地一圈小珠向上溅射，熔液在地面摊成一片发亮熔滩，
+    /// 铁水·Molten Iron（px-tech-tieshui）：甩手泼熔滴摊面特效。
+    /// 母题：一串熔滴沿短弧抛向落点；落地一圈小珠向上溅射，熔液在地面摊成一片发亮熔滩，
     /// 滩面冒泡明灭，边沿慢慢冷却固化变暗，余温散尽。
-    /// 关键姿态链：中立立身 → 回腕压滴蓄势 → 甩臂泼出（stretch + 错位残影 + 滞后滴尾）
-    /// → 随势收腕定格（落点白闪）→ 回弹立身 → 熔滩冷却余韵淡出。
+    /// 单位本身姿态由 ActorPosture 姿态控制器驱动，本特效只画熔滴、滞后熔丝、溅射小珠、熔滩液面、冒泡、落点火星等纯特效形状。
     /// 180×88、原点 (24,72)、1.4s、30fps、贴地单发。
     /// </summary>
     public sealed class PxTechTieshui : IPxEffect
@@ -36,26 +34,9 @@ namespace Code.Combat.Fx.PixelFx
 
         private readonly uint[] _hot;
         private readonly uint[] _spark;
-        private readonly uint _soot, _char, _ember;
+        private readonly uint _soot;
         private readonly int _seed;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f,  0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f, // 中立立身
-            0.140f, -2f, -16f, -8f, -24f, -6f, -50f,-20f, -16f,  6f, 16f, -6f, 0.95f, // 回腕压滴蓄势
-            0.300f,  6f, -15f, 10f, -30f, -8f,  58f, 10f, -22f,  8f, 22f, -8f, 1.08f, // 甩臂泼出
-            0.440f,  4f, -16f,  6f, -26f, -6f,  42f, 22f, -18f,  6f, 18f, -6f, 1.00f, // 随势收腕
-            0.700f,  0f, -16f,  2f, -22f,  0f,  24f,  8f, -15f,  5f, 15f, -5f, 0.98f, // 回弹立身
-            1.000f,  0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f,
-        };
-
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.10f, 0.140f, 0.30f, 0.300f, 1.00f, 0.440f, 0.70f,
-            0.700f, 0.20f, 1.000f, 0.08f
-        };
 
         private static readonly float[] AlphaKeys =
         {
@@ -78,8 +59,6 @@ namespace Code.Combat.Fx.PixelFx
                 PxColor.Hex("#FF9E3C"), PxColor.Hex("#C9480E")
             };
             _soot = PxColor.Hex("#3A1E12");
-            _char = PxColor.Hex("#2B0C05");
-            _ember = PxColor.Hex("#8A2A08");
             _seed = seed * 17 + 3;
 
             for (int i = 0; i < TrailN; i++)
@@ -107,14 +86,6 @@ namespace Code.Combat.Fx.PixelFx
             float e = PxMath.OutQuad(u) * 0.55f + u * 0.45f;
             x = X0 + (X1 - X0) * e;
             y = -4f - 4f * PeakH * (e - e * e);
-        }
-
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
         }
 
         // ======================= 背层：飞行影随、落地熔滩 =======================
@@ -152,9 +123,8 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
+            float alpha = PxStick.Key(t / Dur, PxStick.Ease.InOut, AlphaKeys);
             if (alpha <= 0.01f) return;
 
             HeadAt(t, out float x, out float y);
@@ -219,29 +189,9 @@ namespace Code.Combat.Fx.PixelFx
             // 4) 熔滩冒泡：滩面几点明灭的小泡
             DrawBubbles(p, t, alpha);
 
-            // 5) 甩臂残影：发力前后 2 个错位淡骨架
-            float sm = PxMath.Seg(u, 0.220f, 0.270f) * (1f - PxMath.Seg(u, 0.340f, 0.460f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.070f, 2, 0.50f, uu => DrawFigureLayer(p, uu, 0.80f * sm * alpha, heat * 0.85f + 0.12f, 0f, 0f));
-
-            // 6) 主体骨架
-            DrawFigureLayer(p, u, alpha, heat, 0f, 0f);
-
-            // 7) 落点火星
+            // 5) 落点火星
             PxStick.Sparks(p, X1, 0.5f, t, FlyEnd, 0.45f, 16, -0.80f, 0.80f, 40f, 130f, 300f,
                 _seed + 41, _spark, 1f, 1.3f, -1f);
-        }
-
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 12f * pose.Scale, _hot[2], 0.20f * alpha);
         }
 
         /// <summary>熔滩冒泡：5 颗小泡在滩面错拍鼓起又破掉，收尾渐隐。</summary>

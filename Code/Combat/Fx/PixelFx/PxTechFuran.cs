@@ -4,10 +4,10 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 复燃·Rekindle（px-tech-furan）：WorldBox 单位逐帧动作重做。
-    /// 关键姿态链：站立抬手（预备预兆）→ 指尖向前第一下轻弹（小闪光）→ 弹回收指再探（蓄势）
-    /// → 第二下发力弹出（2~3 帧大姿态变化 + 姿态错位残影 + 白闪定格 + 震屏 + 冲击环/放射）
-    /// → 指住火记悬停（两拍明灭：lub 重拍透白热、dub 轻拍暗一档）→ 收手回稳、火记冷却成余烬飘散（余韵）。
+    /// 复燃·Rekindle（px-tech-furan）：纯特效形状层。
+    /// 两拍明灭的火记焦斑（重拍透白热、轻拍暗一档）、指尖轻触闪光与火星、命中白闪、
+    /// 第二下火星迸射、冷却后飘起的余烬；单位本身姿态由 ActorPosture 姿态控制器驱动，
+    /// 本层不再绘制自绘单位剪影。
     /// 112×84、原点 (56,72)、4.2s、30fps、贴地单发。
     /// </summary>
     public sealed class PxTechFuran : IPxEffect
@@ -27,33 +27,6 @@ namespace Code.Combat.Fx.PixelFx
         private static readonly float[][] Beats =
         {
             new[] { 0.0f, 1f, 1f }, new[] { 0.30f, 0.5f, 0f }
-        };
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f, 0f, -14f,  0f, -8f,  0f, 10f,  0f, -10f, 0f, 10f,  0f, 1.00f, // 站立
-            0.060f, 0f, -14f,  2f, -10f, 0f, 30f,-10f, -10f, 0f, 10f,  0f, 1.00f, // 抬手预兆
-            0.130f, 0f, -14f,  6f, -12f, 0f, 66f, 22f, -12f, 2f, 12f, -2f, 1.02f, // 第一下前点
-            0.210f, 0f, -13f,  2f, -10f, 0f, 36f,-30f, -10f, 0f, 10f,  0f, 0.96f, // 第一下弹回
-            0.300f, 0f, -14f,  4f, -12f, 0f, 58f, 10f, -12f, 2f, 12f, -2f, 1.00f, // 再次探指
-            0.370f, 0f, -15f, 12f, -14f, 0f, 78f,  8f, -14f, 4f, 14f, -4f, 1.10f, // 第二下发力（stretch）
-            0.460f, 0f, -15f,  8f, -12f, 0f, 60f, 16f, -12f, 2f, 12f, -2f, 1.02f, // 指住定格
-            0.720f, 0f, -14f,  6f, -12f, 0f, 58f, 18f, -12f, 2f, 12f, -2f, 1.00f, // 悬停保持
-            0.850f, 0f, -13f,  0f, -8f,  0f, 12f,  0f, -10f, 0f, 10f,  0f, 0.96f, // 收手回稳
-            1.000f, 0f, -14f,  0f, -8f,  0f, 10f,  0f, -10f, 0f, 10f,  0f, 1.00f,
-        };
-
-        // 体温（0 灰 → 1 白热）：两次点触渐热 → 第二下到顶 → 悬停保温 → 冷却回灰
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.10f, 0.130f, 0.35f, 0.210f, 0.22f, 0.300f, 0.40f, 0.370f, 0.95f,
-            0.460f, 0.85f, 0.720f, 0.70f, 0.850f, 0.30f, 1.000f, 0.08f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.85f, 0.300f, 0.95f, 0.720f, 0.95f, 0.850f, 0.85f, 0.930f, 0.45f, 1.000f, 0.02f
         };
 
         private readonly uint[] _c;
@@ -115,14 +88,6 @@ namespace Code.Combat.Fx.PixelFx
             h = PxMath.Clamp(h);
         }
 
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
-
         // ======================= 背层：影子、火记余光 =======================
 
         public void DrawBack(PxPainter p)
@@ -138,25 +103,15 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        // ======================= 前层：WorldBox 单位 + 火记 + 余韵 =======================
+        // ======================= 前层：火记 + 余韵 =======================
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
 
             PxStick.Shake(t, Tap2At, 0.28f, 2.4f, _seed + 21, out float shx, out float shy);
 
-            // 1) 第二下发力前后的姿态错位残影（3 道淡影）
-            float sm = PxMath.Seg(u, 0.335f, 0.365f) * (1f - PxMath.Seg(u, 0.420f, 0.520f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.075f, 3, 0.50f, uu => DrawFigureLayer(p, uu, 0.9f * sm, heat * 0.85f + 0.12f, shx, shy));
-
-            // 2) 主体骨架
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
-
-            // 3) 第一下轻触：指尖一小簇闪光 + 两颗火星，不做冲击定格
+            // 1) 第一下轻触：触点一小簇闪光 + 两颗火星，不做冲击定格
             float tap1 = PxStick.Hit(t, Tap1At, 0.033f, 0.18f);
             if (tap1 > 0.02f)
             {
@@ -166,34 +121,21 @@ namespace Code.Combat.Fx.PixelFx
             PxStick.Sparks(p, MarkX - 2f, MarkY - 2f, t, Tap1At, 0.35f, 6,
                 -2.9f, -0.4f, 20f, 60f, 240f, _seed + 11, _spark, 1f, 1.3f, -1f);
 
-            // 4) 火记团：第二下弹出后悬停，两拍明灭
+            // 2) 火记团：第二下弹出后悬停，两拍明灭
             MarkBeat(out float up, out float light, out float h);
             if (t >= Tap2At && t < MarkGone)
                 DrawMark(p, h, light, shx, shy);
 
-            // 5) 第二下命中定格白闪
+            // 3) 第二下命中定格白闪
             PxStick.Impact(p, MarkX + shx, MarkY + shy, t, Tap2At, 14f, 0.95f,
                 _white, _c[2], _c[1], _seed + 31, 9, 0.22f);
 
-            // 6) 第二下火星迸射
+            // 4) 第二下火星迸射
             PxStick.Sparks(p, MarkX, MarkY, t, Tap2At, 0.70f, 20,
                 -3.05f, -0.30f, 30f, 90f, 260f, _seed + 41, _spark, 1f, 1.4f, -1f);
 
-            // 7) 余韵：火记冷却后飘起的余烬
+            // 5) 余韵：火记冷却后飘起的余烬
             DrawRisingEmbers(p, t);
-        }
-
-        /// <summary>画一层骨架（heat 定色：灰 → 暗红 → 橙 → 白热）。</summary>
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_c, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _c[7] : _c[6]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 12f * pose.Scale, _c[2], 0.20f * alpha);
         }
 
         /// <summary>悬停火记：不规则焦记斑 + 明灭焦边 + 重拍透白热的心核。</summary>

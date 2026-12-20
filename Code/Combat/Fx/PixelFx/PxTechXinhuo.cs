@@ -3,11 +3,10 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 心火燃血·Heartfire（px-tech-xinhuo）：Boon·自身增益 · WorldBox 单位逐帧动作重做。
-    /// 动作母题：双拍心跳血丝——两拍心跳，一缩一胀，血丝般的火络从胸口放射。
-    /// 关键姿态链：立身虚按胸前（预备）→ 第一拍胸口一胀、双肩张开挺身（lub 发力，stretch）
-    /// → dub 回缩 squash → 回稳 → 第二拍再次胀起、白热放射火络（lub 冲击定格 + 轻震屏）
-    /// → dub 回缩回弹 → 余烬旋升、淡出消散。
+    /// 心火燃血·Heartfire（px-tech-xinhuo）：Boon·自身增益 · 纯特效层。
+    /// 母题：双拍心跳血丝——两拍心跳，一缩一胀，血丝般的火络从胸口放射。
+    /// 保留特效：胸口暖光、放射血丝火络、贴胸冲击环、心跳冲击白闪、旋升余烬、头顶热浪。
+    /// 单位本身姿态由 ActorPosture 姿态控制器直接驱动，本层不再自绘单位剪影。
     /// 112×100、原点 (56,88)、2.4s、30fps、贴地。
     /// </summary>
     public sealed class PxTechXinhuo : IPxEffect
@@ -27,34 +26,6 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private const int seedGround = 907;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f, 0f, -15f,  2f, -38f, -26f,  38f, 26f, -12f, 10f, 12f, -10f, 0.96f, // 预备立身
-            0.042f, 0f, -15f,  6f, -66f, -12f,  66f, 12f, -10f,  8f, 10f,  -8f, 1.09f, // lub1 胀起
-            0.075f, 0f, -15f,  8f, -76f,  -6f,  76f, -6f, -10f,  8f, 10f,  -8f, 1.12f, // lub1 顶
-            0.125f, 0f, -14f, -4f, -44f, -26f,  44f, 26f, -16f, 16f, 16f, -16f, 0.92f, // dub1 回缩
-            0.250f, 0f, -15f,  2f, -24f,  -8f,  24f,  8f, -10f, 10f, 10f, -10f, 1.00f, // 回稳
-            0.542f, 0f, -15f,  6f, -66f, -12f,  66f, 12f, -10f,  8f, 10f,  -8f, 1.09f, // lub2 胀起
-            0.575f, 0f, -15f,  8f, -76f,  -6f,  76f, -6f, -10f,  8f, 10f,  -8f, 1.12f, // lub2 顶（白热）
-            0.625f, 0f, -14f, -4f, -44f, -26f,  44f, 26f, -16f, 16f, 16f, -16f, 0.92f, // dub2 回缩
-            0.750f, 0f, -15f,  2f, -24f,  -8f,  24f,  8f, -10f, 10f, 10f, -10f, 1.00f, // 回稳
-            1.000f, 0f, -15f,  3f, -22f,  -6f,  22f,  6f, -10f, 10f, 10f, -10f, 0.98f, // 余韵垂手
-        };
-
-        // 体温（0 灰 → 1 白热）
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.12f, 0.042f, 0.55f, 0.075f, 0.82f, 0.125f, 0.35f, 0.250f, 0.18f,
-            0.542f, 0.70f, 0.575f, 1.00f, 0.625f, 0.40f, 0.750f, 0.16f, 1.000f, 0.03f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.30f, 0.042f, 0.95f, 0.250f, 0.85f, 0.542f, 1.00f,
-            0.750f, 0.55f, 0.950f, 0.20f, 1.000f, 0.00f
-        };
 
         public PxTechXinhuo() : this(null, 35) { }
 
@@ -95,14 +66,6 @@ namespace Code.Combat.Fx.PixelFx
             peak = Math.Max(BeatEnv(_t, Lub1), BeatEnv(_t, Lub2));
         }
 
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
-
         // ======================= 背层：胸口暖光、脚下余烬 =======================
 
         public void DrawBack(PxPainter p)
@@ -117,13 +80,11 @@ namespace Code.Combat.Fx.PixelFx
                 0.10f + 0.16f * lub);
         }
 
-        // ======================= 前层：骨架 + 血丝火络 + 心跳冲击 =======================
+        // ======================= 前层：血丝火络 + 心跳冲击 =======================
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Duration;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
 
             Beat(out float lub, out float dub, out float peak);
 
@@ -132,19 +93,8 @@ namespace Code.Combat.Fx.PixelFx
             PxStick.Shake(t, Lub2, 0.22f, 2.0f, _seed + 22, out float sh2, out float sh2y);
             shx += sh2; shy += sh2y;
 
-            // 血丝火络：随拍从胸口放射拉长（背在骨架后）
+            // 血丝火络：随拍从胸口放射拉长
             DrawVeins(p, t, shx, shy, lub, dub);
-
-            // 姿态残影（smear）：两次发力拍各留 2~3 个错位骨架淡影
-            float sm = PxMath.Seg(u, 0.028f, 0.042f) * (1f - PxMath.Seg(u, 0.075f, 0.130f))
-                     + PxMath.Seg(u, 0.528f, 0.542f) * (1f - PxMath.Seg(u, 0.575f, 0.630f));
-            sm = Math.Min(1f, sm);
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.070f, 3, 0.50f,
-                    uu => DrawFigureLayer(p, uu, 0.85f * sm, heat * 0.85f + 0.12f, shx, shy));
-
-            // 主体骨架
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
 
             // 胸口热核：重拍时一团亮核，白热到顶
             if (peak > 0.02f)
@@ -163,19 +113,6 @@ namespace Code.Combat.Fx.PixelFx
             // 余韵：旋升余烬 + 头顶一缕淡热浪
             DrawEmbers(p, t);
             DrawCrest(p, peak);
-        }
-
-        /// <summary>画一层骨架（heat 定色：灰 → 暗红 → 橙 → 白热）。</summary>
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 13f * pose.Scale, _hot[2], 0.20f * alpha);
         }
 
         /// <summary>11 条血丝火络：自胸口向四周放射，中段上挑、末梢收敛，随拍拉长变亮。</summary>

@@ -3,11 +3,9 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 熔骨穿·Molten Pierce（px-tech-ronggu）：WorldBox 单位逐帧动作重做。
-    /// 动作母题：收拳直刺贯穿——WorldBox 单位侧身收拳蓄力（压身、拳拉回腰侧），随即拧腰一拳直刺贯穿目标，
-    /// 拳路一道灼白贯穿线；命中端白闪冲击定格 + 火星碎甲外崩，拳路余温收拢回弹，熔边熔滴余韵散尽。
-    /// 关键姿态链：中立预备 → 收拳蓄力（squash）→ 拧腰直刺（stretch + 错位残影 + 贯穿线）
-    /// → 贯穿定格（冲击帧 hold）→ 收拳回弹 → 余温淡出。
+    /// 熔骨穿·Molten Pierce（px-tech-ronggu）：直刺贯穿特效。
+    /// 母题：拳路一道灼白贯穿线直贯目标；命中端白闪冲击定格 + 火星碎甲外崩，贯穿线余温收拢回弹，熔边熔滴余韵散尽。
+    /// 单位本身姿态由 ActorPosture 姿态控制器驱动，本特效只画贯穿线、目标熔蚀块、甲片、火星、碎甲、熔滴、焦痕等纯特效形状。
     /// 196×76、原点 (34,62)、0.75s 一次性、30fps、贴地。
     /// </summary>
     public sealed class PxTechRonggu : IPxEffect
@@ -31,24 +29,6 @@ namespace Code.Combat.Fx.PixelFx
         private readonly uint _char, _soot, _ember;
         private readonly int _seed;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f,  0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f, // 中立预备
-            0.200f, -2f, -13f,-10f, -34f,-18f, -14f, 74f, -24f, 10f, 24f,-10f, 0.90f, // 收拳蓄力（squash）
-            0.360f, 12f, -15f, 12f, -50f, -6f,  86f,  2f, -30f,  6f, 28f,-16f, 1.12f, // 拧腰直刺（stretch）
-            0.460f, 13f, -15f, 13f, -46f, -8f,  86f,  2f, -28f,  8f, 26f,-14f, 1.06f, // 贯穿定格
-            0.700f,  2f, -16f,  2f, -26f, -6f,  40f, 40f, -16f,  6f, 16f, -6f, 0.96f, // 收拳回弹
-            1.000f,  0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f,
-        };
-
-        // 体温（0 灰 → 1 白热）
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.10f, 0.200f, 0.30f, 0.360f, 1.00f, 0.460f, 0.85f,
-            0.700f, 0.30f, 1.000f, 0.08f
-        };
 
         private static readonly float[] AlphaKeys =
         {
@@ -80,14 +60,6 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Update(float dt) { _t += dt; }
 
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
-
         // ======================= 背层：脚边焦痕 =======================
 
         public void DrawBack(PxPainter p)
@@ -102,51 +74,30 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
+            float alpha = PxStick.Key(t / Dur, PxStick.Ease.InOut, AlphaKeys);
             if (alpha <= 0.01f) return;
 
             PxStick.Shake(t, HitAt, 0.22f, 2.2f, _seed + 21, out float shx, out float shy);
 
-            // 1) 贯穿灼白线：蓄力后拳路从身体贯到目标，命中后余温稍退
+            // 1) 贯穿灼白线：蓄力后拳路从起手端贯到目标，命中后余温稍退
             DrawPierceLine(p, t, shx, shy, alpha);
 
             // 2) 目标块：命中前暗甲片，命中后熔蚀外翻
             DrawTarget(p, t, alpha);
 
-            // 3) 直刺残影：发力前后 2 个错位淡骨架
-            float sm = PxMath.Seg(u, 0.300f, 0.340f) * (1f - PxMath.Seg(u, 0.400f, 0.500f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.070f, 2, 0.50f, uu => DrawFigureLayer(p, uu, 0.85f * sm * alpha, heat * 0.85f + 0.12f, shx, shy));
-
-            // 4) 主体骨架
-            DrawFigureLayer(p, u, alpha, heat, shx, shy);
-
-            // 5) 命中白闪冲击定格
+            // 3) 命中白闪冲击定格
             PxStick.Impact(p, Tx + shx, Ty + shy, t, HitAt, 16f, 0.92f, PxColor.White, _hot[2], _hot[1],
                 _seed + 31, 9, 0.20f);
 
-            // 6) 火星外崩 + 碎甲棱角块
+            // 4) 火星外崩 + 碎甲棱角块
             PxStick.Sparks(p, Tx + shx, Ty + shy, t, HitAt, 0.40f, 22, -0.95f, 0.95f, 60f, 210f, 300f,
                 _seed + 41, _spark, 1f, 1.3f, -1f);
             PxStick.Shards(p, Tx, Ty, t - HitAt, 8, -0.20f, 2.60f, 42f, 105f, 330f, _seed + 51, 2.1f,
                 _hot[4], _hot[6], 1f, 1f, -1f, 0.55f);
 
-            // 7) 命中端下坠熔滴
+            // 5) 命中端下坠熔滴
             DrawMeltDrips(p, t, alpha);
-        }
-
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 12f * pose.Scale, _hot[2], 0.20f * alpha);
         }
 
         /// <summary>贯穿灼白线：蓄力后沿拳路推进到目标，白热芯 + 橙红衬边，命中后稍收。</summary>

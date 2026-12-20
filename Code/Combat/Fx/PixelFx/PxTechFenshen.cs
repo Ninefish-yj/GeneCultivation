@@ -3,12 +3,10 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 焚身·Self Immolation（px-tech-fenshen）：WorldBox 单位逐帧动作重做。
+    /// 焚身·Self Immolation（px-tech-fenshen）：纯特效层。
     /// 母题保留：周身火势一涨，猛然冲刺出去，沿途留下残影与焦黑脚印。
-    /// 关键姿态链：垂臂站立（预备）→ 低弓身后摆、双腿蹬地（拉弓蓄势）→ 蹲低压紧（squash）
-    /// → 猛然向右冲刺（发力 Snap：前倾弓步、双臂前后抡出，3 道错位残影 + 横向速度线）
-    /// → 末端弓步定格（hold 3 帧 + 白闪冲击帧 + 轻震屏）→ 前脚掌稳、身形回直（缓冲回弹）
-    /// → 站立火头收熄、余温暗红，焦印留在地面（余韵淡出）。
+    /// 保留特效：贴地暗影与焦黑脚印、贴身火舌、横向速度线、炸裂白闪、放射火星碎屑、贴地余烬焦印。
+    /// 单位本身姿态由 ActorPosture 姿态控制器直接驱动，本层不再自绘单位剪影。
     /// 128×104、原点 (44,88)、2.6s、30fps、贴地自身。
     /// </summary>
     public sealed class PxTechFenshen : IPxEffect
@@ -19,11 +17,10 @@ namespace Code.Combat.Fx.PixelFx
         private const float Dur = 2.60f;
         private const float Swell = 0.28f;     // 周身火涨起
         private const float DashAt = 0.72f;    // 冲刺发力
-        private const float StopAt = 1.20f;    // 末端弓步定格
+        private const float StopAt = 1.20f;    // 末端定格
         private const float BurnEnd = 1.70f;   // 裹火暖亮结束
         private const float Gone = 2.30f;
 
-        private const float CX = 0f;
         private const float CY = -20f;
 
         private struct Tongue
@@ -45,35 +42,6 @@ namespace Code.Combat.Fx.PixelFx
         private readonly Print[] _prints;
         private readonly int _seed;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f,  0f, -15f,  4f, -22f, -8f,  22f,  8f, -8f, 10f,  8f, -10f, 1.00f, // 垂臂站立
-            0.120f,  0f, -12f, 14f, -50f,-20f,  50f, 20f, -28f, 38f, 28f, -38f, 0.94f, // 低弓后摆
-            0.240f,  0f, -9f, 10f, -40f,-30f,  40f, 30f, -34f, 44f, 34f, -44f, 0.90f, // 蹲低蓄势
-            0.330f, 22f, -14f, 22f, -70f,-10f,  70f, 10f, -26f, 20f, 28f, -28f, 1.10f, // 冲刺发力
-            0.380f, 30f, -14f, 24f, -75f, -8f,  75f,  8f, -30f, 22f, 30f, -28f, 1.06f, // 冲刺中
-            0.460f, 34f, -13f, 14f, -55f,-16f,  55f, 16f, -26f, 34f, 26f, -34f, 1.02f, // 末端弓步
-            0.600f, 34f, -14f, 10f, -45f,-14f,  45f, 14f, -24f, 32f, 24f, -32f, 1.00f, // hold
-            0.760f, 32f, -15f,  4f, -24f,-10f,  24f, 10f, -8f, 10f,  8f, -10f, 1.00f, // 回直缓冲
-            0.880f, 32f, -15f,  2f, -22f, -8f,  22f,  8f, -8f, 10f,  8f, -10f, 0.98f, // 站立余韵
-            1.000f, 32f, -15f,  2f, -22f, -8f,  22f,  8f, -8f, 10f,  8f, -10f, 0.96f,
-        };
-
-        // 体温（0 灰 → 1 白热）：火涨渐热 → 冲刺到顶 → 收熄冷却
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.10f, 0.120f, 0.25f, 0.240f, 0.50f, 0.330f, 0.85f,
-            0.380f, 0.95f, 0.460f, 0.90f, 0.600f, 0.65f, 0.760f, 0.30f,
-            0.880f, 0.10f, 1.000f, 0.03f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.40f, 0.120f, 0.75f, 0.300f, 1.00f, 0.600f, 0.95f,
-            0.820f, 0.50f, 0.930f, 0.18f, 1.000f, 0.00f
-        };
 
         public PxTechFenshen(uint[] palette = null, int seed = 7)
         {
@@ -129,14 +97,6 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Update(float dt) { _t += dt; }
 
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
-
         /// <summary>当前冲刺位移（局部 x）：蓄力不动 → 冲刺右移 → 末端定住。</summary>
         private float BodyX()
         {
@@ -166,7 +126,7 @@ namespace Code.Combat.Fx.PixelFx
                 PxCharBrush.Patch(p, pr.X, 0.5f, 5.5f, 1.6f, pr.Seed, _soot, _char, _ember, heat * 0.6f);
             }
 
-            // 贴地火层：裹火段在身下铺一层暖亮扁光
+            // 贴地火层：裹火段在中央下方铺一层暖亮扁光
             if (fireK > 0.03f)
             {
                 p.Ellipse(bx, -1f, 13f, 3.2f, _hot[3], 0.22f * fireK);
@@ -174,13 +134,11 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        // ======================= 前层：火舌、残影、骨架、定格 =======================
+        // ======================= 前层：火舌、速度线、定格 =======================
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
             float rise = PxMath.Smooth(Swell, Swell + 0.22f, t);
             float fall = 1f - PxMath.Smooth(BurnEnd, BurnEnd + 0.55f, t);
             float fireK = rise * fall;
@@ -194,15 +152,7 @@ namespace Code.Combat.Fx.PixelFx
             // 2) 冲刺段横向速度线（右向平行线束）
             DrawSpeedLines(p, t, bx);
 
-            // 3) 姿态残影（smear）：冲刺发力段 2~3 个左拖错位骨架淡影
-            float sm = PxMath.Seg(u, 0.300f, 0.330f) * (1f - PxMath.Seg(u, 0.400f, 0.500f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.070f, 3, 0.50f, uu => DrawFigureLayer(p, uu, 0.85f * sm, heat * 0.85f + 0.12f, shx, shy));
-
-            // 4) 主体骨架
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
-
-            // 5) 末端弓步定格白闪
+            // 3) 末端定格白闪
             PxStick.Impact(p, 34f + shx, CY - 2f + shy, t, StopAt, 22f, 0.90f,
                 PxColor.White, _hot[2], _hot[1], _seed + 31, 9, 0.20f);
 
@@ -216,24 +166,11 @@ namespace Code.Combat.Fx.PixelFx
             PxStick.Shards(p, 34f + shx, -10f, t - StopAt, 9, -0.3f, 1.4f, 20f, 46f, 320f,
                 _seed + 51, 2.2f, _hot[5], _hot[6], 1f, 1f, -1f, 0.62f);
 
-            // 8) 余韵：身上余温暗红 + 零星余烬
+            // 8) 余韵：原处余温暗红 + 零星余烬
             DrawAfterglow(p, t, bx);
         }
 
-        /// <summary>画一层骨架（heat 定色：灰 → 暗红 → 橙 → 白热）。</summary>
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 13f * pose.Scale, _hot[2], 0.20f * alpha);
-        }
-
-        /// <summary>贴体火舌 + 皮下暖亮：裹火段周身窜火，火头随风外撇。</summary>
+        /// <summary>轮廓火舌 + 轮廓暖亮：裹火段周身窜火，火头随风外撇。</summary>
         private void DrawBodyFlames(PxPainter p, float t, float bx, float fireK)
         {
             if (fireK <= 0.03f) return;
@@ -255,7 +192,7 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        /// <summary>冲刺段右向平行速度线束，落后身体半个身位铺开。</summary>
+        /// <summary>冲刺段右向平行速度线束，落后半个身位铺开。</summary>
         private void DrawSpeedLines(PxPainter p, float t, float bx)
         {
             if (t < DashAt - 0.05f || t > StopAt + 0.15f) return;
@@ -266,7 +203,7 @@ namespace Code.Combat.Fx.PixelFx
                 _hot[4], 0.35f * k);
         }
 
-        /// <summary>余韵：火熄后身上一点暗红余温，脚边零星余烬，收尾淡出。</summary>
+        /// <summary>余韵：火熄后原处一点暗红余温，脚边零星余烬，收尾淡出。</summary>
         private void DrawAfterglow(PxPainter p, float t, float bx)
         {
             if (t <= BurnEnd) return;

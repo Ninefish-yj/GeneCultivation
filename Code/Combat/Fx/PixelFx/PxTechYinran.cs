@@ -4,12 +4,10 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 引燃·Kindle Field（px-tech-yinran）：WorldBox 单位逐帧动作重做。
-    /// 动作母题：火线贴地奔涌分叉——WorldBox 单位蹲伏拉弓蓄势 → 贴地低姿俯冲冲出（2~3 帧大姿态变化，
-    /// 2~3 层错位残影）→ 前锋火线爆一下（白闪冲击帧 + 震屏 + 贴地环扫 + 火星）→ 起身回弹回稳 →
-    /// 火线塌成连片炭痕与余烬，收尾淡出。
-    /// 现象保留：细火线自落点向前奔涌，前锋撕裂成数条分叉火舌；线过之处留下连片炭红火面，面上舔 1–2px 小火苗；
-    /// 末段余烬被风带偏、逐颗渐暗。160×116、原点 (12,72)、1.6s、30fps、贴地单发。
+    /// 引燃·Kindle Field（px-tech-yinran）：纯特效形状层。
+    /// 贴地奔涌的细火线与分叉火舌、连片炭红火面与床面小火苗、前锋白闪冲击帧、沿地皮散出的火星、
+    /// 被风带偏的末端余烬；单位本身姿态由 ActorPosture 姿态控制器驱动，本层不再绘制自绘单位剪影。
+    /// 160×116、原点 (12,72)、1.6s、30fps、贴地单发。
     /// </summary>
     public sealed class PxTechYinran : IPxEffect
     {
@@ -39,31 +37,6 @@ namespace Code.Combat.Fx.PixelFx
         private readonly List<Ember> _embers = new List<Ember>();
         private readonly int _seed;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f,  9f, -10f, -14f, -55f, -30f, 55f, 30f, -30f, 35f, 38f, -30f, 0.92f, // 蹲伏拉弓
-            0.180f,  9f, -11f, -18f, -70f, -20f, 70f, 20f, -32f, 38f, 40f, -32f, 0.88f, // 蓄势压低（squash）
-            0.300f, 16f,  -9f,  28f, -80f,  10f, 80f, -10f, -55f, 40f, 55f, -35f, 1.10f, // 俯冲发力（stretch）
-            0.420f, 28f,  -8f,  34f, -95f,   5f, 95f,  -5f, -62f, 30f, 60f, -28f, 1.08f, // 大步俯冲
-            0.550f, 32f, -11f,  10f, -70f, -25f, 70f,  25f, -35f, 30f, 38f, -28f, 0.95f, // 定帧半蹲
-            0.800f, 30f, -15f,   4f, -40f, -15f, 40f,  15f, -18f, 10f, 18f, -10f, 1.00f, // 回弹起身
-            1.000f, 28f, -15f,   2f, -25f,  -8f, 25f,   8f, -14f,  8f, 14f,  -8f, 1.00f, // 垂臂淡出
-        };
-
-        // 体温（0 灰 → 1 白热）：蓄势渐热 → 俯冲爆发到顶 → 冷却回灰
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.08f, 0.180f, 0.12f, 0.300f, 0.55f, 0.420f, 0.85f, 0.550f, 0.95f,
-            0.720f, 0.72f, 0.850f, 0.40f, 1.000f, 0.06f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.30f, 0.150f, 0.55f, 0.300f, 0.95f, 0.550f, 1.00f,
-            0.800f, 0.85f, 0.920f, 0.40f, 1.000f, 0.00f
-        };
 
         public PxTechYinran(uint[] palette = null, int seed = 7)
         {
@@ -133,14 +106,6 @@ namespace Code.Combat.Fx.PixelFx
             _t += dt;
         }
 
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
-
         // ======================= 背层：炭痕、裂缝、贴地影 =======================
 
         public void DrawBack(PxPainter p)
@@ -171,15 +136,13 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        // ======================= 前层：骨架残影、火线、分叉前锋、余烬 =======================
+        // ======================= 前层：火线、分叉前锋、余烬 =======================
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Meta.Duration;
+            float t = _t;
             float front = FrontAt(t);
             float live = 1f - PxMath.Smooth(RunEnd, Gone, t);
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
 
             PxStick.Shake(t, BurstAt, 0.28f, 2.2f, _seed + 21, out float shx, out float shy);
 
@@ -234,14 +197,6 @@ namespace Code.Combat.Fx.PixelFx
                 p.Glow(front, -3f, 13f + 4f * fire, _hot[3], 0.30f * fire);
             }
 
-            // 发力段姿态残影（smear）：俯冲前后 2~3 个错位骨架淡影
-            float sm = PxMath.Seg(u, 0.185f, 0.240f) * (1f - PxMath.Seg(u, 0.440f, 0.560f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.075f, 3, 0.50f, uu => DrawFigureLayer(p, uu, 0.9f * sm, heat * 0.85f + 0.12f, shx, shy));
-
-            // 主体骨架
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
-
             // 前锋撞击定格白闪（爆点跟随当前火线前锋，0.22s）
             PxStick.Impact(p, front * 0.55f + shx, -10f + shy, t, BurstAt, 26f, 0.72f,
                 PxColor.White, _hot[2], _hot[1], _seed + 31, 9, 0.22f);
@@ -260,19 +215,6 @@ namespace Code.Combat.Fx.PixelFx
                 PxEmberBrush.Fly(e.X0, e.Y0, e.Vx, e.Vy, age, 9f, -8f, out x, out y);
                 PxEmberBrush.Ember(p, x, y, k, 1f + 0.6f * k, _spark, 3.5f);
             }
-        }
-
-        /// <summary>画一层骨架（heat 定色：灰 → 暗红 → 橙 → 白热）。</summary>
-        private void DrawFigureLayer(PxPainter p, float uu, float alpha, float h, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(uu, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, h);
-            uint core = h > 0.45f ? (h > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (h > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 12f * pose.Scale, _hot[2], 0.20f * alpha);
         }
     }
 }

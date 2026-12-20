@@ -3,11 +3,9 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 压薪·Press the Fire（px-tech-yaxin）：WorldBox 单位逐帧动作重做。
-    /// 动作母题：劈掌压火——火簇先直立，WorldBox 单位侧身把一只手刀高举过头顶；
-    /// Snap 发力自上而下劈落（速度线 + 错位残影），掌落火顶白闪冲击定格（震屏），
-    /// 火头肉眼可见压扁横铺、两侧挤出短须；随后掌稍抬，压扁亮堆维持，余烬散出、淡出。
-    /// 关键姿态链：举手刀预备 → 劈落发力（Snap）→ 压火定格 hold → 松掌回弹 → 余韵消散。
+    /// 压薪·Press the Fire（px-tech-yaxin）：纯特效形状层。
+    /// 直立高簇到被压扁横铺的火簇、劈落垂直速度线、下压压力线与压痕、命中白闪、两侧挤出短须、压扁亮堆、余烬与暖灰烟；
+    /// 单位本身姿态由 ActorPosture 姿态控制器驱动，本层不再绘制自绘单位剪影。
     /// 136×104、原点 (34,92)、0.9s、30fps、贴地。
     /// </summary>
     public sealed class PxTechYaxin : IPxEffect
@@ -15,30 +13,17 @@ namespace Code.Combat.Fx.PixelFx
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
             "px-tech-yaxin", "压薪·Press the Fire", 136, 104, 34, 92, 0.9f, 30, "ground");
 
-        private const float Dur = 0.90f;
-        private const float TallEnd = 0.15f;   // 高簇直立 / 手刀高举
+        private const float TallEnd = 0.15f;   // 高簇直立 / 劈落预备
         private const float PressEnd = 0.45f;  // 压到最扁
         private const float HitAt = 0.30f;     // 掌落冲击时刻
         private const float Gone = 0.90f;
         private const float Cx = 44f;          // 火簇中心（局部）
-        private const float FigX = 30f;         // WorldBox 单位站位（局部）
 
         private readonly uint[] _hot;
         private readonly uint[] _spark;
         private readonly uint _soot, _char, _ember, _press;
         private readonly int _seed;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f, FigX, -17f,  6f, -16f,  0f, 172f,  0f, -14f,  4f, 14f, -4f, 1.02f, // 手刀高举预备
-            0.150f, FigX, -17f,  6f, -16f,  0f, 172f,  0f, -14f,  4f, 14f, -4f, 1.02f, // 预备 hold
-            0.300f, FigX, -15f, -6f, -24f,  6f,  24f, -6f, -16f,  6f, 16f, -6f, 0.92f, // 劈落压火（squash）
-            0.450f, FigX, -15f, -4f, -22f,  4f,  26f, -4f, -16f,  6f, 16f, -6f, 0.94f, // 压住 hold
-            0.620f, FigX, -16f,  0f, -18f,  0f,  62f, -10f, -15f,  5f, 15f, -5f, 0.98f, // 松掌回弹
-            1.000f, FigX, -16f,  2f, -18f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f,
-        };
 
         public PxTechYaxin(uint[] palette = null, int seed = 7)
         {
@@ -63,14 +48,6 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Update(float dt) { _t += dt; }
 
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
-
         // ======================= 背层：贴地炭痕 =======================
 
         public void DrawBack(PxPainter p)
@@ -85,7 +62,7 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
+            float t = _t;
             float pressK = PxMath.Smooth(TallEnd, PressEnd, t);
             float hf = 1f - 0.80f * pressK;   // 高度压到 0.20
             float wf = 1f + 0.95f * pressK;  // 宽度铺到 1.95
@@ -97,23 +74,14 @@ namespace Code.Combat.Fx.PixelFx
             // 1) 火簇：直立 → 被压扁横铺
             DrawFireCluster(p, t, hf, wf, fade);
 
-            // 2) 劈落速度线：手刀下行期间垂直速度线束
+            // 2) 劈落速度线：下行期间垂直速度线束
             if (t > TallEnd && t < HitAt + 0.06f)
             {
                 PxStick.SpeedLines(p, Cx - 4f + shx, -18f + shy, 0f, 1f, 22f, 15f, 5,
                     _seed + 23, _hot[3], 0.55f * (1f - pressK) * fade);
             }
 
-            // 3) 劈落残影：发力前后 2 个错位骨架淡影
-            float sm = PxMath.Seg(u, 0.150f, 0.200f) * (1f - PxMath.Seg(u, 0.280f, 0.400f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.065f, 2, 0.50f, uu => DrawFigureLayer(p, uu, 0.80f * sm * fade, 0.50f, shx, shy));
-
-            // 4) 主体骨架
-            float heat = 0.30f + 0.60f * PxStick.Hit(t, HitAt, 0.04f, 0.30f);
-            DrawFigureLayer(p, u, fade, heat, shx, shy);
-
-            // 5) 下压压力线：一道自上而下压到火顶的横压痕
+            // 3) 下压压力线：一道自上而下压到火顶的横压痕
             float barY = -30f + 30f * pressK;
             float halfW = 10f * wf + 2f;
             p.Rect(Cx - halfW + shx, barY + shy, halfW * 2f, 1.6f, _press, 0.92f * fade);
@@ -125,11 +93,11 @@ namespace Code.Combat.Fx.PixelFx
                 p.Dot(Cx + shx, barY + 1.6f + shy, _hot[0], 0.90f * pressK * fade);
             }
 
-            // 6) 命中定格白闪（掌落火顶）
+            // 4) 命中定格白闪（掌落火顶）
             PxStick.Impact(p, Cx + shx, -12f + shy, t, HitAt, 18f, 0.85f,
                 PxColor.White, _hot[2], _hot[1], _seed + 31, 9, 0.20f);
 
-            // 7) 两侧挤出的短须：压扁时横向甩出
+            // 5) 两侧挤出的短须：压扁时横向甩出
             if (pressK > 0.30f)
             {
                 for (int i = 0; i < 4; i++)
@@ -143,7 +111,7 @@ namespace Code.Combat.Fx.PixelFx
                 }
             }
 
-            // 8) 压扁亮堆：压住后维持一摊矮宽亮堆（不熄灭）
+            // 6) 压扁亮堆：压住后维持一摊矮宽亮堆（不熄灭）
             float pileK = PxMath.Smooth(PressEnd - 0.05f, PressEnd + 0.08f, t);
             if (pileK > 0f)
             {
@@ -153,7 +121,7 @@ namespace Code.Combat.Fx.PixelFx
                 p.Glow(Cx, -2f, 5f, _hot[3], 0.18f * pileK * hold * fade);
             }
 
-            // 9) 压出的余烬 + 收尾暖灰烟
+            // 7) 压出的余烬 + 收尾暖灰烟
             if (t > TallEnd)
             {
                 for (int i = 0; i < 4; i++)
@@ -174,16 +142,6 @@ namespace Code.Combat.Fx.PixelFx
                 p.Dot(Cx + 6f, -8f - 4f * st, _char, 0.18f * sk);
                 p.Dot(Cx + 8f, -11f - 4f * st, _char, 0.12f * sk);
             }
-        }
-
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
         }
 
         /// <summary>直立高簇：六舌，居中高两侧渐矮；下压时火头向外倒、横向铺开。</summary>

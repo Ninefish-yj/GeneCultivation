@@ -3,13 +3,12 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 野火·Wildfire（px-tech-yehuo）：WorldBox 单位逐帧动作重做。
-    /// 动作母题：跺脚两边分头窜——WorldBox 单位提膝收臂蓄力，随即一脚踏地砸落（squash 冲击帧 + 白闪 +
-    /// 贴地冲击波环 + 震屏），野火自脚下向左右两边分头窜出去：两道贴地火束沿地面外窜，
+    /// 野火·Wildfire（px-tech-yehuo）：跺脚两边分头窜特效。
+    /// 母题：一脚踏地砸落（冲击帧 + 白闪 + 贴地冲击波环 + 震屏），野火自脚下向左右两边分头窜出去：两道贴地火束沿地面外窜，
     /// 束头白热、束身错落火舌，左右两片之间留一道暗缝；窜到最远后火体参差塌下，暗红冷却斑浮现，
-    /// 余烬旋升、细烟散出，收尾淡出。
-    /// 关键姿态链：中立立身 → 提膝收臂蓄力 → 跺地砸落（stretch 反 squash + 错位残影 + 双脚扎稳）
-    /// → 砸实定格（冲击帧 hold）→ 收腿回稳 → 贴地两片火体余温消散。
+    /// 余烬旋升，收尾淡出。
+    /// 现象保留：贴地冲击环、左右分窜火束与束头亮核、火床暗红床面、冲击帧、火星扇喷与棱角碎块、旋升余烬。
+    /// 单位本身姿态由 ActorPosture 姿态控制器驱动，本特效只画上述纯特效形状。
     /// 220×104、原点 (110,84)、2.6s、30fps、贴地。
     /// </summary>
     public sealed class PxTechYehuo : IPxEffect
@@ -39,34 +38,10 @@ namespace Code.Combat.Fx.PixelFx
 
         private readonly uint[] _hot;
         private readonly uint[] _spark;
-        private readonly uint _soot, _charCol, _emberCol, _bed, _smoke;
+        private readonly uint _soot, _charCol, _emberCol, _bed;
         private readonly Tongue[] _tongues;
         private readonly int _seed;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f,  0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f, // 中立立身
-            0.120f,  0f, -15f, -6f, -35f,-10f,  35f,-10f, -16f,  6f, 55f,-30f, 0.95f, // 提膝收臂蓄力
-            0.280f,  0f, -10f,  8f, -45f,  0f,  45f,  0f, -28f,  8f, 28f, -8f, 0.86f, // 跺地砸落（squash）
-            0.420f,  0f, -11f, 10f, -38f, -6f,  38f, -6f, -26f,  7f, 26f, -7f, 0.92f, // 砸实定格
-            0.700f,  0f, -15f,  2f, -24f, -2f,  24f,  2f, -16f,  5f, 16f, -5f, 1.00f, // 收腿回稳
-            1.000f,  0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f,
-        };
-
-        // 体温（0 灰 → 1 白热）：蓄力渐热 → 砸落到顶 → 冷却回灰
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.10f, 0.120f, 0.22f, 0.280f, 0.55f, 0.420f, 1.00f,
-            0.700f, 0.70f, 1.000f, 0.18f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.45f, 0.120f, 0.70f, 0.420f, 1.00f, 0.700f, 0.90f,
-            0.920f, 0.35f, 1.000f, 0.10f
-        };
 
         public PxTechYehuo(uint[] palette = null, int seed = 7)
         {
@@ -86,7 +61,6 @@ namespace Code.Combat.Fx.PixelFx
             _charCol = PxColor.Hex("#170B06");
             _emberCol = PxColor.Hex("#B03A10");
             _bed = PxColor.Hex("#4A1809");
-            _smoke = PxColor.Hex("#6B5A50");
 
             var r = new PxMath.Rng(seed * 23 + 7);
 
@@ -112,14 +86,6 @@ namespace Code.Combat.Fx.PixelFx
         }
 
         public void Update(float dt) { _t += dt; }
-
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
 
         /// <summary>某片中心横座标；s 为当前生长尺度。</summary>
         private static float PatchCenter(int patch, float s)
@@ -168,9 +134,7 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
 
             PxStick.Shake(t, HitAt, 0.26f, 2.4f, _seed + 21, out float shx, out float shy);
 
@@ -180,19 +144,11 @@ namespace Code.Combat.Fx.PixelFx
             // 2) 分窜火束：左右两道贴地火束外窜，束头白热
             DrawSplitStreams(p, t);
 
-            // 3) 发力残影：砸落前后 2 个错位淡骨架
-            float sm = PxMath.Seg(u, 0.180f, 0.260f) * (1f - PxMath.Seg(u, 0.360f, 0.520f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.070f, 2, 0.50f, uu => DrawFigureLayer(p, uu, 0.80f * sm * alpha, heat * 0.85f + 0.12f, shx, shy));
-
-            // 4) 主体骨架
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
-
-            // 5) 砸落白闪冲击定格（脚下）
+            // 3) 砸落白闪冲击定格（脚下）
             PxStick.Impact(p, shx, -3f + shy, t, HitAt, 17f, 0.92f, PxColor.White, _hot[2], _hot[1],
                 _seed + 31, 10, 0.20f);
 
-            // 6) 火星左右扇喷 + 棱角碎块
+            // 4) 火星左右扇喷 + 棱角碎块
             PxStick.Sparks(p, shx, -3f + shy, t, HitAt, 0.50f, 16, 1.90f, 3.14f, 55f, 190f, 300f,
                 _seed + 41, _spark, 1f, 1.3f, -1f);
             PxStick.Sparks(p, shx, -3f + shy, t, HitAt, 0.50f, 16, -0.15f, 1.24f, 55f, 190f, 300f,
@@ -200,20 +156,8 @@ namespace Code.Combat.Fx.PixelFx
             PxStick.Shards(p, shx, -2f + shy, t - HitAt, 10, 1.60f, 4.60f, 40f, 110f, 340f, _seed + 51, 2.0f,
                 _hot[4], _hot[6], 1f, 1f, -1f, 0.55f);
 
-            // 7) 余韵：两片火体上旋余烬
+            // 5) 余韵：两片火体上旋余烬
             DrawRisingEmbers(p, t);
-        }
-
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 12f * pose.Scale, _hot[2], 0.20f * alpha);
         }
 
         /// <summary>砸落贴地冲击环：椭圆环 OutCubic 外扩 + 一道延迟残环。</summary>

@@ -3,11 +3,10 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 焚天落·Skyburn Fall（px-tech-fentian）：WorldBox 单位逐帧动作重做。
-    /// 动作母题：抬手指天召来一颗陨石自天幕砸落，落地大冲击。
-    /// 关键姿态链：立身（预备）→ 右臂缓抬指天、双臂上举后仰蓄势 → 扎稳迎击（发力定格：双腿开立、
-    /// 双臂压弯）→ 撞击白闪（Impact + 震屏 + 贴地冲击环 + 放射火星 + 碎石抛飞）→ 收臂回弹立身，
-    /// 坑穴余火与余烬旋升消散（余韵）。
+    /// 焚天落·Skyburn Fall（px-tech-fentian）：纯特效层。
+    /// 母题：召来一颗陨石自天幕砸落，落地大冲击。
+    /// 保留特效：天幕裂口、陨石本体与坠落拖尾/速度线、落地白闪、贴地冲击环、放射火星与碎石、坑穴裂纹余火、旋升余烬。
+    /// 单位本身姿态由 ActorPosture 姿态控制器直接驱动，本层不再自绘单位剪影。
     /// 272×232、原点 (150,208)、5.0s、30fps、贴地单发。
     /// </summary>
     public sealed class PxTechFentian : IPxEffect
@@ -23,7 +22,6 @@ namespace Code.Combat.Fx.PixelFx
             FrameW, FrameH, FrameOx, FrameOy, Duration, Fps, "ground");
 
         private const float Dur = 5f;
-        private const float RaiseAt = 0.12f;   // 抬手起势
         private const float CrackAt = 0.35f;   // 天幕裂口绽开
         private const float DropAt = 0.70f;    // 陨石离天幕砸落
         private const float HitAt = 1.60f;     // 落地大冲击
@@ -35,32 +33,6 @@ namespace Code.Combat.Fx.PixelFx
         private static readonly uint[] RockPalette =
         {
             PxColor.Hex("#120E0C"), PxColor.Hex("#2A1E18"), PxColor.Hex("#463026"), PxColor.Hex("#6A4A3A")
-        };
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f,  0f, -16f,  0f, -16f,  0f,  16f,  0f, -12f,  0f, 12f,  0f, 1.00f, // 立身
-            0.060f,  0f, -16f,  0f, -18f,  0f,  60f,  0f, -12f,  0f, 12f,  0f, 0.98f, // 右臂缓抬
-            0.140f,  0f, -16f,  4f, -22f,  0f, 175f, -8f, -14f,  4f, 14f, -4f, 0.96f, // 右臂指天
-            0.260f,  0f, -16f, 10f, -150f,-10f, 162f, -8f, -18f,  6f, 18f, -6f, 0.92f, // 双臂上举后仰
-            0.300f,  0f, -16f, 12f, -130f,  0f,  40f, 20f, -24f,  8f, 24f, -8f, 1.04f, // 扎稳迎击
-            0.360f,  0f, -16f,  8f, -120f,  6f,  32f, 24f, -26f, 10f, 26f,-10f, 1.02f, // 撞击定格
-            0.500f,  0f, -16f,  3f, -40f,  0f,  30f, 10f, -16f,  5f, 16f, -5f, 0.98f, // 收臂回弹
-            0.750f,  0f, -16f,  1f, -18f,  0f,  18f,  0f, -13f,  2f, 13f, -2f, 0.99f, // 垂臂
-            1.000f,  0f, -16f,  0f, -16f,  0f,  16f,  0f, -12f,  0f, 12f,  0f, 1.00f,
-        };
-
-        // 体温（0 灰 → 1 白热）：蓄势渐热 → 撞击到顶 → 冷却回灰
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.08f, 0.140f, 0.30f, 0.260f, 0.55f, 0.300f, 0.95f,
-            0.360f, 0.85f, 0.500f, 0.25f, 1.000f, 0.05f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.85f, 0.360f, 0.95f, 0.800f, 0.60f, 0.950f, 0.25f, 1.000f, 0.07f
         };
 
         private readonly uint[] _hot;
@@ -83,14 +55,6 @@ namespace Code.Combat.Fx.PixelFx
         }
 
         public void Update(float dt) { _t += dt; }
-
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
 
         /// <summary>陨石轨迹：天幕现形 → 越接近落地越加速砸到落点。</summary>
         private void MeteorPos(float tt, out float x, out float y)
@@ -164,25 +128,15 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        // ======================= 前层：WorldBox 单位 + 陨石 + 冲击定格 + 余韵 =======================
+        // ======================= 前层：陨石 + 冲击定格 + 余韵 =======================
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
 
             PxStick.Shake(t, HitAt, 0.32f, 2.8f, _seed + 21, out float shx, out float shy);
 
-            // 1) 砸落途中的姿态错位残影（3 道淡影，拖在身后）
-            float sm = PxMath.Seg(u, 0.230f, 0.300f) * (1f - PxMath.Seg(u, 0.360f, 0.440f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.075f, 3, 0.50f, uu => DrawFigureLayer(p, uu, 0.9f * sm, heat * 0.85f + 0.12f, shx, shy));
-
-            // 2) 主体骨架
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
-
-            // 3) 陨石本体 + 坠落拖尾 + 速度线（落地前）
+            // 1) 陨石本体 + 坠落拖尾 + 速度线（落地前）
             if (t < HitAt)
             {
                 MeteorPos(t, out float mx, out float my);
@@ -220,19 +174,6 @@ namespace Code.Combat.Fx.PixelFx
 
             // 6) 余韵：旋升余烬
             DrawRisingEmbers(p, t);
-        }
-
-        /// <summary>画一层骨架（heat 定色：灰 → 暗红 → 橙 → 白热）。</summary>
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 11f * pose.Scale, _hot[2], 0.20f * alpha);
         }
 
         /// <summary>陨石本体：棱角石体，迎火面白热、暗面裂纹、深色描边。</summary>

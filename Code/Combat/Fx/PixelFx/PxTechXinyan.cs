@@ -3,11 +3,10 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 心焰·Heart Flame（px-tech-xinyan）：Melee·Damage 短促爆发·二阶 · WorldBox 单位逐帧动作重做。
-    /// 动作母题：直拳白痕回卷——一拳直直打出，拳路留下一道白痕，末梢回卷。
-    /// 关键姿态链：侧身收拳后坐（预备）→ 拧腰前探（预兆）→ 直拳猛打向右、右臂打满、身体前探
-    /// （发力 2~3 帧到位，2~3 道错位残影）→ 拳点白闪定格 + 轻震屏 + 前方速度线/放射线
-    /// → 痕迹末梢上勾回卷、拳收回弹（OutBack）→ 白痕冷却成暗红细痕、两粒烬屑飘散（余韵）。
+    /// 心焰·Heart Flame（px-tech-xinyan）：Melee·Damage 短促爆发·二阶 · 纯特效层。
+    /// 母题：直拳白痕回卷——一拳直直打出，拳路留下一道白痕，末梢回卷。
+    /// 保留特效：起手红热微光、拳路白痕与速度线、命中白闪、回卷月牙弧、暗红残痕、飘散烬屑。
+    /// 单位本身姿态由 ActorPosture 姿态控制器直接驱动，本层不再自绘单位剪影。
     /// 0.9s 单发、30fps；152×80、原点在起手侧 (28,48)。
     /// </summary>
     public sealed class PxTechXinyan : IPxEffect
@@ -31,32 +30,6 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int _seed;
         private float _t;
 
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f, 0f, -13f, -8f, -30f, -10f,  16f, -72f, -18f, 18f, 16f, -16f, 0.94f, // 收拳后坐
-            0.055f, 0f, -13f,  8f, -40f, -10f,  34f, -28f, -12f, 10f, 14f, -12f, 1.02f, // 拧腰前探
-            0.120f, 0f, -13f, 18f, -58f,  -8f,  86f,   2f, -24f, 26f, 20f, -22f, 1.10f, // 直拳打满
-            0.220f, 0f, -13f, 16f, -54f,  -8f,  82f,   0f, -22f, 24f, 18f, -20f, 1.06f, // 定格
-            0.340f, 0f, -13f,  6f, -34f, -10f,  40f, -52f, -16f, 16f, 14f, -14f, 0.98f, // 回卷收拳
-            0.500f, 0f, -13f,  2f, -26f,  -8f,  26f, -18f, -12f, 12f, 12f, -12f, 1.00f, // 回弹略松
-            0.660f, 0f, -13f,  3f, -22f,  -6f,  22f,   6f, -10f, 10f, 10f, -10f, 0.98f, // 余韵垂手
-            1.000f, 0f, -13f,  3f, -22f,  -6f,  22f,   6f, -10f, 10f, 10f, -10f, 0.96f,
-        };
-
-        // 体温（0 灰 → 1 白热）
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.15f, 0.055f, 0.55f, 0.120f, 1.00f, 0.220f, 0.85f,
-            0.340f, 0.45f, 0.500f, 0.25f, 0.660f, 0.10f, 1.000f, 0.02f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.30f, 0.055f, 0.90f, 0.120f, 1.00f, 0.450f, 0.80f,
-            0.660f, 0.45f, 0.920f, 0.15f, 1.000f, 0.00f
-        };
-
         public PxTechXinyan(uint[] palette = null, int seed = 7)
         {
             var pal = palette ?? new[]
@@ -76,14 +49,6 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Update(float dt) { _t += dt; }
 
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
-
         // ======================= 背层：起手侧贴地暗影 =======================
 
         public void DrawBack(PxPainter p)
@@ -92,13 +57,11 @@ namespace Code.Combat.Fx.PixelFx
             p.Ellipse(Ax + 3f, 1f, 5f, 1.4f, _hot[6], 0.30f);
         }
 
-        // ======================= 前层：骨架 + 白痕 + 回卷 =======================
+        // ======================= 前层：白痕 + 回卷 =======================
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
 
             // 命中瞬间轻震屏 2px
             PxStick.Shake(t, HitAt, 0.20f, 2.2f, _seed + 21, out float shx, out float shy);
@@ -113,17 +76,8 @@ namespace Code.Combat.Fx.PixelFx
                 p.Dot(Ax + 1.2f, Ay - 1f, _hot[2], 0.6f * q);
             }
 
-            // 拳路白痕 + 速度线（背在骨架后）
+            // 拳路白痕 + 速度线
             DrawStreak(p, t, shx, shy);
-
-            // 姿态残影（smear）：发力段留 2~3 个错位骨架淡影
-            float sm = PxMath.Seg(u, 0.055f, 0.080f) * (1f - PxMath.Seg(u, 0.140f, 0.240f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.065f, 3, 0.50f,
-                    uu => DrawFigureLayer(p, uu, 0.85f * sm, heat * 0.85f + 0.12f, shx, shy));
-
-            // 主体骨架
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
 
             // 命中定格白闪（拳点起 0.18s）
             PxStick.Impact(p, Bx + shx, By + shy, t, HitAt, 18f, 0.92f,
@@ -137,20 +91,7 @@ namespace Code.Combat.Fx.PixelFx
             DrawEmbers(p, t);
         }
 
-        /// <summary>画一层骨架（heat 定色：灰 → 暗红 → 橙 → 白热）。</summary>
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 12f * pose.Scale, _hot[2], 0.20f * alpha);
-        }
-
-        /// <summary>拳路白痕：2px 痕体（上缘近白、下缘橙）+ 沿途热点 + 身后平行速度线。</summary>
+        /// <summary>拳路白痕：2px 痕体（上缘近白、下缘橙）+ 沿途热点 + 动作后方平行速度线。</summary>
         private void DrawStreak(PxPainter p, float t, float shx, float shy)
         {
             float grow = PxMath.OutQuad(PxMath.Seg(t, Dash, 0.16f));
@@ -177,7 +118,7 @@ namespace Code.Combat.Fx.PixelFx
                 p.Px(Ax + (Bx - Ax) * q + jx, Ay + (By - Ay) * q + jy, _hot[0]);
             }
 
-            // 发力段身后平行速度线（沿出拳方向 +x）
+            // 发力段动作后方平行速度线（沿方向 +x）
             if (t < 0.24f)
                 PxStick.SpeedLines(p, shx + 12f, shy + Ay, 1f, 0f, 22f, 12f, 6,
                     _seed + 41, _hot[2], 0.55f * streakK);

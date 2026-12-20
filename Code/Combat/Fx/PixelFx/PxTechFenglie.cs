@@ -3,12 +3,10 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 风裂·Wind Shear（px-tech-fenglie）：WorldBox 单位逐帧动作重做。
-    /// 现象母题：手撕风束二股——双手抓住一道风束向两边一撕，分成上下两股撇开打卷。
-    /// 关键姿态链：站立探手（预备）→ 双手前伸攥住风束、躯干后坐蓄势（squash）→
-    /// 攥紧绷紧（hold）→ 猛撕：左手上挑、右手下压，躯干反拧（发力 stretch + 3 道错位残影 +
-    /// 白闪定格 + 小震屏 + 裂口火星）→ 两股风束反向撇开打卷、边缘断成短刮痕（撞击 hold）→
-    /// 双臂收回回稳，两股分头散去（余韵）。
+    /// 风裂·Wind Shear（px-tech-fenglie）：风束二股撕裂特效。
+    /// 现象母题：一道风束被向两边撕开，分成上下两股撇开打卷；猛撕瞬间白闪定格 + 小震屏 + 裂口火星，
+    /// 两股风束反向撇开、边缘断成短刮痕，收尾分头散去。
+    /// 单位本身姿态由 ActorPosture 姿态控制器驱动，本特效只画风束、撇开流线、裂口火星、速度线、白闪冲击帧等纯特效形状。
     /// 176×88、原点 (24,72)、1.0s、30fps、贴地单发。
     /// </summary>
     public sealed class PxTechFenglie : IPxEffect
@@ -22,30 +20,6 @@ namespace Code.Combat.Fx.PixelFx
         private const float Sx = 20f;    // 撕裂中点
         private const float Sy = -12f;
         private const float Reach = 90f;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f,  0f, -14f,  0f, -20f, -10f, 20f, 10f, -10f,  0f, 10f,  0f, 0.90f, // 探手
-            0.140f,  0f, -13f,  4f, -35f, -30f, 35f, 30f, -16f, 10f, 16f,-10f, 0.92f, // 攥住风束
-            0.300f,  0f, -13f,  8f, -40f, -35f, 40f, 35f, -18f, 10f, 18f,-10f, 0.94f, // 后坐绷紧
-            0.460f,  0f, -14f,-10f,-118f, -18f, 52f, 38f, -22f, 6f, 22f, -6f, 1.06f, // 猛撕：上挑下压
-            0.560f,  0f, -14f,-10f,-112f, -16f, 50f, 36f, -22f, 6f, 22f, -6f, 1.02f, // 定格撇开
-            0.720f,  0f, -14f,  2f, -25f, -15f, 25f, 15f, -12f,  0f, 12f,  0f, 0.94f, // 收臂回稳
-            1.000f,  0f, -13f,  0f, -14f,  0f, 14f,  0f, -10f,  0f, 10f,  0f, 0.90f,
-        };
-
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.10f, 0.140f, 0.25f, 0.300f, 0.40f, 0.460f, 1.00f,
-            0.560f, 0.85f, 0.720f, 0.30f, 1.000f, 0.05f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.50f, 0.140f, 0.85f, 0.460f, 1.00f,
-            0.720f, 0.85f, 0.900f, 0.40f, 1.000f, 0.05f
-        };
 
         private readonly uint[] _hot;
         private readonly uint[] _spark;
@@ -66,14 +40,6 @@ namespace Code.Combat.Fx.PixelFx
         }
 
         public void Update(float dt) { _t += dt; }
-
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
 
         public void DrawBack(PxPainter p)
         {
@@ -102,52 +68,30 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Gone;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
 
             PxStick.Shake(t, TearAt, 0.18f, 2.2f, _seed + 21, out float shx, out float shy);
 
-            // 1) 猛撕瞬间姿态错位残影
-            float sm = PxMath.Seg(u, 0.340f, 0.420f) * (1f - PxMath.Seg(u, 0.500f, 0.620f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.070f, 3, 0.50f, uu => DrawFigureLayer(p, uu, 0.9f * sm, heat * 0.85f + 0.12f, shx, shy));
-
-            // 2) 主体骨架
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
-
-            // 3) 撕裂后：上下两股风束撇开打卷
+            // 1) 撕裂后：上下两股风束撇开打卷
             if (t >= TearAt) DrawSplitStreams(p, t, shx, shy);
 
-            // 4) 裂口定格白闪
+            // 2) 裂口定格白闪
             PxStick.Impact(p, Sx + shx, Sy + shy, t, TearAt, 16f, 0.92f, _hot[0], _hot[2], _hot[1],
                 _seed + 31, 9, 0.20f);
 
-            // 5) 裂口火星：上扇、下扇两撮
+            // 3) 裂口火星：上扇、下扇两撮
             PxStick.Sparks(p, Sx, Sy, t, TearAt + 0.02f, 0.40f, 10, -2.80f, -0.50f, 30f, 95f, 120f,
                 _seed + 41, _spark, 1f, 1.3f, -1f);
             PxStick.Sparks(p, Sx, Sy, t, TearAt + 0.02f, 0.40f, 10, 0.50f, 2.80f, 30f, 95f, 120f,
                 _seed + 42, _spark, 1f, 1.3f, -1f);
 
-            // 6) 撕裂方向速度线：上挑 / 下压两束
+            // 4) 撕裂方向速度线：上挑 / 下压两束
             if (t > TearAt && t < TearAt + 0.16f)
             {
                 float k = 1f - PxMath.Seg(t, TearAt + 0.04f, TearAt + 0.16f);
                 PxStick.SpeedLines(p, Sx, Sy, -0.6f, -0.8f, 26f, 10f, 5, _seed + 51, _hot[3], 0.60f * k);
                 PxStick.SpeedLines(p, Sx, Sy, 0.6f, 0.8f, 26f, 10f, 5, _seed + 52, _hot[3], 0.60f * k);
             }
-        }
-
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 8f * pose.Scale, _hot[2], 0.20f * alpha);
         }
 
         /// <summary>半股风束位置：u 0→1，h=-1 上撇开 / h=+1 下撇开。</summary>

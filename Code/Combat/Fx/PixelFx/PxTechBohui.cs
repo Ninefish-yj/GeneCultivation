@@ -3,12 +3,10 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 拨灰·Rake Ash（px-tech-bohui）：WorldBox 单位逐帧动作重做。
-    /// 母题：一脚/一手划地拨开灰层，露出缝隙，缝里窜出火。
-    /// 关键姿态链：俯身蹲姿预备（手落到左侧地皮，脚边一摊灰）
-    /// → 划地横扫（主体：右臂自左向右贴地拨灰，弓步前探，灰被拨向两侧，缝底透出贴地亮红）
-    /// → 发力伸展（峰值：一排矮火舌顺缝窜起，人直起半身后撤，小冲击定格 + 火星）
-    /// → 余韵（火舌塌成沿缝的暗红余烬线，两侧灰落回地皮，淡出）。
+    /// 拨灰·Rake Ash（px-tech-bohui）：纯特效层。
+    /// 母题：划地拨开灰层，露出缝隙，缝里窜出火。
+    /// 保留特效：地皮灰床、贴地划痕与亮红缝底、被拨灰粒、一排矮火舌、横扫速度线、冲击白闪与火星、暗红余烬线。
+    /// 单位本身姿态由 ActorPosture 姿态控制器直接驱动，本层不再自绘单位剪影。
     /// 176×88、原点 (24,72)、1.0s、30fps、贴地。
     /// </summary>
     public sealed class PxTechBohui : IPxEffect
@@ -43,23 +41,6 @@ namespace Code.Combat.Fx.PixelFx
         private readonly Tongue[] _tongues;
         private readonly int _seed;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f,  8f, -11f, 12f, -60f, -30f, 30f, -50f, -18f, 14f, 16f, -14f, 0.95f, // 俯身蹲姿
-            0.150f,  8f, -12f, 16f, -55f, -25f, 44f, -55f, -18f, 14f, 16f, -14f, 0.95f, // 手落起点
-            0.300f, 14f, -12f, 14f, -50f, -20f, 72f, -10f, -16f, 12f, 18f, -12f, 0.97f, // 横扫中
-            0.450f, 18f, -13f,  8f, -44f, -16f, 82f,  -6f, -14f, 10f, 18f, -10f, 1.04f, // 发力伸展
-            0.550f, 10f, -15f,  2f, -34f, -10f, 36f, -12f, -12f, 10f, 12f, -10f, 1.00f, // 直起后撤
-            0.750f,  8f, -15f,  3f, -30f,  -8f, 30f,  -8f, -10f,  8f, 10f,  -8f, 0.98f, // 余韵收势
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.55f, 0.150f, 0.95f, 0.450f, 1.00f, 0.750f, 0.85f,
-            0.900f, 0.30f, 1.000f, 0.00f
-        };
 
         public PxTechBohui(uint[] palette = null, int seed = 7)
         {
@@ -124,21 +105,13 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        // ======================= 前层：骨架 + 划缝 + 火舌 + 余烬 =======================
+        // ======================= 前层：划缝 + 火舌 + 余烬 =======================
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
 
             PxStick.Shake(t, ScratchEnd, 0.18f, 1.4f, _seed + 21, out float shx, out float shy);
-
-            // 姿态残影（smear）：划地横扫段 2~3 个错位骨架淡影
-            float sm = PxMath.Seg(u, 0.180f, 0.280f) * (1f - PxMath.Seg(u, 0.460f, 0.580f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.070f, 3, 0.50f, uu => DrawFigureLayer(p, uu, 0.85f * sm, shx, shy));
-
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, shx, shy);
 
             DrawScratch(p, t);
 
@@ -159,15 +132,6 @@ namespace Code.Combat.Fx.PixelFx
                 PxColor.White, _ember, _redHot[1], _seed + 31, 8, 0.16f);
             PxStick.Sparks(p, 74f, -2f, t, ScratchEnd, 0.50f, 14, -2.40f, 0.60f, 26f, 90f, 220f,
                 _seed + 41, new[] { _redHot[0], _redHot[1], _ash[3] }, 1f, 1.3f, -1f);
-        }
-
-        /// <summary>画一层骨架（冷褐灰；发力瞬间前手偏暖）。</summary>
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            PxStick.DrawFigure(p, pose, _ash[3], 0u, alpha, 2);
         }
 
         /// <summary>划痕自左向右划开，缝底透出贴地亮红。</summary>

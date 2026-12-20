@@ -3,10 +3,9 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 涅槃归位·Nirvana Rebirth（px-tech-niepan）：WorldBox 单位逐帧动作重做。
-    /// 关键姿态链：蜷缩灰身（预备）→ 灰烬加速内卷、骨架昂头立起并拢手聚火（蓄势）
-    /// → 压低盘膝压紧（压紧 2~3 帧）→ 猛然展臂立起（发力：3 道姿态错位残影 + 白闪定格 + 头顶上挑火弧）
-    /// → 火环沿地反冲外扩、展臂定格（撞击 hold 3 帧）→ 收臂回稳、身形冷却成灰、余烬旋升（余韵）。
+    /// 涅槃归位·Nirvana Rebirth（px-tech-niepan）：纯特效层。
+    /// 保留特效：背层焰雾裂纹、收拢旋流与蓄势环、头顶上挑火弧、反冲外扩火环、爆裂白闪与冲击环、胸口火核、爆焰火星碎屑、旋升余烬。
+    /// 单位本身姿态由 ActorPosture 姿态控制器直接驱动，本层不再自绘单位剪影。
     /// 192×160、原点 (96,140)、4.8s、30fps、贴地单发。
     /// </summary>
     public sealed class PxTechNiepan : IPxEffect
@@ -24,35 +23,6 @@ namespace Code.Combat.Fx.PixelFx
         private readonly uint _white;
         private readonly int _seed;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f, 0f, -11f, 18f, -35f, -95f, 35f, 95f, -70f, 95f, 70f, -95f, 1.00f, // 蜷缩灰身
-            0.300f, 0f, -11f, 20f, -42f, -88f, 42f, 88f, -72f, 96f, 72f, -96f, 1.00f,   // 预备 hold
-            0.360f, 0f, -10f, 25f, -30f, -105f, 30f, 105f, -68f, 92f, 68f, -92f, 1.00f,  // 吸灰：再缩一下
-            0.520f, 0f, -16f, 2f, -28f, -118f, 28f, 118f, -14f, 8f, 14f, -8f, 1.00f,    // 立起：手拢胸前聚火
-            0.540f, 0f, -12f, -6f, -55f, -25f, 55f, 25f, -40f, 55f, 40f, -55f, 0.94f,   // 压紧蓄势（squash）
-            0.565f, 0f, -17f, 0f, -125f, -20f, 125f, 20f, -30f, 14f, 30f, -14f, 1.10f,  // 发力展臂（stretch）
-            0.600f, 0f, -18f, 0f, -142f, -12f, 142f, 12f, -30f, 14f, 30f, -14f, 1.06f,  // 定格过冲
-            0.680f, 0f, -17f, 0f, -132f, -18f, 132f, 18f, -28f, 12f, 28f, -12f, 1.00f,  // hold
-            0.800f, 0f, -16f, 2f, -98f, -22f, 98f, 22f, -16f, 10f, 16f, -10f, 1.00f,    // 收臂回稳
-            0.900f, 0f, -16f, 4f, -40f, -12f, 40f, 12f, -14f, 8f, 14f, -8f, 1.00f,      // 余韵垂臂
-            1.000f, 0f, -16f, 5f, -32f, -8f, 32f, 8f, -14f, 8f, 14f, -8f, 1.00f,
-        };
-
-        // 体温（0 灰 → 1 白热）：蓄势渐热 → 爆发到顶 → 冷却回灰
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.05f, 0.300f, 0.10f, 0.460f, 0.42f, 0.520f, 0.70f, 0.545f, 0.80f,
-            0.565f, 1.00f, 0.620f, 0.94f, 0.720f, 0.78f, 0.820f, 0.44f, 0.920f, 0.14f, 1.000f, 0.03f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.20f, 0.200f, 0.34f, 0.460f, 0.72f, 0.520f, 0.96f, 0.560f, 1.00f,
-            0.750f, 0.95f, 0.860f, 0.58f, 0.950f, 0.24f, 1.000f, 0.00f
-        };
 
         public PxTechNiepan(uint[] palette = null, int seed = 5)
         {
@@ -73,14 +43,6 @@ namespace Code.Combat.Fx.PixelFx
         }
 
         public void Update(float dt) { _t += dt; }
-
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
 
         // ======================= 背层：灰堆、内卷灰流、贴地火环 =======================
 
@@ -187,28 +149,18 @@ namespace Code.Combat.Fx.PixelFx
                     0.8f * (1f - q * 2f), 0.30f, 0.35f);
         }
 
-        // ======================= 前层：WorldBox 单位 + 爆发定格 + 余韵 =======================
+        // ======================= 前层：爆发定格 + 余韵 =======================
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
 
             PxStick.Shake(t, BurstAt, 0.30f, 2.6f, _seed + 21, out float shx, out float shy);
 
             // 1) 头顶上挑火弧（爆发瞬间从左侧甩过头顶到右侧，带 2 道拖影）
             DrawOverheadSlash(p, t, shx, shy);
 
-            // 2) 姿态残影（smear）：发力前后 2~3 个错位骨架淡影
-            float sm = PxMath.Seg(u, 0.525f, 0.552f) * (1f - PxMath.Seg(u, 0.610f, 0.720f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.075f, 3, 0.50f, uu => DrawFigureLayer(p, uu, 0.9f * sm, heat * 0.85f + 0.12f, shx, shy));
-
-            // 3) 主体骨架
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
-
-            // 4) 命中定格白闪（burst 起 0.24s）
+            // 2) 命中定格白闪（burst 起 0.24s）
             PxStick.Impact(p, shx, -18f + shy, t, BurstAt, 32f, 0.92f, _white, _hot[2], _hot[1], _seed + 31, 10, 0.21f);
 
             // 5) 胸火（蓄势/爆发时胸口一团亮核）
@@ -228,19 +180,6 @@ namespace Code.Combat.Fx.PixelFx
 
             // 7) 余韵：旋升余烬
             DrawRisingEmbers(p, t);
-        }
-
-        /// <summary>画一层骨架（heat 定色：灰 → 暗红 → 橙 → 白热）。</summary>
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 13f * pose.Scale, _hot[2], 0.20f * alpha);
         }
 
         /// <summary>爆发瞬间头顶上挑火弧：月牙从左侧 2.80rad 扫到 6.72rad（经头顶到右侧），带拖影。</summary>

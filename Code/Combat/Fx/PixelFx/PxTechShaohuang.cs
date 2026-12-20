@@ -3,12 +3,11 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 烧荒·Burn the Field（px-tech-shaohuang）：WorldBox 单位逐帧动作重做。
-    /// 动作母题：镰刀式烧荒锋横扫——WorldBox 单位压低收弓、把长镰举过左后上方蓄势，随即拧腰前探，
-    /// 大弧线一记镰刀式横扫整片地面，锋头扫出一道长长的烧荒锋线；弧上崩出棱角碎块与火星，
+    /// 烧荒·Burn the Field（px-tech-shaohuang）：镰刀式烧荒锋横扫特效。
+    /// 母题：大弧线一记镰刀式横扫整片地面，锋头扫出一道长长的烧荒锋线；弧上崩出棱角碎块与火星，
     /// 落端白闪冲击定格，锋后留下斑驳焦带与复燃余温，碎块甩落滚停，焦带渐冷成余烬细烟。
-    /// 关键姿态链：中立立身 → 压低收弓后倾 → 拉满蓄势（squash）→ 拧腰甩镰横扫（stretch + 错位残影 +
-    /// 大月牙弧刃 + 横向速度线）→ 随势定格（冲击帧 hold）→ 收镰回弹 → 贴地焦带余温淡出。
+    /// 现象保留：大月牙弧刃、横向速度线、贴地火锋火舌、冲击帧、棱角碎块与火星、焦带复燃余温与旋升余烬、细烟。
+    /// 单位本身姿态由 ActorPosture 姿态控制器驱动，本特效只画上述纯特效形状。
     /// 220×110、原点 (110,86)、3.0s、30fps、贴地铺场。
     /// </summary>
     public sealed class PxTechShaohuang : IPxEffect
@@ -52,25 +51,6 @@ namespace Code.Combat.Fx.PixelFx
         private readonly SmokeSpot[] _smokes;
         private readonly int _seed;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f,  0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f, // 中立立身
-            0.130f, -5f, -12f,-14f, -55f,-18f, -30f,-55f, -22f, 10f, 22f,-10f, 0.92f, // 压低收弓后倾
-            0.300f, -8f, -11f,-20f,-140f,-30f,-110f,-25f, -26f, 12f, 26f,-12f, 0.88f, // 拉满蓄势（双臂举左后上）
-            0.430f,  6f, -14f, 20f, -70f,-10f,  72f,-12f, -26f, 10f, 26f,-10f, 1.12f, // 拧腰甩镰横扫
-            0.560f,  8f, -15f, 14f, -50f, -8f,  58f, -8f, -24f,  9f, 24f, -9f, 1.06f, // 随势定格
-            0.800f,  2f, -16f,  4f, -30f, -4f,  30f, 10f, -16f,  6f, 16f, -6f, 0.98f, // 收镰回弹
-            1.000f,  0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f,
-        };
-
-        // 体温（0 灰 → 1 白热）：蓄势渐热 → 横扫到顶 → 冷却回灰
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.10f, 0.130f, 0.25f, 0.300f, 0.55f, 0.430f, 1.00f,
-            0.560f, 0.88f, 0.800f, 0.35f, 1.000f, 0.10f
-        };
 
         private static readonly float[] AlphaKeys =
         {
@@ -127,14 +107,6 @@ namespace Code.Combat.Fx.PixelFx
         }
 
         public void Update(float dt) { _t += dt; }
-
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
 
         /// <summary>火锋当前横座标（从左扫到右）。</summary>
         private float FrontX()
@@ -197,7 +169,6 @@ namespace Code.Combat.Fx.PixelFx
         public void Draw(PxPainter p)
         {
             float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
             float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
 
             PxStick.Shake(t, HitAt, 0.28f, 2.6f, _seed + 21, out float shx, out float shy);
@@ -210,41 +181,21 @@ namespace Code.Combat.Fx.PixelFx
             if (sl > 0.02f)
                 PxStick.SpeedLines(p, 0f, -16f, 1f, 0f, 40f, 18f, 8, _seed + 11, _hot[3], 0.55f * sl * alpha);
 
-            // 3) 旋身残影：发力前后 2~3 个错位淡骨架
-            float sm = PxMath.Seg(u, 0.300f, 0.380f) * (1f - PxMath.Seg(u, 0.500f, 0.660f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.075f, 3, 0.50f, uu => DrawFigureLayer(p, uu, 0.9f * sm * alpha, heat * 0.85f + 0.12f, shx, shy));
-
-            // 4) 主体骨架
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
-
-            // 5) 落端白闪冲击定格
+            // 3) 落端白闪冲击定格
             PxStick.Impact(p, Ix + shx, Iy + shy, t, HitAt, 19f, 0.92f, PxColor.White, _hot[2], _hot[1],
                 _seed + 31, 10, 0.22f);
 
-            // 6) 推进火锋：贴地亮边 + 朝扫向（右）倾的火舌
+            // 4) 推进火锋：贴地亮边 + 朝扫向（右）倾的火舌
             DrawFrontFire(p, t);
 
-            // 7) 弧上崩出的棱角碎块 + 火星
+            // 5) 弧上崩出的棱角碎块 + 火星
             PxStick.Shards(p, Ix, Iy, t - HitAt, 11, -0.20f, 2.50f, 42f, 115f, 340f, _seed + 51, 2.2f,
                 _hot[4], _hot[6], 1f, 1f, -1f, 0.62f);
             PxStick.Sparks(p, FrontX() + shx, -3f + shy, t, SweepStart, 0.55f, 24, -0.30f, 1.20f, 55f, 190f, 300f,
                 _seed + 41, _spark, 1f, 1.3f, -1f);
 
-            // 8) 余韵：焦带旋升余烬
+            // 6) 余韵：焦带旋升余烬
             DrawRisingEmbers(p, t);
-        }
-
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 13f * pose.Scale, _hot[2], 0.20f * alpha);
         }
 
         /// <summary>镰刀弧刃：弧锋推进，前缘白热芯、后缘橙红衬边；拖 2 道滞后重影。</summary>

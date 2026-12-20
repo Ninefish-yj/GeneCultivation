@@ -3,11 +3,10 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 血沸·Blood Boil（px-tech-xuefei）：Boon·自身增益·二阶 · WorldBox 单位逐帧动作重做。
-    /// 动作母题：血泡鼓胀破裂——血泡鼓胀到极限 → 猛然破裂四溅。
-    /// 关键姿态链：立身微僵（起手）→ 胸腹血泡逐处渗出、身体被泡顶得微后仰（鼓胀）
-    /// → 泡胀到极限定格（蓄力顶点）→ 猛然破裂：白闪冲击帧 + 碎片血滴四溅 + 震屏（hold 2~4 帧）
-    /// → 泡破身体回缩回稳、红点残留（缓冲回弹）→ 红雾热气上飘、烬屑散去（余韵淡出）。
+    /// 血沸·Blood Boil（px-tech-xuefei）：Boon·自身增益·二阶 · 纯特效层。
+    /// 母题：血泡鼓胀破裂——血泡鼓胀到极限 → 猛然破裂四溅。
+    /// 保留特效：胸腹红雾、五处血泡、破裂白闪、碎片血滴与火星、暗红点残留、热气与烬屑。
+    /// 单位本身姿态由 ActorPosture 姿态控制器直接驱动，本层不再自绘单位剪影。
     /// 112×100、原点 (56,88)、2.0s、30fps、贴地。
     /// </summary>
     public sealed class PxTechXuefei : IPxEffect
@@ -30,32 +29,6 @@ namespace Code.Combat.Fx.PixelFx
         private readonly Boil[] _boils;
         private readonly int _seed;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f, 0f, -15f,  2f, -20f,  -6f,  20f,   6f, -10f, 10f, 10f, -10f, 0.98f, // 起手微僵
-            0.080f, 0f, -15f,  4f, -30f, -12f,  30f,  12f, -10f, 10f, 10f, -10f, 1.00f, // 渗出
-            0.300f, 0f, -15f, -6f, -44f, -22f,  44f,  22f, -12f, 12f, 12f, -12f, 1.05f, // 鼓胀中
-            0.500f, 0f, -15f, -8f, -50f, -26f,  50f,  26f, -12f, 12f, 12f, -12f, 1.08f, // 泡胀极限
-            0.560f, 0f, -14f,  2f, -62f, -18f,  62f, -18f, -16f, 16f, 16f, -16f, 0.96f, // 破裂瞬间
-            0.660f, 0f, -15f,  2f, -26f,  -8f,  26f,   8f, -10f, 10f, 10f, -10f, 0.98f, // 回稳
-            0.820f, 0f, -15f,  3f, -22f,  -6f,  22f,   6f, -10f, 10f, 10f, -10f, 0.98f, // 余韵垂手
-            1.000f, 0f, -15f,  3f, -22f,  -6f,  22f,   6f, -10f, 10f, 10f, -10f, 0.96f,
-        };
-
-        // 体温（0 灰 → 1 白热）
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.08f, 0.080f, 0.25f, 0.300f, 0.45f, 0.500f, 0.72f, 0.560f, 0.95f,
-            0.660f, 0.35f, 0.820f, 0.12f, 1.000f, 0.02f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.25f, 0.080f, 0.80f, 0.500f, 1.00f, 0.660f, 0.85f,
-            0.850f, 0.40f, 1.000f, 0.00f
-        };
 
         public PxTechXuefei(uint[] palette = null, int seed = 7)
         {
@@ -101,14 +74,6 @@ namespace Code.Combat.Fx.PixelFx
             return rise * fade;
         }
 
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
-
         // ======================= 背层：贴地余温 =======================
 
         public void DrawBack(PxPainter p)
@@ -118,31 +83,19 @@ namespace Code.Combat.Fx.PixelFx
                 0.10f + 0.14f * Envelope());
         }
 
-        // ======================= 前层：骨架 + 血泡 + 破裂四溅 =======================
+        // ======================= 前层：血泡 + 破裂四溅 =======================
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Gone;
+            float t = _t;
             float env = Envelope();
             if (env <= 0.02f) return;
-
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
 
             // 破裂瞬间震屏 2.5px
             PxStick.Shake(t, Burst, 0.25f, 2.5f, _seed + 21, out float shx, out float shy);
 
-            // 胸腹红雾（背在骨架后）
+            // 胸腹红雾
             DrawMist(p, t, env);
-
-            // 姿态残影（smear）：破裂发力段留 2~3 个错位骨架淡影
-            float sm = PxMath.Seg(u, 0.500f, 0.540f) * (1f - PxMath.Seg(u, 0.580f, 0.680f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.065f, 3, 0.50f,
-                    uu => DrawFigureLayer(p, uu, 0.85f * sm, heat * 0.85f + 0.12f, shx, shy));
-
-            // 主体骨架
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
 
             // 血泡：逐处渗出、鼓胀，内亮外暗，抖动不规整
             DrawBoils(p, t, env);
@@ -159,19 +112,6 @@ namespace Code.Combat.Fx.PixelFx
             DrawResidue(p, t, env);
             DrawWisp(p, t, env);
             DrawEmbers(p, t);
-        }
-
-        /// <summary>画一层骨架（heat 定色：灰 → 暗红 → 橙 → 白热）。</summary>
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (heat > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 12f * pose.Scale, _hot[2], 0.20f * alpha);
         }
 
         /// <summary>胸腹一团软红雾：内密外疏，不做环、不勾轮廓。</summary>

@@ -3,11 +3,10 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 灰步·Ash Step（px-tech-huibu）：WorldBox 单位逐帧动作重做。
-    /// 现象母题：塌灰窜位聚形——原地身形塌成一蓬灰，灰团低弧窜到另一处，重新聚回人形。
-    /// 关键姿态链：站立（预备）→ 蹲身收臂、身形压扁内收成灰蓬（塌缩 squash 0.70）→
-    /// 灰团/碎灰点沿低弧窜向落点（拖一道贴地灰痕 + 姿态残影消散）→ 落点灰烬从地面重新立起
-    /// （OutCubic 回弹成形，hold 2~4 帧 + 轻冲击帧 + 小震屏）→ 余灰落定、身形淡出（余韵）。
+    /// 灰步·Ash Step（px-tech-huibu）：塌灰窜位聚形特效。
+    /// 现象母题：原地塌成一蓬灰，灰团低弧窜到另一处聚起——路上拖一道贴地灰痕，落点灰烬回聚成光晕，
+    /// 成形时一记轻冲击帧 + 小震屏，收尾余灰落定、灰痕淡出。
+    /// 单位本身姿态由 ActorPosture 姿态控制器驱动，本特效只画窜位碎灰团、贴地灰痕、落点光晕、冲击帧、灰渣等纯特效形状。
     /// 136×96、原点 (68,80)、1.6s 单发、30fps、贴地。
     /// </summary>
     public sealed class PxTechHuibu : IPxEffect
@@ -27,23 +26,6 @@ namespace Code.Combat.Fx.PixelFx
         private const float ReformEnd = 1.08f;
         private const float CY = -17f;
         private const float LX = 34f;   // 落点水平距离
-
-        // 原地塌缩姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseCollapse =
-        {
-            0.000f, 0f, -14f,  0f, -12f,  0f,  12f,  0f, -10f,  0f, 10f,  0f, 0.90f, // 站立
-            0.400f, 0f, -11f,  6f, -40f, -50f, 40f, 50f, -18f, 20f, 18f,-20f, 0.84f, // 蹲身收臂
-            1.000f, 0f,  -8f,  4f, -30f, -70f, 30f, 70f, -14f, 26f, 14f,-26f, 0.70f, // 压扁成灰蓬
-        };
-
-        // 落点回聚姿态（层内坐标，绘制时平移 +LX）
-        private static readonly float[] PoseReform =
-        {
-            0.000f, 0f,  -8f,  8f, -30f, -60f, 30f, 60f, -14f, 24f, 14f,-24f, 0.60f, // 灰堆里塌坐
-            0.300f, 0f, -11f,  4f, -34f, -30f, 34f, 30f, -16f, 14f, 16f,-14f, 0.80f, // 撑地起势
-            0.650f, 0f, -14f,  0f, -14f,  0f, 14f,  0f, -10f,  0f, 10f,  0f, 0.92f, // 立起成形
-            1.000f, 0f, -14f,  0f, -12f,  0f, 12f,  0f, -10f,  0f, 10f,  0f, 0.90f, // 定格
-        };
 
         private readonly uint[] _ash;
         private readonly uint[] _cols;
@@ -69,10 +51,7 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Update(float dt) { _t += dt; }
 
-        /// <summary>原地人形透明度：0.16s 后随塌缩散尽。</summary>
-        private float OrigAlpha() { return 1f - PxMath.Seg(_t, 0.16f, CollapseEnd); }
-
-        /// <summary>落点人形透明度：0.56s 起聚，1.08s 成形。</summary>
+        /// <summary>落点成形透明度：0.56s 起聚，1.08s 成形。</summary>
         private float RefAlpha() { return PxMath.Seg(_t, TravelEnd - 0.06f, ReformEnd); }
 
         public void DrawBack(PxPainter p)
@@ -99,46 +78,23 @@ namespace Code.Combat.Fx.PixelFx
             float t = _t;
             PxStick.Shake(t, ReformEnd, 0.18f, 1.6f, _seed + 21, out float shx, out float shy);
 
-            // 1) 原地塌缩人形
-            float ao = OrigAlpha();
-            if (ao > 0.02f)
-            {
-                float uO = PxMath.Seg(t, 0f, CollapseEnd);
-                PxStick.Figure pose = PxStick.SamplePose(uO, PoseCollapse);
-                pose.Hx += shx;
-                pose.Hy += shy;
-                uint body = PxColor.Mix(_ash[2], _ash[3], uO * 0.6f);
-                PxStick.DrawFigure(p, pose, body, 0u, ao, 2);
-            }
-
-            // 2) 窜位途中的姿态残影：原地人形塌散前的 2 道淡影
-            float sm = PxMath.Seg(t, 0.12f, 0.20f) * (1f - PxMath.Seg(t, 0.26f, 0.36f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, t / Duration, 0.08f, 2, 0.50f, uu => DrawCollapseGhost(p, uu, 0.8f * sm));
-
-            // 3) 飞行碎灰团
+            // 1) 飞行碎灰团
             DrawTravelAsh(p, t);
 
-            // 4) 落点回聚人形
+            // 2) 落点回聚光晕
             float ar = RefAlpha();
             if (ar > 0.02f)
             {
                 float uR = PxMath.Seg(t, TravelEnd, ReformEnd);
-                PxStick.Figure pose = PxStick.SamplePose(uR, PoseReform);
-                pose.Hx += LX + shx;
-                pose.Hy += shy;
-                uint body = PxColor.Mix(_ash[2], _ash[3], 0.35f + 0.35f * uR);
-                uint core = uR > 0.55f ? _cols[0] : 0u;
-                PxStick.DrawFigure(p, pose, body, core, ar, 2);
                 if (uR > 0.30f)
                     p.Glow(LX, CY, 8f * uR, _cols[1], 0.16f * ar);
             }
 
-            // 5) 成形轻冲击帧（暖灰，不做硬白爆）
+            // 3) 成形轻冲击帧（暖灰，不做硬白爆）
             PxStick.Impact(p, LX + shx, CY + shy, t, ReformEnd, 11f, 0.90f,
                 _ash[4], _cols[0], _cols[1], _seed + 31, 8, 0.20f);
 
-            // 6) 原地冒烟灰堆 + 上浮烟点
+            // 4) 原地冒烟灰堆 + 上浮烟点
             if (t > CollapseEnd)
             {
                 float settle = 1f - PxMath.Smooth(TravelEnd, Duration, t);
@@ -152,16 +108,9 @@ namespace Code.Combat.Fx.PixelFx
                 }
             }
 
-            // 7) 落点聚起时甩出的几粒暖灰渣
+            // 5) 落点聚起时甩出的几粒暖灰渣
             PxStick.Shards(p, LX, -10f, t - ReformEnd, 7, -2.6f, -0.5f, 30f, 80f, 160f,
                 _seed + 41, 1.8f, _ash[3], _ash[0], 1f, 1f, -1f, 0.40f);
-        }
-
-        private void DrawCollapseGhost(PxPainter p, float u, float alpha)
-        {
-            float uO = PxMath.Seg(u, 0f, CollapseEnd);
-            PxStick.Figure pose = PxStick.SamplePose(uO, PoseCollapse);
-            PxStick.DrawFigure(p, pose, _ash[2], 0u, alpha, 2);
         }
 
         /// <summary>碎灰团：从原地脱开，沿低弧窜向落点，路上留灰。</summary>

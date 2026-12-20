@@ -3,12 +3,10 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 淬骨·Quenched Bone（px-tech-cuigu）：WorldBox 单位逐帧动作重做。
-    /// 动作母题：硬壳逐片包身——WorldBox 单位立身抬手承接，一圈硬壳/骨甲片自身体四周逐片飞拢合拢，
-    /// 一片片扣住躯干、肩臂、双腿与头颅；合壳后缝里透出橙光随呼吸明暗起伏，壳缘留翘边碎屑，
+    /// 淬骨·Quenched Bone（px-tech-cuigu）：硬壳逐片合拢特效。
+    /// 母题：一圈硬壳/骨甲片自四周逐片飞拢合拢扣住；合壳后缝里透出橙光随呼吸明暗起伏，壳缘留翘边碎屑，
     /// 随后壳面由亮转冷成哑光，余温散尽。
-    /// 关键姿态链：中立立身 → 抬手承接（双臂外抬）→ 甲片飞拢（双臂回落）→ 合壳锁定定格
-    /// → 冷却回弹 → 余温淡出。
+    /// 单位本身姿态由 ActorPosture 姿态控制器驱动，本特效只画壳身椭圆、甲片、壳缝暖光、翘边碎屑等纯特效形状。
     /// 104×104、原点 (52,88)、2.4s、30fps、贴地自身。
     /// </summary>
     public sealed class PxTechCuigu : IPxEffect
@@ -32,17 +30,6 @@ namespace Code.Combat.Fx.PixelFx
         private readonly uint _soot, _char;
         private readonly int _seed;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f,  0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f, // 中立立身
-            0.180f,  0f, -16f,  0f, -40f,-10f,  40f, 10f, -14f,  4f, 14f, -4f, 1.02f, // 抬手承接
-            0.500f,  0f, -16f,  0f, -14f, -6f,  14f,  6f, -14f,  4f, 14f, -4f, 0.98f, // 甲片飞拢、臂回落
-            0.720f,  0f, -16f,  0f, -10f, -4f,  10f,  4f, -13f,  4f, 13f, -4f, 1.00f, // 合壳锁定
-            0.900f,  0f, -16f,  0f, -10f, -4f,  10f,  4f, -13f,  4f, 13f, -4f, 1.00f, // 定格 hold
-            1.000f,  0f, -16f,  1f, -16f,  0f,  16f,  0f, -14f,  4f, 14f, -4f, 0.98f,
-        };
 
         // 体温（自身增益：不白炽，缝里透暖光）
         private static readonly float[] HeatKeys =
@@ -78,14 +65,6 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Update(float dt) { _t += dt; }
 
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
-
         // ======================= 背层：脚边暗影 =======================
 
         public void DrawBack(PxPainter p)
@@ -97,25 +76,22 @@ namespace Code.Combat.Fx.PixelFx
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
+            float heat = PxStick.Key(t / Dur, PxStick.Ease.InOut, HeatKeys);
+            float alpha = PxStick.Key(t / Dur, PxStick.Ease.InOut, AlphaKeys);
             if (alpha <= 0.01f) return;
 
             float cool = 1f - PxMath.Smooth(HoldEnd, Gone, t);
             float closedK = PxMath.Smooth(Closed - 0.15f, Closed + 0.10f, t) * cool;
 
-            // 1) 本体骨架（压在壳下，合壳后略暗）
-            DrawFigureLayer(p, u, alpha * (0.55f - 0.25f * closedK), heat, 0f, 0f);
-
-            // 2) 壳身暗填：合壳后一层哑光暖壳托住轮廓
+            // 1) 壳身暗填：合壳后一层哑光暖壳托住轮廓
             if (closedK > 0.02f)
             {
                 uint shell = PxColor.Mix(_hot[5], _char, 0.35f * (1f - cool));
                 p.Ellipse(Cx, Cy, Rx, Ry, shell, 0.55f * closedK);
             }
 
-            // 3) 逐片飞拢：甲片自 1.75× 半径扣到 1.0×，错拍延迟
+            // 2) 逐片飞拢：甲片自 1.75× 半径扣到 1.0×，错拍延迟
             for (int i = 0; i < Plates; i++)
             {
                 float delay = Form + i * 0.105f;
@@ -141,26 +117,16 @@ namespace Code.Combat.Fx.PixelFx
                 }
             }
 
-            // 5) 壳缘翘边碎屑：合壳后三片略离壳面的小甲片
+            // 4) 壳缘翘边碎屑：合壳后三片略离壳面的小甲片
             if (closedK > 0.10f)
                 DrawChips(p, closedK * cool);
 
-            // 6) 收尾：壳面一点哑光余温
+            // 5) 收尾：壳面一点哑光余温
             if (cool < 0.6f)
             {
                 float k = PxMath.Clamp(1f - cool);
                 p.Dot(Cx - 3f, -4f, _hot[5], 0.40f * k);
             }
-        }
-
-        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, heat);
-            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
         }
 
         /// <summary>一片壳甲：椭圆扇形块，自外半径扣到贴壳；内缘一条熔亮缝。</summary>

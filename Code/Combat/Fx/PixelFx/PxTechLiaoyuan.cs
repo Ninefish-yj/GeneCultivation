@@ -4,13 +4,13 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 燎原·Prairie Wildfire（px-tech-liaoyuan）：WorldBox 单位逐帧动作重做。
-    /// 动作母题：弹跳火种链式蔓延——WorldBox 单位蹲身拢火（预备）→ 甩臂上抛把一粒火种送出（发力：stretch，
-    /// 2~3 层错位残影）→ 火种沿短弧一跳一落地，落地即燃：每蹦一次砸出一圈贴地环 + 火星迸散，
-    /// 前后两路火舌沿地皮继续爬（链式蔓延）→ 首落地白闪定格（Impact 冲击帧 + 震屏 + 放射环扫）
+    /// 燎原·Prairie Wildfire（px-tech-liaoyuan）：弹跳火种链式蔓延特效。
+    /// 母题：一粒火种沿短弧一跳一落地，落地即燃：每蹦一次砸出一圈贴地环 + 火星迸散，
+    /// 前后两路火舌沿地皮继续爬（链式蔓延）；首落地白闪定格（Impact 冲击帧 + 震屏 + 放射环扫）
     /// → 火面连片成熟、高舌低抖 → 塌成炭床与余烬，收尾淡出。
     /// 现象保留：一股火线贴地铺开，逐点火点分头爬，几息之间整片地面烧成一片火面；
     /// 底床是连片暗红余烬面，火舌高低不齐，最外缘是朝外推的亮火线。
+    /// 单位本身姿态由 ActorPosture 姿态控制器驱动，本特效只画火种、贴地环、火星、火舌、爬行火线、炭床炭斑、烬屑等纯特效形状。
     /// 256×100、原点 (128,86)、时长 4.0s、30fps、贴地单发。
     /// </summary>
     public sealed class PxTechLiaoyuan : IPxEffect
@@ -38,36 +38,11 @@ namespace Code.Combat.Fx.PixelFx
 
         private readonly uint[] _hot;
         private readonly uint[] _spark;
-        private readonly uint _soot, _charCol, _emberCol, _bed;
+        private readonly uint _soot, _charCol, _emberCol;
         private readonly Hop[] _hops;
         private readonly List<Ember> _embers = new List<Ember>();
         private readonly int _seed;
         private float _t;
-
-        // WorldBox 单位骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
-        private static readonly float[] PoseKeys =
-        {
-            0.000f,  0f, -10f,  8f, -35f, -60f, 30f,  75f, -28f, 30f, 28f, -30f, 0.92f, // 蹲身拢火
-            0.160f,  0f,  -9f, 12f, -30f, -66f, 25f,  62f, -30f, 33f, 30f, -33f, 0.88f, // 蓄势压低（squash）
-            0.280f,  6f, -12f, 22f, -55f, -15f, 80f, -20f, -34f, 22f, 36f, -20f, 1.10f, // 甩臂上抛（stretch）
-            0.400f,  8f, -13f, 16f, -45f, -12f, 60f, -10f, -30f, 18f, 32f, -16f, 1.04f, // 随势前送
-            0.660f,  4f, -14f,  6f, -35f, -12f, 35f,  12f, -18f, 10f, 18f, -10f, 1.00f, // 注视落点
-            0.880f,  2f, -15f,  2f, -25f,  -8f, 25f,   8f, -14f,  8f, 14f,  -8f, 1.00f, // 回稳垂臂
-            1.000f,  2f, -15f,  2f, -22f,  -6f, 22f,   6f, -14f,  8f, 14f,  -8f, 1.00f,
-        };
-
-        // 体温（0 灰 → 1 白热）：蓄势渐热 → 抛送发力到顶 → 冷却回灰
-        private static readonly float[] HeatKeys =
-        {
-            0.000f, 0.10f, 0.160f, 0.30f, 0.280f, 0.85f, 0.400f, 0.70f,
-            0.660f, 0.40f, 0.880f, 0.16f, 1.000f, 0.04f
-        };
-
-        private static readonly float[] AlphaKeys =
-        {
-            0.000f, 0.30f, 0.160f, 0.60f, 0.280f, 0.95f, 0.660f, 0.85f,
-            0.880f, 0.55f, 0.950f, 0.20f, 1.000f, 0.00f
-        };
 
         public PxTechLiaoyuan(uint[] palette = null, int seed = 7)
         {
@@ -81,7 +56,6 @@ namespace Code.Combat.Fx.PixelFx
             _soot = PxColor.Hex("#2A1A12");
             _charCol = PxColor.Hex("#170B06");
             _emberCol = PxColor.Hex("#B03A10");
-            _bed = PxColor.Hex("#4A1809");
             _spark = new[]
             {
                 PxColor.Hex("#FFF3A6"), PxColor.Hex("#FFE26B"),
@@ -127,14 +101,6 @@ namespace Code.Combat.Fx.PixelFx
         }
 
         public void Update(float dt) { _t += dt; }
-
-        private static uint HeatColor(uint[] hot, float heat)
-        {
-            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
-            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
-            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
-            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
-        }
 
         /// <summary>火种当前位置（离手前在手心，蹦跳段走抛物线，末段被落点吸收）。</summary>
         private void SeedAt(float t, out float x, out float y)
@@ -194,13 +160,11 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        // ======================= 前层：骨架、火种、链式火线、余烬 =======================
+        // ======================= 前层：火种、链式火线、余烬 =======================
 
         public void Draw(PxPainter p)
         {
-            float t = _t, u = t / Dur;
-            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
-            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            float t = _t;
 
             PxStick.Shake(t, _hops[0].T1, 0.30f, 2.4f, _seed + 21, out float shx, out float shy);
 
@@ -276,14 +240,6 @@ namespace Code.Combat.Fx.PixelFx
                 }
             }
 
-            // —— 发力段姿态残影（smear）：抛送前后 2~3 个错位骨架淡影 ——
-            float sm = PxMath.Seg(u, 0.170f, 0.230f) * (1f - PxMath.Seg(u, 0.400f, 0.520f));
-            if (sm > 0.01f)
-                PxStick.Smear(p, u, 0.075f, 3, 0.50f, uu => DrawFigureLayer(p, uu, 0.9f * sm, heat * 0.85f + 0.12f, shx, shy));
-
-            // 主体骨架
-            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
-
             // 余韵：被风带偏的烬屑，逐颗变暗
             foreach (var e in _embers)
             {
@@ -314,17 +270,5 @@ namespace Code.Combat.Fx.PixelFx
                 PxFlameBrush.Tongue(p, tx, -0.5f, hh, 1.7f, dir * 0.35f, salt, t, _hot, 0.4f);
         }
 
-        /// <summary>画一层骨架（heat 定色：灰 → 暗红 → 橙 → 白热）。</summary>
-        private void DrawFigureLayer(PxPainter p, float uu, float alpha, float h, float shx, float shy)
-        {
-            PxStick.Figure pose = PxStick.SamplePose(uu, PoseKeys);
-            pose.Hx += shx;
-            pose.Hy += shy;
-            uint body = HeatColor(_hot, h);
-            uint core = h > 0.45f ? (h > 0.82f ? _hot[0] : _hot[1]) : 0u;
-            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
-            if (h > 0.50f)
-                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 12f * pose.Scale, _hot[2], 0.20f * alpha);
-        }
     }
 }
