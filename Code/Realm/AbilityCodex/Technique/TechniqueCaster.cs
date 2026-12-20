@@ -8,7 +8,8 @@ namespace Code.Realm.AbilityCodex
     /// <summary>
     /// 招式施放：校验前置途径、境界与冷却，付代价，然后走既有演出与结算管线。
     /// 不复制第二套结算——把招式折成一次性目录条目，交给 <see cref="AbilityCodexShow"/> 与 <see cref="AbilityKit"/>。
-    /// 动作层：近战类出手前做「蓄力回拉 → 前探」的本体补间，位移类在落位后补一次闪身回位；
+    /// 动作层：施放当下按招式 id 起「真实单位姿态轨」（见 ActorPosture / PostureTracks：前倾/后仰、挤压拉伸、前探/侧移/腾空），
+    /// 位移类在落位后按真实挪动方向起轨；姿态表里没有该招式时才回退旧的 ActorMotion 近战补间/闪身回位；
     /// 结算期间置 <see cref="ResolvingTechnique"/>，命中回调据此对受击者施加受击姿态（见 CombatImpactPose）。
     /// </summary>
     public static class TechniqueCaster
@@ -91,11 +92,36 @@ namespace Code.Realm.AbilityCodex
 
             var ctx = new AbilityCastContext(pCaster, target, center, entry, fieldSystem, state, stage);
 
-            // ---------- 动作层：近战出手（蓄力回拉 → 前探） ----------
+            // ---------- 动作层：近战/远程/场域/增益等一次性招式在施放当下起「真实单位姿态轨」 ----------
+            // 姿态轨按招式 id 取关键姿态（PostureTracks），直接写真实 Actor 的渲染字段（前倾/挤压拉伸/前探/腾空），
+            // 由 CombatFxFramePatch 推进、ActorPosturePatch 在渲染前再盖章。表里没有该招式时才回退旧的 ActorMotion 补间。
+            // 位移类（Mobility）要等真挪完位置才定方向，放到 PlayMobilityJuke 里起轨。
             bool isMelee = pDef.Kind == TechniqueId.Melee;
             bool isMobility = pDef.Kind == TechniqueId.Mobility;
             Vector2 posBefore = pCaster.current_position;
-            if (isMelee) PlayMeleeStrike(pCaster, pDef, center);
+            if (!isMobility)
+            {
+                Vector2 castDir = center - pCaster.current_position;
+                if (castDir.sqrMagnitude < 0.0001f) castDir = pCaster.flip ? new Vector2(1f, 0f) : new Vector2(-1f, 0f);
+                bool postureOn = false;
+                try { postureOn = ActorPosture.Play(pCaster, pDef.Id, castDir); }
+                catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
+                if (postureOn)
+                {
+                    // 姿态轨接管了本次位移表现：把同单位上一段旧补间先退回，避免两个通道叠位移。
+                    try { ActorMotion.Cancel(pCaster); }
+                    catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
+                }
+                if (isMelee)
+                {
+                    if (postureOn)
+                    {
+                        try { pCaster.startShake(0.12f, 0.045f, true, true); }
+                        catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
+                    }
+                    else PlayMeleeStrike(pCaster, pDef, center);
+                }
+            }
 
             if (!pDemo) AbilityCostEngine.Pay(pCaster, entry);
 
@@ -138,7 +164,7 @@ namespace Code.Realm.AbilityCodex
             }
 
             // ---------- 动作层：位移类落位后的闪身回位 ----------
-            if (isMobility) PlayMobilityJuke(pCaster, posBefore, center);
+            if (isMobility) PlayMobilityJuke(pCaster, posBefore, center, pDef);
 
             if (state != null && !pDemo)
             {
@@ -162,8 +188,11 @@ namespace Code.Realm.AbilityCodex
             catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
         }
 
-        /// <summary>位移类：真的挪了位置就朝挪动方向补一次窜步，没挪动就朝目标反方向后撤半步。</summary>
-        private static void PlayMobilityJuke(Actor pCaster, Vector2 pPosBefore, Vector2 pCenter)
+        /// <summary>
+        /// 位移类：真的挪了位置就朝挪动方向走该招式的姿态轨（滑步/侧移/压身），没挪动就朝目标反方向后撤半步；
+        /// 只有姿态表里没有该招式时才回退旧的 ActorMotion.Juke 窜步。
+        /// </summary>
+        private static void PlayMobilityJuke(Actor pCaster, Vector2 pPosBefore, Vector2 pCenter, TechniqueDef pDef)
         {
             try
             {
@@ -174,7 +203,16 @@ namespace Code.Realm.AbilityCodex
                     dir = pPosBefore - pCenter;
                     if (dir.sqrMagnitude < 0.0001f) dir = new Vector2(-1f, 0f);
                 }
-                ActorMotion.Juke(pCaster, dir, ActorMotion.JukeDist);
+                bool postureOn = pDef != null && ActorPosture.Play(pCaster, pDef.Id, dir);
+                if (postureOn)
+                {
+                    try { ActorMotion.Cancel(pCaster); }
+                    catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
+                }
+                else
+                {
+                    ActorMotion.Juke(pCaster, dir, ActorMotion.JukeDist);
+                }
                 pCaster.startShake(0.10f, 0.035f, true, true);
             }
             catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }

@@ -8,7 +8,8 @@ namespace Code.Combat.Moves
 {
     /// <summary>
     /// 演武（F8）：选中任意存活单位，依次演示 9 条近战/位移类技巧的本体动作与受击姿态。
-    /// 不走境界、途径、冷却与代价校验，也不结算伤害——只为直接看动作手感。
+    /// 本体动作走真实单位姿态轨（ActorPosture + PostureTracks：施法者本人前倾/后仰/挤压拉伸/前探/腾空），
+    /// 靶子受击走 CombatImpactPose；不走境界、途径、冷却与代价校验，也不结算伤害——只为直接看动作手感。
     /// 旁边没有可当靶子的单位时会临时生成一个人类木桩；演武结束不删除它（只是个普通村民）。
     /// </summary>
     public static class TechniqueDemo
@@ -90,6 +91,8 @@ namespace Code.Combat.Moves
             {
                 Code.Core.Safe.Run("TechniqueDemo", () => { ActorMotion.Cancel(_caster); });
                 Code.Core.Safe.Run("TechniqueDemo", () => { ActorMotion.Cancel(_dummy); });
+                Code.Core.Safe.Run("TechniqueDemo", () => { ActorPosture.Cancel(_caster); });
+                Code.Core.Safe.Run("TechniqueDemo", () => { ActorPosture.Cancel(_dummy); });
             }
             _active = false;
             _caster = null;

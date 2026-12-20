@@ -31,13 +31,18 @@ namespace Code.Combat.Fx
         private readonly float _life;
         private readonly float _delay;
         private float _t;
+        // 跟随单位（可空）：非空时每帧把贴图锚点重新对到该单位当前位置，偏移量按起播时的相对位移保持不变，
+        // 这样施法者/目标被姿态轨推动（move_jump_offset/跳跃）时，特效跟着真单位走而不是钉死在起播点。
+        private readonly Actor _follow;
+        private readonly Vector2 _followOff;
+        private Vector2 _followLast;
 
         /// <summary>技巧主演出层：舞台满员时优先挤掉被动常驻层，自己不被挤。</summary>
         internal readonly bool HighPriority;
 
         internal PxLayerView(string pEffectId, Vector2 pPos, float pWorldTiles,
             float pHue, float pAlpha, float pDelay, float pLifeOverride, int pOrder, bool pGroundAlign,
-            bool pHighPriority)
+            bool pHighPriority, Actor pFollow = null)
         {
             HighPriority = pHighPriority;
             _meta = PxEffects.MetaOf(pEffectId);
@@ -56,6 +61,10 @@ namespace Code.Combat.Fx
             _alpha = Mathf.Clamp01(pAlpha);
             _delay = Mathf.Max(0f, pDelay);
             _life = pLifeOverride > 0f ? pLifeOverride : _meta.Duration;
+
+            _follow = pFollow;
+            _followLast = pFollow != null ? FxAnchors.Of(pFollow, pPos) : pPos;
+            _followOff = pPos - _followLast;
 
             _go = new GameObject("pxfx_" + pEffectId);
             Code.Core.Safe.Run("PxStage", () => { _go.transform.SetParent(PxStage.Root, false); });
@@ -87,6 +96,12 @@ namespace Code.Combat.Fx
         {
             float dt = Mathf.Max(0f, pDt);
             _t += dt;
+            if (_follow != null && _go != null)
+            {
+                Vector2 a = FxAnchors.Of(_follow, _followLast);
+                _followLast = a;
+                _go.transform.position = new Vector3(a.x + _followOff.x, a.y + _followOff.y, 0f);
+            }
             if (_t < _delay) return;
             if (!_sr.enabled) _sr.enabled = true;
 
@@ -236,7 +251,8 @@ namespace Code.Combat.Fx
 
         /// <summary>起一层。特效 id 未注册直接返回 false（调用方负责回退，不抛）。</summary>
         public static bool Play(string pEffectId, Vector2 pPos, float pScale, float pHue, float pAlpha,
-            float pDelay, float pLifeOverride, int pOrder, bool? pGroundAlign = null, bool pHighPriority = false)
+            float pDelay, float pLifeOverride, int pOrder, bool? pGroundAlign = null, bool pHighPriority = false,
+            Actor pFollow = null)
         {
             PxEffectMeta meta = PxEffects.MetaOf(pEffectId);
             if (meta == null) return false;
@@ -261,7 +277,7 @@ namespace Code.Combat.Fx
             try
             {
                 var view = new PxLayerView(pEffectId, pPos, WorldTilesOf(meta, pScale),
-                    pHue, pAlpha, pDelay, pLifeOverride, pOrder, groundAlign, pHighPriority);
+                    pHue, pAlpha, pDelay, pLifeOverride, pOrder, groundAlign, pHighPriority, pFollow);
                 Live.Add(view);
                 if (Live.Count > PeakCount) PeakCount = Live.Count;
                 return true;

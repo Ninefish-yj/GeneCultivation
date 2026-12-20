@@ -38,23 +38,35 @@ namespace Code.Combat.Fx
             Vector2 target = centerAtSelf ? self : pCtx.Center + new Vector2(0f, -0.35f);
             Vector2 ground = target;
 
+            // 跟随口径：特效不再画假人，刀光/冲击环要贴着真实单位走——
+            // 自身/手位/自身场地层跟施法者；落点/落点地面层跟目标（无目标或自身向落点则跟施法者）。
+            Actor caster = pCtx.Caster;
+            Actor targetActor = pCtx.Target;
             int started = 0;
             for (int i = 0; i < layers.Length; i++)
             {
                 PxLayerSpec s = layers[i];
                 Vector2 pos;
                 int order;
+                Actor follow;
                 switch (s.Anchor)
                 {
-                    case PxAnchor.Hand: pos = self + new Vector2(0.15f, 0.35f); order = s.Main ? OrderMain : OrderAux; break;
-                    case PxAnchor.Self: pos = self; order = s.Main ? OrderMain : OrderAux; break;
-                    case PxAnchor.Ground: pos = ground; order = OrderGround; break;
-                    default: pos = target; order = s.Main ? OrderMain : OrderAux; break;
+                    case PxAnchor.Hand: pos = self + new Vector2(0.15f, 0.35f); order = s.Main ? OrderMain : OrderAux; follow = caster; break;
+                    case PxAnchor.Self: pos = self; order = s.Main ? OrderMain : OrderAux; follow = caster; break;
+                    case PxAnchor.Ground: pos = ground; order = OrderGround; follow = centerAtSelf ? caster : (targetActor ?? caster); break;
+                    default: pos = target; order = s.Main ? OrderMain : OrderAux; follow = targetActor ?? caster; break;
                 }
+                if (follow != null && !SafeAlive(follow)) follow = null;
                 bool groundAlign = s.Anchor != PxAnchor.Hand;
-                if (PxStage.Play(s.Fx, pos, s.Scale, s.Hue, s.Alpha, s.T, 0f, order, groundAlign, true)) started++;
+                if (PxStage.Play(s.Fx, pos, s.Scale, s.Hue, s.Alpha, s.T, 0f, order, groundAlign, true, follow)) started++;
             }
             return started > 0;
+        }
+
+        private static bool SafeAlive(Actor pActor)
+        {
+            try { return pActor != null && pActor.isAlive(); }
+            catch (System.Exception) { return false; }
         }
     }
 }
