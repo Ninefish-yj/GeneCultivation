@@ -287,10 +287,20 @@ def pascal(sfx):
     return ''.join(w.capitalize() for w in sfx.split('_'))
 
 
+def _bespoke():
+    p = os.path.join(SPEC_DIR, '_bespoke.json')
+    if not os.path.isfile(p):
+        return set()
+    return set(json.load(open(p, encoding='utf-8')).get('suffixes', []))
+
+
 def emit_fx(plans):
     for f in glob.glob(os.path.join(FX_DIR, 'PxTechGen*.cs')):
         os.remove(f)
+    skip = _bespoke()
     for p in plans:
+        if p['suffix'] in skip:
+            continue  # 专属意象手写版，不覆盖
         cls = 'PxTech' + pascal(p['suffix'])
         fx = p['fx']
         pal = ', '.join('PxColor.Hex("%s")' % c for c in fx['pal'])
