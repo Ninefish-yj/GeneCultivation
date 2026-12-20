@@ -14,6 +14,7 @@ namespace Code.Combat.Fx.PixelFx
 
         private float _shx, _shy;
         private float _mouthX, _mouthY;
+        private bool _breathEmit;
 
         // 强度曲线（帧）
         private float FlashK(float frame)
@@ -30,10 +31,11 @@ namespace Code.Combat.Fx.PixelFx
         {
             _shx = _shy = 0f;
             float dx, dy;
-            if (u > 0.15f && u < 0.225f) { PxStick.Shake(t, 0.15f * 6f, 0.45f, 1.6f, 3, out dx, out dy); _shx += dx; _shy += dy; }
-            if (u > 0.272f && u < 0.345f) { PxStick.Shake(t, 0.272f * 6f, 0.28f, 4.5f, 11, out dx, out dy); _shx += dx; _shy += dy; }
-            if (u > 0.425f && u < 0.53f) { PxStick.Shake(t, 0.425f * 6f, 0.40f, 5f, 23, out dx, out dy); _shx += dx; _shy += dy; }
-            if (u > 0.578f && u < 0.64f) { PxStick.Shake(t, 0.578f * 6f, 0.26f, 4.5f, 37, out dx, out dy); _shx += dx; _shy += dy; }
+            if (u > 0.205f && u < 0.235f) { PxStick.Shake(t, 0.205f * 6f, 0.16f, 1.8f, 3, out dx, out dy); _shx += dx; _shy += dy; }
+            if (u > 0.225f && u < 0.335f) { PxStick.Shake(t, 0.225f * 6f, 0.62f, 3.6f, 11, out dx, out dy); _shx += dx; _shy += dy; }
+            if (u > 0.335f && u < 0.39f) { PxStick.Shake(t, 0.335f * 6f, 0.30f, 2.2f, 17, out dx, out dy); _shx += dx; _shy += dy; }
+            if (u > 0.635f && u < 0.73f) { PxStick.Shake(t, 0.635f * 6f, 0.55f, 2.6f, 23, out dx, out dy); _shx += dx; _shy += dy; }
+            if (u > 0.795f && u < 0.87f) { PxStick.Shake(t, 0.795f * 6f, 0.42f, 5.5f, 37, out dx, out dy); _shx += dx; _shy += dy; }
         }
 
         // ---------- 实绘姿态贴图：刚性变换 + 拉伸压缩 + 白热/残影着色 ----------
@@ -86,7 +88,7 @@ namespace Code.Combat.Fx.PixelFx
             _mouthY = oy + ((PMx[pose] - ax) * sx) * s + ((PMy[pose] - ay) * sy) * c;
         }
 
-        // ---------- 细线法阵（实线环 + 刻度 + 小篆纹，暗红低饱和，无点阵无大圆） ----------
+        // ---------- 细线法阵（固定暗红细实线：三环 + 刻度 + 小篆纹，无金环无点阵） ----------
 
         private void DrawArcPx(PxPainter p, float cx, float cy, float rx, float ry, float a0, float a1, uint col, int n)
         {
@@ -101,17 +103,17 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        private void DrawArray(PxPainter p, float cx, float cy, float rx, float ry, float a, float spin, bool bright)
+        private void DrawArray(PxPainter p, float cx, float cy, float rx, float ry, float a, float spin)
         {
             if (a <= 0.02f) return;
-            uint c1 = bright ? PxColor.Rgb(190, 64, 34) : PxColor.Rgb(118, 30, 24);
-            uint c2 = bright ? PxColor.Rgb(232, 116, 40) : PxColor.Rgb(146, 42, 28);
+            // 固定色系：低饱和暗红细线（全程不变色，不出现金环）
+            uint c1 = PxColor.Rgb(112, 26, 22);
+            uint c2 = PxColor.Rgb(150, 40, 28);
             int n = 96;
             DrawArcPx(p, cx, cy, rx, ry, 0f, PxStick.Tau, c1, n);
             DrawArcPx(p, cx, cy, rx * 0.82f, ry * 0.82f, 0f, PxStick.Tau, c1, n);
             DrawArcPx(p, cx, cy, rx * 0.50f, ry * 0.50f, spin, spin + PxStick.Tau, c2, n);
             DrawArcPx(p, cx, cy, rx * 0.42f, ry * 0.42f, -spin, -spin + PxStick.Tau, c1, 48);
-            // 刻度
             for (int i = 0; i < 24; i++)
             {
                 float ang = PxStick.Tau * i / 24f + spin;
@@ -119,7 +121,6 @@ namespace Code.Combat.Fx.PixelFx
                 float r0 = i % 3 == 0 ? 0.70f : 0.86f;
                 p.Line(cx + c * rx * r0, cy + s * ry * r0, cx + c * rx * 0.985f, cy + s * ry * 0.985f, i % 3 == 0 ? c2 : c1, 1f);
             }
-            // 小篆纹（8 枚 4×5 像素印章式小纹，沿阵环分布）
             int[] g = { 0x1E, 0x12, 0x1E, 0x12, 0x1E, 0x0A, 0x1F, 0x0A, 0x0A, 0x1B, 0x11, 0x1B, 0x11, 0x1B, 0x1D, 0x11, 0x1F, 0x11, 0x1D, 0x11, 0x1F, 0x15, 0x1F, 0x15, 0x15, 0x0F, 0x11, 0x0F, 0x11, 0x0F, 0x17, 0x11, 0x17, 0x11, 0x17, 0x1B, 0x09, 0x1B, 0x09, 0x1B };
             for (int k = 0; k < 8; k++)
             {
@@ -139,7 +140,7 @@ namespace Code.Combat.Fx.PixelFx
 
         private void DrawSwirl(PxPainter p, float cx, float cy, float t, float u)
         {
-            float env = PxMath.Seg(u, 0.0f, 0.04f) * (1f - PxMath.Seg(u, 0.20f, 0.255f));
+            float env = PxMath.Seg(u, 0.0f, 0.04f) * (1f - PxMath.Seg(u, 0.20f, 0.26f));
             if (env <= 0.01f) return;
             float prog = PxMath.Clamp(u / 0.25f);
             for (int i = 0; i < 42; i++)
@@ -183,7 +184,6 @@ namespace Code.Combat.Fx.PixelFx
                     if (ax < -2f || ay < -2f) continue;
                     float q = (float)Math.Sqrt(ax * ax + ay * ay) / (132f * sc * 0.96f);
                     if (q > prog) continue;
-                    // 逆向抵消行波摆动
                     float wob = (float)Math.Sin(q * 14f - t * 20f) * 4.5f * PxMath.Clamp(q * 3f) * (1f - 0.4f * q);
                     ay -= wob;
                     int ix = (int)Math.Floor(ax / sc + 1.5f), iy = (int)Math.Floor(ay / sc + 1.5f);
@@ -196,7 +196,7 @@ namespace Code.Combat.Fx.PixelFx
                 }
             }
             float reach = prog * 132f * sc * 0.92f;
-            DrawFanWall(p, mouthX + _shx + (float)Math.Cos(dir) * reach, mouthY + _shy + (float)Math.Sin(dir) * reach, dir, t, alpha);
+            DrawFanWall(p, mx + (float)Math.Cos(dir) * reach, my + (float)Math.Sin(dir) * reach, dir, t, alpha);
         }
 
         private void DrawFanWall(PxPainter p, float fx, float fy, float dir, float t, float alpha)
@@ -222,30 +222,21 @@ namespace Code.Combat.Fx.PixelFx
                     }
                 }
             }
-            DrawFireCloud(p, fx + (float)Math.Cos(dir) * 16f, fy + (float)Math.Sin(dir) * 16f, 38f, 1f, alpha * 0.95f, 0f, 0.85f);
+            DrawFireBurst(p, fx + (float)Math.Cos(dir) * 20f, fy + (float)Math.Sin(dir) * 20f, 40f, 1f, alpha, 0.85f);
         }
 
-        // ---------- 爆燃火云（色块火团：扁平不规则焰团，不是红球串） ----------
+        // ---------- 爆燃焰爆（锯齿火焰色块，无圆珠/无白色星芒） ----------
 
-        private void DrawFireCloud(PxPainter p, float cx, float cy, float r, float age, float alpha, float hotK, float flat)
+        private void DrawFireBurst(PxPainter p, float cx, float cy, float r, float age, float alpha, float flat)
         {
             if (alpha <= 0.01f || r < 1f) return;
-            int n = 22;
-            for (int layer = 0; layer < 4; layer++)
-            {
-                for (int i = 0; i < n; i++)
-                {
-                    float ang = PxStick.H(51, i, 1) * PxStick.Tau;
-                    float rad = r * (0.10f + 0.82f * PxStick.H(51, i, 2)) * (0.5f + 0.5f * age);
-                    float br = r * (0.16f + 0.20f * PxStick.H(51, i, 3)) * (1.05f - 0.30f * age);
-                    float x = cx + (float)Math.Cos(ang) * rad + (layer * 0.6f);
-                    float y = cy + (float)Math.Sin(ang) * rad * flat;
-                    if (layer == 0) p.Disc(x, y, br * 1.08f, PxColor.Mix(DKR, RED, 0.55f), alpha);
-                    else if (layer == 1) p.Disc(x - br * 0.10f, y - br * 0.10f, br * 0.80f, PxColor.Mix(RED, ORA, 0.35f + hotK * 0.3f), alpha);
-                    else if (layer == 2) p.Disc(x - br * 0.16f, y - br * 0.16f, br * 0.52f, PxColor.Mix(ORA, HOT, hotK * 0.45f), alpha);
-                    else if (br > 5f) p.Disc(x - br * 0.20f, y - br * 0.20f, br * 0.26f, PxColor.Mix(YEL, WHT, hotK), alpha);
-                }
-            }
+            float rr = r * (0.55f + 0.55f * age);
+            // 不透明色块叠层（无 dither 网格）：外暗红 → 红 → 橙 → 黄心，轮廓低锯齿偏圆润，不是星芒
+            uint cOut = PxColor.Mix(DKR, RED, 0.45f);
+            PxStick.Burst(p, cx + _shx, cy + _shy, rr, flat, 12, 0.74f, 0.21f, 71, 0.50f, cOut, 1f);
+            PxStick.Burst(p, cx + _shx, cy + _shy, rr * 0.80f, flat, 11, 0.78f, 0.47f, 73, 0.44f, RED, 1f);
+            PxStick.Burst(p, cx + _shx, cy + _shy, rr * 0.58f, flat, 10, 0.80f, 0.83f, 79, 0.38f, ORA, 1f);
+            PxStick.Burst(p, cx + _shx, cy + _shy, rr * 0.32f, flat, 9, 0.82f, 0.63f, 83, 0.32f, YEL, 1f);
         }
 
         // ---------- 冲击波细环 / 火星余烬 ----------
@@ -257,8 +248,8 @@ namespace Code.Combat.Fx.PixelFx
             if (q <= 0f || q >= 1f) return;
             float r = 26f + (r1 - 26f) * PxMath.OutCubic(q);
             float a = maxA * (1f - q) * (1f - q);
-            PxStick.Ring(p, cx + _shx, cy + _shy, r, r * 0.62f, 1.6f + (1f - q), PxColor.Mix(col, WHT, 0.35f), a);
-            PxStick.Ring(p, cx + _shx, cy + _shy, r * 0.86f, r * 0.86f * 0.62f, 1.2f, YEL, a * 0.75f);
+            PxStick.Ring(p, cx + _shx, cy + _shy, r, r * 0.62f, 1.6f + (1f - q), col, a);
+            PxStick.Ring(p, cx + _shx, cy + _shy, r * 0.86f, r * 0.86f * 0.62f, 1.2f, ORA, a * 0.75f);
         }
 
         private void DrawEmbers(PxPainter p, float u, float t, float cx, float cy)
@@ -303,149 +294,255 @@ namespace Code.Combat.Fx.PixelFx
 
         // ---------- 主绘制 ----------
 
+        private const float PI = 3.14159265f;
+        private const float U_LAND = 0.800f;          // 高空俯冲砸落落点帧（落点反馈：白线冲击帧）
+        private const float LandX = 262f, LandY = 316f; // 落点（地面爆燃/白线冲击帧）
+
+        private void DrawLandImpact(PxPainter p, float u, float t)
+        {
+            // 落点反馈：2~3 帧白线冲击帧（细白放射线 + 十字横线 + 细白环），只在落点，不染龙身
+            float du = u - U_LAND;
+            if (du < 0f || du > 0.045f) return;
+            float k = 1f - du / 0.045f;
+            float cx = LandX + _shx, cy = LandY + _shy;
+            uint wc = WHT, hc = HOT;
+            PxStick.Rays(p, cx, cy, 14f, 78f + 46f * (1f - k), 14, 0f, PxStick.Tau, 97, wc, 0.95f * k + 0.05f, 0.62f, 0.55f);
+            PxStick.Rays(p, cx, cy, 10f, 54f + 30f * (1f - k), 10, 0f, PxStick.Tau, 99, hc, 0.9f * k + 0.05f, 0.55f, 0.5f);
+            p.Line(cx - 96f * (0.5f + 0.5f * k), cy, cx + 96f * (0.5f + 0.5f * k), cy, wc, 1f);
+            p.Line(cx, cy - 34f * (0.5f + 0.5f * k), cx, cy + 20f, wc, 1f);
+            PxStick.Ring(p, cx, cy, 28f + 86f * (1f - k), (28f + 86f * (1f - k)) * 0.42f, 1.6f, wc, k);
+            PxStick.Ring(p, cx, cy, 16f + 60f * (1f - k), (16f + 60f * (1f - k)) * 0.42f, 1.2f, hc, k * 0.9f);
+        }
+
         private void DrawBackShow(PxPainter p, float u, float frame)
         {
             float t = _t;
-            float arr = PxMath.Seg(u, 0.0f, 0.045f) * (1f - PxMath.Seg(u, 0.875f, 0.985f));
+            // 地面法阵（全套统一：暗红细实线 + 刻度 + 小篆，固定色系，不中途变金）
+            float arr = PxMath.Seg(u, 0.0f, 0.045f) * (1f - PxMath.Seg(u, 0.905f, 0.99f));
             if (arr > 0.02f)
             {
-                bool bright = u > 0.425f && u < 0.62f;
-                DrawArray(p, 200f, 368f, 112f, 21f, arr, t * 0.35f, bright);
+                float flare = PxMath.Seg(u, 0.0f, 0.03f) * (1f - PxMath.Seg(u, 0.05f, 0.10f)); // 蓄势起手法阵骤亮（形态：环扩，不变色）
+                DrawArray(p, 200f, 368f, 112f + 8f * flare, 21f + 1.6f * flare, arr, t * 0.35f);
+            }
+            // 环场包场：地面大 AOE 阵环自中心扩出（同套暗红细线阵纹）
+            float aoe = PxMath.Seg(u, 0.50f, 0.56f) * (1f - PxMath.Seg(u, 0.745f, 0.82f));
+            if (aoe > 0.02f)
+            {
+                float grow = PxMath.OutCubic(PxMath.Seg(u, 0.50f, 0.565f));
+                float rx = 62f + 112f * grow, ry = 14f + 38f * grow;
+                DrawArray(p, 200f, 332f, rx, ry, aoe, -t * 0.55f);
+                DrawArray(p, 200f, 332f, rx * 0.66f, ry * 0.66f, aoe * 0.9f, t * 0.8f);
             }
             DrawSwirl(p, 200f, 278f, t, u);
-            DrawShock(p, 0.428f, 214f, 206f, 172f, 0.30f, 0.95f, ORA);
-            DrawShock(p, 0.280f, 220f, 224f, 128f, 0.20f, 0.6f, RED);
-            DrawShock(p, 0.580f, 292f, 266f, 132f, 0.28f, 0.9f, ORA);
-            float bq = (u - 0.43f) / 0.125f;
+            // 冲击波细环
+            DrawShock(p, 0.220f, 150f, 232f, 96f, 0.18f, 0.5f, RED);
+            DrawShock(p, 0.345f, 210f, 206f, 150f, 0.26f, 0.6f, ORA);
+            DrawShock(p, 0.545f, 200f, 332f, 196f, 0.30f, 0.55f, RED);
+            DrawShock(p, U_LAND, LandX, LandY, 168f, 0.30f, 0.9f, ORA);
+            // 落点爆燃（不透明橙红金焰爆色块，只在落点）
+            float bq = (u - U_LAND) / 0.085f;
             if (bq > 0f && bq < 1f)
-                DrawFireCloud(p, 218f, 200f, 72f + 22f * bq, bq, (1f - PxMath.Seg(bq, 0.5f, 1f)) * 0.95f, FlashK(frame), 0.95f);
+                DrawFireBurst(p, LandX, LandY - 6f, 68f + 30f * bq, bq, 1f - PxMath.Seg(bq, 0.72f, 0.95f), 0.72f);
         }
 
         private void DrawShow(PxPainter p, float u, float frame)
         {
             float t = _t;
             UpdateShake(t, u);
-            float hotK = FlashK(frame);
 
-            // 速度线（弹射 / 冲顶）
-            float sp = PxMath.Seg(u, 0.268f, 0.288f) * (1f - PxMath.Seg(u, 0.365f, 0.40f));
-            if (sp > 0.02f)
-                PxStick.SpeedLines(p, 200f + _shx, 226f + _shy, 0.62f, -0.78f, 300f, 210f, 20, 5, YEL, sp * 0.9f);
+            // ===== 招式轨迹：蓄势 → 横向俯冲横贯画面 → 大弧盘绕 → 环场包场 → 旋升 → 高空俯冲砸落终结 → 碎裂 =====
 
-            // 月牙焰刃（弹射拖尾）
-            float cr = PxMath.Seg(u, 0.272f, 0.29f) * (1f - PxMath.Seg(u, 0.36f, 0.398f));
-            if (cr > 0.03f)
+            // 速度线：横向俯冲（水平右向）
+            float sp1 = PxMath.Seg(u, 0.222f, 0.238f) * (1f - PxMath.Seg(u, 0.315f, 0.345f));
+            if (sp1 > 0.02f)
+                PxStick.SpeedLines(p, 200f + _shx, 224f + _shy, 1f, 0.03f, 320f, 130f, 20, 5, YEL, sp1 * 0.9f);
+            // 旋升速度线（向上）
+            float sp2 = PxMath.Seg(u, 0.632f, 0.652f) * (1f - PxMath.Seg(u, 0.715f, 0.742f));
+            if (sp2 > 0.02f)
+                PxStick.SpeedLines(p, 238f + _shx, 180f + _shy, -0.10f, -1f, 240f, 150f, 18, 13, YEL, sp2 * 0.85f);
+            // 高空俯冲速度线（斜下右）
+            float sp3 = PxMath.Seg(u, 0.728f, 0.744f) * (1f - PxMath.Seg(u, 0.795f, 0.812f));
+            if (sp3 > 0.02f)
+                PxStick.SpeedLines(p, 220f + _shx, 160f + _shy, 0.24f, 0.97f, 240f, 140f, 18, 19, HOT, sp3 * 0.9f);
+
+            if (u >= 0.045f && u < 0.975f)
             {
-                float sweep = PxMath.Seg(u, 0.275f, 0.36f);
-                float a0 = -2.0f + sweep * 1.2f;
-                PxStick.Crescent(p, 198f + _shx, 220f + _shy, 128f, a0, a0 + 1.2f, 15f, 0.92f, WHT, YEL, ORA, cr * 0.95f, 3, 0.09f, 0.55f);
-                PxStick.Crescent(p, 176f + _shx, 250f + _shy, 96f, a0 + 0.55f, a0 + 1.45f, 10f, 0.86f, HOT, ORA, RED, cr * 0.8f, 2, 0.10f, 0.5f);
-            }
-
-            // ===== 姿态时间轴 =====
-            if (u >= 0.045f && u < 0.945f)
-            {
-                if (u < 0.222f)
+                if (u < 0.205f)
                 {
-                    // 盘卷蓄势：显形 → hold → 压紧 squash hold → 微抬
-                    float inK = PxMath.Seg(u, 0.05f, 0.10f);
-                    float sq = PxMath.Seg(u, 0.155f, 0.18f);
-                    float lift = PxMath.Seg(u, 0.205f, 0.222f);
-                    float sc = 0.84f + 0.16f * PxMath.OutBack(inK);
-                    float sx = 1f + 0.13f * sq, sy = 1f - 0.15f * sq;
-                    float cy = 256f + 9f * sq - 11f * lift + (float)Math.Sin(t * 5f) * 1.2f;
-                    float cx = 200f;
-                    float rot = -9f * lift;
-                    DrawPose(p, P_COIL, cx, cy, sx, sy, rot, inK, hotK);
+                    // ① 蓄势：火焰汇聚 → 盘卷显形 → hold → 压紧 squash hold
+                    float inK = PxMath.Seg(u, 0.05f, 0.095f);
+                    float sq = PxMath.Seg(u, 0.155f, 0.178f);
+                    float sc = 0.86f + 0.14f * PxMath.OutBack(inK);
+                    float sx = 1f + 0.12f * sq, sy = 1f - 0.14f * sq;
+                    float cy = 256f + 9f * sq + (float)Math.Sin(t * 5f) * 1.2f;
+                    DrawPose(p, P_COIL, 200f, cy, sx, sy, 0f, inK, 0f);
                 }
-                else if (u < 0.272f)
+                else if (u < 0.226f)
                 {
-                    // 昂首：硬切 Apex 姿态（头高抬）+ 小冲击帧
-                    float k = PxMath.Seg(u, 0.222f, 0.238f);
-                    float sc = 0.92f + 0.10f * PxMath.OutBack(k);
-                    float jit = (float)Math.Sin(t * 26f) * 1.5f * (1f - PxMath.Seg(u, 0.24f, 0.26f));
-                    DrawPose(p, P_APEX, 200f + jit, 236f, sc, sc, -5f * (1f - k), 1f, hotK);
+                    // 盘卷 → 横向俯冲 Dash 过渡（4 帧）：Coil 拉伸旋转淡出 + Dash 横向拉伸入场
+                    float k = PxMath.Seg(u, 0.205f, 0.226f);
+                    float e = PxStick.EaseT(PxStick.Ease.Out, k);
+                    DrawPose(p, P_COIL, 192f - 14f * e, 262f - 16f * e, 1.12f + 0.14f * e, 0.86f, -14f * e, 0.22f * (1f - e), 0f, true);
+                    DrawPose(p, P_DASH, 96f + 16f * e, 236f - 6f * e, 1.16f - 0.06f * e, 0.90f + 0.04f * e, -30f + 8f * e, 0.55f + 0.45f * e, 0f);
                 }
-                else if (u < 0.374f)
+                else if (u < 0.322f)
                 {
-                    // 弹射冲刺：Dash 姿态沿右上方向两段跳切 + 残影 + 拉伸
-                    bool seg2 = u >= 0.312f;
-                    bool seg3 = u >= 0.342f;
-                    float cx = seg3 ? 236f : seg2 ? 236f : 200f + 36f * PxMath.OutQuad(PxMath.Seg(u, 0.272f, 0.312f));
-                    float cy = seg3 ? 168f : seg2 ? 190f : 232f - 42f * PxMath.OutQuad(PxMath.Seg(u, 0.272f, 0.312f));
-                    float rot = seg3 ? -16f : seg2 ? 4f : -6f;
-                    float sx = seg3 ? 1.10f : 1.06f, sy = 0.97f;
-                    float sc = seg3 ? 0.94f : 1.0f;
-                    // 多段残影（身后错位橙红剪影）
+                    // ② 横向俯冲横贯画面：Dash 从左缘冲到右缘（微拱弧线），2 层橙红残影 + 水平速度线 + 月牙拖尾
+                    float q = PxMath.Seg(u, 0.226f, 0.322f);
+                    float cx = 96f + 206f * PxMath.OutQuad(q);
+                    float cy = 236f - 44f * (float)Math.Sin(PI * q) - 6f * q;
+                    float rot = -22f + 46f * q;
+                    float sx = 1.10f, sy = 0.94f;
+                    for (int g = 2; g >= 1; g--)
+                        DrawPose(p, P_DASH, cx - g * 30f, cy + g * 4f, sx, sy, rot - g * 6f, 0.16f / g + 0.06f, 0f, true);
+                    DrawPose(p, P_DASH, cx, cy, sx, sy, rot, 1f, 0f);
+                    PxStick.Crescent(p, cx - 22f + _shx, cy + 4f + _shy, 118f, -0.9f, 0.9f, 13f, 0.95f, HOT, YEL, ORA, 0.85f, 3, 0.08f, 0.55f);
+                    PxStick.Crescent(p, cx - 10f + _shx, cy + 8f + _shy, 84f, -0.7f, 0.9f, 9f, 0.9f, YEL, ORA, RED, 0.75f, 2, 0.09f, 0.5f);
+                }
+                else if (u < 0.344f)
+                {
+                    // 横贯 → 大弧盘绕 Apex 过渡（4 帧）
+                    float k = PxMath.Seg(u, 0.322f, 0.344f);
+                    float e = PxStick.EaseT(PxStick.Ease.Out, k);
+                    DrawPose(p, P_DASH, 302f + 4f * e, 196f + 6f * e, 1.08f, 0.95f, 24f + 12f * e, 0.24f * (1f - e), 0f, true);
+                    DrawPose(p, P_APEX, 288f - 10f * e, 200f + 2f * e, 1.06f - 0.06f * e, 1.06f - 0.06f * e, 14f * (1f - e), 0.55f + 0.45f * e, 0f);
+                }
+                else if (u < 0.512f)
+                {
+                    // ③ 大弧盘绕：Apex 绕场大弧扫一圈（右→上→左→下→中），旋转跟随，弧刃拖尾；末段定格 hold
+                    float q = PxMath.Seg(u, 0.344f, 0.478f);
+                    float hold = PxMath.Seg(u, 0.478f, 0.512f);
+                    float ang = -0.52f * PI + 1.92f * PI * q;
+                    float r = 74f + 12f * q;
+                    float cx = 200f + (float)Math.Cos(ang) * r * 1.10f * (1f - 0.55f * hold);
+                    float cy = 208f + (float)Math.Sin(ang) * r * 0.62f * (1f - 0.55f * hold);
+                    float rot = (-24f + 62f * q) * (1f - 0.6f * hold);
+                    float sc = 0.96f + 0.04f * hold;
+                    if (q > 0.02f && hold < 0.4f)
+                    {
+                        for (int g = 2; g >= 1; g--)
+                        {
+                            float qg = Math.Max(0f, q - g * 0.055f);
+                            float ag = -0.52f * PI + 1.92f * PI * qg;
+                            DrawPose(p, P_APEX, 200f + (float)Math.Cos(ag) * r * 1.10f, 208f + (float)Math.Sin(ag) * r * 0.62f, sc, sc, -24f + 62f * qg, 0.15f / g + 0.06f, 0f, true);
+                        }
+                    }
+                    DrawPose(p, P_APEX, cx, cy, sc, sc, rot, 1f, 0f);
+                }
+                else if (u < 0.532f)
+                {
+                    // 大弧盘绕 → 环场包场 Dash 过渡（4 帧）
+                    float k = PxMath.Seg(u, 0.512f, 0.532f);
+                    float e = PxStick.EaseT(PxStick.Ease.Out, k);
+                    DrawPose(p, P_APEX, 198f - 26f * e, 210f - 8f * e, 0.94f, 0.94f, -18f * e, 0.22f * (1f - e), 0f, true);
+                    DrawPose(p, P_DASH, 214f + 16f * e, 210f + 26f * e, 0.86f, 0.86f, 20f + 14f * e, 0.55f + 0.45f * e, 0f);
+                }
+                else if (u < 0.638f)
+                {
+                    // ④ 环场包场：Dash 缩小沿地面大 AOE 环疾走一圈圈出范围（同套暗红阵环同步扩出）
+                    float q = PxMath.Seg(u, 0.532f, 0.622f);
+                    float hold = PxMath.Seg(u, 0.622f, 0.638f);
+                    float ang = -0.5f * PI + 1.85f * PI * q * 0.5f + 1.55f * PI * q;
+                    float rx = 128f, ry = 44f;
+                    float cx = 200f + (float)Math.Cos(ang) * rx;
+                    float cy = 330f + (float)Math.Sin(ang) * ry - 16f;
+                    float rot = 10f + 360f * q * 0.55f;
+                    float sc = 0.62f;
+                    if (q > 0.02f && hold < 0.4f)
+                    {
+                        for (int g = 2; g >= 1; g--)
+                        {
+                            float qg = Math.Max(0f, q - g * 0.05f);
+                            float ag = -0.5f * PI + 1.85f * PI * qg * 0.5f + 1.55f * PI * qg;
+                            DrawPose(p, P_DASH, 200f + (float)Math.Cos(ag) * rx, 330f + (float)Math.Sin(ag) * ry - 16f, sc, sc, 10f + 360f * qg * 0.55f, 0.15f / g + 0.06f, 0f, true);
+                        }
+                    }
+                    DrawPose(p, P_DASH, cx, cy, sc, sc, rot, 1f, 0f);
+                }
+                else if (u < 0.652f)
+                {
+                    // 环场 → 旋升 过渡（3~4 帧）
+                    float k = PxMath.Seg(u, 0.638f, 0.652f);
+                    float e = PxStick.EaseT(PxStick.Ease.Out, k);
+                    DrawPose(p, P_DASH, 265f - 14f * e, 252f - 36f * e, 0.78f + 0.14f * e, 0.78f + 0.14f * e, 24f - 20f * e, 0.22f * (1f - e), 0f, true);
+                    DrawPose(p, P_DASH, 251f - 10f * e, 218f - 30f * e, 0.90f, 0.90f, 4f - 14f * e, 0.55f + 0.45f * e, 0f);
+                }
+                else if (u < 0.728f)
+                {
+                    // ⑤ 旋升：Dash 螺旋上升（自转 + S 摆动），拖影
+                    float q = PxMath.Seg(u, 0.652f, 0.728f);
+                    float cx = 244f - 26f * q + 16f * (float)Math.Sin(q * PI * 2f);
+                    float cy = 214f - 128f * PxMath.OutQuad(q);
+                    float rot = -10f - 150f * q;
+                    float sc = 0.88f - 0.04f * q;
                     for (int g = 2; g >= 1; g--)
                     {
-                        float lag = g * (seg3 ? 17f : 19f);
-                        DrawPose(p, P_DASH, cx - 0.55f * lag, cy + 0.83f * lag, sx, sy, rot, 0.30f / g + 0.10f, 0f, true);
+                        float qg = Math.Max(0f, q - g * 0.07f);
+                        DrawPose(p, P_DASH, 244f - 26f * qg + 16f * (float)Math.Sin(qg * PI * 2f), 214f - 128f * PxMath.OutQuad(qg), sc, sc, -10f - 150f * qg, 0.15f / g + 0.06f, 0f, true);
                     }
-                    DrawPose(p, P_DASH, cx, cy, sx, sy, rot, 1f, hotK * 0.6f);
+                    DrawPose(p, P_DASH, cx, cy, sc, sc, rot, 1f, 0f);
                 }
-                else if (u < 0.52f)
+                else if (u < 0.742f)
                 {
-                    // 顶点盘踞：Apex 硬切 → 压紧 hold → 炸开（放大 + 白闪）
-                    float sq = PxMath.Seg(u, 0.395f, 0.415f) * (1f - PxMath.Seg(u, 0.432f, 0.442f));
-                    float burst = PxMath.Seg(u, 0.435f, 0.452f);
-                    float settle = PxMath.Seg(u, 0.475f, 0.52f);
-                    float sc = 1.0f + 0.015f * (float)Math.Sin(t * 4f) + 0.10f * PxMath.OutBack(burst) - 0.09f * settle;
-                    float sx = 1f + 0.08f * sq, sy = 1f - 0.12f * sq;
-                    float cy = 206f + 6f * sq - 4f * burst + 6f * settle;
-                    float cx = 204f + 10f * burst - 4f * settle;
-                    DrawPose(p, P_APEX, cx, cy, sx, sy, 6f * burst, 1f, hotK);
+                    // 旋升 → 俯冲 Breath 过渡（3 帧）
+                    float k = PxMath.Seg(u, 0.728f, 0.742f);
+                    float e = PxStick.EaseT(PxStick.Ease.Out, k);
+                    DrawPose(p, P_DASH, 220f - 6f * e, 88f - 4f * e, 0.84f, 0.84f, -160f - 10f * e, 0.22f * (1f - e), 0f, true);
+                    DrawPose(p, P_BREATH, 148f + 8f * e, 96f - 6f * e, 0.86f + 0.04f * e, 0.86f + 0.04f * e, -22f + 8f * e, 0.55f + 0.45f * e, 0f);
                 }
-                else if (u < 0.578f)
+                else if (u < 0.806f)
                 {
-                    // 后弓蓄息：Apex 收紧后拉（口微张蓄力）hold
-                    float k = PxMath.Seg(u, 0.52f, 0.545f);
-                    float sc = 1.0f - 0.07f * PxMath.OutQuad(k) + 0.012f * (float)Math.Sin(t * 30f) * k;
-                    DrawPose(p, P_APEX, 198f - 8f * k, 206f + 3f * k, 0.96f, 1.0f, -5f * k, 1f, 0.15f + 0.3f * k);
-                }
-                else if (u < 0.80f)
-                {
-                    // 喷息：Breath 姿态硬切前探（放大冲前）→ hold + 火流 + 火墙
-                    float snap = PxMath.Seg(u, 0.578f, 0.598f);
-                    float push = PxMath.OutBack(snap);
-                    float back = PxMath.Seg(u, 0.748f, 0.80f);
-                    float cx = 154f + 12f * push - 4f * back;
-                    float cy = 202f - 6f * push + 3f * back + (float)Math.Sin(t * 9f) * 1.2f;
-                    float sc = 0.98f + 0.09f * push - 0.05f * back;
-                    // 前一姿态（后弓 Apex）1~2 帧残影
-                    if (u < 0.60f)
+                    // 高空俯冲砸落：Breath 由高空斜向砸向落点（加速），拖影 + 斜向速度线
+                    float q = PxMath.Seg(u, 0.742f, 0.800f);
+                    float e = PxMath.InQuad(q);
+                    float cx = 156f + 16f * e;
+                    float cy = 90f + 184f * e;
+                    float rot = -14f + 8f * e;
+                    float sc = 0.90f + 0.16f * e;
+                    for (int g = 2; g >= 1; g--)
                     {
-                        DrawPose(p, P_APEX, 150f, 204f, 0.96f, 1.0f, -5f, 0.5f * (1f - snap), 0f, true);
+                        float qg = Math.Max(0f, q - g * 0.075f);
+                        float eg = PxMath.InQuad(qg);
+                        DrawPose(p, P_BREATH, 156f + 16f * eg, 90f + 184f * eg, 0.90f + 0.16f * eg, 0.90f + 0.16f * eg, -14f + 8f * eg, 0.16f / g + 0.06f, 0f, true);
                     }
-                    DrawPose(p, P_BREATH, cx, cy, sc, sc, 2f * push, 1f, hotK * 0.5f);
-                    float bp = PxMath.Seg(u, 0.585f, 0.635f) * (1f - PxMath.Seg(u, 0.748f, 0.782f));
-                    if (bp > 0.01f)
-                    {
-                        PxStick.SpeedLines(p, _mouthX + 34f, _mouthY + 30f, 0.72f, 0.69f, 140f, 96f, 10, 17, HOT, bp * 0.8f);
-                        DrawBreath(p, _mouthX, _mouthY, t, bp, 1f, 42f);
-                    }
-                    DrawSparks(p, _mouthX + 34f, _mouthY + 30f, u, 0.585f, 96f, 71, 0.9f);
+                    DrawPose(p, P_BREATH, cx, cy, sc, sc, rot, 1f, 0f);
+                }
+                else if (u < 0.878f)
+                {
+                    // 砸落定格 hold：Breath 落地咬合 + 落点火流扇形火墙（落点反馈）
+                    float k = PxMath.Seg(u, 0.806f, 0.826f);
+                    float settle = PxMath.Seg(u, 0.806f, 0.820f);
+                    float sq = (1f - settle) * 0.0f;
+                    float cx = 172f - 2f * k, cy = 274f + 3f * k + (float)Math.Sin(t * 22f) * 1.2f * (1f - k);
+                    float sc = 1.06f + 0.02f * (float)Math.Sin(t * 9f);
+                    DrawPose(p, P_BREATH, cx, cy, sc, sc, 2f, 1f, 0f);
+                    float bp = PxMath.Seg(u, 0.812f, 0.842f) * (1f - PxMath.Seg(u, 0.858f, 0.878f));
+                    if (bp > 0.01f) DrawBreath(p, _mouthX, _mouthY, t, bp, 1f, 40f);
+                }
+                else if (u < 0.892f)
+                {
+                    // 砸落 → 收势 Apex 过渡（3 帧）
+                    float k = PxMath.Seg(u, 0.878f, 0.892f);
+                    float e = PxStick.EaseT(PxStick.Ease.Out, k);
+                    DrawPose(p, P_BREATH, 170f - 6f * e, 278f + 2f * e, 1.08f, 1.08f, 6f * e, 0.24f * (1f - e), 0f, true);
+                    DrawPose(p, P_APEX, 202f, 210f, 0.92f + 0.08f * e, 0.92f + 0.08f * e, -8f * (1f - e), 0.55f + 0.45f * e, 0f);
                 }
                 else
                 {
-                    // 收势：Apex 松弛 → 碎裂消散
-                    float relax = PxMath.Seg(u, 0.80f, 0.845f);
-                    float burn = PxMath.Seg(u, 0.85f, 0.94f);
-                    float alpha = 1f - PxMath.Seg(u, 0.88f, 0.942f);
-                    float sc = 1.0f - 0.05f * relax;
-                    DrawPose(p, P_APEX, 204f, 206f + 8f * relax, 1.0f, 0.96f - 0.04f * relax, 0f, alpha, 0f, false, burn, 0.1f * relax);
+                    // ⑥ 收势松弛 → 碎裂余烬消散
+                    float relax = PxMath.Seg(u, 0.892f, 0.915f);
+                    float burn = PxMath.Seg(u, 0.902f, 0.965f);
+                    float alpha = 1f - PxMath.Seg(u, 0.93f, 0.978f);
+                    DrawPose(p, P_APEX, 202f, 208f + 8f * relax, 1.0f, 0.96f - 0.04f * relax, 0f, alpha, 0f, false, burn);
                 }
             }
 
-            // 冲击帧（白闪锯齿爆 + 放射线）
-            PxStick.Impact(p, 238f + _shx, 150f + _shy, t, 42f / 30f, 34f, 1f, WHT, YEL, HOT, 61, 8, 0.14f);
-            PxStick.Impact(p, 244f + _shx, 186f + _shy, t, 49f / 30f, 40f, 1f, WHT, YEL, ORA, 62, 9, 0.15f);
-            PxStick.Impact(p, 214f + _shx, 202f + _shy, t, 77f / 30f, 122f, 1f, WHT, HOT, YEL, 63, 12, 0.26f);
-            PxStick.Impact(p, 286f + _shx, 264f + _shy, t, 104f / 30f, 60f, 0.95f, WHT, HOT, YEL, 64, 11, 0.22f);
+            // 落点反馈：白线冲击帧（只画在落点，不染龙身）
+            DrawLandImpact(p, u, t);
 
-            DrawSparks(p, 214f, 202f, u, 0.435f, 150f, 83, 1f);
-            DrawSparks(p, 244f, 186f, u, 0.275f, 110f, 87, 0.8f);
-            DrawEmbers(p, u, t, 204f, 210f);
+            DrawSparks(p, LandX, LandY - 6f, u, U_LAND, 138f, 83, 1f);
+            DrawSparks(p, 170f, 220f, u, 0.226f, 116f, 87, 0.8f);
+            DrawEmbers(p, u, t, 202f, 214f);
         }
     }
 }
