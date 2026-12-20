@@ -1,7 +1,7 @@
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>
-    /// 火篇 56 条技巧名册：九条火律各自成表（<c>Fire/TechniqueRows00N.cs</c>），本类只做合流。
+    /// 火篇技巧名册：九条火律 56 条（<c>Fire/TechniqueRows001~009.cs</c>）+ 其余 126 条超能技巧（<c>Fire/TechniqueRows010+.cs</c>），本类只做合流。
     /// 纯数据、无 Unity 依赖，供 <see cref="TechniqueDb"/> 映射与单元测试直接校验。
     /// 事实源：<c>verification/ability/tech_roster.json</c>。
     /// </summary>
@@ -34,6 +34,9 @@ namespace Code.Realm.AbilityCodex
                 TechniqueRows001.All, TechniqueRows002.All, TechniqueRows003.All,
                 TechniqueRows004.All, TechniqueRows005.All, TechniqueRows006.All,
                 TechniqueRows007.All, TechniqueRows008.All, TechniqueRows009.All,
+                TechniqueRows010.All, TechniqueRows011.All, TechniqueRows012.All,
+                TechniqueRows013.All, TechniqueRows014.All, TechniqueRows015.All,
+                TechniqueRows016.All, TechniqueRows017.All,
             };
             int total = 0;
             for (int i = 0; i < laws.Length; i++) total += laws[i].Length;
