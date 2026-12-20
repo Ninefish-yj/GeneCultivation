@@ -48,31 +48,52 @@ namespace Code.Realm.AbilityCodex
             return _byId.TryGetValue(pId, out def) ? def : null;
         }
 
-        /// <summary>该单位可列出的招式：前置途径须与当前持有途径一致。境界不够的仍列出但不可用。</summary>
+        /// <summary>该单位可列出的招式：前置途径须与当前持有途径一致；主超能则列出其全体下位超能的招式。境界不够的仍列出但不可用。</summary>
         public static void CollectForActor(Actor pActor, List<TechniqueDef> pOut)
         {
             if (pOut == null) return;
             pOut.Clear();
-            string entryId = pActor != null ? AbilityCodexIdentity.GetId(pActor) : null;
-            if (string.IsNullOrEmpty(entryId)) return;
+            AbilityCodexEntry entry = pActor != null ? AbilityCodexIdentity.Get(pActor) : null;
+            CollectForEntry(entry, pOut);
+        }
+
+        /// <summary>纯逻辑核心（可单测）：主超能 = 自身 + AbilityHierarchy 全部下位超能（整系）的技巧；普通超能只列自身。</summary>
+        public static void CollectForEntry(AbilityCodexEntry pEntry, List<TechniqueDef> pOut)
+        {
+            if (pOut == null) return;
+            pOut.Clear();
+            if (pEntry == null || string.IsNullOrEmpty(pEntry.Id)) return;
             for (int i = 0; i < _all.Length; i++)
             {
                 TechniqueDef def = _all[i];
                 if (def == null) continue;
-                if (!string.Equals(def.RequireEntryId, entryId, System.StringComparison.Ordinal)) continue;
+                if (!EntryAllowsTechnique(pEntry, def.RequireEntryId)) continue;
                 pOut.Add(def);
             }
         }
 
-        /// <summary>资格判定：持有前置途径，且境界达到门槛。</summary>
+        /// <summary>资格判定：持有前置途径（主超能为其任一全体下位途径），且境界达到门槛。</summary>
         public static bool CanUse(Actor pActor, TechniqueDef pDef)
         {
             if (pActor == null || pDef == null || !pActor.isAlive()) return false;
-            string entryId = AbilityCodexIdentity.GetId(pActor);
-            if (string.IsNullOrEmpty(entryId)) return false;
-            if (!string.Equals(pDef.RequireEntryId, entryId, System.StringComparison.Ordinal)) return false;
             int tier = CultivationData.GetRealmTier(pActor);
-            return tier >= pDef.RequireRealmTier;
+            return CanUseEntry(AbilityCodexIdentity.Get(pActor), tier, pDef);
+        }
+
+        /// <summary>纯逻辑核心（可单测）：条目是否放得开该招式（含境界门槛）。</summary>
+        public static bool CanUseEntry(AbilityCodexEntry pEntry, int pRealmTier, TechniqueDef pDef)
+        {
+            if (pEntry == null || pDef == null) return false;
+            return TechniqueLibrary.CanUseEntry(pEntry, pRealmTier, pDef.RequireEntryId, pDef.RequireRealmTier);
+        }
+
+        /// <summary>
+        /// 途径准入（走 AbilityHierarchy 上下位关系，同时兼容既有 RequireEntryId 直配）：
+        /// 自身条目恒可；主超能（各系 root）额外涵盖其全体传递下位超能（火主 = 全部 135 条火系超能）。
+        /// </summary>
+        public static bool EntryAllowsTechnique(AbilityCodexEntry pEntry, string pRequireEntryId)
+        {
+            return TechniqueLibrary.EntryAllowsTechnique(pEntry, pRequireEntryId);
         }
     }
 }

@@ -165,6 +165,9 @@ namespace Code.UI
             {
                 var __chain = AbilityCodexDb.ByChain(pEntry.ChainKey);
                 DSGUIHelper.ColoredLabel(AbilityQuality.QualityLabel(pEntry, __chain), CosmicCanvas.GoldBright, _currentFontSize);
+                string __hier = AbilityHierarchy.SummaryLine(pEntry);
+                if (!string.IsNullOrEmpty(__hier))
+                    DSGUIHelper.ColoredLabel(__hier, DSUITheme.SecondaryText, _currentFontSize - 2);
                 GUILayout.Space(3f);
             }
             if (!string.IsNullOrEmpty(pEntry.Appraisal))

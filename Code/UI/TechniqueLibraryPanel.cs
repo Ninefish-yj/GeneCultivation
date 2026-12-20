@@ -20,6 +20,9 @@ namespace Code.UI
         private List<TechniqueDef> _known = new List<TechniqueDef>();
         private bool _open;
         private int _cursor;
+        /// <summary>列表首行下标（主超能技能库可达 450 条，面板只绘制一屏 VisibleRows 行，滚轮/光标自动翻页）。</summary>
+        private int _scroll;
+        private const int VisibleRows = 12;
 
         internal static bool IsOpen { get { return _instance != null && _instance._open; } }
 
@@ -33,7 +36,7 @@ namespace Code.UI
             }
             _instance.Bind(pBar, pUnit, pKnown);
             _instance._open = !_instance._open;
-            if (_instance._open) _instance._cursor = 0;
+            if (_instance._open) { _instance._cursor = 0; _instance._scroll = 0; }
         }
 
         internal static void Close()
@@ -68,8 +71,8 @@ namespace Code.UI
             }
             if (_known.Count == 0) return false;
 
-            if (Input.GetKeyDown(KeyCode.UpArrow)) { _cursor = (_cursor + _known.Count - 1) % _known.Count; return true; }
-            if (Input.GetKeyDown(KeyCode.DownArrow)) { _cursor = (_cursor + 1) % _known.Count; return true; }
+            if (Input.GetKeyDown(KeyCode.UpArrow)) { _cursor = (_cursor + _known.Count - 1) % _known.Count; ClampScroll(); return true; }
+            if (Input.GetKeyDown(KeyCode.DownArrow)) { _cursor = (_cursor + 1) % _known.Count; ClampScroll(); return true; }
 
             for (int i = 0; i < TechniqueBarLayout.Slots; i++)
             {
@@ -81,6 +84,21 @@ namespace Code.UI
                 return true;
             }
             return false;
+        }
+
+        private int MaxScroll()
+        {
+            return Mathf.Max(0, _known.Count - VisibleRows);
+        }
+
+        /// <summary>保证光标所在行落在当前可视窗口内。</summary>
+        private void ClampScroll()
+        {
+            if (_cursor < _scroll) _scroll = _cursor;
+            if (_cursor >= _scroll + VisibleRows) _scroll = _cursor - VisibleRows + 1;
+            int max = MaxScroll();
+            if (_scroll < 0) _scroll = 0;
+            if (_scroll > max) _scroll = max;
         }
 
         private void BindCursorTo(int pSlot)
@@ -107,10 +125,20 @@ namespace Code.UI
             float w = 460f * s;
             float rowH = 34f * s;
             float headH = 52f * s;
-            float h = headH + Mathf.Max(1, _known.Count) * rowH + 34f * s;
+            int shown = Mathf.Min(Mathf.Max(1, _known.Count), VisibleRows);
+            float h = headH + shown * rowH + 34f * s;
             float x = (Screen.width - w) * 0.5f;
             float y = Mathf.Max(24f * s, (Screen.height - h) * 0.32f);
             Rect box = new Rect(x, y, w, h);
+            ClampScroll();
+            if (Event.current.type == EventType.ScrollWheel && box.Contains(Event.current.mousePosition))
+            {
+                _scroll += Event.current.delta.y > 0f ? 1 : -1;
+                int maxScroll = MaxScroll();
+                if (_scroll < 0) _scroll = 0;
+                if (_scroll > maxScroll) _scroll = maxScroll;
+                Event.current.Use();
+            }
 
             DSUIRoundArt.DrawShadow(new Rect(x, y + 5f * s, w, h), new Color(0f, 0f, 0f, 0.5f), 12f * s);
             DSUIRoundArt.DrawRound(box, new Color(0.08f, 0.09f, 0.12f, 0.97f), 10f * s);
@@ -132,9 +160,11 @@ namespace Code.UI
                 return;
             }
 
-            for (int i = 0; i < _known.Count; i++)
+            int firstRow = Mathf.Clamp(_scroll, 0, MaxScroll());
+            int lastRow = Mathf.Min(_known.Count, firstRow + VisibleRows);
+            for (int i = firstRow; i < lastRow; i++)
             {
-                Rect row = new Rect(x + 10f * s, y + headH + i * rowH, w - 20f * s, rowH - 4f * s);
+                Rect row = new Rect(x + 10f * s, y + headH + (i - firstRow) * rowH, w - 20f * s, rowH - 4f * s);
                 DrawRow(i, row, s);
             }
 
@@ -142,7 +172,7 @@ namespace Code.UI
                 GUI.Label(new Rect(x + 16f * s, y + headH + 8f * s, w - 32f * s, 20f * s), "该单位当前没有可列出的技巧", SubStyle(s));
 
             // 底部九个槽位按钮：手机/触屏点选行之后再点这里，等于按 1~9 绑定。
-            float rowY = y + headH + Mathf.Max(1, _known.Count) * rowH + 3f * s;
+            float rowY = y + headH + shown * rowH + 3f * s;
             float rowH2 = 27f * s;
             float gap = 4f * s;
             float cellW = (w - 20f * s - gap * (TechniqueBarLayout.Slots - 1)) / TechniqueBarLayout.Slots;
@@ -182,7 +212,10 @@ namespace Code.UI
             if (_unit == null) return "技巧";
             string entry = AbilityCodexIdentity.GetId(_unit);
             if (string.IsNullOrEmpty(entry)) return "技巧";
-            return "技巧 · " + _known.Count + " 条";
+            if (_known.Count <= VisibleRows) return "技巧 · " + _known.Count + " 条";
+            int first = Mathf.Clamp(_scroll, 0, MaxScroll());
+            int last = Mathf.Min(_known.Count, first + VisibleRows);
+            return "技巧 · " + _known.Count + " 条（" + (first + 1) + "-" + last + "）";
         }
 
         private void DrawRow(int pIndex, Rect pRect, float pScale)

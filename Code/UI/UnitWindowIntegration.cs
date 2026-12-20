@@ -9,6 +9,7 @@ using Code.Data;
 using Code.Core;
 using Code.Dimension;
 using Code.Realm;
+using Code.Realm.AbilityCodex;
 
 namespace Code.UI
 {
@@ -94,6 +95,11 @@ namespace Code.UI
                     ShowStatRow(__instance, UILocalization.Get("unit_prototype"),
                         string.IsNullOrEmpty(stageName) ? codexEntry.Name : stageName,
                         null, MetaType.None, -1L, false, null, null, null, false);
+                    string qualityLabel = Safe(() => AbilityQuality.QualityLabel(codexEntry,
+                        AbilityCodexDb.ByChain(codexEntry.ChainKey), AbilityCodexIdentity.GetQuality(actor)));
+                    if (!string.IsNullOrEmpty(qualityLabel))
+                        ShowStatRow(__instance, UILocalization.Get("unit_ability_quality"), qualityLabel,
+                            null, MetaType.None, -1L, false, null, null, null, false);
                     float rage = Code.Combat.RageSystem.Current(actor, Time.realtimeSinceStartup);
                     ShowStatRow(__instance, UILocalization.Get("unit_rage"),
                         Mathf.RoundToInt(rage) + " / " + Mathf.RoundToInt(Code.Combat.RageSystem.MaxRage),

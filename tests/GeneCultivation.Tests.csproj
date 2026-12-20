@@ -36,6 +36,9 @@
     <Compile Include="../Code/Combat/Moves/PostureTracks*.cs" Link="Source/PostureTracks.%(Filename).cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTypes.cs" Link="Source/AbilityCodexTypes.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityQuality.cs" Link="Source/AbilityQuality.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/AbilityHierarchy.cs" Link="Source/AbilityHierarchy.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/AbilityAffinityRules.cs" Link="Source/AbilityAffinityRules.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/TechniqueLibrary.Core.cs" Link="Source/TechniqueLibrary.Core.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexData.*.cs" Link="Source/AbilityCodexData.%(Filename).cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexDb.cs" Link="Source/AbilityCodexDb.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityIconDb.cs" Link="Source/AbilityIconDb.cs" />

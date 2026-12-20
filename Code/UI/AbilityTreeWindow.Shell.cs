@@ -350,7 +350,10 @@ namespace Code.UI
             GUILayout.Label("#" + NumberOf(e2) + " " + DisplayName(e2), _titleStyle);
             var __chain = AbilityCodexDb.ByChain(e2.ChainKey);
             GUILayout.Label(SeriesName((int)e2.Series) + " · " + e2.Tier + Bi(" 阶", " tier"), _smallStyle);
-            GUILayout.Label(AbilityQuality.QualityLabel(e2, __chain), _smallStyle);
+            string __stored = _actor != null && AbilityCodexIdentity.GetId(_actor) == e2.Id ? AbilityCodexIdentity.GetQuality(_actor) : null;
+            GUILayout.Label(AbilityQuality.QualityLabel(e2, __chain, __stored), _smallStyle);
+            string __hier = AbilityHierarchy.SummaryLine(e2);
+            if (!string.IsNullOrEmpty(__hier)) GUILayout.Label(__hier, _smallStyle);
             GUILayout.Space(4f);
             if (!string.IsNullOrEmpty(e2.Appraisal))
             {
