@@ -15,12 +15,13 @@ namespace GeneCultivation.Tests
 
         /// <summary>
         /// 四拍（起手/主体/命中定帧/余韵）已经画在每条技巧的自绘特效类内部，
-        /// 演出表只负责「一条技巧 → 一层自绘特效」，所以这里守的是：全量 56 条都在表里、每条恰好一层、且是主层。
+        /// 演出表只负责「一条技巧 → 一层自绘特效」，所以这里守的是：全量 450 条（九律 56 + 其余超能 394）都在表里、每条恰好一层、且是主层。
         /// </summary>
         [Fact]
         public void Table_Covers_All_Techniques_One_Main_Layer_Each()
         {
-            Assert.Equal(56, PxTechniqueTable.Ids.Count);
+            Assert.Equal(Code.Realm.AbilityCodex.TechniqueRoster.All.Length, PxTechniqueTable.Ids.Count);
+            Assert.Equal(450, PxTechniqueTable.Ids.Count);
             foreach (string id in PxTechniqueTable.Ids)
             {
                 PxLayerSpec[] layers;

@@ -5,7 +5,8 @@ using Xunit;
 namespace GeneCultivation.Tests
 {
     /// <summary>
-    /// 火篇 56 条技巧名册的硬约束：条数与分布、id/名唯一、归属合法、数值落在引擎 clamp 内、状态全在白名单。
+    /// 火篇技巧名册的硬约束：九律 56 条 + 其余 126 条超能 394 条 = 450 条；
+    /// 条数与品质规则、id/名唯一、归属合法、数值落在引擎 clamp 内、状态全在白名单。
     /// 走纯数据行表（TechniqueRow），不依赖 Unity，红一条就说明名册与代码走偏了。
     /// </summary>
     public class TechniqueRosterTests
@@ -22,13 +23,20 @@ namespace GeneCultivation.Tests
             "sprite_006", "sprite_007", "sprite_008", "sprite_009",
         };
 
-        // 九律分布：9/7/8/6/6/6/5/5/4
+        // 九律分布：9/7/8/6/6/6/5/5/4 = 56
         private static readonly int[] Expected = { 9, 7, 8, 6, 6, 6, 5, 5, 4 };
 
-        [Fact]
-        public void Total_Is_56()
+        // 其余超能按品质配招：F/E/D=2, C/B=3, A/S=4, SS/SSS=5
+        private static readonly Dictionary<string, int> ExtraRule = new Dictionary<string, int>
         {
-            Assert.Equal(56, TechniqueRoster.All.Length);
+            { "F", 2 }, { "E", 2 }, { "D", 2 }, { "C", 3 }, { "B", 3 },
+            { "A", 4 }, { "S", 4 }, { "SS", 5 }, { "SSS", 5 },
+        };
+
+        [Fact]
+        public void Total_Is_450()
+        {
+            Assert.Equal(450, TechniqueRoster.All.Length);
         }
 
         [Fact]
@@ -48,7 +56,23 @@ namespace GeneCultivation.Tests
                 count.TryGetValue(Entries[i], out got);
                 Assert.Equal(Expected[i], got);
             }
-            Assert.Equal(9, count.Count);
+            // 其余超能：sprite_010~135 每条都必须有技巧，且条数符合品质梯度
+            int extraTotal = 0;
+            for (int id = 10; id <= 135; id++)
+            {
+                string eid = "sprite_" + id.ToString("000");
+                AbilityCodexEntry e = AbilityCodexDb.Get(eid);
+                Assert.NotNull(e);
+                string grade = AbilityQuality.GradeOf(e, AbilityCodexDb.ByChain(e.ChainKey));
+                int want;
+                Assert.True(ExtraRule.TryGetValue(grade, out want), eid + " 未知品质 " + grade);
+                int got;
+                count.TryGetValue(eid, out got);
+                Assert.Equal(want, got);
+                extraTotal += got;
+            }
+            Assert.Equal(394, extraTotal);
+            Assert.Equal(9 + 126, count.Count);
         }
 
         [Fact]
@@ -60,6 +84,7 @@ namespace GeneCultivation.Tests
             {
                 TechniqueRow r = TechniqueRoster.All[i];
                 Assert.False(string.IsNullOrEmpty(r.Id));
+                Assert.True(r.Id.StartsWith("tq_"), r.Id);
                 Assert.True(ids.Add(r.Id), "重复 id：" + r.Id);
                 Assert.True(names.Add(r.NameZh), "重名：" + r.NameZh);
             }
@@ -116,17 +141,28 @@ namespace GeneCultivation.Tests
         [Fact]
         public void Six_Tier_Field_Techniques_Cover_Eight_Domains()
         {
-            var hit = new HashSet<string>();
-            int n = 0;
+            var nineLawHit = new HashSet<string>();
+            int nineLawDomains = 0;
+            int allDomains = 0;
             for (int i = 0; i < TechniqueRoster.All.Length; i++)
             {
                 TechniqueRow r = TechniqueRoster.All[i];
+                if (r.IsDomain) allDomains++;
                 if (r.RequireRealmTier < 6 || r.Pattern != AbilityFxPattern.Field) continue;
-                n++;
-                hit.Add(r.RequireEntryId);
+                if (!r.RequireEntryId.StartsWith("sprite_00")) continue;
+                nineLawDomains++;
+                nineLawHit.Add(r.RequireEntryId);
             }
-            Assert.Equal(9, n);
-            Assert.Equal(9, hit.Count);
+            // 九律原有的 9 条六阶场域薄壳一条不少
+            Assert.Equal(9, nineLawDomains);
+            Assert.Equal(9, nineLawHit.Count);
+            Assert.True(allDomains >= 9);
+            // IsDomain 口径：六阶及以上场域自动开域，不进技巧栏
+            for (int i = 0; i < TechniqueRoster.All.Length; i++)
+            {
+                TechniqueRow r = TechniqueRoster.All[i];
+                Assert.Equal(r.RequireRealmTier >= 6 && r.Pattern == AbilityFxPattern.Field, r.IsDomain);
+            }
         }
 
         [Fact]
@@ -141,20 +177,18 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
-        public void Domain_Techniques_Are_Eight_To_Nine_And_Never_Fill_The_Bar()
+        public void Domain_Techniques_Never_Fill_The_Bar()
         {
-            // 六阶域技一律不进技巧栏（自动开域），所以每律「可上栏」条数必须落在 9 格内。
+            // 六阶域技一律不进技巧栏（自动开域），所以每条途径「可上栏」条数必须落在 9 格内。
             var slotted = new Dictionary<string, int>();
-            int domains = 0;
             for (int i = 0; i < TechniqueRoster.All.Length; i++)
             {
                 TechniqueRow r = TechniqueRoster.All[i];
-                if (r.IsDomain) { domains++; continue; }
+                if (r.IsDomain) continue;
                 int n;
                 slotted.TryGetValue(r.RequireEntryId, out n);
                 slotted[r.RequireEntryId] = n + 1;
             }
-            Assert.Equal(9, domains);
             foreach (KeyValuePair<string, int> kv in slotted)
                 Assert.True(kv.Value <= 9, kv.Key + " 可上栏 " + kv.Value + " 条，超过 9 格");
         }

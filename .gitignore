@@ -79,3 +79,6 @@ verification/tech37/**/*.log
 
 # 火柴人动作风重做：逐帧 ppm 只作本地复现，入库仅保留拼图/统计/GIF
 verification/stickfx/**/frames/
+
+# 126 超能技巧特效关键帧缓存（可由 build_tech126_assets.py 重生成）
+verification/tech126_frames/

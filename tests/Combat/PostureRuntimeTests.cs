@@ -322,9 +322,11 @@ namespace GeneCultivation.Tests.Combat
                 Assert.False(System.Array.IndexOf(NineDomainExcluded, kv.Key) >= 0, "不应包含六阶场域薄壳: " + kv.Key);
                 Assert.NotNull(TechniqueRoster.Find(kv.Key).Id);
             }
-            // 反查：名册里除去 9 条六阶场域薄壳，其余 47 条每条都必须有姿态轨
+            // 反查：九律 56 条里除去 9 条六阶场域薄壳，其余 47 条每条都必须有姿态轨
+            // （其余 126 条超能的技巧走自绘 px-tech 特效，不在九律姿态轨表范围）
             foreach (Code.Realm.AbilityCodex.TechniqueRow row in TechniqueRoster.All)
             {
+                if (row.RequireEntryId == null || !row.RequireEntryId.StartsWith("sprite_00")) continue;
                 if (System.Array.IndexOf(NineDomainExcluded, row.Id) >= 0) continue;
                 Assert.True(PostureTracks.TryGet(row.Id, out PostureTrack t), "缺姿态轨: " + row.Id);
                 Assert.NotNull(t);
