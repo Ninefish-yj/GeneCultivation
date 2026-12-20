@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """批次 03：sprite_041 ~ sprite_060（batch_03.txt）。"""
-from flame_kit import Grid
+from flame_hi import HiGrid as Grid
 
 BATCH = "batch_03.txt"
 

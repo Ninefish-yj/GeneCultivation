@@ -2,7 +2,7 @@
 """批次 04：sprite_061 ~ sprite_080（batch_04.txt）。"""
 import math
 
-from flame_kit import Grid
+from flame_hi import HiGrid as Grid
 
 BATCH = "batch_04.txt"
 
