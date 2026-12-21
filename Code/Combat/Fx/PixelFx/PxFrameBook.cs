@@ -23,6 +23,7 @@ namespace Code.Combat.Fx.PixelFx
     /// </summary>
     public sealed class PxFrameBook
     {
+        [ThreadStatic] private static int[] _colScratch;
         public readonly int W;
         public readonly int H;
         public readonly int Count;
@@ -352,19 +353,33 @@ namespace Code.Combat.Fx.PixelFx
             if (dx1 < dx0 || dy1 < dy0) return;
             float invX = 1f / ax, invY = 1f / ay;
             int palN = palette == null ? 0 : palette.Length;
+            // 列→源字节偏移表（与 PxSheetAtlas.BlitIndexed 同款优化、同一套公式）：
+            // ix 只与 dx 有关，先算一次列映射，内层循环不再逐像素做浮点乘法 + floor。
+            int cols = dx1 - dx0 + 1;
+            int[] colOff = _colScratch;
+            if (colOff == null || colOff.Length < cols)
+            {
+                colOff = new int[Math.Max(cols, 512)];
+                _colScratch = colOff;
+            }
+            for (int c = 0; c < cols; c++)
+            {
+                float u = pSrcAnchorX + ((dx0 + c + 0.5f) - pDstX) * invX;
+                int ix = (int)Math.Floor(u);
+                colOff[c] = (ix < 0 || ix >= W) ? -1 : ix * 4;
+            }
             for (int dy = dy0; dy <= dy1; dy++)
             {
                 float v = pSrcAnchorY + ((dy + 0.5f) - pDstY) * invY;
                 int iy = (int)Math.Floor(v);
                 if (iy < 0 || iy >= H) continue;
-                int rowBase = iy * W;
-                int dstRow = dy * fw;
-                for (int dx = dx0; dx <= dx1; dx++)
+                int rowBase = iy * W * 4;
+                int dstRow = dy * fw + dx0;
+                for (int c = 0; c < cols; c++)
                 {
-                    float u = pSrcAnchorX + ((dx + 0.5f) - pDstX) * invX;
-                    int ix = (int)Math.Floor(u);
-                    if (ix < 0 || ix >= W) continue;
-                    int so = (rowBase + ix) * 4;
+                    int coff = colOff[c];
+                    if (coff < 0) continue;
+                    int so = rowBase + coff;
                     int sa = _decoded[so + 3];
                     if (sa == 0) continue;
                     float a = sa * (1f / 255f) * alphaMul;
@@ -379,10 +394,10 @@ namespace Code.Combat.Fx.PixelFx
                         int pi = _decoded[so] / 17;      // 索引帧：R 通道存色板序号
                         if (pi < 0) pi = 0;
                         if (pi > palN - 1) pi = palN - 1;
-                        uint c = palette[pi];
-                        sr = (int)(c & 255u); sg = (int)((c >> 8) & 255u); sb = (int)((c >> 16) & 255u);
+                        uint c2 = palette[pi];
+                        sr = (int)(c2 & 255u); sg = (int)((c2 >> 8) & 255u); sb = (int)((c2 >> 16) & 255u);
                     }
-                    int di = dstRow + dx;
+                    int di = dstRow + c;
                     uint d = dst[di];
                     int da = (int)(d >> 24);
                     if (da == 0)

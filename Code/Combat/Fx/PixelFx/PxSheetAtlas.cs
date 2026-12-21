@@ -35,6 +35,7 @@ namespace Code.Combat.Fx.PixelFx
         private static int[] _sheetW, _sheetH;
         private static bool _tried;
         private static int _sheetBytes;
+        [ThreadStatic] private static int[] _colScratch;
 
         /// <summary>常驻像素缓冲字节数（基准测试报内存用）。</summary>
         public static int ResidentBytes { get { EnsureLoaded(); return _sheetBytes; } }
@@ -215,19 +216,34 @@ namespace Code.Combat.Fx.PixelFx
             int dy1 = Math.Min(fh - 1, (int)Math.Ceiling(y1));
             if (dx1 < dx0 || dy1 < dy0) return;
             int palN = pPalette.Length;
+            // 列→源字节偏移表：ix 只与 dx 有关（每帧外框一样，只是行在变），先算一次列映射，
+            // 内层循环不再逐像素做浮点乘法 + floor（大图元 400×300 时省下 99% 的取列运算；
+            // 公式与逐像素直算逐位相同，保证与 PxFrameBook 后端逐像素一致）。
+            int cols = dx1 - dx0 + 1;
+            int[] colOff = _colScratch;
+            if (colOff == null || colOff.Length < cols)
+            {
+                colOff = new int[Math.Max(cols, 512)];
+                _colScratch = colOff;
+            }
+            for (int c = 0; c < cols; c++)
+            {
+                float uu = pAnchorX + ((dx0 + c + 0.5f) - pDstX) * invX;
+                int ix = (int)Math.Floor(uu);
+                colOff[c] = (ix < 0 || ix >= W) ? -1 : (ox + ix) * 2;
+            }
             for (int dy = dy0; dy <= dy1; dy++)
             {
                 float v = pAnchorY + ((dy + 0.5f) - pDstY) * invY;
                 int iy = (int)Math.Floor(v);
                 if (iy < 0 || iy >= H) continue;
-                int srcRow = (oy + iy) * sw;
-                int dstRow = dy * fw;
-                for (int dx = dx0; dx <= dx1; dx++)
+                int srcRow = (oy + iy) * sw * 2;
+                int dstRow = dy * fw + dx0;
+                for (int c = 0; c < cols; c++)
                 {
-                    float uu = pAnchorX + ((dx + 0.5f) - pDstX) * invX;
-                    int ix = (int)Math.Floor(uu);
-                    if (ix < 0 || ix >= W) continue;
-                    int so = (srcRow + ox + ix) * 2;
+                    int coff = colOff[c];
+                    if (coff < 0) continue;
+                    int so = srcRow + coff;
                     int sa = sheet[so + 1];
                     if (sa == 0) continue;
                     float a = sa * (1f / 255f) * alphaMul;
@@ -235,9 +251,9 @@ namespace Code.Combat.Fx.PixelFx
                     int pi = sheet[so] / 17;
                     if (pi < 0) pi = 0;
                     if (pi > palN - 1) pi = palN - 1;
-                    uint c = pPalette[pi];
-                    int sr = (int)(c & 255u), sg = (int)((c >> 8) & 255u), sb = (int)((c >> 16) & 255u);
-                    int di = dstRow + dx;
+                    uint c2 = pPalette[pi];
+                    int sr = (int)(c2 & 255u), sg = (int)((c2 >> 8) & 255u), sb = (int)((c2 >> 16) & 255u);
+                    int di = dstRow + c;
                     uint d = dst[di];
                     int da = (int)(d >> 24);
                     if (da == 0)
