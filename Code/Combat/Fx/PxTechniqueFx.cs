@@ -58,7 +58,8 @@ namespace Code.Combat.Fx
                     if (!hasDir) dirX = caster.flip ? 1f : -1f;
                 }
                 catch (System.Exception) { dirX = 1f; }
-                bool aimed = PxStage.PlayAimed(layers[0].Fx, caster, targetActor, dirX,
+                string aimFxId = PxTechniqueDirection.FxOf(key) ?? layers[0].Fx;
+                bool aimed = PxStage.PlayAimed(aimFxId, caster, targetActor, dirX,
                     PxTechniqueDirection.MaxRangePxOf(key), layers[0].Scale, layers[0].Hue, layers[0].Alpha,
                     layers[0].T, OrderMain);
                 if (aimed) return true;

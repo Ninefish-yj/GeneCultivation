@@ -126,6 +126,18 @@ namespace Code.Combat.Moves
             return Play(pActor, track, pDir);
         }
 
+        /// <summary>
+        /// 按技巧 id 起姿态轨；专属轨/额外轨都没命中时，退到按招式类型（Melee/Ranged/Hex/Field/Boon/Summon/Mobility）
+        /// 的通用兜底姿态，保证任何技巧施放时施法者本体都有蓄势—发力—收势动作（不再"人不动、特效自己出"）。
+        /// </summary>
+        public static bool PlayKind(Actor pActor, string pTechniqueId, string pKind, Vector2 pDir)
+        {
+            if (Play(pActor, pTechniqueId, pDir)) return true;
+            PostureTrack auto;
+            if (!PostureTracks.TryGetAuto(pKind, out auto)) return false;
+            return Play(pActor, auto, pDir);
+        }
+
         /// <summary>按姿态轨起姿态（同单位上一条未收完会先复位再起新的）。</summary>
         public static bool Play(Actor pActor, PostureTrack pTrack, Vector2 pDir)
         {

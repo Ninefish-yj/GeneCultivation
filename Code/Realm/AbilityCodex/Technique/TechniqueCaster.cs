@@ -104,7 +104,7 @@ namespace Code.Realm.AbilityCodex
                 Vector2 castDir = center - pCaster.current_position;
                 if (castDir.sqrMagnitude < 0.0001f) castDir = pCaster.flip ? new Vector2(1f, 0f) : new Vector2(-1f, 0f);
                 bool postureOn = false;
-                try { postureOn = ActorPosture.Play(pCaster, pDef.Id, castDir); }
+                try { postureOn = ActorPosture.PlayKind(pCaster, pDef.Id, pDef.Kind.ToString(), castDir); }
                 catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
                 if (postureOn)
                 {
@@ -259,7 +259,7 @@ namespace Code.Realm.AbilityCodex
                     dir = pPosBefore - pCenter;
                     if (dir.sqrMagnitude < 0.0001f) dir = new Vector2(-1f, 0f);
                 }
-                bool postureOn = pDef != null && ActorPosture.Play(pCaster, pDef.Id, dir);
+                bool postureOn = pDef != null && ActorPosture.PlayKind(pCaster, pDef.Id, pDef.Kind.ToString(), dir);
                 if (postureOn)
                 {
                     try { ActorMotion.Cancel(pCaster); }
