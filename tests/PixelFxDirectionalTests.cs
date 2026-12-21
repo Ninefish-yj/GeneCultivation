@@ -35,7 +35,7 @@ namespace GeneCultivation.Tests
         {
             var meta = PxTechYanlongjiangLongkou.Meta;
             Assert.Equal("px-tech-yanlongjiang_longkou", meta.Id);
-            Assert.Equal(480, meta.W);
+            Assert.Equal(320, meta.W);
             Assert.Equal(180, meta.H);
             Assert.Equal(30, meta.Fps);
             Assert.InRange(meta.Duration, 1.5f, 2.3f);
@@ -71,10 +71,41 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
+        public void DirectionTable_LimbSamples_AreBespokeAimed()
+        {
+            Assert.True(PxTechniqueDirection.IsAimed("tq_chuyan_kuaishi"));
+            Assert.True(PxTechniqueDirection.IsAimed("tq_tanbao_cai"));
+            Assert.Equal(PxTechChuyanKuaishi.HitTime, PxTechniqueDirection.HitDelayOf("tq_chuyan_kuaishi"), 3);
+            Assert.Equal(0.42f, PxTechniqueDirection.HitDelayOf("tq_tanbao_cai"), 3);
+            Assert.Null(PxTechniqueDirection.FxOf("tq_chuyan_kuaishi"));
+            Assert.Null(PxTechniqueDirection.FxOf("tq_tanbao_cai"));
+            Assert.IsAssignableFrom<IPxAimEffect>(PxEffects.Create("px-tech-chuyan_kuaishi"));
+            Assert.IsAssignableFrom<IPxAimEffect>(PxEffects.Create("px-tech-tanbao_cai"));
+        }
+
+        [Fact]
+        public void AutoBolt_GenericProjectiles_RouteToAimedBoltEffect()
+        {
+            Assert.True(PxTechniqueDirection.AutoBoltCount >= 20);
+            string fx = PxTechniqueDirection.FxOf("tq_dengxin_dianzhang");
+            Assert.Equal("px-tech-aimed_bolt", fx);
+            Assert.True(PxTechniqueDirection.IsAimed("tq_dengxin_dianzhang"));
+            Assert.Equal(PxTechAimedBolt.HitTime, PxTechniqueDirection.HitDelayOf("tq_dengxin_dianzhang"), 3);
+            Assert.Equal(PxTechAimedBolt.MaxAimPx, PxTechniqueDirection.MaxRangePxOf("tq_dengxin_dianzhang"), 3);
+            Assert.IsAssignableFrom<IPxAimEffect>(PxEffects.Create("px-tech-aimed_bolt"));
+        }
+
+        [Fact]
         public void PostureExtra_Longkou_DoesNotPolluteBaseFortySeven()
         {
             Assert.Equal(47, PostureTracks.Count);
-            Assert.True(PostureTracks.ExtraCount >= 1);
+            Assert.True(PostureTracks.ExtraCount >= 3);
+            PostureTrack limb;
+            Assert.True(PostureTracks.TryGetExtra(PxTechniqueDirection.ChuyanKuaishi, out limb));
+            Assert.Equal(1.15f, limb.Duration, 2);
+            Assert.True(PostureTracks.TryGetExtra(PxTechniqueDirection.TanbaoCai, out limb));
+            Assert.Equal(1.25f, limb.Duration, 2);
+            Assert.Equal(7, PostureTracks.AutoCount);
             PostureTrack track;
             Assert.True(PostureTracks.TryGetExtra(PxTechniqueDirection.YanlongLongkou, out track));
             Assert.Equal(1.95f, track.Duration, 2);
