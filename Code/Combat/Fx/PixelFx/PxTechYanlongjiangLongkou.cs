@@ -16,9 +16,13 @@ namespace Code.Combat.Fx.PixelFx
         public const int CanvasH = 270;
         public const float OriginX = 96f;
         public const float OriginY = 232f;
-        public const float Duration = 58f / 24f;       // 2.4167s = 43 飞行帧 + 15 爆焰帧
-        public const int Fps = 24;
-        public const float HitTime = 43f / 24f;        // 1.7917s 命中帧（= 爆焰帧 0）
+        public const float Duration = 3.2f;            // roster 定义：3.2s / 30fps / 96 帧
+        public const int Fps = 30;
+        public const float HitTime = 2.5f;             // 2.5s = 第 75 帧，命中爆焰起爆帧
+        // 五段节拍（按定义 stages：蓄势 / 斩出 / 飞行 / 命中爆焰 / 余烬）
+        public const float WindEnd = 0.30f;            // 蓄势 0–0.30s（0–8 帧）
+        public const float CutEnd = 0.50f;             // 斩出 0.30–0.50s（9–14 帧）
+        public const float EmberStart = 3.05f;         // 余烬 3.05–3.20s（92–95 帧）
         public const float MaxAimPx = 248f;            // 最大射程 7.75 格（1 格 = 32px）
         public const float DefaultAimPx = 176f;        // 离线预览默认目标距离 5.5 格
 
@@ -120,38 +124,49 @@ namespace Code.Combat.Fx.PixelFx
 
             if (PreviewDummies)
             {
-                PxBookPreview.Caster(p, t, 0.125f, 0.175f, HitTime, 0);
+                PxBookPreview.Caster(p, t, WindEnd, CutEnd, HitTime, 0);
                 PxBookPreview.Target(p, _aimX, -_aimY, t, HitTime, true);
             }
 
             float tail = 1f - PxMath.Smooth(Duration - 0.16f, Duration, t);
             float kAim = _aimX / AimRefPx;
 
-            // ---------- 飞行/成形帧书：43 帧 @24fps ----------
-            if (t < HitTime + 0.10f)
+            // ---------- 五段节拍：把 43 帧飞行帧书 + 15 帧爆焰帧书铺到 96 帧 / 3.2s 时间轴上 ----------
+            // 蓄势 0–0.30s：用飞行帧 0–3（龙形收势盘起）慢放；斩出 0.30–0.50s：帧 4–8；
+            // 飞行 0.50–2.50s：帧 9–42 铺满 60 个显示帧；命中爆焰 2.50–3.05s：爆焰帧 0–12；余烬 3.05–3.20s：13–14。
+            if (t < EmberStart)
             {
-                int fi = (int)Math.Floor(t * Fps);
+                int fi;
+                if (t < WindEnd) fi = (int)Math.Floor(t / WindEnd * 4f);
+                else if (t < CutEnd) fi = 4 + (int)Math.Floor((t - WindEnd) / (CutEnd - WindEnd) * 5f);
+                else fi = 9 + (int)Math.Floor(PxMath.Seg(t, CutEnd, HitTime) * 34f);
                 if (fi < 0) fi = 0;
                 if (fi > _flight.Count - 1) fi = _flight.Count - 1;
                 // 成形阶段给较大基座，飞行中平滑过渡到按目标距离缩放的 kAim（龙首末帧正落目标）
                 float kForm = 0.82f < kAim ? kAim : 0.82f;
-                float blend = PxMath.Smooth(0.42f, 0.80f, t);
+                float blend = PxMath.Smooth(CutEnd, 1.30f, t);
                 float k = PxMath.Lerp(kForm, kAim, blend);
                 // 目标有高低差时，飞行阶段逐步把整条龙带向目标所在高度
-                float dy = -_aimY * PxMath.Smooth(0.72f, HitTime, t);
+                float dy = -_aimY * PxMath.Smooth(1.60f, HitTime, t);
                 float flyAlpha = 1f - PxMath.Smooth(HitTime, HitTime + 0.10f, t);
-                _flight.Blit(p, fi, BookAx, BookAy, OriginX, OriginY + dy, k, k, flyAlpha);
+                // 蓄势段淡入（起势不硬切）
+                float windIn = 0.35f + 0.65f * PxMath.Smooth(0f, WindEnd, t);
+                _flight.Blit(p, fi, BookAx, BookAy, OriginX, OriginY + dy, k, k, flyAlpha * windIn);
             }
 
-            // ---------- 命中爆焰帧书：15 帧 @24fps（贴目标中心） ----------
+            // ---------- 命中爆焰 + 余烬（贴目标中心） ----------
             if (t >= HitTime)
             {
-                int bi = (int)Math.Floor((t - HitTime) * Fps);
+                int bi;
+                if (t < EmberStart) bi = (int)Math.Floor(PxMath.Seg(t, HitTime, EmberStart) * 13f);
+                else bi = 13 + (int)Math.Floor(PxMath.Seg(t, EmberStart, Duration) * 2f);
                 if (bi < 0) bi = 0;
                 if (bi > _blast.Count - 1) bi = _blast.Count - 1;
                 float cx = OriginX + _aimX;
                 float cy = OriginY - _aimY - BlastYOffset;
-                _blast.Blit(p, bi, BlastCx, BlastCy, cx, cy, 1f, 1f, tail);
+                float a = tail;
+                if (t >= EmberStart) a *= 1f - 0.35f * PxMath.Seg(t, EmberStart, Duration);
+                _blast.Blit(p, bi, BlastCx, BlastCy, cx, cy, 1f, 1f, a);
             }
         }
     }
