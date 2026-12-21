@@ -49,6 +49,8 @@ namespace PxfxRender
                     case "--bg": bgName = args[++i]; break;
                     case "--dummies": dummies = true; break;
                     case "--bench": bench = true; break;
+                    case "--nosheet": PxSheetAtlas.Enabled = false; break;
+                    case "--bench-atlas": return RunAtlasBench();
                     case "--aim": aim = float.Parse(args[++i], CultureInfo.InvariantCulture); break;
                     case "--list":
                         foreach (var m in PxEffects.All)
@@ -134,6 +136,79 @@ namespace PxfxRender
 
 
         /// <summary>性能实测：冷启动首帧（含帧书首次解码+JIT）+ 5 轮整段 24fps 的 Update/DrawBack/Draw 单帧耗时与内存占用。</summary>
+        /// <summary>
+        /// 图集后端基准：.pxb 逐帧 RLE 解码 vs spritesheet 一次性解码。
+        /// 报：解码耗时（冷）、常驻像素缓冲、以及"取一帧"的平均耗时。
+        /// </summary>
+        private static int RunAtlasBench()
+        {
+            var units = PxFireAtlas.All;
+            PxSheetAtlas.ResetCache();
+            PxFrameBook.ResetCache();
+            long m0 = GC.GetTotalMemory(true);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            int pxbFrames = 0;
+            for (int k = 0; k < units.Length; k++)
+            {
+                PxFrameBook b = PxFrameBook.Get(units[k]);
+                if (b == null || !b.Ready) continue;
+                pxbFrames += b.Count;
+            }
+            sw.Stop();
+            long m1 = GC.GetTotalMemory(true);
+            double pxbLoadMs = sw.Elapsed.TotalMilliseconds;
+
+            // .pxb：逐帧解码（每次成功解码一帧）
+            sw.Restart();
+            var frame = new PxFrame(480, 270);
+            var painter = new PxPainter(frame);
+            uint[] pal = { 0xFF0000FFu, 0xFF00A5FFu, 0xFF1E5AE8u, 0xFF0C1F6Eu, 0xFF00062Bu };
+            int decoded = 0;
+            for (int k = 0; k < units.Length; k++)
+            {
+                PxFrameBook b = PxFrameBook.Get(units[k]);
+                if (b == null || !b.Ready) continue;
+                for (int f = 0; f < b.Count; f++)
+                {
+                    b.Blit(painter, f, 0f, 0f, 300f, 200f, 0.6f, 0.6f, 0.3f);
+                    decoded++;
+                }
+            }
+            sw.Stop();
+            double pxbAllFramesMs = sw.Elapsed.TotalMilliseconds;
+
+            PxSheetAtlas.ResetCache();
+            long m2 = GC.GetTotalMemory(true);
+            sw.Restart();
+            long dummy = PxSheetAtlas.ResidentBytes;
+            sw.Stop();
+            double sheetLoadMs = sw.Elapsed.TotalMilliseconds;
+            long m3 = GC.GetTotalMemory(true);
+
+            sw.Restart();
+            int sheetFrames = 0;
+            for (int k = 0; k < units.Length; k++)
+            {
+                int n = PxSheetAtlas.FrameCount(units[k]);
+                for (int f = 0; f < n; f++)
+                {
+                    PxSheetAtlas.BlitIndexed(painter, units[k], f, PxFireAtlas.AnchorX(units[k]), PxFireAtlas.AnchorY(units[k]),
+                                             300f, 200f, 0.6f, 0.6f, pal, 0.3f);
+                    sheetFrames++;
+                }
+            }
+            sw.Stop();
+            double sheetAllFramesMs = sw.Elapsed.TotalMilliseconds;
+            long m4 = GC.GetTotalMemory(true);
+
+            Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
+                "{{\"pxb_units\":{0},\"pxb_frames\":{1},\"pxb_load_ms\":{2:0.00},\"pxb_all_frames_ms\":{3:0.00},\"pxb_mem_kb\":{4:0},\"sheet_files\":{5},\"sheet_load_ms\":{6:0.00},\"sheet_resident_kb\":{7:0},\"sheet_all_frames_ms\":{8:0.00},\"sheet_mem_kb\":{9:0},\"same_frames\":{10}}}",
+                units.Length, pxbFrames, pxbLoadMs, pxbAllFramesMs, (m1 - m0) / 1024,
+                PxSheetAtlas.SheetCount, sheetLoadMs, dummy / 1024, sheetAllFramesMs, (m4 - m2) / 1024,
+                decoded == sheetFrames));
+            return 0;
+        }
+
         private static int RunBench(string effect, PxEffectMeta meta, float aim)
         {
             float dt = 1f / meta.Fps;

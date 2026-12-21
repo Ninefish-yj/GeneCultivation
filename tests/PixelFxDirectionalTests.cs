@@ -119,14 +119,14 @@ namespace GeneCultivation.Tests
             PxFrameBook.ResetCache();
             var flight = PxFrameBook.Get("longkou_flight");
             var blast = PxFrameBook.Get("longkou_blast");
-            var core = PxFrameBook.Get("blast_core");
-            var orb = PxFrameBook.Get("fire_orb");
-            var spear = PxFrameBook.Get("dragon_spear");
-            var wave = PxFrameBook.Get("fire_wave");
             Assert.True(flight.Ready && flight.Count == 43 && flight.W == 480 && flight.H == 270);
             Assert.True(blast.Ready && blast.Count == 15);
-            Assert.True(core.Ready && core.Count == 15 && core.W == 240 && core.H == 250);
-            Assert.True(orb.Ready && spear.Ready && wave.Ready);
+            // 素材原件（blast_core / fire_orb / dragon_spear / fire_wave）不进包体，
+            // 它们只在烘焙图元时被读一次，因此放在 tools/pxfx_book/src_books/；这里只校验文件在。
+            foreach (string mat in new[] { "blast_core", "fire_orb", "dragon_spear", "fire_wave" })
+            {
+                Assert.True(MaterialExists(mat), "缺素材帧书：" + mat);
+            }
             Assert.False(PxFrameBook.Get("__no_such_book__").Ready);
 
             var frame = new PxFrame(480, 270);
@@ -176,6 +176,21 @@ namespace GeneCultivation.Tests
                 for (int i = 0; i < frame.Color.Length; i++) if ((frame.Color[i] >> 24) >= 32) nz++;
                 Assert.True(nz > minNz[k], ids[k] + " 无目标满射程命中帧应仍有爆焰覆盖, nz=" + nz + " min=" + minNz[k]);
             }
+        }
+
+        /// <summary>素材原件查找：包体内 ytbook 优先，其次 tools/pxfx_book/src_books。</summary>
+        private static bool MaterialExists(string pName)
+        {
+            string bookDir = PxFrameBook.FindDir();
+            if (string.IsNullOrEmpty(bookDir)) return false;
+            string repo = System.IO.Path.GetFullPath(System.IO.Path.Combine(bookDir, "..", "..", ".."));
+            string[] cands =
+            {
+                System.IO.Path.Combine(bookDir, pName + ".pxb"),
+                System.IO.Path.Combine(repo, "tools", "pxfx_book", "src_books", pName + ".pxb"),
+            };
+            foreach (string c in cands) if (System.IO.File.Exists(c)) return true;
+            return false;
         }
     }
 }

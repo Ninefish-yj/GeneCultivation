@@ -113,14 +113,20 @@ namespace GeneCultivation.Tests
         [Fact]
         public void Atlas_AllUnitsLoadAndHaveFrames()
         {
+            // v3 图元精简后，单件可以是 1 帧（焰舌/直刺束/厚尾焰这类静态件），
+            // 也可能是一串（弧的 9 个角度、爆开的 6 帧）。门禁改为：每件至少有 1 帧，
+            // 且整套合计 ≥40 帧（防止有人把动图裁成单帧"省体积"）。
+            int total = 0;
             foreach (string name in PxFireAtlas.All)
             {
                 PxFrameBook b = PxFireAtlas.Get(name);
                 Assert.True(b.Ready, name + " 帧书缺失");
-                Assert.True(b.Count >= 3, name + " 帧数太少");
+                Assert.True(b.Count >= 1, name + " 帧数太少");
                 Assert.True(PxFireAtlas.AnchorX(name) > 0f && PxFireAtlas.AnchorY(name) > 0f,
                     name + " 缺少锚点");
+                total += b.Count;
             }
+            Assert.True(total >= 40, "图集合计帧数太少：" + total);
         }
 
         [Fact]

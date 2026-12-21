@@ -84,7 +84,10 @@ namespace GeneCultivation.Tests
             // 上游移植集钉死 244 条（与上游 id 集合逐条对齐）；`px-tech-` 前缀是模组原生技巧专属特效，
             // `fire-dragon` 是模组原生火龙样板特效，均不进上游集合，只参与唯一性与可创建校验。不写死整张名单。
             var ids = PxEffects.All.Select(m => m.Id).OrderBy(x => x).ToArray();
-            var upstream = ids.Where(x => !x.StartsWith("px-tech-") && x != "fire-dragon").ToArray();
+            // 模组原生样板（fire-dragon / fire-slash …）与 `px-tech-` 技巧特效都不属于上游集合，
+            // 只参与唯一性与可创建校验；原生样板在这里登记，新增样板只需加一个 id。
+            var native = new[] { "fire-dragon", "fire-slash" };
+            var upstream = ids.Where(x => !x.StartsWith("px-tech-") && Array.IndexOf(native, x) < 0).ToArray();
             Assert.Equal(244, upstream.Length);
             Assert.Equal(ids.Length, ids.Distinct().Count());
             Assert.Equal(ids.Length, ids.Count(x => !string.IsNullOrEmpty(x)));
