@@ -15,6 +15,8 @@
 import argparse, os, subprocess, sys, tempfile
 import numpy as np
 from PIL import Image
+from scipy import ndimage
+from scipy.ndimage import distance_transform_edt, uniform_filter
 
 CANON_W, CANON_H = 480, 270
 SCALE = 0.375
@@ -33,20 +35,83 @@ def extract_full(video, n, cache):
     return Image.open(p).convert('RGB')
 
 
+# ---------------------------------------------------------------------------
+# 人形剪影剔除
+# 源片里施法者/受击敌人都是纯黑剪影压在火光前：抠图后它们的像素 alpha≈0，直接在爆焰里"挖"出
+# 一个黑色人形空洞（进游戏就是画面上多出一个黑色小人）。检测思路取"火光缺口"：
+#   候选 = 暗且低暖的像素（人形/地面）  ∩  alpha 不亮（会成洞）  ∩  紧邻已点亮的火焰（洞在火里）
+#          ∩  "灯光"就在附近（说明这块本该是火）  ∩ 人形活动带（施法者站位 / 受击者落地带）
+# 只对成块且大小合理的连通域生效，然后膨胀 2px 吃掉抗锯齿边，再用最近邻像素内容回填（火补火、天补天）。
+# ---------------------------------------------------------------------------
+SIL_BANDS_SRC = (
+    (150, 376, 392, 606),    # 施法者站位（源片，脚底 266,568）
+    (938, 420, 1156, 606),   # 受击者带：站立鹿角怪（避开左侧仍在的龙身）
+)
+
+
 def fire_alpha(a):
-    """暖色火焰 + 白热闪 + 暗棕烟尘 的 alpha 抠图；背景灰蓝/人物纯黑剪影 alpha≈0。"""
+    """暖色火焰 + 白热闪 + 暗棕烟尘 的 alpha 抠图。
+    烟尘分支加了暖度/亮度下限（R 明显>B、不是纯黑），避免把暗色人物剪影当烟保留。"""
     R, G, B = a[..., 0], a[..., 1], a[..., 2]
     warm = R - B
     mn = np.minimum(np.minimum(R, G), B)
+    mx = np.maximum(np.maximum(R, G), B)
     af = np.clip((warm - 18) / 38.0, 0, 1) * np.clip((R - 48) / 34.0, 0, 1)
     aw = np.clip((mn - 150) / 70.0, 0, 1)
-    asmk = (np.clip((warm - 5) / 12.0, 0, 1) * np.clip((R - 32) / 22.0, 0, 1)
+    asmk = (np.clip((warm - 12) / 14.0, 0, 1) * np.clip((R - 40) / 26.0, 0, 1)
             * np.clip((135 - R) / 50.0, 0, 1) * np.clip((G - (B - 2)) / 10.0, 0, 1))
-    return np.maximum(np.maximum(af, aw), asmk * 0.80)
+    al = np.maximum(np.maximum(af, aw), asmk * 0.80)
+    al[(mx < 78.0) & (warm < 14.0)] = 0.0   # 纯黑低暖（人形剪影/背景）一律不保留
+    return al
 
 
-def canon_frame(video, n, cache):
+def silhouette_mask(a):
+    """源片里"活物"（施法者/受击敌人）的剪影。
+
+    判据 = 落在人形活动带内 ∩ 身处火光邻域 ∩ 明显暗于自身周围 31px 平均亮度。
+    用"相对暗"而不是绝对暗值：爆炸帧里剪影会被白热泛光整体抬亮（mx 可到 130+），
+    绝对阈值抓不到；相对判据对站立鹿角怪、被炸飞残影、地面 ragdoll 一致有效。
+    """
+    mx = np.clip(a, 0, 255).max(axis=2)
+    fire_d = ndimage.binary_dilation(mx >= 118, iterations=16)
+    band = np.zeros(mx.shape, bool)
+    for x0, y0, x1, y1 in SIL_BANDS_SRC:
+        band[y0:y1, x0:x1] = True
+    local = uniform_filter(mx, size=31)
+    m = band & fire_d & (mx < 205) & (mx < 0.88 * local)
+    lab, num = ndimage.label(m)
+    if num:
+        sizes = ndimage.sum(m, lab, range(1, num + 1))
+        keep = np.zeros(num + 1, bool)
+        keep[1:] = sizes >= 150
+        m = keep[lab]
+    m = ndimage.binary_closing(m, structure=np.ones((7, 7)))
+    return ndimage.binary_dilation(m, iterations=4)
+
+
+def fill_masked(a, m, smooth=3):
+    """掩膜区用"最近的非掩膜像素"整块回填，再在掩膜内做多轮 9x9 平滑。
+
+    剪影周围是火焰/烟团，最近像素本身就是火色，于是回填得到的就是平滑火光，
+    不会留黑边；平滑只作用在掩膜内，所以不会糊掉正常的火舌细节。
+    """
+    if not m.any():
+        return a
+    out = a.copy()
+    idx = distance_transform_edt(m, return_distances=False, return_indices=True)
+    ref = a[idx[0], idx[1]]
+    out[m] = ref[m]
+    for _ in range(max(1, smooth)):
+        blur = np.stack([uniform_filter(out[..., c], size=9) for c in range(3)], axis=-1)
+        out[m] = blur[m]
+    return out
+
+
+def canon_frame(video, n, cache, audit=None):
     a = np.asarray(extract_full(video, n, cache)).astype(np.float32)
+    m = silhouette_mask(a)
+    if m.any():
+        a = fill_masked(a, m)
     al = fire_alpha(a)
     # 剔除冷色残留（源片灰蓝背景/剪影边缘抗锯齿），只保留暖色火焰与中性白热芯
     cool = np.clip((a[..., 2] - a[..., 0] - 6.0) / 10.0, 0.0, 1.0)
@@ -69,7 +134,23 @@ def canon_frame(video, n, cache):
     low = o[..., 3] < 12
     o[low] = 0
     o[..., 2] = np.minimum(o[..., 2], o[..., 0])
-    return Image.fromarray(np.clip(o, 0, 255).astype(np.uint8), 'RGBA')
+    img = Image.fromarray(np.clip(o, 0, 255).astype(np.uint8), 'RGBA')
+    if audit is not None:
+        audit.append((n, int(m.sum()), residual_silhouette(img)))
+    return img
+
+
+def residual_silhouette(im):
+    """规范化帧里的人形剪影残留量：人形带内、alpha 可见、又暗又低暖的像素数（应为 0）。"""
+    o = np.asarray(im.convert('RGBA')).astype(np.float32)
+    a = o[..., 3]
+    R, G, B = o[..., 0], o[..., 1], o[..., 2]
+    mx = np.maximum(np.maximum(R, G), B)
+    warm = R - B
+    band = np.zeros(a.shape, bool)
+    band[182:262, 232:400] = True   # 受击者落地带（规范画布）
+    band[176:236, 80:132] = True    # 施法者站位（规范画布）
+    return int(((a > 40) & (mx < 96) & (warm < 20) & band).sum())
 
 
 # ---------- RGBA4444 + 16bit RLE 打包 ----------
@@ -184,7 +265,12 @@ def main():
     os.makedirs(cache, exist_ok=True)
 
     need = sorted(set(FLIGHT_N + BLAST_N + [63, 67, 86]))
-    src = {n: canon_frame(video, n, cache) for n in need}
+    audit = []
+    src = {n: canon_frame(video, n, cache, audit) for n in need}
+    audit.sort()
+    bad = [x for x in audit if x[2] > 0]
+    print('silhouette audit: %d frames, masked px total=%d, residual-silhouette frames=%d %s'
+          % (len(audit), sum(x[1] for x in audit), len(bad), bad[:6]))
 
     flight = [src[n] for n in FLIGHT_N]
     blast = [src[n] for n in BLAST_N]
@@ -212,7 +298,11 @@ def main():
         import json
         json.dump({'source': args.url, 'fps': 24, 'flight_n': FLIGHT_N, 'blast_n': BLAST_N,
                    'canon_anchor': [DST_ANCHOR_X, DST_ANCHOR_Y], 'blast_canon_center': [353, 177],
-                   'books': manifest}, f, ensure_ascii=False, indent=1)
+                   'books': manifest,
+                   'silhouette_audit': {'frames': len(audit), 'masked_px_total': sum(x[1] for x in audit),
+                                        'residual_frames': len(bad),
+                                        'per_frame': [{'src': n, 'masked_px': m, 'residual': r} for n, m, r in audit]}},
+                  f, ensure_ascii=False, indent=1)
 
 
 if __name__ == '__main__':
