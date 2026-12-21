@@ -22,7 +22,7 @@ import os
 import random
 import sys
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_fx_books as base  # noqa: E402
@@ -264,29 +264,57 @@ def streak_thrust_frames(w=170, h=44, nframes=6):
 # ───────────────────────── 图元 6：贴地冲击环 ─────────────────────────
 
 def shock_ring_frames(w=280, h=90, nframes=10):
-    """贴地冲击环（腿脚/领域用）：椭圆环由小到大向外推，环锋带火星，后段变暗。锚在中心底线。"""
+    """贴地冲击环（腿脚/领域用）：椭圆环由小到大向外推，环锋带火星，后段变暗。锚在中心底线。
+
+    关键：环必须是**有厚度的带**（≈8–12px），不能只是 1px 描边——
+    实机上环会被纵向压扁到 0.3–0.4 倍，1px 描边压完就是一条看不见的细线。
+    """
     frames = []
     cy = h * 0.56
+    cx = w / 2.0
     for f in range(nframes):
-        im, d = layer(w, h)
         t = f / (nframes - 1.0)
-        rx = w * (0.12 + 0.38 * t)
-        ry = h * (0.10 + 0.24 * t)
-        fade = 1.0 - 0.75 * t
-        for i, (k, col, th, al) in enumerate(((1.0, 3, 3.0, 0.85), (0.86, 4, 2.4, 0.9),
-                                             (0.70, 5, 1.8, 0.95), (0.52, 6, 1.2, 0.8))):
-            d.polygon(jitter_poly(w / 2.0, cy, rx * k, ry * k, 16, 700 + i + f, 0.12),
-                      outline=_p(col, int(al * 255 * fade)), width=max(1, int(th)))
+        rx = w * (0.14 + 0.36 * t)
+        ry = h * (0.12 + 0.26 * t)
+        fade = 1.0 - 0.72 * t
+        # 环带厚度（以归一化半径 e 为单位）：环小的时候相对更厚，保证任何尺寸都能看清
+        te = 0.22 - 0.05 * t
+        rnd = random.Random(700 + f)
+        # 手绘感：沿角度做低频抖动，环边不是完美椭圆
+        wob = [rnd.uniform(-0.020, 0.020) for _ in range(24)]
+        px = []
+        for y in range(h):
+            for x in range(w):
+                dx = (x - cx) / rx
+                dy = (y - cy) / ry
+                e = math.sqrt(dx * dx + dy * dy)
+                a = math.atan2(dy, dx) / (2 * math.pi)
+                wi = int((a + 0.5) * 24) % 24
+                e2 = e - wob[wi]
+                u = 1.0 - abs(e2 - 1.0) / te
+                if u <= 0.0:
+                    px.append((0, 0, 0, 0))
+                    continue
+                al = (u ** 1.35) * fade
+                if al <= 0.02:
+                    px.append((0, 0, 0, 0))
+                    continue
+                ci = 6 if u > 0.76 else (4 if u > 0.44 else (3 if u > 0.16 else 2))
+                r, g, b = _p(ci)[:3] if isinstance(_p(ci), tuple) else _p(ci)[:3]
+                px.append((r, g, b, int(min(255, al * 255))))
+        im = Image.new('RGBA', (w, h))
+        im.putdata(px)
         # 环锋火星
-        rnd = random.Random(720 + f)
         for i in range(8):
-            a = rnd.uniform(0, 2 * math.pi)
-            x = w / 2.0 + math.cos(a) * rx * rnd.uniform(0.95, 1.08)
-            y = cy + math.sin(a) * ry * rnd.uniform(0.95, 1.08)
-            if y > h - 2:
+            aa = rnd.uniform(0, 2 * math.pi)
+            x = cx + math.cos(aa) * rx * rnd.uniform(1.02, 1.14)
+            y = cy + math.sin(aa) * ry * rnd.uniform(1.02, 1.14)
+            if y > h - 2 or y < 0:
                 continue
-            s = rnd.uniform(0.9, 1.9)
-            d.polygon(jitter_poly(x, y, s, s, 6, 740 + i + f, 0.3), fill=_p(6, int(220 * fade)))
+            sz = rnd.uniform(0.9, 1.9)
+            d = ImageDraw.Draw(im)
+            poly = [(x, y - sz), (x + sz, y), (x, y + sz), (x - sz, y)]
+            d.polygon(poly, fill=_p(6, int(220 * fade)))
         frames.append(quantize_frame(im, PAL))
     return frames
 
@@ -294,30 +322,39 @@ def shock_ring_frames(w=280, h=90, nframes=10):
 # ───────────────────────── 图元 7：贴地灼痕 ─────────────────────────
 
 def scorch_patch_frames(w=150, h=44, nframes=8):
-    """贴地灼痕：暗红碎斑 + 几点余烬，逐帧压暗熄灭。锚在中心。"""
+    """贴地灼痕：一整片不规则暗斑 + 几点余烬，逐帧压暗熄灭。锚在中心。
+
+    注意：灼痕是"地上一片被烧黑的痕"，不是"一排碎块"。
+    早期版本用 9 块分散斑，实机缩放后读成一排悬空土块，故改为单片连片暗斑。
+    """
     frames = []
     for f in range(nframes):
         im, d = layer(w, h)
         t = f / (nframes - 1.0)
-        cy = h * 0.62
+        cy = h * 0.58
         rnd = random.Random(800)
-        for i in range(9):
-            ox = rnd.uniform(-w * 0.42, w * 0.42)
-            oy = rnd.uniform(-h * 0.10, h * 0.14)
-            rx = w * rnd.uniform(0.05, 0.13)
-            ry = h * rnd.uniform(0.10, 0.20)
-            a = int(235 * (1 - 0.8 * t) * rnd.uniform(0.65, 1.0))
+        # 一片连片暗斑：几个大幅重叠的低矮多边形，边缘抖动
+        for i in range(5):
+            ox = rnd.uniform(-w * 0.16, w * 0.16)
+            oy = rnd.uniform(-h * 0.05, h * 0.05)
+            rx = w * rnd.uniform(0.14, 0.20)
+            ry = h * rnd.uniform(0.13, 0.17)
+            a = int(150 * (1 - 0.85 * t) * rnd.uniform(0.75, 1.0))
             if a <= 2:
                 continue
-            d.polygon(jitter_poly(w / 2.0 + ox, cy + oy, rx, ry, 9, 820 + i, 0.28), fill=_p(1, a))
+            d.polygon(jitter_poly(w / 2.0 + ox, cy + oy, rx, ry, 11, 820 + i, 0.22), fill=_p(1, a))
+        # 斑心更暗一点（烧穿）
+        a0 = int(120 * (1 - 0.85 * t))
+        if a0 > 3:
+            d.polygon(jitter_poly(w / 2.0, cy, w * 0.09, h * 0.10, 10, 860, 0.20), fill=_p(0, a0))
         # 余烬点（后段只剩零星）
-        for i in range(6):
-            ox = rnd.uniform(-w * 0.40, w * 0.40)
-            a = int(240 * (1 - 0.9 * t) * rnd.uniform(0.6, 1.0))
+        for i in range(5):
+            ox = rnd.uniform(-w * 0.16, w * 0.16)
+            a = int(230 * (1 - 0.9 * t) * rnd.uniform(0.6, 1.0))
             if a <= 3:
                 continue
-            s = rnd.uniform(1.0, 2.0)
-            d.polygon(jitter_poly(w / 2.0 + ox, cy + rnd.uniform(-2, 3), s, s, 6, 840 + i + f, 0.3),
+            s2 = rnd.uniform(0.8, 1.5)
+            d.polygon(jitter_poly(w / 2.0 + ox, cy + rnd.uniform(-1.5, 2), s2, s2, 6, 840 + i + f, 0.3),
                       fill=_p(4 if t < 0.55 else 3, a))
         frames.append(quantize_frame(im, PAL))
     return frames
