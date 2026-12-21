@@ -1,0 +1,129 @@
+{
+  "schema": "fxspec/1",
+  "fx_id": "px-tech-hengsao_atlas",
+  "tech_id": "tq_hengsao",
+  "name": "熔骨横扫",
+  "specSource": "roster",
+  "kind": "Melee",
+  "archetype": "WeaponSlash",
+  "palette": [
+    "#2B0E06",
+    "#6E1F0C",
+    "#B03A12",
+    "#E85A1E",
+    "#FF8A3C",
+    "#FFC490",
+    "#FFF0DC"
+  ],
+  "durationSec": 1.5,
+  "fps": 30,
+  "frames": 45,
+  "hitTime": 0.55,
+  "canvas": [
+    480,
+    270
+  ],
+  "origin": [
+    72,
+    232
+  ],
+  "stages": [
+    {
+      "role": "windup",
+      "text": "起手：热量聚到抬起的刃上",
+      "window": [
+        0.0,
+        0.27
+      ]
+    },
+    {
+      "role": "sweep",
+      "text": "主体：宽弧横扫扫过，弧面占主帧，沿途崩出暖褐/熔橙碎块",
+      "window": [
+        0.27,
+        0.9
+      ]
+    },
+    {
+      "role": "settle",
+      "text": "收束：弧刃压暗，碎屑沿弧溅落，仅少量薄烟尾迹",
+      "window": [
+        0.9,
+        1.2
+      ]
+    },
+    {
+      "role": "afterglow",
+      "text": "余韵：余烬从切口升起，沿地散掉",
+      "window": [
+        1.2,
+        1.5
+      ]
+    }
+  ],
+  "stageWindows": [
+    [
+      0.0,
+      0.27
+    ],
+    [
+      0.27,
+      0.9
+    ],
+    [
+      0.9,
+      1.2
+    ],
+    [
+      1.2,
+      1.5
+    ]
+  ],
+  "layers": [
+    "base",
+    "body",
+    "core",
+    "spark",
+    "smoke"
+  ],
+  "layerUnits": {
+    "base": [
+      "arc_rot(底焰: 帧-0.8 滞后、放大 1.16x、压暗 0.64)",
+      "scorch_patch(贴地灼痕)"
+    ],
+    "body": [
+      "arc_rot(0→8 帧旋转主刃 + 1.08x)",
+      "scorch_patch(崩出焦块)"
+    ],
+    "core": [
+      "white_core(刃锋热点白热星)",
+      "blast_burst(命中圆火球 x3)",
+      "shock_ring(命中冲击环)",
+      "flame_tongue(起手聚焰/地火)"
+    ],
+    "spark": [
+      "ember_grain(火星/余烬，绕开第 6 帧白条)"
+    ],
+    "smoke": [
+      "smoke_puff(收束薄烟 x2，降阶色板)"
+    ]
+  },
+  "unitsUsed": [
+    "arc_rot",
+    "blast_burst",
+    "white_core",
+    "shock_ring",
+    "smoke_puff",
+    "flame_tongue",
+    "ember_grain",
+    "scorch_patch"
+  ],
+  "beat": {
+    "hitFrame": 17,
+    "blastAt": 0.47,
+    "hitMode": "locked-target: 刃锋扫到命中点才炸并结算伤害(HitTime=0.55s 落在爆焰最盛段内)；无目标时刃扫满射程在末端炸",
+    "settleDelaySec": 0.0
+  },
+  "notes": "v4 返工：一柄真手绘弧刃（arc_rot 九帧旋转挥斩）沿上扬横掠线扫过，底焰(滞后帧)+主刃叠出弧面体量；命中帧在刃锋热点炸 blast_burst 圆火球+白热星+冲击环；收束段残弧+地火+薄烟；余韵沿地余烬。全部形状来自共享图集 12 件 v2 真帧切件，组合器只做上色/缩放/位移/合成。",
+  "blastAt": 0.47
+}
