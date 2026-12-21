@@ -1,0 +1,225 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+
+namespace Code.Combat.Fx.PixelFx
+{
+    /// <summary>
+    /// 手绘组合帧书（.pxb，RGBA4444 + 16bit RLE）：素材源为用户认可的 slash8 样片，经暖色抠图后的分层手绘帧序列，
+    /// 见 tools/pxfx_book/build_fx_books.py 与 GameResources/fx/ytbook/manifest.json。
+    /// 纯 System.IO 读取（无 UnityEngine 依赖），离线渲染器与实机共用；按帧流式解码只缓存当前帧，内存小、绘制快。
+    /// 目录查找：从程序根/当前目录/程序集目录逐级向上找 GameResources/fx/ytbook。
+    /// </summary>
+    public sealed class PxFrameBook
+    {
+        public readonly int W;
+        public readonly int H;
+        public readonly int Count;
+        public readonly bool Ready;
+
+        private readonly byte[][] _frames;   // 每帧压缩数据
+        private int _decodedFrame = -1;
+        private byte[] _decoded;             // 直通 RGBA（R,G,B,A 顺序）
+        private ushort[] _vals;
+
+        private PxFrameBook() { Ready = false; }
+        private PxFrameBook(int w, int h, byte[][] frames)
+        {
+            W = w; H = h; Count = frames.Length; _frames = frames; Ready = frames.Length > 0;
+        }
+
+        private static readonly Dictionary<string, PxFrameBook> Cache = new Dictionary<string, PxFrameBook>(StringComparer.Ordinal);
+        private static string _dir;
+
+        /// <summary>取（并缓存）帧书；素材缺失时返回 Ready=false 的占位（调用方走旧程序版回退）。</summary>
+        public static PxFrameBook Get(string pName)
+        {
+            PxFrameBook b;
+            if (Cache.TryGetValue(pName, out b)) return b;
+            b = Load(pName);
+            Cache[pName] = b;
+            return b;
+        }
+
+        /// <summary>测试/热重载用：清缓存。</summary>
+        public static void ResetCache()
+        {
+            Cache.Clear();
+            _dir = null;
+        }
+
+        public static string FindDir()
+        {
+            if (_dir != null) return _dir;
+            string rel = Path.Combine("GameResources", "fx", "ytbook");
+            var roots = new List<string>();
+            try { roots.Add(AppContext.BaseDirectory); } catch (Exception) { }
+            try { roots.Add(Directory.GetCurrentDirectory()); } catch (Exception) { }
+            try
+            {
+                string loc = typeof(PxFrameBook).Assembly.Location;
+                if (!string.IsNullOrEmpty(loc)) roots.Add(Path.GetDirectoryName(loc));
+            }
+            catch (Exception) { }
+            for (int r = 0; r < roots.Count; r++)
+            {
+                string d = roots[r];
+                for (int up = 0; up < 10 && !string.IsNullOrEmpty(d); up++)
+                {
+                    string cand = Path.Combine(d, rel);
+                    if (Directory.Exists(cand)) { _dir = cand; return _dir; }
+                    DirectoryInfo par = null;
+                    try { par = Directory.GetParent(d); } catch (Exception) { }
+                    if (par == null) break;
+                    d = par.FullName;
+                }
+            }
+            _dir = "";
+            return _dir;
+        }
+
+        private static PxFrameBook Load(string pName)
+        {
+            try
+            {
+                string dir = FindDir();
+                if (string.IsNullOrEmpty(dir)) return new PxFrameBook();
+                string path = Path.Combine(dir, pName + ".pxb");
+                if (!File.Exists(path)) return new PxFrameBook();
+                byte[] all = File.ReadAllBytes(path);
+                if (all.Length < 11 || all[0] != 'P' || all[1] != 'X' || all[2] != 'F' || all[3] != 'B' || all[4] != 1)
+                    return new PxFrameBook();
+                int w = all[5] | (all[6] << 8);
+                int h = all[7] | (all[8] << 8);
+                int n = all[9] | (all[10] << 8);
+                if (w <= 0 || h <= 0 || n <= 0 || n > 512) return new PxFrameBook();
+                var frames = new byte[n][];
+                int p = 11;
+                for (int i = 0; i < n; i++)
+                {
+                    if (p + 4 > all.Length) return new PxFrameBook();
+                    int len = all[p] | (all[p + 1] << 8) | (all[p + 2] << 16) | (all[p + 3] << 24);
+                    p += 4;
+                    if (len <= 0 || p + len > all.Length) return new PxFrameBook();
+                    frames[i] = new byte[len];
+                    Buffer.BlockCopy(all, p, frames[i], 0, len);
+                    p += len;
+                }
+                return new PxFrameBook(w, h, frames);
+            }
+            catch (Exception)
+            {
+                return new PxFrameBook();
+            }
+        }
+
+        private void Decode(int pFrame)
+        {
+            if (pFrame < 0) pFrame = 0;
+            if (pFrame >= Count) pFrame = Count - 1;
+            if (_decodedFrame == pFrame && _decoded != null) return;
+            if (_vals == null) _vals = new ushort[W * H];
+            if (_decoded == null) _decoded = new byte[W * H * 4];
+            byte[] data = _frames[pFrame];
+            int total = W * H;
+            int filled = 0, p = 0;
+            while (filled < total && p < data.Length)
+            {
+                int ctrl = data[p++];
+                if (ctrl < 128)
+                {
+                    int cnt = ctrl + 1;
+                    if (p + 2 > data.Length) break;
+                    int v = data[p] | (data[p + 1] << 8);
+                    p += 2;
+                    for (int i = 0; i < cnt && filled < total; i++) _vals[filled++] = (ushort)v;
+                }
+                else
+                {
+                    int cnt = ctrl - 128 + 1;
+                    for (int i = 0; i < cnt && filled < total; i++)
+                    {
+                        if (p + 2 > data.Length) break;
+                        _vals[filled++] = (ushort)(data[p] | (data[p + 1] << 8));
+                        p += 2;
+                    }
+                }
+            }
+            for (int i = 0; i < total; i++)
+            {
+                int v = _vals[i];
+                int a4 = (v >> 12) & 15;
+                int o = i * 4;
+                if (a4 == 0) { _decoded[o] = 0; _decoded[o + 1] = 0; _decoded[o + 2] = 0; _decoded[o + 3] = 0; continue; }
+                _decoded[o] = (byte)(((v & 15) * 17));
+                _decoded[o + 1] = (byte)((((v >> 4) & 15) * 17));
+                _decoded[o + 2] = (byte)((((v >> 8) & 15) * 17));
+                _decoded[o + 3] = (byte)(a4 * 17);
+            }
+            _decodedFrame = pFrame;
+        }
+
+        /// <summary>
+        /// 把第 frame 帧按锚点 (srcAnchorX,srcAnchorY) 贴到画布 (dstX,dstY)，可独立缩放 sx/sy 与整体透明度。
+        /// 直接写入 PxPainter.Frame.Color（直通 alpha 混合），坐标一律为画布像素。
+        /// </summary>
+        public void Blit(PxPainter p, int pFrame, float pSrcAnchorX, float pSrcAnchorY,
+            float pDstX, float pDstY, float pSx, float pSy, float pAlpha = 1f)
+        {
+            if (!Ready || p == null || pSx <= 0.001f || pSy <= 0.001f) return;
+            float alphaMul = pAlpha * p.Fade;
+            if (alphaMul <= 0.004f) return;
+            Decode(pFrame);
+            PxFrame f = p.Frame;
+            uint[] dst = f.Color;
+            int fw = f.W, fh = f.H;
+            float ax = pSx, ay = pSy;
+            float x0 = pDstX - pSrcAnchorX * ax, x1 = pDstX + (W - pSrcAnchorX) * ax;
+            float y0 = pDstY - pSrcAnchorY * ay, y1 = pDstY + (H - pSrcAnchorY) * ay;
+            if (x1 < x0) { float t = x0; x0 = x1; x1 = t; }
+            if (y1 < y0) { float t = y0; y0 = y1; y1 = t; }
+            int dx0 = Math.Max(0, (int)Math.Floor(x0));
+            int dx1 = Math.Min(fw - 1, (int)Math.Ceiling(x1));
+            int dy0 = Math.Max(0, (int)Math.Floor(y0));
+            int dy1 = Math.Min(fh - 1, (int)Math.Ceiling(y1));
+            if (dx1 < dx0 || dy1 < dy0) return;
+            float invX = 1f / ax, invY = 1f / ay;
+            for (int dy = dy0; dy <= dy1; dy++)
+            {
+                float v = pSrcAnchorY + ((dy + 0.5f) - pDstY) * invY;
+                int iy = (int)Math.Floor(v);
+                if (iy < 0 || iy >= H) continue;
+                int rowBase = iy * W;
+                int dstRow = dy * fw;
+                for (int dx = dx0; dx <= dx1; dx++)
+                {
+                    float u = pSrcAnchorX + ((dx + 0.5f) - pDstX) * invX;
+                    int ix = (int)Math.Floor(u);
+                    if (ix < 0 || ix >= W) continue;
+                    int so = (rowBase + ix) * 4;
+                    int sa = _decoded[so + 3];
+                    if (sa == 0) continue;
+                    float a = sa * (1f / 255f) * alphaMul;
+                    if (a <= 0.004f) continue;
+                    int di = dstRow + dx;
+                    uint d = dst[di];
+                    int da = (int)(d >> 24);
+                    if (da == 0)
+                    {
+                        dst[di] = ((uint)(a * 255f + 0.5f) << 24) | ((uint)_decoded[so + 2] << 16) | ((uint)_decoded[so + 1] << 8) | _decoded[so];
+                        continue;
+                    }
+                    float daf = da * (1f / 255f);
+                    float oa = a + daf * (1f - a);
+                    float k = oa <= 0f ? 0f : a / oa;
+                    int r = (int)(_decoded[so] * k + (int)(d & 255u) * (1f - k));
+                    int g = (int)(_decoded[so + 1] * k + (int)((d >> 8) & 255u) * (1f - k));
+                    int b = (int)(_decoded[so + 2] * k + (int)((d >> 16) & 255u) * (1f - k));
+                    if (r > 255) r = 255; if (g > 255) g = 255; if (b > 255) b = 255;
+                    dst[di] = ((uint)(oa * 255f + 0.5f) << 24) | ((uint)b << 16) | ((uint)g << 8) | (uint)r;
+                }
+            }
+        }
+    }
+}
