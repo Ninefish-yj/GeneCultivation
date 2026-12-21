@@ -24,6 +24,7 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FX = os.path.join(REPO, 'GameResources', 'fx')
+ICONS = os.path.join(REPO, 'GameResources', 'ui', 'ability_icons')
 
 
 def scan(root):
@@ -44,6 +45,7 @@ def main():
     ap.add_argument('--limit-mb', type=float, default=5.0)
     ap.add_argument('--top', type=int, default=15)
     ap.add_argument('--json', default='')
+    ap.add_argument('--icons-limit-mb', type=float, default=2.0)
     args = ap.parse_args()
 
     if not os.path.isdir(FX):
@@ -65,12 +67,32 @@ def main():
                        'files': [{'path': p, 'bytes': s} for p, s in rows]}, f, indent=1)
 
     if total > limit:
-        over = (total - limit) / 1048576.0
-        sys.stderr.write('资产预算超限：%0.2f MB > %.1f MB（超 %.2f MB）。'
+        over_kb = (total - limit) / 1024.0
+        sys.stderr.write('资产预算超限：%0.2f MB > %.1f MB（超 %.0f KB）。'
                          '先把体积榜第一名降下来再加素材。\n'
-                         % (total / 1048576.0, args.limit_mb, over))
+                         % (total / 1048576.0, args.limit_mb, over_kb))
         return 1
     print('  ✓ 在预算内（余量 %.2f MB）' % ((limit - total) / 1048576.0))
+
+    # ---- 顺带：技能图标目录预算（≤2MB）----
+    # 136 张 512×512 单色图标原为 RGBA 4 通道（4.95MB），已改「索引色 + tRNS」(见
+    # tools/ability_icons/repack_icons.py) 压到 1.47MB。若有人新加图标或改回 RGBA 就会顶破。
+    if not os.path.isdir(ICONS):
+        print('没有 %s，跳过图标预算检查' % ICONS)
+        return 0
+    irows = scan(ICONS)
+    itotal = sum(s for _p, s in irows)
+    ilimit = int(args.icons_limit_mb * 1024 * 1024)
+    print('技能图标资产预算：%s' % os.path.relpath(ICONS, REPO))
+    print('  合计 %8.2f MB (%d 字节) / 预算 %.1f MB' % (itotal / 1048576.0, itotal, args.icons_limit_mb))
+    for p, s in irows[:5]:
+        print('    %8.1f KB  %s' % (s / 1024.0, p))
+    if itotal > ilimit:
+        sys.stderr.write('图标预算超限：%0.2f MB > %.1f MB。'
+                         '新图标须是单色 alpha 图并用 tools/ability_icons/repack_icons.py 重打包。\n'
+                         % (itotal / 1048576.0, args.icons_limit_mb))
+        return 1
+    print('  ✓ 在预算内（余量 %.2f MB）' % ((ilimit - itotal) / 1048576.0))
     return 0
 
 

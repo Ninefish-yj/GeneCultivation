@@ -10,8 +10,9 @@ using Xunit;
 namespace GeneCultivation.Tests.Realm
 {
     /// <summary>
-    /// 超能纹章图标库（AI 生图 512×512 RGBA PNG，透明底，136 枚）：
-    /// 136 条图鉴 id 全覆盖 → GetPath 格式 → PNG 文件存在 → 头/尺寸 512×512 RGBA-8 非隔行 →
+    /// 超能纹章图标库（512×512、透明底、单色深红 #9B1C16、136 枚；已从 RGBA 重打包为 8bit 索引色+tRNS，
+    /// 两者解码后同为「深红 + 16 级 alpha」，见 tools/ability_icons/repack_icons.py）：
+    /// 136 条图鉴 id 全覆盖 → GetPath 格式 → PNG 文件存在 → 头/尺寸 512×512 RGBA-8 或索引色-8 非隔行 →
     /// 四边透明边距 → 图像非空 + 覆盖率宽松区间 → 暖色为主（R≥G≥B 且饱和）→ 文件字节两两不同。
     /// 说明：AI 生成图标不按程序化口径做形状签名唯一 / 窄覆盖率硬断言，轮廓区分度由人工目检保证。
     /// </summary>
@@ -74,6 +75,7 @@ namespace GeneCultivation.Tests.Realm
             int pos = 8;
             int w = 0, h = 0, bitDepth = 0, colorType = -1, interlace = -1;
             bool sawIhdr = false;
+            byte[] plte = null, trns = null;
             var idat = new MemoryStream();
             while (pos + 8 <= b.Length)
             {
@@ -91,12 +93,16 @@ namespace GeneCultivation.Tests.Realm
                     sawIhdr = true;
                 }
                 else if (type == "IDAT") idat.Write(b, dataPos, len);
+                else if (type == "PLTE") { plte = new byte[len]; Buffer.BlockCopy(b, dataPos, plte, 0, len); }
+                else if (type == "tRNS") { trns = new byte[len]; Buffer.BlockCopy(b, dataPos, trns, 0, len); }
                 else if (type == "IEND") break;
                 pos = dataPos + len + 4;
             }
             Assert.True(sawIhdr, "缺 IHDR: " + pFile);
             Assert.Equal(8, bitDepth);
-            Assert.Equal(6, colorType);    // RGBA
+            // 两种都合法：6 = RGBA 直通；3 = 8bit 索引色 + tRNS（136 张单色深红图标已重打包成这种，
+            // 像素值=量化到 16 级的 alpha，调色板 256 项全为 #9B1C16，tRNS 下标即 alpha）。
+            Assert.True(colorType == 6 || colorType == 3, "未知 PNG 颜色类型 " + colorType + ": " + pFile);
             Assert.Equal(0, interlace);
             byte[] raw;
             using (var z = new ZLibStream(new MemoryStream(idat.ToArray()), CompressionMode.Decompress))
@@ -105,7 +111,8 @@ namespace GeneCultivation.Tests.Realm
                 z.CopyTo(outMs);
                 raw = outMs.ToArray();
             }
-            int stride = w * 4;
+            int bpp = colorType == 6 ? 4 : 1;
+            int stride = w * bpp;
             Assert.Equal(h * (stride + 1), raw.Length);
             byte[] px = new byte[h * stride];
             for (int y = 0; y < h; y++)
@@ -116,9 +123,9 @@ namespace GeneCultivation.Tests.Realm
                 for (int x = 0; x < stride; x++)
                 {
                     int cur = raw[src + x];
-                    int a = x >= 4 ? px[dst + x - 4] : 0;
+                    int a = x >= bpp ? px[dst + x - bpp] : 0;
                     int up = y > 0 ? px[dst - stride + x] : 0;
-                    int ul = (x >= 4 && y > 0) ? px[dst - stride + x - 4] : 0;
+                    int ul = (x >= bpp && y > 0) ? px[dst - stride + x - bpp] : 0;
                     switch (f)
                     {
                         case 0: break;
@@ -131,7 +138,20 @@ namespace GeneCultivation.Tests.Realm
                     px[dst + x] = (byte)cur;
                 }
             }
-            return new Png { W = w, H = h, Rgba = px };
+            if (colorType == 6) return new Png { W = w, H = h, Rgba = px };
+            // 索引色 + tRNS → 展开成 RGBA（还原标准解码器看到的内容）
+            Assert.True(plte != null && plte.Length >= 768, "索引色 PNG 缺 256 项 PLTE: " + pFile);
+            Assert.True(trns != null && trns.Length >= 256, "索引色 PNG 缺 tRNS: " + pFile);
+            byte[] rgba = new byte[w * h * 4];
+            for (int i = 0; i < w * h; i++)
+            {
+                int idx = px[i];
+                rgba[i * 4] = plte[idx * 3];
+                rgba[i * 4 + 1] = plte[idx * 3 + 1];
+                rgba[i * 4 + 2] = plte[idx * 3 + 2];
+                rgba[i * 4 + 3] = trns[idx];
+            }
+            return new Png { W = w, H = h, Rgba = rgba };
         }
 
         // ---------------- 测试 ----------------
