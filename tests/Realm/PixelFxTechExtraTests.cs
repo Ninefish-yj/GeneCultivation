@@ -60,7 +60,10 @@ namespace GeneCultivation.Tests
                 Assert.Equal("px-tech-" + row.Id.Substring(3), fxId);
                 PxEffectMeta meta = PxEffects.MetaOf(fxId);
                 Assert.NotNull(meta);
-                Assert.True(meta.W >= 120 && meta.W <= 320 && meta.H >= 96 && meta.H <= 220, fxId + " 画布异常");
+                bool hiResSample = fxId == "px-tech-yanlongjiang_longkou" || fxId == "px-tech-chuyan_kuaishi" || fxId == "px-tech-tanbao_cai";
+                int maxW = hiResSample ? 480 : 320;
+                int maxH = hiResSample ? 270 : 220;
+                Assert.True(meta.W >= 120 && meta.W <= maxW && meta.H >= 96 && meta.H <= maxH, fxId + " 画布异常");
                 Assert.True(meta.Duration >= 1.2f && meta.Duration <= 3.6f, fxId + " 时长=" + meta.Duration);
                 Assert.True(meta.Ox > 0 && meta.Ox < meta.W && meta.Oy > 0 && meta.Oy < meta.H, fxId + " 锚点越界");
 

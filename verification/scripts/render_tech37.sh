@@ -1,6 +1,7 @@
 #!/bin/bash
 # 37 条技巧特效的渲染入口：一条 id 渲两遍——落地底（给 GIF/对照板看）与纯黑底（给自检量）。
 # 用法：verification/scripts/render_tech37.sh <fx-id> <输出目录> [fps]
+#   可选环境变量：DUMMIES=1（仅 ground 预览叠加火柴人施法者/靶子）、AIM=<px>（指定预览目标距离）
 # 产物：
 #   <out>/frames/f%04d.ppm      ground 底（观感）
 #   <out>/_plain/f%04d.ppm      none 底（量密度/偏蓝，只有特效本身点亮）
@@ -28,7 +29,10 @@ fi
 
 rm -rf "$OUT"
 mkdir -p "$OUT/frames" "$OUT/_plain"
-if ! $DOTNET "$DLL" --effect "$ID" --out "$OUT/frames" --bg ground --fps "$FPS" >"$OUT/render_ground.log" 2>&1 || [ ! -f "$OUT/frames/f0000.ppm" ]; then
+EXTRA=""
+[ "${DUMMIES:-0}" = "1" ] && EXTRA="$EXTRA --dummies"
+[ -n "${AIM:-}" ] && EXTRA="$EXTRA --aim $AIM"
+if ! $DOTNET "$DLL" --effect "$ID" --out "$OUT/frames" --bg ground --fps "$FPS" $EXTRA >"$OUT/render_ground.log" 2>&1 || [ ! -f "$OUT/frames/f0000.ppm" ]; then
   echo "[render] ground 失败 id=$ID" >&2; tail -20 "$OUT/render_ground.log" >&2; exit 4
 fi
 if ! $DOTNET "$DLL" --effect "$ID" --out "$OUT/_plain" --bg none --fps "$FPS" >"$OUT/render_plain.log" 2>&1 || [ ! -f "$OUT/_plain/f0000.ppm" ]; then

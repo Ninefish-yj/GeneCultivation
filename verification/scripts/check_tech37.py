@@ -9,6 +9,7 @@
 - blue_px 必须为 0（任何一帧不得出现 b > r + 8，青烟须是暖灰）
 - dens_med（中位覆盖率）落在 0.004–0.12；超出下限读成"几乎看不见"，超出上限读成"糊成一片"
 - px_max / px_min ≥ 1.2（要有起伏，不能整段一样亮）
+- 480×270 手绘组合样板（⑦龙口/⑨推掌/⑤跺地，大尺寸满屏爆焰属设计目标）：中位覆盖率上限放宽到 0.22、峰值上限放宽到 0.48
 退出码：0 全过，1 有判据不过（仍打印全部数值）。
 """
 import glob
@@ -63,13 +64,16 @@ def stats(files):
 
 def verdict(st):
     bad = []
+    large = st["w"] >= 480 and st["h"] >= 270
+    med_hi = 0.22 if large else 0.12
+    max_hi = 0.48 if large else 0.35
     if st["interior_gaps"]:
         bad.append("夹空帧 %s" % st["interior_gaps"])
     if st["blue_px"] > 0:
         bad.append("偏蓝像素 %d" % st["blue_px"])
-    if not (0.004 <= st["dens_med"] <= 0.12):
+    if not (0.004 <= st["dens_med"] <= med_hi):
         bad.append("中位覆盖率 %.4f 越界" % st["dens_med"])
-    if st["dens_max"] > 0.35:
+    if st["dens_max"] > max_hi:
         bad.append("峰值覆盖率 %.4f 过曝" % st["dens_max"])
     if st["px_max"] and st["px_min"] and st["px_max"] / max(1, st["px_min"]) < 1.2:
         bad.append("整段亮度无起伏")

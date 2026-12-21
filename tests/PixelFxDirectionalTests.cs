@@ -35,10 +35,11 @@ namespace GeneCultivation.Tests
         {
             var meta = PxTechYanlongjiangLongkou.Meta;
             Assert.Equal("px-tech-yanlongjiang_longkou", meta.Id);
-            Assert.Equal(320, meta.W);
-            Assert.Equal(180, meta.H);
-            Assert.Equal(30, meta.Fps);
-            Assert.InRange(meta.Duration, 1.5f, 2.3f);
+            Assert.Equal(480, meta.W);
+            Assert.Equal(270, meta.H);
+            Assert.Equal(24, meta.Fps);
+            Assert.InRange(meta.Duration, 2.3f, 2.5f);
+            Assert.Equal(43f / 24f, PxTechYanlongjiangLongkou.HitTime, 3);
             Assert.True(PxTechYanlongjiangLongkou.HitTime > 0.4f && PxTechYanlongjiangLongkou.HitTime < meta.Duration);
             IPxEffect fx = PxEffects.Create(meta.Id);
             Assert.IsAssignableFrom<IPxAimEffect>(fx);
@@ -76,7 +77,7 @@ namespace GeneCultivation.Tests
             Assert.True(PxTechniqueDirection.IsAimed("tq_chuyan_kuaishi"));
             Assert.True(PxTechniqueDirection.IsAimed("tq_tanbao_cai"));
             Assert.Equal(PxTechChuyanKuaishi.HitTime, PxTechniqueDirection.HitDelayOf("tq_chuyan_kuaishi"), 3);
-            Assert.Equal(0.42f, PxTechniqueDirection.HitDelayOf("tq_tanbao_cai"), 3);
+            Assert.Equal(PxTechTanbaoCai.HitTime, PxTechniqueDirection.HitDelayOf("tq_tanbao_cai"), 3);
             Assert.Null(PxTechniqueDirection.FxOf("tq_chuyan_kuaishi"));
             Assert.Null(PxTechniqueDirection.FxOf("tq_tanbao_cai"));
             Assert.IsAssignableFrom<IPxAimEffect>(PxEffects.Create("px-tech-chuyan_kuaishi"));
@@ -102,14 +103,77 @@ namespace GeneCultivation.Tests
             Assert.True(PostureTracks.ExtraCount >= 3);
             PostureTrack limb;
             Assert.True(PostureTracks.TryGetExtra(PxTechniqueDirection.ChuyanKuaishi, out limb));
-            Assert.Equal(1.15f, limb.Duration, 2);
+            Assert.Equal(1.25f, limb.Duration, 2);
             Assert.True(PostureTracks.TryGetExtra(PxTechniqueDirection.TanbaoCai, out limb));
             Assert.Equal(1.25f, limb.Duration, 2);
             Assert.Equal(7, PostureTracks.AutoCount);
             PostureTrack track;
             Assert.True(PostureTracks.TryGetExtra(PxTechniqueDirection.YanlongLongkou, out track));
-            Assert.Equal(1.95f, track.Duration, 2);
+            Assert.Equal(2.4167f, track.Duration, 2);
             Assert.False(PostureTracks.TryGetExtra("tq_not_a_real_skill", out track));
+        }
+
+        [Fact]
+        public void FrameBook_HandPaintedAssets_LoadDecodeAndBlitCleanWarm()
+        {
+            PxFrameBook.ResetCache();
+            var flight = PxFrameBook.Get("longkou_flight");
+            var blast = PxFrameBook.Get("longkou_blast");
+            var core = PxFrameBook.Get("blast_core");
+            var orb = PxFrameBook.Get("fire_orb");
+            var spear = PxFrameBook.Get("dragon_spear");
+            var wave = PxFrameBook.Get("fire_wave");
+            Assert.True(flight.Ready && flight.Count == 43 && flight.W == 480 && flight.H == 270);
+            Assert.True(blast.Ready && blast.Count == 15);
+            Assert.True(core.Ready && core.Count == 15 && core.W == 240 && core.H == 250);
+            Assert.True(orb.Ready && spear.Ready && wave.Ready);
+            Assert.False(PxFrameBook.Get("__no_such_book__").Ready);
+
+            var frame = new PxFrame(480, 270);
+            var painter = new PxPainter(frame);
+            // 飞行末帧（龙身横贯画布）：必须实有饱满暖色像素，且无偏蓝
+            flight.Blit(painter, 42, 100f, 232f, 96f, 232f, 0.7f, 0.7f, 1f);
+            int nz = 0, warm = 0, blue = 0;
+            for (int i = 0; i < frame.Color.Length; i++)
+            {
+                uint c = frame.Color[i];
+                uint a = c >> 24;
+                if (a < 16) continue;
+                nz++;
+                int r = (int)(c & 255), g = (int)((c >> 8) & 255), b = (int)((c >> 16) & 255);
+                if (r >= b - 6 && r >= g - 6 && r > 40) warm++;
+                if (b > r + 24 && b > g + 24) blue++;
+            }
+            Assert.True(nz > 12000, "飞行末帧手绘龙身覆盖像素过少: " + nz);
+            Assert.True(warm > nz * 0.88, "龙身应为主暖色手绘火焰: warm=" + warm + "/" + nz);
+            Assert.Equal(0, blue);
+        }
+
+        [Fact]
+        public void AimedEffects_NoTarget_FlyFullRangeAndStillBlastAtEnd()
+        {
+            string[] ids = { "px-tech-yanlongjiang_longkou", "px-tech-chuyan_kuaishi", "px-tech-tanbao_cai" };
+            for (int k = 0; k < ids.Length; k++)
+            {
+                IPxEffect fx = PxEffects.Create(ids[k]);
+                var aim = (IPxAimEffect)fx;
+                aim.SetAim(9999f, 0f, false);
+                var frame = new PxFrame(PxEffects.MetaOf(ids[k]).W, PxEffects.MetaOf(ids[k]).H);
+                var painter = new PxPainter(frame);
+                float hit = PxTechniqueDirection.HitDelayOf(ids[k] == "px-tech-yanlongjiang_longkou" ? PxTechniqueDirection.YanlongLongkou
+                    : ids[k] == "px-tech-chuyan_kuaishi" ? PxTechniqueDirection.ChuyanKuaishi : PxTechniqueDirection.TanbaoCai);
+                int steps = (int)Math.Ceiling((hit + 0.08f) * 60f);
+                var meta = PxEffects.MetaOf(ids[k]);
+                for (int i = 0; i < steps; i++)
+                {
+                    fx.Update(1f / 60f);
+                    frame.Clear(); painter.Reset(); painter.Place(meta.Ox, meta.Oy);
+                    fx.DrawBack(painter); fx.Draw(painter);
+                }
+                int nz = 0;
+                for (int i = 0; i < frame.Color.Length; i++) if ((frame.Color[i] >> 24) >= 32) nz++;
+                Assert.True(nz > 300, ids[k] + " 无目标满射程命中帧应仍有爆焰覆盖, nz=" + nz);
+            }
         }
     }
 }
