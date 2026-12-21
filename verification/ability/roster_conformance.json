@@ -10201,16 +10201,10 @@
    "batch": "P0",
    "fx": "px-tech-tanbao_cai",
    "file": "Code/Combat/Fx/PixelFx/PxTechTanbaoCai.cs",
-   "tags": [
-    "P_PAL",
-    "P_DUR",
-    "P_FPS",
-    "P_FRAME",
-    "P_SHARED"
-   ],
-   "note": "无专属色板（纯借共享素材）；时长 1.25s≠1.60s；fps 24≠30；帧数 30≠48；借共享帧书 blast_core,fire_orb,fire_wave",
-   "dur": 1.25,
-   "fps": 24,
+   "tags": [],
+   "note": "",
+   "dur": 1.6,
+   "fps": 30,
    "decl_dur": 1.6,
    "decl_fps": 30,
    "decl_frames": 48,
@@ -14943,14 +14937,11 @@
    "file": "Code/Combat/Fx/PixelFx/PxTechYanlongjiangLongkou.cs",
    "tags": [
     "P_PAL",
-    "P_DUR",
-    "P_FPS",
-    "P_FRAME",
     "P_SHARED"
    ],
-   "note": "无专属色板（纯借共享素材）；时长 2.42s≠3.20s；fps 24≠30；帧数 58≠96；借共享帧书 longkou_flight,longkou_blast",
-   "dur": 2.4166666666666665,
-   "fps": 24,
+   "note": "无专属色板（纯借共享素材）；借共享帧书 longkou_flight,longkou_blast",
+   "dur": 3.2,
+   "fps": 30,
    "decl_dur": 3.2,
    "decl_fps": 30,
    "decl_frames": 96,
@@ -15799,16 +15790,10 @@
    "batch": "P0",
    "fx": "px-tech-chuyan_kuaishi",
    "file": "Code/Combat/Fx/PixelFx/PxTechChuyanKuaishi.cs",
-   "tags": [
-    "P_PAL",
-    "P_DUR",
-    "P_FPS",
-    "P_FRAME",
-    "P_SHARED"
-   ],
-   "note": "无专属色板（纯借共享素材）；时长 1.25s≠1.50s；fps 24≠30；帧数 30≠45；借共享帧书 blast_core,fire_orb,dragon_spear",
-   "dur": 1.25,
-   "fps": 24,
+   "tags": [],
+   "note": "",
+   "dur": 1.5,
+   "fps": 30,
    "decl_dur": 1.5,
    "decl_fps": 30,
    "decl_frames": 45,
@@ -17614,11 +17599,10 @@
  ],
  "counts": {
   "P_STAGE": 19,
-  "P_DUR": 6,
-  "P_FRAME": 6,
+  "P_DUR": 3,
+  "P_FRAME": 3,
   "P_NOFX": 37,
-  "P_PAL": 3,
-  "P_FPS": 3,
-  "P_SHARED": 3
+  "P_PAL": 1,
+  "P_SHARED": 1
  }
 }

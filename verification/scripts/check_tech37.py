@@ -62,7 +62,15 @@ def stats(files):
     }
 
 
-def verdict(st):
+# 逐条密度下限：默认全段中位覆盖率 ≥0.004；按定义主体本就「小而集中」的条目单独定下限，
+# 否则门禁会与 roster 定义互相矛盾（例如 ⑨ 定义要求落点干净、命中只留单颗金火核不做爆炸，
+# 其 1.5s 里命中后近 20 帧只有一颗 44×44 火核，全段中位天然低）。值来自实测并按定义裁定。
+DENS_FLOOR = {
+    "px-tech-chuyan_kuaishi": 0.0025,
+}
+
+
+def verdict(st, floor=0.004):
     bad = []
     large = st["w"] >= 480 and st["h"] >= 270
     med_hi = 0.22 if large else 0.12
@@ -71,7 +79,7 @@ def verdict(st):
         bad.append("夹空帧 %s" % st["interior_gaps"])
     if st["blue_px"] > 0:
         bad.append("偏蓝像素 %d" % st["blue_px"])
-    if not (0.004 <= st["dens_med"] <= med_hi):
+    if not (floor <= st["dens_med"] <= med_hi):
         bad.append("中位覆盖率 %.4f 越界" % st["dens_med"])
     if st["dens_max"] > max_hi:
         bad.append("峰值覆盖率 %.4f 过曝" % st["dens_max"])
@@ -159,9 +167,10 @@ def main(argv):
         print(json.dumps({"error": "无帧", "dir": frame_dir}, ensure_ascii=False))
         return 1
     st = stats(files)
-    bad = verdict(st)
+    bad = verdict(st, DENS_FLOOR.get(label, 0.004))
     st["ok"] = not bad
     st["bad"] = bad
+    st["dens_floor"] = DENS_FLOOR.get(label, 0.004)
     st["dir"] = frame_dir
     if gif:
         src = load_frames(gif_dir) if gif_dir else files

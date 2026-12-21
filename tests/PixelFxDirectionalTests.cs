@@ -37,9 +37,9 @@ namespace GeneCultivation.Tests
             Assert.Equal("px-tech-yanlongjiang_longkou", meta.Id);
             Assert.Equal(480, meta.W);
             Assert.Equal(270, meta.H);
-            Assert.Equal(24, meta.Fps);
-            Assert.InRange(meta.Duration, 2.3f, 2.5f);
-            Assert.Equal(43f / 24f, PxTechYanlongjiangLongkou.HitTime, 3);
+            Assert.Equal(30, meta.Fps);                       // roster 定义 30fps
+            Assert.InRange(meta.Duration, 3.15f, 3.25f);       // roster 定义 3.2s / 96 帧
+            Assert.Equal(2.5f, PxTechYanlongjiangLongkou.HitTime, 3);
             Assert.True(PxTechYanlongjiangLongkou.HitTime > 0.4f && PxTechYanlongjiangLongkou.HitTime < meta.Duration);
             IPxEffect fx = PxEffects.Create(meta.Id);
             Assert.IsAssignableFrom<IPxAimEffect>(fx);
@@ -103,13 +103,13 @@ namespace GeneCultivation.Tests
             Assert.True(PostureTracks.ExtraCount >= 3);
             PostureTrack limb;
             Assert.True(PostureTracks.TryGetExtra(PxTechniqueDirection.ChuyanKuaishi, out limb));
-            Assert.Equal(1.25f, limb.Duration, 2);
+            Assert.Equal(1.5f, limb.Duration, 2);              // roster 定义 1.5s
             Assert.True(PostureTracks.TryGetExtra(PxTechniqueDirection.TanbaoCai, out limb));
-            Assert.Equal(1.25f, limb.Duration, 2);
+            Assert.Equal(1.6f, limb.Duration, 2);              // roster 定义 1.6s
             Assert.Equal(7, PostureTracks.AutoCount);
             PostureTrack track;
             Assert.True(PostureTracks.TryGetExtra(PxTechniqueDirection.YanlongLongkou, out track));
-            Assert.Equal(2.4167f, track.Duration, 2);
+            Assert.Equal(3.2f, track.Duration, 2);
             Assert.False(PostureTracks.TryGetExtra("tq_not_a_real_skill", out track));
         }
 
@@ -153,6 +153,8 @@ namespace GeneCultivation.Tests
         public void AimedEffects_NoTarget_FlyFullRangeAndStillBlastAtEnd()
         {
             string[] ids = { "px-tech-yanlongjiang_longkou", "px-tech-chuyan_kuaishi", "px-tech-tanbao_cai" };
+            // 覆盖下限按各自定义取：⑦⑤ 有爆焰/热浪大范围，⑨ 定义要求命中只留单颗金火核+金芒（不做大爆炸），故下限更低
+            int[] minNz = { 300, 120, 300 };
             for (int k = 0; k < ids.Length; k++)
             {
                 IPxEffect fx = PxEffects.Create(ids[k]);
@@ -172,7 +174,7 @@ namespace GeneCultivation.Tests
                 }
                 int nz = 0;
                 for (int i = 0; i < frame.Color.Length; i++) if ((frame.Color[i] >> 24) >= 32) nz++;
-                Assert.True(nz > 300, ids[k] + " 无目标满射程命中帧应仍有爆焰覆盖, nz=" + nz);
+                Assert.True(nz > minNz[k], ids[k] + " 无目标满射程命中帧应仍有爆焰覆盖, nz=" + nz + " min=" + minNz[k]);
             }
         }
     }
