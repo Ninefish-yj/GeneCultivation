@@ -85,6 +85,22 @@ namespace Code.UI
         private bool _hasQueuedSelected;
         private int _queuedCollapse;
 
+        /// <summary>换超能历史栈（纯逻辑类，存"切换前"的主超能 id）。</summary>
+        private readonly AbilitySwitchHistory _abilityHistory = new AbilitySwitchHistory();
+
+        /// <summary>面板内短提示（换超能/返回结果），只在屏幕上停留几秒。</summary>
+        private string _notice = "";
+        private float _noticeT;
+
+        private const float NOTICE_SEC = 2.6f;
+
+        /// <summary>给一条可见短提示（失败/成功都要有反馈，不静默）。</summary>
+        private void Notice(string pText)
+        {
+            _notice = pText ?? "";
+            _noticeT = string.IsNullOrEmpty(_notice) ? 0f : NOTICE_SEC;
+        }
+
         private void QueueSelect(string pId)
         {
             _queuedSelected = pId ?? "";
@@ -191,6 +207,11 @@ namespace Code.UI
         private void Update()
         {
             ApplyQueuedInput();
+            if (_noticeT > 0f)
+            {
+                _noticeT -= Time.deltaTime;
+                if (_noticeT <= 0f) _notice = "";
+            }
             if (_visible && Input.GetKeyDown(KeyCode.Escape)) Hide();
         }
 
@@ -240,6 +261,7 @@ namespace Code.UI
             DrawHeader();
             DrawNav();
             DrawCard();
+            DrawNotice();
         }
 
         #endregion

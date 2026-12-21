@@ -116,6 +116,7 @@ namespace Code.UI
             DrawNavButton(_pathMode, Bi("路径视图", "Path View"), SetPathMode);
             DrawNavButton(!_pathMode, Bi("全图视图", "Full Map"), SetFullMap);
             DrawNavButton(false, Bi("重置视图", "Reset View"), ResetView);
+            DrawNavButton(false, BackButtonLabel(), BackAbility, _actor != null && _abilityHistory.CanBack);
 
             GUILayout.Space(22f);
             GUILayout.Label(Bi("在册系", "In Codex"), _navTitleStyle);
@@ -177,9 +178,18 @@ namespace Code.UI
             GUILayout.EndArea();
         }
 
-        private void DrawNavButton(bool pActive, string pLabel, Action pOnClick)
+        private void DrawNavButton(bool pActive, string pLabel, Action pOnClick, bool pEnabled = true)
         {
             Rect row = GUILayoutUtility.GetRect(_navRect.width - 36f, 32f);
+            if (!pEnabled)
+            {
+                // 置灰但仍占同一行、同一控件数，Layout/Repaint 两遍序列一致；点击无效。
+                Color __old = GUI.color;
+                GUI.color = Theme.FaintText;
+                GUI.Label(new Rect(row.x + 12f, row.y, row.width - 24f, row.height), pLabel, _navItemNormal);
+                GUI.color = __old;
+                return;
+            }
             if (pActive)
             {
                 DrawRect(new Rect(row.x, row.y + 4f, 2f, row.height - 8f), Theme.AccentRed);
@@ -197,6 +207,109 @@ namespace Code.UI
                 Event.current.Use();
             }
         }
+
+        #region 换超能（玩家手动给单位换主超能）
+
+        /// <summary>该条目是否就是这个单位当前的主超能。</summary>
+        private bool IsCurrentAbility(string pEntryId)
+        {
+            if (_actor == null || string.IsNullOrEmpty(pEntryId)) return false;
+            return AbilityCodexIdentity.GetId(_actor) == pEntryId;
+        }
+
+        /// <summary>换超能按钮文案：已是当前超能 → 「当前超能」，否则 → 「换用该超能」。</summary>
+        private string SwitchButtonLabel(string pEntryId)
+        {
+            return IsCurrentAbility(pEntryId)
+                ? Bi("当前超能", "Current")
+                : Bi("换用该超能", "Use This");
+        }
+
+        /// <summary>
+        /// 把单位主超能真的换成 <paramref name="pEntryId"/>。
+        /// 口径（用户拍板）：这是玩家手动换超能，不卡亲和/本源基因门槛；只有"没有单位 / 条目不存在"才不写。
+        /// 成功时把切换前的主超能压进历史栈，供「返回上一个超能」撤销。
+        /// </summary>
+        private bool TrySwitchAbility(string pEntryId)
+        {
+            if (_actor == null)
+            {
+                Notice(Bi("当前没有可换超能的单位", "No unit to switch"));
+                return false;
+            }
+            AbilityCodexEntry entry = AbilityCodexDb.Get(pEntryId);
+            if (entry == null)
+            {
+                Notice(Bi("找不到这个超能", "Ability not found"));
+                return false;
+            }
+            string prev = AbilityCodexIdentity.GetId(_actor);
+            if (prev == pEntryId)
+            {
+                Notice(Bi("已经是当前超能：", "Already current: ") + DisplayName(entry));
+                return false;
+            }
+            _abilityHistory.Push(prev);
+            AbilityCodexIdentity.Set(_actor, pEntryId);
+
+            // 视图跟随：当前系高亮、全图里展开该系、详情卡锁在该条目上。
+            int si = (int)entry.Series;
+            _selectedSeries = si;
+            if (si >= 0 && si < _open.Length) _open[si] = true;
+            QueueSelect("entry:" + pEntryId);
+            QueueCollapse(false);
+            Notice(Bi("已换为：", "Switched to: ") + DisplayName(entry));
+            return true;
+        }
+
+        /// <summary>「返回上一个超能」按钮文案；空栈时置灰不带目标名。</summary>
+        private string BackButtonLabel()
+        {
+            string target = _abilityHistory.Peek();
+            if (string.IsNullOrEmpty(target))
+                return Bi("← 返回上一个超能", "← Previous Ability");
+            AbilityCodexEntry e = AbilityCodexDb.Get(target);
+            string name = e != null ? DisplayName(e) : target;
+            return Bi("← 返回上一个超能：", "← Previous: ") + name;
+        }
+
+        /// <summary>弹出历史栈顶，把主超能切回去（等于撤销刚才那次换超能）。</summary>
+        private void BackAbility()
+        {
+            if (_actor == null || !_abilityHistory.CanBack)
+            {
+                Notice(Bi("没有可返回的超能", "No previous ability"));
+                return;
+            }
+            string target = _abilityHistory.Back();
+            AbilityCodexEntry entry = AbilityCodexDb.Get(target);
+            if (entry == null)
+            {
+                Notice(Bi("上一个超能已不存在", "Previous ability missing"));
+                return;
+            }
+            AbilityCodexIdentity.Set(_actor, target);
+            int si = (int)entry.Series;
+            _selectedSeries = si;
+            if (si >= 0 && si < _open.Length) _open[si] = true;
+            QueueSelect("entry:" + target);
+            QueueCollapse(false);
+            Notice(Bi("已换回：", "Reverted to: ") + DisplayName(entry));
+        }
+
+        /// <summary>屏幕上画一条短提示（显式 Rect，不进 GUILayout 序列，避免布局数量变化）。</summary>
+        private void DrawNotice()
+        {
+            if (_noticeT <= 0f || string.IsNullOrEmpty(_notice)) return;
+            float w = Mathf.Min(360f, Screen.width * 0.5f);
+            Rect r = new Rect(_cardRect.x, _cardRect.y - 24f, w, 20f);
+            Color __old = GUI.color;
+            GUI.color = Theme.AccentRed;
+            GUI.Label(r, "· " + _notice, _smallStyle);
+            GUI.color = __old;
+        }
+
+        #endregion
 
         private void SetPathMode()
         {
@@ -298,6 +411,29 @@ namespace Code.UI
             {
                 QueueCollapse(true);
                 Event.current.Use();
+            }
+
+            // 换超能按钮：与「收起」同一行靠右，落在 #编号（xMax-108 起、宽 92）左侧，不重叠。
+            if (_selected.StartsWith("entry:"))
+            {
+                string switchId = _selected.Substring(6);
+                Rect switchBtn = new Rect(_cardRect.xMax - 214f, _cardRect.y + 6f, 100f, 21f);
+                bool usable = _actor != null && AbilityCodexDb.Get(switchId) != null && !IsCurrentAbility(switchId);
+                Color __old = GUI.color;
+                GUI.color = usable ? Theme.AccentRed : Theme.FaintText;
+                DrawRect(new Rect(switchBtn.x, switchBtn.y, switchBtn.width, 1f), GUI.color);
+                DrawRect(new Rect(switchBtn.x, switchBtn.yMax - 1f, switchBtn.width, 1f), GUI.color);
+                DrawRect(new Rect(switchBtn.x, switchBtn.y, 1f, switchBtn.height), GUI.color);
+                DrawRect(new Rect(switchBtn.xMax - 1f, switchBtn.y, 1f, switchBtn.height), GUI.color);
+                GUI.Label(new Rect(switchBtn.x + 6f, switchBtn.y, switchBtn.width - 12f, switchBtn.height),
+                    SwitchButtonLabel(switchId), _smallStyle);
+                GUI.color = __old;
+                if (usable && Event.current.type == EventType.MouseDown && Event.current.button == 0
+                    && switchBtn.Contains(Event.current.mousePosition))
+                {
+                    TrySwitchAbility(switchId);
+                    Event.current.Use();
+                }
             }
 
             Rect cardArea = new Rect(_cardRect.x + 18f, _cardRect.y + 30f, _cardRect.width - 36f, _cardRect.height - 44f);

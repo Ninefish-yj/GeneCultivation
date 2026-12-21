@@ -27,6 +27,7 @@
     <Compile Include="../Code/Core/Safe.cs" Link="Source/Safe.cs" />
     <Compile Include="../Code/Core/AttackSpeedUtil.cs" Link="Source/AttackSpeedUtil.cs" />
     <Compile Include="../Code/UI/UiFontAutoScale.cs" Link="Source/UiFontAutoScale.cs" />
+    <Compile Include="../Code/UI/AbilitySwitchHistory.cs" Link="Source/AbilitySwitchHistory.cs" />
     <Compile Include="../Code/Core/Persistence/SaveKeys.cs" Link="Source/SaveKeys.cs" />
     <Compile Include="../Code/Core/Persistence/SaveSchema.cs" Link="Source/SaveSchema.cs" />
     <Compile Include="../Code/Combat/CombatPowerCalculator.Core.cs" Link="Source/CombatPowerCalculator.Core.cs" />
