@@ -167,6 +167,29 @@ namespace Code.Combat.Fx.PixelFx
         public void Blit(PxPainter p, int pFrame, float pSrcAnchorX, float pSrcAnchorY,
             float pDstX, float pDstY, float pSx, float pSy, float pAlpha = 1f)
         {
+            BlitCore(p, pFrame, pSrcAnchorX, pSrcAnchorY, pDstX, pDstY, pSx, pSy, pAlpha, null);
+        }
+
+        /// <summary>
+        /// 索引帧上色贴图：帧书里存的是「该像素在其 8 阶色板中的序号」（灰度 index*17），
+        /// 这里按调用方给的条目色板 <paramref name="pPalette"/> 现查现上色。
+        /// 共享手绘火元素图集走这条路：图集只存一份，颜色随条目色板走，
+        /// 因此 450 条各不相同的色板不需要各烘一套素材（包体增量与条目数无关）。
+        /// </summary>
+        public void BlitIndexed(PxPainter p, int pFrame, float pSrcAnchorX, float pSrcAnchorY,
+            float pDstX, float pDstY, float pSx, float pSy, uint[] pPalette, float pAlpha = 1f)
+        {
+            if (pPalette == null || pPalette.Length == 0) return;
+            BlitCore(p, pFrame, pSrcAnchorX, pSrcAnchorY, pDstX, pDstY, pSx, pSy, pAlpha, pPalette);
+        }
+
+        /// <summary>
+        /// 贴图核心：palette 为 null 时按帧书里的直通颜色画（烘焙帧书），
+        /// 否则把像素的色板序号经 palette 查成实际颜色（索引帧书）。
+        /// </summary>
+        private void BlitCore(PxPainter p, int pFrame, float pSrcAnchorX, float pSrcAnchorY,
+            float pDstX, float pDstY, float pSx, float pSy, float pAlpha, uint[] palette)
+        {
             if (!Ready || p == null || pSx <= 0.001f || pSy <= 0.001f) return;
             float alphaMul = pAlpha * p.Fade;
             if (alphaMul <= 0.004f) return;
@@ -185,6 +208,7 @@ namespace Code.Combat.Fx.PixelFx
             int dy1 = Math.Min(fh - 1, (int)Math.Ceiling(y1));
             if (dx1 < dx0 || dy1 < dy0) return;
             float invX = 1f / ax, invY = 1f / ay;
+            int palN = palette == null ? 0 : palette.Length;
             for (int dy = dy0; dy <= dy1; dy++)
             {
                 float v = pSrcAnchorY + ((dy + 0.5f) - pDstY) * invY;
@@ -202,21 +226,36 @@ namespace Code.Combat.Fx.PixelFx
                     if (sa == 0) continue;
                     float a = sa * (1f / 255f) * alphaMul;
                     if (a <= 0.004f) continue;
+                    int sr, sg, sb;
+                    if (palN == 0)
+                    {
+                        sr = _decoded[so]; sg = _decoded[so + 1]; sb = _decoded[so + 2];
+                    }
+                    else
+                    {
+                        int pi = _decoded[so] / 17;      // 索引帧：R 通道存色板序号
+                        if (pi < 0) pi = 0;
+                        if (pi > palN - 1) pi = palN - 1;
+                        uint c = palette[pi];
+                        sr = (int)(c & 255u); sg = (int)((c >> 8) & 255u); sb = (int)((c >> 16) & 255u);
+                    }
                     int di = dstRow + dx;
                     uint d = dst[di];
                     int da = (int)(d >> 24);
                     if (da == 0)
                     {
-                        dst[di] = ((uint)(a * 255f + 0.5f) << 24) | ((uint)_decoded[so + 2] << 16) | ((uint)_decoded[so + 1] << 8) | _decoded[so];
+                        dst[di] = ((uint)(a * 255f + 0.5f) << 24) | ((uint)sb << 16) | ((uint)sg << 8) | (uint)sr;
                         continue;
                     }
                     float daf = da * (1f / 255f);
                     float oa = a + daf * (1f - a);
                     float k = oa <= 0f ? 0f : a / oa;
-                    int r = (int)(_decoded[so] * k + (int)(d & 255u) * (1f - k));
-                    int g = (int)(_decoded[so + 1] * k + (int)((d >> 8) & 255u) * (1f - k));
-                    int b = (int)(_decoded[so + 2] * k + (int)((d >> 16) & 255u) * (1f - k));
-                    if (r > 255) r = 255; if (g > 255) g = 255; if (b > 255) b = 255;
+                    int r = (int)(sr * k + (int)(d & 255u) * (1f - k));
+                    int g = (int)(sg * k + (int)((d >> 8) & 255u) * (1f - k));
+                    int b = (int)(sb * k + (int)((d >> 16) & 255u) * (1f - k));
+                    if (r > 255) r = 255;
+                    if (g > 255) g = 255;
+                    if (b > 255) b = 255;
                     dst[di] = ((uint)(oa * 255f + 0.5f) << 24) | ((uint)b << 16) | ((uint)g << 8) | (uint)r;
                 }
             }
