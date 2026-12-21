@@ -9,7 +9,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 运行时走 PxStage.PlayAimed / PxTechniqueDirection：画布原点 = 施法者脚下，x 正向 = 挥击方向（朝左由宿主镜像），
     /// 每帧由宿主写回真实目标距离（1 格 = 32px）；无目标时飞满 MaxAimPx 末端炸开，绝不空中自消散。
     /// 伤害结算由 TechniqueCaster 延迟到 HitTime（0.80s）命中帧，与爆炸/受击姿态同一拍。
-    /// 分镜（1.95s / 30fps ≈ 59 帧）：
+    /// 分镜（1.95s / 30fps ≈ 59 帧，画布 320×180 符合扩展技巧 ≤320 宽规格）：
     ///   0.00–0.24 蓄势：脚下火环阵纹亮起 + 聚焰向刀柄汇拢 + 刀身火线点燃；
     ///   0.24–0.34 挥击：弯月斩弧自后上方劈向前下方（smear 残影 + 速度线 + 白闪）；
     ///   0.34–0.80 火龙飞行：龙首自刀弧前端窜出，焰带龙身 = 刀气拉出的长带（行波焰舌/碎火星/拖尾残影），一路锁定目标；
@@ -18,15 +18,15 @@ namespace Code.Combat.Fx.PixelFx
     /// </summary>
     public sealed class PxTechYanlongjiangLongkou : IPxEffect, IPxAimEffect
     {
-        public const int CanvasW = 480;
+        public const int CanvasW = 320;
         public const int CanvasH = 180;
-        public const float OriginX = 96f;
+        public const float OriginX = 64f;
         public const float OriginY = 150f;      // 画布地面线（原点在施法者脚下）
         public const float Duration = 1.95f;
         public const int Fps = 30;
         public const float HitTime = 0.80f;
-        public const float MaxAimPx = 208f;     // 最大射程 6.5 格（1 格 = 32px）
-        public const float DefaultAimPx = 128f; // 离线渲染/无宿主时的默认目标距离 4 格
+        public const float MaxAimPx = 192f;     // 最大射程 6.5 格（1 格 = 32px）
+        public const float DefaultAimPx = 112f; // 离线渲染/无宿主时的默认目标距离 4 格
 
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
             "px-tech-yanlongjiang_longkou", "炎龙降·龙口", CanvasW, CanvasH,
