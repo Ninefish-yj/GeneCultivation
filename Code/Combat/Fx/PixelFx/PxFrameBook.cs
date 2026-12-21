@@ -1,14 +1,24 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Text;
 
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 手绘组合帧书（.pxb，RGBA4444 + 16bit RLE）：素材源为用户认可的 slash8 样片，经暖色抠图后的分层手绘帧序列，
-    /// 见 tools/pxfx_book/build_fx_books.py 与 GameResources/fx/ytbook/manifest.json。
-    /// 纯 System.IO 读取（无 UnityEngine 依赖），离线渲染器与实机共用；按帧流式解码只缓存当前帧，内存小、绘制快。
+    /// 手绘组合帧书（.pxb）：素材源为用户认可的 slash8 样片，经暖色抠图后的分层手绘帧序列，
+    /// 见 tools/pxfx_book/ 下的生成器与 GameResources/fx/ytbook/manifest.json。
+    /// 纯 System.IO 读取（无 UnityEngine 依赖），离线渲染器与实机共用；按帧流式解码只缓存当前帧。
+    ///
+    /// 支持两代格式（同一后缀 .pxb，按头部版本字节分支）：
+    ///   v1：16bit RGBA4444 + 16bit RLE，整画布逐帧存。体积大（480×270×43 帧要 1.7MB）。
+    ///   v2：**逐帧裁透明边 + 包围盒偏移 + zlib**，两种像素模式——
+    ///       mode=index：1 字节/像素 = 4bit 色板序号 + 4bit alpha（共享图集用，索引染色通路不变）；
+    ///       mode=color：RGBA4444（手绘素材帧书用，颜色精度与 v1 完全一致，只裁边 + zlib）。
+    ///     另有 slot→frame 索引表：完全相同的帧只存一份，播放帧数/节拍不变。
+    /// 裁剪不改变画面：解码时把包围盒贴回原画布坐标，调用方的锚点/坐标一律不用改。
+    ///
     /// 目录查找：从程序根/当前目录/程序集目录逐级向上找 GameResources/fx/ytbook。
     /// </summary>
     public sealed class PxFrameBook
@@ -18,15 +28,25 @@ namespace Code.Combat.Fx.PixelFx
         public readonly int Count;
         public readonly bool Ready;
 
-        private readonly byte[][] _frames;   // 每帧压缩数据
-        private int _decodedFrame = -1;
-        private byte[] _decoded;             // 直通 RGBA（R,G,B,A 顺序）
-        private ushort[] _vals;
+        private const int ModeColor16 = 1;   // RGBA4444 + 16bit RLE
+        private const int ModeIndex8 = 2;    // 4bit 索引 + 4bit alpha + 8bit RLE
 
-        private PxFrameBook() { Ready = false; }
-        private PxFrameBook(int w, int h, byte[][] frames)
+        private readonly byte[][] _frames;   // 每帧压缩数据（按"存储帧"计，可能少于 Count）
+        private readonly int[] _bx, _by, _bw, _bh;   // 每存储帧的包围盒
+        private readonly ushort[] _slots;    // 播放帧 → 存储帧
+        private readonly int _mode;
+        private int _decodedFrame = -1;
+        private byte[] _decoded;             // 直通 RGBA（原画布大小，R,G,B,A 顺序）
+        private byte[] _scratch;             // 包围盒解码暂存
+
+        private PxFrameBook() { Ready = false; _slots = new ushort[0]; }
+
+        private PxFrameBook(int w, int h, byte[][] frames, int[] bx, int[] by, int[] bw, int[] bh,
+            ushort[] slots, int mode)
         {
-            W = w; H = h; Count = frames.Length; _frames = frames; Ready = frames.Length > 0;
+            W = w; H = h; Count = slots.Length; _frames = frames;
+            _bx = bx; _by = by; _bw = bw; _bh = bh; _slots = slots; _mode = mode;
+            Ready = frames.Length > 0 && slots.Length > 0;
         }
 
         private static readonly Dictionary<string, PxFrameBook> Cache = new Dictionary<string, PxFrameBook>(StringComparer.Ordinal);
@@ -88,29 +108,94 @@ namespace Code.Combat.Fx.PixelFx
                 string path = Path.Combine(dir, pName + ".pxb");
                 if (!File.Exists(path)) return new PxFrameBook();
                 byte[] all = File.ReadAllBytes(path);
-                if (all.Length < 11 || all[0] != 'P' || all[1] != 'X' || all[2] != 'F' || all[3] != 'B' || all[4] != 1)
+                if (all.Length < 11 || all[0] != 'P' || all[1] != 'X' || all[2] != 'F' || all[3] != 'B')
                     return new PxFrameBook();
-                int w = all[5] | (all[6] << 8);
-                int h = all[7] | (all[8] << 8);
-                int n = all[9] | (all[10] << 8);
-                if (w <= 0 || h <= 0 || n <= 0 || n > 512) return new PxFrameBook();
-                var frames = new byte[n][];
-                int p = 11;
-                for (int i = 0; i < n; i++)
-                {
-                    if (p + 4 > all.Length) return new PxFrameBook();
-                    int len = all[p] | (all[p + 1] << 8) | (all[p + 2] << 16) | (all[p + 3] << 24);
-                    p += 4;
-                    if (len <= 0 || p + len > all.Length) return new PxFrameBook();
-                    frames[i] = new byte[len];
-                    Buffer.BlockCopy(all, p, frames[i], 0, len);
-                    p += len;
-                }
-                return new PxFrameBook(w, h, frames);
+                if (all[4] == 1) return LoadV1(all);
+                if (all[4] == 2) return LoadV2(all);
+                return new PxFrameBook();
             }
             catch (Exception)
             {
                 return new PxFrameBook();
+            }
+        }
+
+        private static PxFrameBook LoadV1(byte[] all)
+        {
+            int w = all[5] | (all[6] << 8);
+            int h = all[7] | (all[8] << 8);
+            int n = all[9] | (all[10] << 8);
+            if (w <= 0 || h <= 0 || n <= 0 || n > 512) return new PxFrameBook();
+            var frames = new byte[n][];
+            var bx = new int[n]; var by = new int[n]; var bw = new int[n]; var bh = new int[n];
+            var slots = new ushort[n];
+            int p = 11;
+            for (int i = 0; i < n; i++)
+            {
+                if (p + 4 > all.Length) return new PxFrameBook();
+                int len = all[p] | (all[p + 1] << 8) | (all[p + 2] << 16) | (all[p + 3] << 24);
+                p += 4;
+                if (len <= 0 || p + len > all.Length) return new PxFrameBook();
+                frames[i] = new byte[len];
+                Buffer.BlockCopy(all, p, frames[i], 0, len);
+                p += len;
+                bx[i] = 0; by[i] = 0; bw[i] = w; bh[i] = h;
+                slots[i] = (ushort)i;
+            }
+            return new PxFrameBook(w, h, frames, bx, by, bw, bh, slots, ModeColor16);
+        }
+
+        private static PxFrameBook LoadV2(byte[] all)
+        {
+            int flags = all[5];
+            byte[] payload;
+            if ((flags & 1) != 0) payload = Inflate(all, 6);
+            else
+            {
+                payload = new byte[all.Length - 6];
+                Buffer.BlockCopy(all, 6, payload, 0, payload.Length);
+            }
+            if (payload == null || payload.Length < 8) return new PxFrameBook();
+            int w = payload[0] | (payload[1] << 8);
+            int h = payload[2] | (payload[3] << 8);
+            int nf = payload[4] | (payload[5] << 8);
+            int ns = payload[6] | (payload[7] << 8);
+            if (w <= 0 || h <= 0 || nf <= 0 || nf > 1024 || ns <= 0 || ns > 4096) return new PxFrameBook();
+            int mode = (flags & 2) != 0 ? ModeColor16 : ModeIndex8;
+            var slots = new ushort[ns];
+            int p = 8;
+            if (p + ns * 2 > payload.Length) return new PxFrameBook();
+            for (int i = 0; i < ns; i++) { slots[i] = (ushort)(payload[p] | (payload[p + 1] << 8)); p += 2; }
+            var frames = new byte[nf][];
+            var bx = new int[nf]; var by = new int[nf]; var bw = new int[nf]; var bh = new int[nf];
+            for (int i = 0; i < nf; i++)
+            {
+                if (p + 12 > payload.Length) return new PxFrameBook();
+                bx[i] = payload[p] | (payload[p + 1] << 8);
+                by[i] = payload[p + 2] | (payload[p + 3] << 8);
+                bw[i] = payload[p + 4] | (payload[p + 5] << 8);
+                bh[i] = payload[p + 6] | (payload[p + 7] << 8);
+                int len = payload[p + 8] | (payload[p + 9] << 8) | (payload[p + 10] << 16) | (payload[p + 11] << 24);
+                p += 12;
+                if (len < 0 || p + len > payload.Length) return new PxFrameBook();
+                frames[i] = new byte[len];
+                Buffer.BlockCopy(payload, p, frames[i], 0, len);
+                p += len;
+            }
+            return new PxFrameBook(w, h, frames, bx, by, bw, bh, slots, mode);
+        }
+
+        /// <summary>吃 zlib 流（跳过 2 字节 zlib 头，DeflateStream 只认裸 deflate）。</summary>
+        private static byte[] Inflate(byte[] src, int pOffset)
+        {
+            using (var ms = new MemoryStream(src, pOffset + 2, src.Length - pOffset - 2))
+            using (var ds = new DeflateStream(ms, CompressionMode.Decompress))
+            using (var outMs = new MemoryStream())
+            {
+                var buf = new byte[81920];
+                int n;
+                while ((n = ds.Read(buf, 0, buf.Length)) > 0) outMs.Write(buf, 0, n);
+                return outMs.ToArray();
             }
         }
 
@@ -119,45 +204,103 @@ namespace Code.Combat.Fx.PixelFx
             if (pFrame < 0) pFrame = 0;
             if (pFrame >= Count) pFrame = Count - 1;
             if (_decodedFrame == pFrame && _decoded != null) return;
-            if (_vals == null) _vals = new ushort[W * H];
             if (_decoded == null) _decoded = new byte[W * H * 4];
-            byte[] data = _frames[pFrame];
-            int total = W * H;
-            int filled = 0, p = 0;
-            while (filled < total && p < data.Length)
+            else Array.Clear(_decoded, 0, _decoded.Length);
+            int fid = _slots[pFrame];
+            int ox = _bx[fid], oy = _by[fid], bw = _bw[fid], bh = _bh[fid];
+            int total = bw * bh;
+            if (total > 0)
             {
-                int ctrl = data[p++];
-                if (ctrl < 128)
+                if (_scratch == null || _scratch.Length < total * 4) _scratch = new byte[total * 4];
+                byte[] data = _frames[fid];
+                if (_mode == ModeIndex8)
                 {
-                    int cnt = ctrl + 1;
-                    if (p + 2 > data.Length) break;
-                    int v = data[p] | (data[p + 1] << 8);
-                    p += 2;
-                    for (int i = 0; i < cnt && filled < total; i++) _vals[filled++] = (ushort)v;
+                    int filled = 0, p = 0;
+                    while (filled < total && p < data.Length)
+                    {
+                        int ctrl = data[p++];
+                        if (ctrl < 128)
+                        {
+                            int cnt = ctrl + 1;
+                            if (p >= data.Length) break;
+                            int b = data[p++];
+                            PutIndex(_scratch, filled, cnt, total, b);
+                            filled += Math.Min(cnt, total - filled);
+                        }
+                        else
+                        {
+                            int cnt = ctrl - 128 + 1;
+                            for (int i = 0; i < cnt && filled < total; i++)
+                            {
+                                if (p >= data.Length) break;
+                                PutIndex(_scratch, filled, 1, total, data[p++]);
+                                filled++;
+                            }
+                        }
+                    }
                 }
                 else
                 {
-                    int cnt = ctrl - 128 + 1;
-                    for (int i = 0; i < cnt && filled < total; i++)
+                    int filled = 0, p = 0;
+                    while (filled < total && p < data.Length)
                     {
-                        if (p + 2 > data.Length) break;
-                        _vals[filled++] = (ushort)(data[p] | (data[p + 1] << 8));
-                        p += 2;
+                        int ctrl = data[p++];
+                        if (ctrl < 128)
+                        {
+                            int cnt = ctrl + 1;
+                            if (p + 2 > data.Length) break;
+                            int v = data[p] | (data[p + 1] << 8);
+                            p += 2;
+                            PutColor(_scratch, filled, cnt, total, v);
+                            filled += Math.Min(cnt, total - filled);
+                        }
+                        else
+                        {
+                            int cnt = ctrl - 128 + 1;
+                            for (int i = 0; i < cnt && filled < total; i++)
+                            {
+                                if (p + 2 > data.Length) break;
+                                PutColor(_scratch, filled, 1, total, data[p] | (data[p + 1] << 8));
+                                p += 2;
+                                filled++;
+                            }
+                        }
                     }
                 }
-            }
-            for (int i = 0; i < total; i++)
-            {
-                int v = _vals[i];
-                int a4 = (v >> 12) & 15;
-                int o = i * 4;
-                if (a4 == 0) { _decoded[o] = 0; _decoded[o + 1] = 0; _decoded[o + 2] = 0; _decoded[o + 3] = 0; continue; }
-                _decoded[o] = (byte)(((v & 15) * 17));
-                _decoded[o + 1] = (byte)((((v >> 4) & 15) * 17));
-                _decoded[o + 2] = (byte)((((v >> 8) & 15) * 17));
-                _decoded[o + 3] = (byte)(a4 * 17);
+                for (int y = 0; y < bh; y++)
+                {
+                    int cy = oy + y;
+                    if (cy < 0 || cy >= H) continue;
+                    Buffer.BlockCopy(_scratch, y * bw * 4, _decoded, (cy * W + ox) * 4, bw * 4);
+                }
             }
             _decodedFrame = pFrame;
+        }
+
+        private static void PutIndex(byte[] dst, int idx, int cnt, int total, int b)
+        {
+            int a4 = b & 15;
+            int g = ((b >> 4) & 15) * 17;
+            int a = a4 == 0 ? 0 : a4 * 17;
+            for (int i = 0; i < cnt && idx < total; i++, idx++)
+            {
+                int o = idx * 4;
+                dst[o] = (byte)g; dst[o + 1] = (byte)g; dst[o + 2] = (byte)g; dst[o + 3] = (byte)a;
+            }
+        }
+
+        private static void PutColor(byte[] dst, int idx, int cnt, int total, int v)
+        {
+            int a4 = (v >> 12) & 15;
+            for (int i = 0; i < cnt && idx < total; i++, idx++)
+            {
+                int o = idx * 4;
+                if (a4 == 0) { dst[o] = 0; dst[o + 1] = 0; dst[o + 2] = 0; dst[o + 3] = 0; continue; }
+                dst[o] = (byte)((v & 15) * 17);
+                dst[o + 1] = (byte)(((v >> 4) & 15) * 17);
+                dst[o + 2] = (byte)(((v >> 8) & 15) * 17);
+                dst[o + 3] = (byte)(a4 * 17);
+            }
         }
 
         /// <summary>
@@ -171,7 +314,7 @@ namespace Code.Combat.Fx.PixelFx
         }
 
         /// <summary>
-        /// 索引帧上色贴图：帧书里存的是「该像素在其 8 阶色板中的序号」（灰度 index*17），
+        /// 索引帧上色贴图：帧书里存的是「该像素在其色板中的序号」（灰度 index*17），
         /// 这里按调用方给的条目色板 <paramref name="pPalette"/> 现查现上色。
         /// 共享手绘火元素图集走这条路：图集只存一份，颜色随条目色板走，
         /// 因此 450 条各不相同的色板不需要各烘一套素材（包体增量与条目数无关）。
@@ -184,7 +327,7 @@ namespace Code.Combat.Fx.PixelFx
         }
 
         /// <summary>
-        /// 贴图核心：palette 为 null 时按帧书里的直通颜色画（烘焙帧书），
+        /// 贴图核心：palette 为 null 时按帧书里的直通颜色画（素材帧书），
         /// 否则把像素的色板序号经 palette 查成实际颜色（索引帧书）。
         /// </summary>
         private void BlitCore(PxPainter p, int pFrame, float pSrcAnchorX, float pSrcAnchorY,

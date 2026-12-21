@@ -61,7 +61,7 @@ namespace Code.Combat.Fx.PixelFx
             new[] // 武器斩击
             {
                 new[] { PxFireAtlas.FlameTongue, PxFireAtlas.EmberGrain },
-                new[] { PxFireAtlas.ArcBand, PxFireAtlas.EmberGrain },
+                new[] { PxFireAtlas.ArcRot, PxFireAtlas.BlastBurst, PxFireAtlas.EmberGrain },
                 new[] { PxFireAtlas.EmberGrain, PxFireAtlas.SmokePuff },
                 new[] { PxFireAtlas.SmokePuff, PxFireAtlas.EmberGrain },
             },

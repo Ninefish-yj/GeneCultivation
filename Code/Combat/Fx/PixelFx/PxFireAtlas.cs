@@ -15,33 +15,45 @@ namespace Code.Combat.Fx.PixelFx
     /// </summary>
     public static class PxFireAtlas
     {
-        public const string FlameTongue = "flame_tongue";     // 44×80, 12 帧，锚=底部中线
-        public const string EmberGrain = "ember_grain";       // 18×18, 6 帧，锚=中心
-        public const string SmokePuff = "smoke_puff";         // 130×96, 10 帧，锚=底部中线
-        public const string ArcBand = "arc_band";             // 260×130, 8 帧，锚=下端出手点
-        public const string StreakThrust = "streak_thrust";    // 170×44, 6 帧，锚=左端中线
-        public const string ShockRing = "shock_ring";         // 280×90, 10 帧，锚=椭圆心
-        public const string ScorchPatch = "scorch_patch";     // 150×44, 8 帧，锚=中心
-        public const string WhiteCore = "white_core";         // 52×52, 8 帧，锚=中心
+        // v3：图元底图全部来自 slash8 真帧切件（tools/pxfx_book/build_fire_atlas_src.py），
+        // 尺寸按"主形态 ≥300px"给；每件只占自己那一段色阶（见 band），
+        // 整条特效合起来才是暗红→橙→黄→白热 4 阶以上。
+        public const string FlameTongue = "flame_tongue";     // 180×112, 1 帧，锚=底部中线
+        public const string EmberGrain = "ember_grain";       // 28×28, 9 帧，锚=中心
+        public const string SmokePuff = "smoke_puff";         // 240×185, 6 帧，锚=中心
+        public const string ArcRot = "arc_rot";               // 326×314, 9 帧（-52°..+52°），锚=中心
+        public const string BlastBurst = "blast_burst";       // 410×410, 6 帧，锚=中心
+        public const string StreakThrust = "streak_thrust";    // 220×87, 1 帧，锚=左端中线
+        public const string StreakTail = "streak_tail";        // 220×87, 1 帧，锚=右端中线（镜像，弹体尾焰）
+        public const string CometOrb = "comet_orb";            // 240×240, 1 帧，锚=中心（真火焰球=弹体头）
+        public const string FlameRibbon = "flame_ribbon";      // 320×177, 1 帧，锚=右端中线（厚尾焰）
+        public const string ShockRing = "shock_ring";         // 280×104, 1 帧，锚=中心
+        public const string ScorchPatch = "scorch_patch";     // 320×43, 3 帧，锚=中心
+        public const string WhiteCore = "white_core";         // 200×238, 8 帧，锚=中心
 
         /// <summary>图元名 → 源锚点（像素）。Blit 时把该源点对到目标点。</summary>
         private static readonly Dictionary<string, float[]> Anchors = new Dictionary<string, float[]>
         {
-            { FlameTongue, new[] { 22f, 77f } },
-            { EmberGrain, new[] { 9f, 9f } },
-            { SmokePuff, new[] { 65f, 75f } },
-            { ArcBand, new[] { 16f, 120f } },
-            { StreakThrust, new[] { 4f, 22f } },
-            { ShockRing, new[] { 140f, 50f } },
-            { ScorchPatch, new[] { 75f, 27f } },
-            { WhiteCore, new[] { 26f, 26f } },
+            { FlameTongue, new[] { 90f, 102f } },
+            { EmberGrain, new[] { 30f, 30f } },
+            { SmokePuff, new[] { 120f, 99f } },
+            { ArcRot, new[] { 163f, 157f } },
+            { BlastBurst, new[] { 205f, 205f } },
+            { StreakThrust, new[] { 8f, 44f } },
+            { StreakTail, new[] { 212f, 44f } },
+            { CometOrb, new[] { 120f, 120f } },
+            { FlameRibbon, new[] { 312f, 89f } },
+            { ShockRing, new[] { 140f, 52f } },
+            { ScorchPatch, new[] { 160f, 21f } },
+            { WhiteCore, new[] { 100f, 103f } },
         };
 
         /// <summary>图元全部名称（门禁/自检遍历用）。</summary>
         public static readonly string[] All =
         {
-            FlameTongue, EmberGrain, SmokePuff, ArcBand,
-            StreakThrust, ShockRing, ScorchPatch, WhiteCore,
+            FlameTongue, EmberGrain, SmokePuff, ArcRot, BlastBurst,
+            StreakThrust, StreakTail, ShockRing, ScorchPatch, WhiteCore,
+            CometOrb, FlameRibbon,
         };
 
         public static PxFrameBook Get(string pName)
@@ -51,6 +63,7 @@ namespace Code.Combat.Fx.PixelFx
 
         public static bool Ready(string pName)
         {
+            if (PxSheetAtlas.Ready(pName)) return true;
             PxFrameBook b = PxFrameBook.Get(pName);
             return b != null && b.Ready;
         }
@@ -65,6 +78,15 @@ namespace Code.Combat.Fx.PixelFx
         {
             float[] a;
             return Anchors.TryGetValue(pName, out a) ? a[1] : 0f;
+        }
+
+        /// <summary>弧段角度（度）→ 帧占比。arc_rot 9 帧覆盖 -52°..+52°，每 13° 一帧。</summary>
+        public static float ArcU(float pDeg)
+        {
+            float u = (pDeg + 52f) / 104f;
+            if (u < 0f) u = 0f;
+            if (u > 0.999f) u = 0.999f;
+            return u;
         }
 
         /// <summary>按帧占比取帧号（防越界），组合时统一走这里。</summary>
@@ -86,6 +108,14 @@ namespace Code.Combat.Fx.PixelFx
                                 float pDstX, float pDstY, float pScaleX, float pScaleY,
                                 float pAlpha, uint[] pPalette)
         {
+            // 优先走 spritesheet（整张图解一次常驻、按矩形取帧）；sheet 缺失或禁用时回退 .pxb。
+            if (PxSheetAtlas.Ready(pName))
+            {
+                PxSheetAtlas.BlitIndexed(p, pName, PxSheetAtlas.FrameAt(pName, pU),
+                                         AnchorX(pName), AnchorY(pName), pDstX, pDstY,
+                                         pScaleX, pScaleY, pPalette, pAlpha);
+                return;
+            }
             PxFrameBook b = PxFrameBook.Get(pName);
             if (b == null || !b.Ready || pPalette == null || pPalette.Length == 0) return;
             b.BlitIndexed(p, FrameAt(b, pU), AnchorX(pName), AnchorY(pName), pDstX, pDstY,
