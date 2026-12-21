@@ -78,7 +78,9 @@
     480,
     270
    ],
-   "bytes": 1705313
+   "bytes": 998914,
+   "format": "pxb2",
+   "stored": 41
   },
   "longkou_blast": {
    "frames": 15,
@@ -86,7 +88,9 @@
     480,
     270
    ],
-   "bytes": 933991
+   "bytes": 573918,
+   "format": "pxb2",
+   "stored": 15
   },
   "blast_core": {
    "frames": 15,
@@ -94,7 +98,9 @@
     240,
     250
    ],
-   "bytes": 763146
+   "bytes": 463079,
+   "format": "pxb2",
+   "stored": 15
   },
   "fire_orb": {
    "frames": 1,
@@ -102,7 +108,9 @@
     95,
     90
    ],
-   "bytes": 13517
+   "bytes": 7253,
+   "format": "pxb2",
+   "stored": 1
   },
   "dragon_spear": {
    "frames": 1,
@@ -110,7 +118,9 @@
     255,
     130
    ],
-   "bytes": 22752
+   "bytes": 16358,
+   "format": "pxb2",
+   "stored": 1
   },
   "fire_wave": {
    "frames": 1,
@@ -118,7 +128,9 @@
     250,
     105
    ],
-   "bytes": 24117
+   "bytes": 16613,
+   "format": "pxb2",
+   "stored": 1
   }
  },
  "silhouette_audit": {
@@ -407,5 +419,13 @@
     "residual": 47
    }
   ]
+ },
+ "encoding": {
+  "format": "PXFB v2 (zlib + 逐帧裁透明边 + slot 索引)",
+  "modes": {
+   "index": "1 字节/像素 = 4bit 色板序号 + 4bit alpha（共享图集/索引帧书）",
+   "color": "RGBA4444（手绘素材帧书，颜色精度与 v1 一致）"
+  },
+  "note": "包围盒偏移在解码时贴回原画布，调用方锚点不变；相同帧只存一份，播放帧数不变。"
  }
 }
