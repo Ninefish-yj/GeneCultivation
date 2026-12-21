@@ -35,6 +35,7 @@ namespace PxfxRender
             int fps = 0;
             float duration = 0f;
             bool dummies = false;
+            bool bench = false;
             float aim = PxTechYanlongjiangLongkou.DefaultAimPx;
 
             for (int i = 0; i < args.Length; i++)
@@ -47,6 +48,7 @@ namespace PxfxRender
                     case "--duration": duration = float.Parse(args[++i], CultureInfo.InvariantCulture); break;
                     case "--bg": bgName = args[++i]; break;
                     case "--dummies": dummies = true; break;
+                    case "--bench": bench = true; break;
                     case "--aim": aim = float.Parse(args[++i], CultureInfo.InvariantCulture); break;
                     case "--list":
                         foreach (var m in PxEffects.All)
@@ -62,6 +64,7 @@ namespace PxfxRender
                 return 2;
             }
 
+            if (bench) return RunBench(effect, meta, aim);
             if (fps <= 0) fps = meta.Fps;
             if (duration <= 0f) duration = meta.Duration;
             string bgKey = bgName ?? meta.Bg;
@@ -84,6 +87,8 @@ namespace PxfxRender
                 return 3;
             }
             PxTechYanlongjiangLongkou.PreviewDummies = dummies;
+            PxTechChuyanKuaishi.PreviewDummies = dummies;
+            PxTechTanbaoCai.PreviewDummies = dummies;
             var aimFx = fx as IPxAimEffect;
             if (aimFx != null) aimFx.SetAim(aim, 0f, true);
             var rgba = new byte[meta.W * meta.H * 4];
@@ -124,6 +129,51 @@ namespace PxfxRender
             }
 
             Console.WriteLine("rendered " + effect + " " + frames + " frames -> " + outDir);
+            return 0;
+        }
+
+
+        /// <summary>性能实测：冷启动首帧（含帧书首次解码+JIT）+ 5 轮整段 24fps 的 Update/DrawBack/Draw 单帧耗时与内存占用。</summary>
+        private static int RunBench(string effect, PxEffectMeta meta, float aim)
+        {
+            float dt = 1f / meta.Fps;
+            int frames = (int)Math.Round(meta.Duration * meta.Fps);
+            var frame = new PxFrame(meta.W, meta.H);
+            var painter = new PxPainter(frame);
+            PxFrameBook.ResetCache();
+            long mem0 = GC.GetTotalMemory(true);
+            var fx = PxEffects.Create(effect);
+            var aimFx = fx as IPxAimEffect;
+            if (aimFx != null) aimFx.SetAim(aim, 0f, true);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            fx.Update(dt); frame.Clear(); painter.Reset(); painter.Place(meta.Ox, meta.Oy); fx.DrawBack(painter); fx.Draw(painter);
+            sw.Stop();
+            double coldMs = sw.Elapsed.TotalMilliseconds;
+            long mem1 = GC.GetTotalMemory(true);
+            const int rounds = 5;
+            var samples = new List<double>(rounds * frames);
+            for (int r = 0; r < rounds; r++)
+            {
+                fx = PxEffects.Create(effect);
+                aimFx = fx as IPxAimEffect;
+                if (aimFx != null) aimFx.SetAim(aim, 0f, true);
+                for (int i = 0; i < frames; i++)
+                {
+                    sw.Restart();
+                    fx.Update(dt); frame.Clear(); painter.Reset(); painter.Place(meta.Ox, meta.Oy); fx.DrawBack(painter); fx.Draw(painter);
+                    sw.Stop();
+                    samples.Add(sw.Elapsed.TotalMilliseconds);
+                }
+            }
+            samples.Sort();
+            double sum = 0; for (int i = 0; i < samples.Count; i++) sum += samples[i];
+            double avg = sum / samples.Count;
+            double p95 = samples[(int)(samples.Count * 0.95)];
+            double max = samples[samples.Count - 1];
+            long mem2 = GC.GetTotalMemory(true);
+            Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
+                "{{\"effect\":\"{0}\",\"canvas\":\"{1}x{2}\",\"fps\":{3},\"frames\":{4},\"cold_first_ms\":{5:0.00},\"avg_ms\":{6:0.000},\"p95_ms\":{7:0.000},\"max_ms\":{8:0.000},\"budget60_avg_pct\":{9:0.0},\"mem_books_kb\":{10:0},\"mem_after_rounds_kb\":{11:0}}}",
+                effect, meta.W, meta.H, meta.Fps, frames, coldMs, avg, p95, max, avg / 16.67 * 100.0, (mem1 - mem0) / 1024.0, (mem2 - mem0) / 1024.0));
             return 0;
         }
 

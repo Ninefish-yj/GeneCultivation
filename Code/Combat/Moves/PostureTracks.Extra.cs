@@ -38,43 +38,44 @@ namespace Code.Combat.Moves
         {
             Dictionary<string, PostureTrack> d = new Dictionary<string, PostureTrack>(8, StringComparer.Ordinal);
 
-            // 炎龙降·龙口（1.95s）：沉腰后坐蓄势(0.24) → 一步前倾猛劈甩出(0.34 发力帧，火龙同一帧从刀弧前端窜出)
-            // → 劈势定格(0.42) → 余势前探(0.66) → 命中帧微沉(0.80) → 收势回稳(1.25→1.60)。
-            d["tq_yanlongjiang_longkou"] = new PostureTrack("tq_yanlongjiang_longkou", 1.95f,
+            // 炎龙降·龙口（2.4167s 手绘组合版）：0.125 蓄势 → 0.167 猛劈甩出（火龙同帧起势）→ 跟随压势到 1.7917 命中帧微沉 → 收势回稳 2.4167。
+            d["tq_yanlongjiang_longkou"] = new PostureTrack("tq_yanlongjiang_longkou", 2.4167f,
                 Rest(0f, PostureEase.Linear),
-                K(0.10f, -8f, 1.08f, 0.90f, -0.06f, 0f, PostureEase.OutQuad),
-                K(0.24f, -15f, 1.16f, 0.82f, -0.15f, 0f, PostureEase.InOut),
-                K(0.30f, -12f, 1.17f, 0.80f, -0.11f, 0f, PostureEase.InQuad),
-                K(0.34f, 26f, 0.82f, 1.22f, 0.44f, 0.03f, PostureEase.InQuad),
-                K(0.42f, 21f, 0.88f, 1.14f, 0.36f, 0f, PostureEase.Linear),
-                K(0.66f, 17f, 0.91f, 1.10f, 0.28f, 0f, PostureEase.InOut),
-                K(0.80f, 15f, 0.93f, 1.07f, 0.24f, 0f, PostureEase.Linear),
-                K(1.25f, 6f, 0.98f, 1.02f, 0.10f, 0f, PostureEase.InOut),
-                K(1.60f, -1f, 1.01f, 1.00f, -0.01f, 0f, PostureEase.OutBack),
-                Rest(1.95f, PostureEase.InOut));
+                K(0.08f, -8f, 1.08f, 0.90f, -0.06f, 0f, PostureEase.OutQuad),
+                K(0.125f, -15f, 1.16f, 0.82f, -0.15f, 0f, PostureEase.InOut),
+                K(0.150f, -12f, 1.17f, 0.80f, -0.11f, 0f, PostureEase.InQuad),
+                K(0.167f, 26f, 0.82f, 1.22f, 0.44f, 0.03f, PostureEase.InQuad),
+                K(0.26f, 21f, 0.88f, 1.14f, 0.36f, 0f, PostureEase.Linear),
+                K(0.55f, 17f, 0.91f, 1.10f, 0.28f, 0f, PostureEase.InOut),
+                K(1.20f, 15f, 0.93f, 1.07f, 0.24f, 0f, PostureEase.Linear),
+                K(1.7917f, 14f, 0.94f, 1.06f, 0.22f, 0f, PostureEase.Linear),
+                K(2.08f, 6f, 0.98f, 1.02f, 0.10f, 0f, PostureEase.InOut),
+                K(2.30f, -1f, 1.01f, 1.00f, -0.01f, 0f, PostureEase.OutBack),
+                Rest(2.4167f, PostureEase.InOut));
 
-            // 初炎·快矢（1.15s · ⑨推掌焰束）：回掌蓄焰(0.14) → 推掌发力帧(0.16，焰束同帧射出) → 前探定格 → 收势。
-            d["tq_chuyan_kuaishi"] = new PostureTrack("tq_chuyan_kuaishi", 1.15f,
+            // 初炎·快矢（1.25s · ⑨推掌焰束手绘组合版）：蓄焰回掌(0.125) → 推掌发力帧 0.1667（焰梭同帧出掌）→ 0.4167 命中帧 → 收势 1.25。
+            d["tq_chuyan_kuaishi"] = new PostureTrack("tq_chuyan_kuaishi", 1.25f,
                 Rest(0f, PostureEase.Linear),
-                K(0.10f, -8f, 1.08f, 0.92f, -0.10f, 0f, PostureEase.OutQuad),
-                K(0.16f, 16f, 0.84f, 1.16f, 0.34f, 0f, PostureEase.InQuad),
-                K(0.24f, 14f, 0.88f, 1.11f, 0.30f, 0f, PostureEase.Linear),
-                K(0.42f, 12f, 0.91f, 1.08f, 0.24f, 0f, PostureEase.Linear),
-                K(0.72f, 5f, 0.98f, 1.02f, 0.08f, 0f, PostureEase.InOut),
-                K(0.96f, -1f, 1.00f, 1.00f, -0.01f, 0f, PostureEase.OutBack),
-                Rest(1.15f, PostureEase.InOut));
+                K(0.08f, -8f, 1.08f, 0.92f, -0.10f, 0f, PostureEase.OutQuad),
+                K(0.125f, -11f, 1.10f, 0.90f, -0.13f, 0f, PostureEase.InOut),
+                K(0.1667f, 16f, 0.84f, 1.16f, 0.34f, 0f, PostureEase.InQuad),
+                K(0.26f, 14f, 0.88f, 1.11f, 0.30f, 0f, PostureEase.Linear),
+                K(0.4167f, 12f, 0.91f, 1.08f, 0.24f, 0f, PostureEase.Linear),
+                K(0.78f, 5f, 0.98f, 1.02f, 0.08f, 0f, PostureEase.InOut),
+                K(1.06f, -1f, 1.00f, 1.00f, -0.01f, 0f, PostureEase.OutBack),
+                Rest(1.25f, PostureEase.InOut));
 
-            // 炭爆·踩裂（1.25s · 下踏震地）：提膝蓄势(0.14) → 跺地发力帧(0.16，脚下地裂同帧炸开) → 压身定格 → 命中帧微震 → 收势。
+            // 炭爆·踩裂（1.25s · 下踏震地手绘组合版）：提膝蓄势(0.125) → 跺地触发帧 0.1667（脚下闪爆地裂同帧）→ 0.4167 命中帧微震 → 收势 1.25。
             d["tq_tanbao_cai"] = new PostureTrack("tq_tanbao_cai", 1.25f,
                 Rest(0f, PostureEase.Linear),
-                K(0.10f, -6f, 1.05f, 0.94f, -0.04f, 0.06f, PostureEase.OutQuad),
-                K(0.14f, -9f, 1.02f, 0.96f, -0.05f, 0.12f, PostureEase.InOut),
-                K(0.16f, 12f, 1.20f, 0.74f, 0.10f, 0f, PostureEase.InQuad),
-                K(0.24f, 10f, 1.12f, 0.84f, 0.08f, 0f, PostureEase.Linear),
-                K(0.42f, 9f, 1.10f, 0.86f, 0.07f, 0f, PostureEase.Linear),
-                K(0.48f, 7f, 1.05f, 0.93f, 0.05f, 0f, PostureEase.OutQuad),
-                K(0.78f, 3f, 0.99f, 1.01f, 0.02f, 0f, PostureEase.InOut),
-                K(1.02f, -1f, 1.00f, 1.00f, -0.01f, 0f, PostureEase.OutBack),
+                K(0.08f, -6f, 1.05f, 0.94f, -0.04f, 0.06f, PostureEase.OutQuad),
+                K(0.125f, -9f, 1.02f, 0.96f, -0.05f, 0.12f, PostureEase.InOut),
+                K(0.1667f, 12f, 1.20f, 0.74f, 0.10f, 0f, PostureEase.InQuad),
+                K(0.26f, 10f, 1.12f, 0.84f, 0.08f, 0f, PostureEase.Linear),
+                K(0.4167f, 9f, 1.10f, 0.86f, 0.07f, 0f, PostureEase.Linear),
+                K(0.50f, 7f, 1.05f, 0.93f, 0.05f, 0f, PostureEase.OutQuad),
+                K(0.80f, 3f, 0.99f, 1.01f, 0.02f, 0f, PostureEase.InOut),
+                K(1.06f, -1f, 1.00f, 1.00f, -0.01f, 0f, PostureEase.OutBack),
                 Rest(1.25f, PostureEase.InOut));
 
             return d;
