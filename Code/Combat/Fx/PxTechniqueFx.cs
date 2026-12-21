@@ -42,6 +42,28 @@ namespace Code.Combat.Fx
             // 自身/手位/自身场地层跟施法者；落点/落点地面层跟目标（无目标或自身向落点则跟施法者）。
             Actor caster = pCtx.Caster;
             Actor targetActor = pCtx.Target;
+
+            // 定向飞行类（一斩成龙等）：锚在施法者脚下、朝目标/朝向飞出并逐帧锁定目标，命中帧才炸开结算。
+            if (PxTechniqueDirection.IsAimed(key) && layers.Length > 0 && caster != null)
+            {
+                float dirX = 1f;
+                bool hasDir = false;
+                try
+                {
+                    if (targetActor != null && targetActor.isAlive())
+                    {
+                        float dx = targetActor.current_position.x - caster.current_position.x;
+                        if (Mathf.Abs(dx) >= 0.05f) { dirX = dx >= 0f ? 1f : -1f; hasDir = true; }
+                    }
+                    if (!hasDir) dirX = caster.flip ? 1f : -1f;
+                }
+                catch (System.Exception) { dirX = 1f; }
+                bool aimed = PxStage.PlayAimed(layers[0].Fx, caster, targetActor, dirX,
+                    PxTechniqueDirection.MaxRangePxOf(key), layers[0].Scale, layers[0].Hue, layers[0].Alpha,
+                    layers[0].T, OrderMain);
+                if (aimed) return true;
+                // 起层失败则回退既有通用路径（不静默无演出）。
+            }
             int started = 0;
             for (int i = 0; i < layers.Length; i++)
             {

@@ -20,12 +20,19 @@ namespace Code.Combat.Fx
 
         public static void Schedule(float delay, Action fn)
         {
-            if (fn == null) return;
-            if (World.world == null || World.world.isPaused()) return;
-            if (Code.Core.AnnualTickManager.IsHighSpeed) return;
-            if (_scheduled.Count >= MaxScheduled) return;
+            TrySchedule(delay, fn);
+        }
+
+        /// <summary>同 Schedule，但返回是否真的排进了队列（暂停/高速/队满返回 false，调用方据此回退即时结算）。</summary>
+        public static bool TrySchedule(float delay, Action fn)
+        {
+            if (fn == null) return false;
+            if (World.world == null || World.world.isPaused()) return false;
+            if (Code.Core.AnnualTickManager.IsHighSpeed) return false;
+            if (_scheduled.Count >= MaxScheduled) return false;
             _scheduled.Add(fn);
             _scheduledAt.Add(Time.unscaledTime + Mathf.Max(0.05f, delay));
+            return true;
         }
 
         private const int MaxScheduled = 256;

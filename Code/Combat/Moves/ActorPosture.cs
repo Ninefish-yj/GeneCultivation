@@ -121,7 +121,8 @@ namespace Code.Combat.Moves
         public static bool Play(Actor pActor, string pTechniqueId, Vector2 pDir)
         {
             PostureTrack track;
-            if (!PostureTracks.TryGet(pTechniqueId, out track)) return false;
+            if (!PostureTracks.TryGet(pTechniqueId, out track)
+                && !PostureTracks.TryGetExtra(pTechniqueId, out track)) return false;
             return Play(pActor, track, pDir);
         }
 

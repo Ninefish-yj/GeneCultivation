@@ -139,27 +139,83 @@ namespace Code.Realm.AbilityCodex
                 catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
             }
 
+            // 定向飞行类（一斩成龙等）：命中帧延迟；伤害/受击反馈延后到飞行体撞上目标那一刻结算，
+            // 期间锁定目标单位并在命中瞬间按目标当时位置重算落点；排不进调度（暂停/高速/队满）则回退即时结算。
+            float hitDelay = pxShown ? Code.Combat.Fx.PixelFx.PxTechniqueDirection.HitDelayOf(pDef.Id) : 0f;
+
             if (!pDemo)
             {
                 // 途径常驻显化的登记点：只在真正参与战斗的单位上登记，不做全单位轮询。
                 try { Code.Combat.Fx.PxPassiveFx.Track(pCaster); }
                 catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
 
-                bool prevResolving = ResolvingTechnique;
-                ResolvingTechnique = true;
-                try { AbilityKit.ExecuteDefault(ctx); }
-                catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
-                finally { ResolvingTechnique = prevResolving; }
-
-                // 首跳已由上一步打全额，这里只登记驻留，后续跳由场域节拍补。
-                if (isField)
+                bool deferred = false;
+                if (hitDelay > 0.005f)
                 {
+                    Vector2 castFoot = FxAnchors.Of(pCaster, pCaster.current_position);
+                    Vector2 aimDir;
+                    if (target != null)
+                    {
+                        Vector2 d = FxAnchors.Of(target, target.current_position) - castFoot;
+                        aimDir = d.sqrMagnitude > 0.0025f ? d.normalized : (pCaster.flip ? Vector2.right : Vector2.left);
+                    }
+                    else aimDir = pCaster.flip ? Vector2.right : Vector2.left;
+                    float aimSign = aimDir.x >= 0f ? 1f : -1f;
+                    Vector2 fallbackCenter = castFoot + new Vector2(aimSign * (Code.Combat.Fx.PixelFx.PxTechniqueDirection.MaxRangePxOf(pDef.Id) / 32f), 0.35f);
+                    Actor capturedTarget = target;
                     try
                     {
-                        AbilityField field = AbilityKit.SpawnField(ctx, fieldRadius, pDef.Duration, 0.5f);
-                        if (field != null) field.Element = "fire";   // 场域主元素快照，供后续判定与演出读
+                        deferred = Code.Combat.Fx.CombatFxDirector.TrySchedule(hitDelay, () =>
+                        {
+                            Actor liveTarget = null;
+                            Vector2 impactCenter = fallbackCenter;
+                            try
+                            {
+                                if (capturedTarget != null && capturedTarget.isAlive())
+                                {
+                                    liveTarget = capturedTarget;
+                                    impactCenter = FxAnchors.Of(capturedTarget, capturedTarget.current_position) + new Vector2(0f, 0.35f);
+                                }
+                            }
+                            catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
+                            var impactCtx = new AbilityCastContext(pCaster, liveTarget, impactCenter, entry, null, state, stage);
+                            bool prevR = ResolvingTechnique;
+                            ResolvingTechnique = true;
+                            try { AbilityKit.ExecuteDefault(impactCtx); }
+                            catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
+                            finally { ResolvingTechnique = prevR; }
+                            if (isField)
+                            {
+                                try
+                                {
+                                    AbilityField field2 = AbilityKit.SpawnField(impactCtx, fieldRadius, pDef.Duration, 0.5f);
+                                    if (field2 != null) field2.Element = "fire";
+                                }
+                                catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
+                            }
+                        });
                     }
+                    catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); deferred = false; }
+                }
+
+                if (!deferred)
+                {
+                    bool prevResolving = ResolvingTechnique;
+                    ResolvingTechnique = true;
+                    try { AbilityKit.ExecuteDefault(ctx); }
                     catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
+                    finally { ResolvingTechnique = prevResolving; }
+
+                    // 首跳已由上一步打全额，这里只登记驻留，后续跳由场域节拍补。
+                    if (isField)
+                    {
+                        try
+                        {
+                            AbilityField field = AbilityKit.SpawnField(ctx, fieldRadius, pDef.Duration, 0.5f);
+                            if (field != null) field.Element = "fire";   // 场域主元素快照，供后续判定与演出读
+                        }
+                        catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
+                    }
                 }
             }
 

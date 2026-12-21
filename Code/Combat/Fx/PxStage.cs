@@ -36,13 +36,21 @@ namespace Code.Combat.Fx
         private readonly Actor _follow;
         private readonly Vector2 _followOff;
         private Vector2 _followLast;
+        // 定向飞行（施法者→目标）绑定：锚在施法者脚下，按目标方向镜像/追踪，每帧把真实距离写回 IPxAimEffect。
+        private readonly IPxAimEffect _aimFx;
+        private readonly Actor _aimCaster;
+        private readonly Actor _aimTarget;
+        private readonly float _aimDirX;
+        private readonly float _aimMaxRangePx;
+        private readonly float _baseScale;
 
         /// <summary>技巧主演出层：舞台满员时优先挤掉被动常驻层，自己不被挤。</summary>
         internal readonly bool HighPriority;
 
         internal PxLayerView(string pEffectId, Vector2 pPos, float pWorldTiles,
             float pHue, float pAlpha, float pDelay, float pLifeOverride, int pOrder, bool pGroundAlign,
-            bool pHighPriority, Actor pFollow = null)
+            bool pHighPriority, Actor pFollow = null,
+            Actor pAimCaster = null, Actor pAimTarget = null, float pAimDirX = 1f, float pAimMaxRangePx = 0f)
         {
             HighPriority = pHighPriority;
             _meta = PxEffects.MetaOf(pEffectId);
@@ -72,6 +80,13 @@ namespace Code.Combat.Fx
             float ppu = Mathf.Max(1f, _sprite.Sprite.pixelsPerUnit);
             float ls = Mathf.Max(0.0001f, pWorldTiles) * ppu / Mathf.Max(1f, _meta.W);
             _go.transform.localScale = new Vector3(ls, ls, 1f);
+            _baseScale = ls;
+            _aimFx = _fx as IPxAimEffect;
+            _aimCaster = pAimCaster;
+            _aimTarget = pAimTarget;
+            _aimDirX = pAimDirX;
+            _aimMaxRangePx = Mathf.Max(32f, pAimMaxRangePx);
+            if (_aimFx != null && _aimCaster != null) ApplyAim();
 
             _sr = _go.AddComponent<SpriteRenderer>();
             _sr.sprite = _sprite.Sprite;
@@ -92,10 +107,52 @@ namespace Code.Combat.Fx
             get { return _t >= _delay + _life; }
         }
 
+        private static bool AimAlive(Actor pActor)
+        {
+            try { return pActor != null && pActor.isAlive(); }
+            catch (Exception) { return false; }
+        }
+
+        /// <summary>定点飞行宿主：每帧重算施法者→目标的地面距离，镜像朝向并把真实距离/高差写回效果。</summary>
+        private void ApplyAim()
+        {
+            if (_aimFx == null || _aimCaster == null || _go == null) return;
+            Vector2 casterFoot, targetFoot = Vector2.zero;
+            bool hasTarget = false;
+            try
+            {
+                casterFoot = FxAnchors.Of(_aimCaster, _aimCaster.current_position);
+                if (AimAlive(_aimTarget))
+                {
+                    targetFoot = FxAnchors.Of(_aimTarget, _aimTarget.current_position);
+                    hasTarget = true;
+                }
+            }
+            catch (Exception)
+            {
+                return;
+            }
+            float dirX = _aimDirX >= 0f ? 1f : -1f;
+            float distPx = _aimMaxRangePx;
+            float dyPx = 0f;
+            if (hasTarget)
+            {
+                float dx = targetFoot.x - casterFoot.x;
+                float dy = targetFoot.y - casterFoot.y;
+                if (Mathf.Abs(dx) >= 0.05f) dirX = dx >= 0f ? 1f : -1f;
+                distPx = Mathf.Clamp(Mathf.Abs(dx) * 32f, 32f, _aimMaxRangePx);
+                dyPx = Mathf.Clamp(dy * 32f, -48f, 48f);
+            }
+            _go.transform.position = new Vector3(casterFoot.x, casterFoot.y, 0f);
+            _go.transform.localScale = new Vector3(dirX >= 0f ? _baseScale : -_baseScale, _baseScale, 1f);
+            _aimFx.SetAim(distPx, dyPx, hasTarget);
+        }
+
         internal void Tick(float pDt)
         {
             float dt = Mathf.Max(0f, pDt);
             _t += dt;
+            if (_aimFx != null) ApplyAim();
             if (_follow != null && _go != null)
             {
                 Vector2 a = FxAnchors.Of(_follow, _followLast);
@@ -278,6 +335,47 @@ namespace Code.Combat.Fx
             {
                 var view = new PxLayerView(pEffectId, pPos, WorldTilesOf(meta, pScale),
                     pHue, pAlpha, pDelay, pLifeOverride, pOrder, groundAlign, pHighPriority, pFollow);
+                Live.Add(view);
+                if (Live.Count > PeakCount) PeakCount = Live.Count;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Code.Core.Safe.Report("PxStage", ex);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 起一层「定向飞行」特效：锚在施法者脚下并跟随，逐帧锁定目标单位（目标死了/无目标则沿施法者朝向飞满 pMaxRangePx 末端炸开）。
+        /// 目标水平位置换算成画布像素（1 格=32px）交给特效，飞行/爆炸天然对齐真实目标；负缩放实现朝左镜像。
+        /// </summary>
+        public static bool PlayAimed(string pEffectId, Actor pCaster, Actor pTarget, float pCastDirX,
+            float pMaxRangePx, float pScale, float pHue, float pAlpha, float pDelay, int pOrder)
+        {
+            PxEffectMeta meta = PxEffects.MetaOf(pEffectId);
+            if (meta == null || pCaster == null) return false;
+            Vector2 foot;
+            try { foot = FxAnchors.Of(pCaster, pCaster.current_position); } catch (Exception) { return false; }
+            if (!IsFinite(foot) || float.IsNaN(pScale) || float.IsInfinity(pScale)) return false;
+            if (Live.Count >= MaxLive)
+            {
+                int victim = -1;
+                for (int i = 0; i < Live.Count; i++)
+                {
+                    if (Live[i] != null && !Live[i].HighPriority) { victim = i; break; }
+                }
+                if (victim < 0) { DropCount++; return false; }
+                Code.Core.Safe.Run("PxStage", () => { Live[victim].Dispose(); });
+                Live.RemoveAt(victim);
+                EvictCount++;
+            }
+            try
+            {
+                float pMaxRange = Mathf.Max(32f, pMaxRangePx);
+                var view = new PxLayerView(pEffectId, foot, WorldTilesOf(meta, pScale),
+                    pHue, pAlpha, pDelay, 0f, pOrder, true, true, null,
+                    pCaster, pTarget, pCastDirX, pMaxRange);
                 Live.Add(view);
                 if (Live.Count > PeakCount) PeakCount = Live.Count;
                 return true;

@@ -34,6 +34,8 @@ namespace PxfxRender
             string bgName = null;
             int fps = 0;
             float duration = 0f;
+            bool dummies = false;
+            float aim = PxTechYanlongjiangLongkou.DefaultAimPx;
 
             for (int i = 0; i < args.Length; i++)
             {
@@ -44,6 +46,8 @@ namespace PxfxRender
                     case "--fps": fps = int.Parse(args[++i], CultureInfo.InvariantCulture); break;
                     case "--duration": duration = float.Parse(args[++i], CultureInfo.InvariantCulture); break;
                     case "--bg": bgName = args[++i]; break;
+                    case "--dummies": dummies = true; break;
+                    case "--aim": aim = float.Parse(args[++i], CultureInfo.InvariantCulture); break;
                     case "--list":
                         foreach (var m in PxEffects.All)
                             Console.WriteLine(m.Id + "\t" + m.Name + "\t" + m.W + "x" + m.H + "\t" + m.Duration.ToString("0.00", CultureInfo.InvariantCulture) + "s\t" + m.Bg);
@@ -79,6 +83,9 @@ namespace PxfxRender
                 Console.Error.WriteLine("[crash] create: " + ex.GetType().Name);
                 return 3;
             }
+            PxTechYanlongjiangLongkou.PreviewDummies = dummies;
+            var aimFx = fx as IPxAimEffect;
+            if (aimFx != null) aimFx.SetAim(aim, 0f, true);
             var rgba = new byte[meta.W * meta.H * 4];
             float dt = 1f / fps;
 

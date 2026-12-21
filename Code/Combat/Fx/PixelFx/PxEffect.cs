@@ -13,6 +13,17 @@ namespace Code.Combat.Fx.PixelFx
         void Draw(PxPainter p);
     }
 
+    /// <summary>
+    /// 可绑定「施法者→目标」的定向飞行特效（一斩成龙/投射类）运行时契约：
+    /// 画布原点 = 施法者脚下（x 正向为挥击方向，运行时按需镜像），每帧由宿主写回
+    /// 目标方向上的真实水平距离 distPx（画布像素，1 格 = 32px）、目标高低差 dyPx 与是否锁定到活体目标。
+    /// 效果必须在 distPx 处/命中帧炸开：有目标时追到目标脚下炸，无目标时飞满 maxRangePx 末端炸，不允许空中自消散。
+    /// </summary>
+    public interface IPxAimEffect
+    {
+        void SetAim(float pDistPx, float pDyPx, bool pHasTarget);
+    }
+
     /// <summary>特效的画布契约：尺寸、原点、时长、帧率与底色，与上游 meta 一一对应。</summary>
     public sealed class PxEffectMeta
     {
