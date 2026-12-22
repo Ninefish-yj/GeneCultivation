@@ -122,7 +122,9 @@ namespace GeneCultivation.Tests
                 PxFrameBook b = PxFireAtlas.Get(name);
                 Assert.True(b.Ready, name + " 帧书缺失");
                 Assert.True(b.Count >= 1, name + " 帧数太少");
-                Assert.True(PxFireAtlas.AnchorX(name) > 0f && PxFireAtlas.AnchorY(name) > 0f,
+                // 整画布原样贴的整龙书（longkou_flight / longkou_blast）锚就是 (0,0)，其余件锚必须在件内
+                bool wholeCanvas = name == PxFireAtlas.DragonFlight || name == PxFireAtlas.DragonBlast;
+                Assert.True(wholeCanvas || (PxFireAtlas.AnchorX(name) > 0f && PxFireAtlas.AnchorY(name) > 0f),
                     name + " 缺少锚点");
                 total += b.Count;
             }
@@ -142,24 +144,31 @@ namespace GeneCultivation.Tests
                 Assert.True(b.Ready, name);
                 var probe = new PxFrame(480, 270);
                 var pp = new PxPainter(probe);
-                pp.Reset();
-                pp.Place(240, 200);
                 // 用一条"序号=颜色"的身份色板贴图：画出来的颜色应当仍是 17 的倍数
                 uint[] identity = new uint[8];
                 for (int i = 0; i < 8; i++)
                     identity[i] = ((uint)255 << 24) | ((uint)(i * 17) << 16) | ((uint)(i * 17) << 8) | (uint)(i * 17);
-                b.BlitIndexed(pp, 0, PxFireAtlas.AnchorX(name), PxFireAtlas.AnchorY(name),
-                    240f, 200f, 1f, 1f, identity, 1f);
+                // 整画布原样贴的整龙书（锚 0,0）从画布左上角贴；其余件按锚点贴到 (240,200)
+                bool wholeCanvas = PxFireAtlas.AnchorX(name) == 0f && PxFireAtlas.AnchorY(name) == 0f;
+                float dx = wholeCanvas ? 0f : 240f, dy = wholeCanvas ? 0f : 200f;
                 int ok = 0;
-                for (int i = 0; i < probe.Color.Length; i++)
+                for (int f = 0; f < b.Count; f++)
                 {
-                    uint c = probe.Color[i];
-                    if ((c >> 24) == 0) continue;
-                    int r = (int)(c & 255u);
-                    Assert.Equal(0, r % 17);
-                    ok++;
+                    probe.Clear();
+                    pp.Reset();
+                    pp.Place(240, 200);
+                    b.BlitIndexed(pp, f, PxFireAtlas.AnchorX(name), PxFireAtlas.AnchorY(name),
+                        dx, dy, 1f, 1f, identity, 1f);
+                    for (int i = 0; i < probe.Color.Length; i++)
+                    {
+                        uint c = probe.Color[i];
+                        if ((c >> 24) == 0) continue;
+                        int r = (int)(c & 255u);
+                        Assert.Equal(0, r % 17);
+                        ok++;
+                    }
                 }
-                Assert.True(ok > 0, name + " 首帧没有可见像素");
+                Assert.True(ok > 0, name + " 所有帧都没有可见像素");
             }
             Assert.NotNull(painter);
         }

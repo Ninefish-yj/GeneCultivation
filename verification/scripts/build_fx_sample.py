@@ -194,9 +194,10 @@ def main():
         ref_dir = os.path.join(out, '_ref_' + args.ref)
         ref_files = render(args.ref, ref_dir, 'ground', args.fps)
         ref_title = '⑦ 炎龙降·龙口'
-        fx_title = '%s %s' % (spec.get('name', ''), 'v4' if args.fx.endswith('hengsao_atlas') else '')
+        ver = 'v4' if args.fx.endswith('hengsao_atlas') else ('兽形样板' if args.fx == 'px-tech-huofenglin_fengyi' else '')
+        fx_title = ('%s %s' % (spec.get('name', ''), ver)).strip()
         side = make_side_by_side(frames, ref_files, os.path.join(out, '%s_vs_%s_board.png' % (args.fx, args.ref)),
-                                 ref_title, fx_title.strip(), args.fps, args.fps)
+                                 ref_title, fx_title, args.fps, args.fps)
         print('side-by-side ->', side)
 
     summary = {

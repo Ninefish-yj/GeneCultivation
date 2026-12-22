@@ -1,0 +1,40 @@
+{
+  "fx_id": "px-tech-huofenglin_fengyi",
+  "tech_id": "tq_huofenglin_fengyi",
+  "name": "火凤临·凤翼",
+  "specSource": "roster",
+  "kind": "Field",
+  "archetype": "DomainAura",
+  "motion": "expand",
+  "durationSec": 3.0,
+  "fps": 30,
+  "frames": 90,
+  "hitTime": 1.7,
+  "blastAt": 1.62,
+  "canvas": [480, 270],
+  "origin": [240, 236],
+  "palette": ["#100402", "#351206", "#531B07", "#92300B", "#D0480F", "#FF5810", "#FFBC8F", "#FFE7D2"],
+  "stages": [
+    "起手：身后一点白热核聚拢，三簇焰舌自下舔起，火星向心收束",
+    "展翼：一对完整焰翅自背后左右展开，凤首昂起、尾羽垂落、胸腹火团成形",
+    "下压：凤翼一振下压，贴地冲击环与热浪横掠，翼下三团爆焰炸开、地皮成片焦红",
+    "余韵：火凤收翼上浮，薄烟自地升起、火星飘散、地面余烬渐冷"
+  ],
+  "stageWindows": [[0, 0.45], [0.45, 1.55], [1.55, 2.3], [2.3, 3.0]],
+  "layers": ["base", "body", "core", "spark", "smoke"],
+  "layerUnits": {
+    "base": ["scorch_patch(翼下焦红/余韵渐冷，降阶)", "flame_tongue(起手聚焰 + 翼根底焰，降阶)", "shock_ring(贴地冲击环 x2)", "flame_ribbon(地面横掠热浪)"],
+    "body": ["phoenix_wings(一对焰翅同帧，左右镜像合成，5 个扇动姿态)", "phoenix_head(3 姿态)", "phoenix_tail(3 姿态)", "comet_orb(胸腹火团)"],
+    "core": ["white_core(起手白热核 / 胸核 / 羽爆闪光 / 下压白热星)", "blast_burst(翼下三团爆焰)"],
+    "spark": ["ember_grain(向心火星/外溅火星/飘散火星/地面余烬，绕开第6帧白条)"],
+    "smoke": ["smoke_puff(余韵薄烟 x4，降阶)"]
+  },
+  "unitsUsed": ["phoenix_wings", "phoenix_head", "phoenix_tail", "white_core", "comet_orb", "flame_tongue", "flame_ribbon", "blast_burst", "shock_ring", "smoke_puff", "ember_grain", "scorch_patch"],
+  "beat": {
+    "hitFrame": 51,
+    "blastAt": 1.62,
+    "hitMode": "自身为心展开型：1.62s 翼下爆焰起，1.70s(HitTime) 热浪压地触地并结算伤害；翼下焦红/地面余烬在 BlastAt 之后才出现",
+    "settleDelaySec": 0.0
+  },
+  "notes": "兽形图元返工样板（第 1 条兽形基准，与龙口 ⑦ 并列）：真手绘焰翅 phoenix_wings（一对焰翅同帧，扇动 5 姿态）自背后左右展开；凤首/尾羽/胸腹火团成形；命中段下压 + blast_burst/shock_ring/flame_ribbon 压地。全部形状来自共享手绘图元，组合器只做选帧/缩放/位移/上色。"
+}

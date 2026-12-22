@@ -25,7 +25,7 @@ namespace GeneCultivation.Tests
         {
             PxSheetAtlas.ResetCache();
             Assert.True(PxSheetAtlas.SheetCount >= 1, "没找到 spritesheet（GameResources/fx/atlas）");
-            foreach (string name in PxFireAtlas.All)
+            foreach (string name in PxFireAtlas.SheetUnits)
             {
                 Assert.True(PxSheetAtlas.Ready(name), "sheet 缺图元：" + name);
                 Assert.True(PxSheetAtlas.FrameCount(name) > 0, "sheet 图元无帧：" + name);
@@ -36,7 +36,7 @@ namespace GeneCultivation.Tests
         public void Sheet_Anchors_MatchCodeAnchors()
         {
             PxSheetAtlas.ResetCache();
-            foreach (string name in PxFireAtlas.All)
+            foreach (string name in PxFireAtlas.SheetUnits)
             {
                 PxSheetAtlas.Unit u = PxSheetAtlas.Get(name);
                 Assert.NotNull(u);
@@ -55,7 +55,7 @@ namespace GeneCultivation.Tests
             var painterA = new PxPainter(frameA);
             var painterB = new PxPainter(frameB);
             int compared = 0;
-            foreach (string name in PxFireAtlas.All)
+            foreach (string name in PxFireAtlas.SheetUnits)
             {
                 PxFrameBook book = PxFrameBook.Get(name);
                 Assert.True(book.Ready, "缺 .pxb 图元：" + name);

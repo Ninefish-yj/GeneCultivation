@@ -46,16 +46,19 @@ MIN_HIT_WIDTH = 0.40
 ZERO_RUN = 3
 MIN_EDGE_ROUGH = 0.25
 MIN_PUSH_PX = 60.0
+MIN_EXPAND_RATIO = 1.8
 MIN_LAUNCH_JUMP = 1.5
 REQUIRED_LAYERS = ('base', 'body', 'core', 'spark', 'smoke')
 
+# kind → PxArchetype 枚举（PxActionArchetype.cs：WeaponSlash/PalmFinger/LegFoot/ProjectileSummon/DomainAura）
 KIND_TO_ARCH = {
     'WeaponSlash': ('WeaponSlash',),
     'Ranged': ('ProjectileSummon',),
     'Projectile': ('ProjectileSummon',),
-    'Melee': ('WeaponSlash', 'MeleeImpact'),
-    'Field': ('FieldAoe',),
-    'Dash': ('DashMove',),
+    'Summon': ('ProjectileSummon',),
+    'Melee': ('WeaponSlash', 'PalmFinger', 'LegFoot'),
+    'Field': ('DomainAura',),
+    'Dash': ('ProjectileSummon', 'LegFoot'),
 }
 
 
@@ -211,20 +214,30 @@ def stage_check(st, spec, fps):
         cur = dens[a2]
         if cur < prev * MIN_LAUNCH_JUMP:
             bad.append('T1 主体首帧未跃升: %.4f / %.4f = %.2f < %.1f' % (cur, prev, cur / prev, MIN_LAUNCH_JUMP))
-    # T2：主体段质心位移
+    # T2：主体段推进 —— motion=push（默认）：质心位移 ≥60px；
+    #      motion=expand（以自身为中心展开的术式，如 凤翼/护体/领域）：主体段 lit 包围盒对角线最大 / 首帧 ≥1.8×
+    motion = spec.get('motion', 'push')
     if len(windows) >= 2:
         a = int(round(windows[1][0] * fps))
         b = min(n, int(round(windows[1][1] * fps)))
         cxs = []
+        diags = []
         for i in range(a, b):
             if dens[i] > 0:
                 ys, xs = np.nonzero(lit[i])
                 cxs.append(float(xs.mean()))
-        if len(cxs) >= 2:
+                diags.append(float(math.hypot(xs.max() - xs.min() + 1, ys.max() - ys.min() + 1)))
+        if motion == 'expand':
+            if len(diags) >= 2:
+                ratio = max(diags) / max(diags[0], 1.0)
+                if ratio < MIN_EXPAND_RATIO:
+                    bad.append('T2 主体段展开不足: 包围盒对角线扩张 %.2f× < %.1f×' % (ratio, MIN_EXPAND_RATIO))
+                info.append({'motion': 'expand', 'stage1_expand_x': round(ratio, 2), 'stage1_centroid_dx': round(cxs[-1] - cxs[0], 1) if len(cxs) >= 2 else 0.0})
+        elif len(cxs) >= 2:
             span = cxs[-1] - cxs[0]
             if abs(span) < MIN_PUSH_PX:
                 bad.append('T2 主体段质心位移不足: %.1fpx < %.0fpx' % (span, MIN_PUSH_PX))
-            info.append({'stage1_centroid_dx': round(span, 1)})
+            info.append({'motion': 'push', 'stage1_centroid_dx': round(span, 1)})
     return bad, info
 
 
