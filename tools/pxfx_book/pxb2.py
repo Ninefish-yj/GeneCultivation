@@ -181,11 +181,65 @@ def rle16_decode(data, total):
     return out
 
 
-def build_v2_color(frames, trim=True, dedupe=True):
+def build_v2_color(frames, trim=True, dedupe=True, frame_zlib=False):
     """真彩（RGBA4444）版本：给手绘素材帧书用——它们有上千种颜色，压成 16 阶会掉观感。
 
     等价性：像素仍是 RGBA4444 的 nibble，运行时解码 `nibble*17`，与 v1 **逐像素完全相同**；
     省下来的体积来自"逐帧裁透明边 + zlib"，不来自降色深。
+    frame_zlib=True（v2 flags bit2）→ 每帧 RLE 再单独 zlib：运行时只需常驻压缩帧（≈文件体积），
+    不必把整本解压后的 RLE payload 常驻内存（真彩整段书 payload ≈ 2× 文件体积，会顶爆 B5 常驻 ≤12MB）。
+    """
+    packed = [pack_frame_color(f) for f in frames]
+    h0, w0 = packed[0].shape
+    entries = []
+    slots = []
+    seen = {}
+    for arr in packed:
+        if trim:
+            al = (arr >> 12) & 15
+            rows = np.flatnonzero(al.any(axis=1))
+            cols = np.flatnonzero(al.any(axis=0))
+            if rows.size == 0:
+                ox, oy, w, h = 0, 0, 0, 0
+            else:
+                ox, oy = int(cols[0]), int(rows[0])
+                w, h = int(cols[-1]) + 1 - ox, int(rows[-1]) + 1 - oy
+        else:
+            ox, oy, w, h = 0, 0, arr.shape[1], arr.shape[0]
+        sub = arr[oy:oy + h, ox:ox + w] if h and w else np.zeros((0, 0), np.uint16)
+        raw = sub.tobytes()
+        key = (ox, oy, w, h, raw)
+        if dedupe and key in seen:
+            slots.append(seen[key])
+            continue
+        rle = rle16_encode(sub.ravel())
+        if frame_zlib:
+            rle = zlib.compress(rle, 6)
+        if dedupe:
+            seen[key] = len(entries)
+        entries.append((ox, oy, w, h, rle))
+        slots.append(len(entries) - 1)
+
+    payload = bytearray()
+    payload += struct.pack('<HHHH', w0, h0, len(entries), len(slots))
+    for s in slots:
+        payload += struct.pack('<H', s)
+    for (ox, oy, w, h, rle) in entries:
+        payload += struct.pack('<HHHHI', ox, oy, w, h, len(rle))
+        payload += rle
+    return bytes(payload), {'frames': len(frames), 'stored': len(entries), 'slots': len(slots),
+                            'canvas': (w0, h0)}
+
+
+def build_v2_color_grouped(frames, trim=True, dedupe=True, group=8):
+    """真彩（RGBA4444）分组 zlib 版（v2 flags bit3）：每 group 帧的 RLE 拼一起再 zlib。
+
+    为什么分组而不是整本一个流 / 逐帧一个流：
+      * 整本解压常驻 → 真彩 payload ≈ 2× 文件体积（3.4MB 书 → 7.1MB 常驻），mem_books 顶爆 12MB；
+      * 逐帧 zlib → 内存=文件体积，但每帧一次 inflate 固定开销 ~0.53ms，avg_ms 1.0→1.6 超 B3；
+      * 分组（8 帧/组）→ 常驻=压缩帧 + 当前 1 组解压缓冲（~0.7MB），inflate 摊到 0.07ms/帧。
+    布局：header(w,h,nf,ns) + slots + 每存储帧 (ox,oy,w,h,len_uncompressed) + gcount + 每 group (first_fid,count)
+          + 每 group (clen<uint32> + zlib 流)。
     """
     packed = [pack_frame_color(f) for f in frames]
     h0, w0 = packed[0].shape
@@ -218,13 +272,24 @@ def build_v2_color(frames, trim=True, dedupe=True):
 
     payload = bytearray()
     payload += struct.pack('<HHHH', w0, h0, len(entries), len(slots))
-    for s in slots:
-        payload += struct.pack('<H', s)
+    for sl in slots:
+        payload += struct.pack('<H', sl)
     for (ox, oy, w, h, rle) in entries:
         payload += struct.pack('<HHHHI', ox, oy, w, h, len(rle))
-        payload += rle
+    gs = max(1, int(group))
+    groups = []
+    for i in range(0, len(entries), gs):
+        part = entries[i:i + gs]
+        raw = b''.join(e[4] for e in part)
+        groups.append((i, len(part), zlib.compress(raw, 6)))
+    payload += struct.pack('<H', len(groups))
+    for (first, cnt, _blob) in groups:
+        payload += struct.pack('<HH', first, cnt)
+    for (_first, _cnt, blob) in groups:
+        payload += struct.pack('<I', len(blob))
+        payload += blob
     return bytes(payload), {'frames': len(frames), 'stored': len(entries), 'slots': len(slots),
-                            'canvas': (w0, h0)}
+                            'canvas': (w0, h0), 'groups': len(groups)}
 
 
 def build_v2(frames, trim=True, dedupe=True):
@@ -268,12 +333,18 @@ def build_v2(frames, trim=True, dedupe=True):
     return bytes(payload), stats
 
 
-def write_v2(path, frames, trim=True, dedupe=True, mode='index'):
+def write_v2(path, frames, trim=True, dedupe=True, mode='index', frame_zlib=False, group_zlib=False):
     """mode='index' → 8bit 索引帧（给共享图集/索引帧书，色深 4+4）；
-    mode='color' → RGBA4444 真彩帧（给手绘素材帧书，只裁边 + zlib，不降色深）。"""
+    mode='color' → RGBA4444 真彩帧（给手绘素材帧书，只裁边 + zlib，不降色深）；
+    frame_zlib=True（仅 color）→ 每帧 RLE 再单独 zlib（v2 flags bit2），常驻≈文件体积；
+    group_zlib=True（仅 color）→ 每 group 帧拼一起再 zlib（v2 flags bit3），常驻≈文件体积+一组解压缓冲，inflate 摊薄。"""
     if mode == 'color':
-        payload, stats = build_v2_color(frames, trim=trim, dedupe=dedupe)
-        flags = 1 | 2
+        if group_zlib:
+            payload, stats = build_v2_color_grouped(frames, trim=trim, dedupe=dedupe)
+            flags = 1 | 2 | 8
+        else:
+            payload, stats = build_v2_color(frames, trim=trim, dedupe=dedupe, frame_zlib=frame_zlib)
+            flags = 1 | 2 | (4 if frame_zlib else 0)
     else:
         payload, stats = build_v2(frames, trim=trim, dedupe=dedupe)
         flags = 1
@@ -298,11 +369,38 @@ def read_v2(path):
     slots = list(struct.unpack_from('<%dH' % ns, payload, p))
     p += 2 * ns
     frames = []
+    if flags & 8:
+        # 分组 zlib（真彩）：每存储帧 (ox,oy,w,h,len_uncompressed) + 组表 + 组流
+        meta = []
+        for _ in range(nf):
+            ox, oy, fw, fh, ln = struct.unpack_from('<HHHHI', payload, p)
+            p += 12
+            meta.append((ox, oy, fw, fh, ln))
+        gcount = struct.unpack_from('<H', payload, p)[0]; p += 2
+        gt = []
+        for _ in range(gcount):
+            first, cnt = struct.unpack_from('<HH', payload, p); p += 4
+            gt.append((first, cnt))
+        out = [None] * nf
+        for (first, cnt) in gt:
+            clen = struct.unpack_from('<I', payload, p)[0]; p += 4
+            raw = zlib.decompress(payload[p:p + clen]); p += clen
+            q = 0
+            for fid in range(first, first + cnt):
+                ox, oy, fw, fh, ln = meta[fid]
+                arr = np.zeros((h, w), np.uint16)
+                if fw and fh:
+                    arr[oy:oy + fh, ox:ox + fw] = rle16_decode(raw[q:q + ln], fw * fh).reshape(fh, fw)
+                q += ln
+                out[fid] = (ox, oy, fw, fh, arr)
+        frames = out
+        return w, h, frames, slots
     for _ in range(nf):
         ox, oy, fw, fh, ln = struct.unpack_from('<HHHHI', payload, p)
         p += 12
         if flags & 2:
-            raw = rle16_decode(payload[p:p + ln], fw * fh)
+            chunk = zlib.decompress(payload[p:p + ln]) if (flags & 4) else payload[p:p + ln]
+            raw = rle16_decode(chunk, fw * fh)
             p += ln
             arr = np.zeros((h, w), np.uint16)
             if fw and fh:

@@ -36,6 +36,13 @@ namespace Code.Combat.Fx.PixelFx
         private readonly int[] _bx, _by, _bw, _bh;   // 每存储帧的包围盒
         private readonly ushort[] _slots;    // 播放帧 → 存储帧
         private readonly int _mode;
+        private readonly bool _frameZlib;   // v2 flags bit2：每帧 RLE 再单独 zlib（真彩整段书用，常驻≈文件体积）
+        // v2 flags bit3（分组 zlib 真彩）：常驻=各组压缩帧（≈文件体积）+ 当前 1 组解压缓冲；
+        // inflate 摊到 1/group 帧，avg_ms 不超 B3（逐帧 zlib 每帧 0.53ms 会 1.0→1.6 超线）。
+        private readonly byte[][] _groups;
+        private readonly int[] _fGroup, _fOff, _fLen;
+        private byte[] _grpData;
+        private int _grpCur = -1;
         private int _decodedFrame = -1;
         private byte[] _decoded;             // 直通 RGBA（原画布大小，R,G,B,A 顺序）
         private byte[] _scratch;             // 包围盒解码暂存
@@ -43,11 +50,21 @@ namespace Code.Combat.Fx.PixelFx
         private PxFrameBook() { Ready = false; _slots = new ushort[0]; }
 
         private PxFrameBook(int w, int h, byte[][] frames, int[] bx, int[] by, int[] bw, int[] bh,
-            ushort[] slots, int mode)
+            ushort[] slots, int mode, bool pFrameZlib = false)
         {
             W = w; H = h; Count = slots.Length; _frames = frames;
             _bx = bx; _by = by; _bw = bw; _bh = bh; _slots = slots; _mode = mode;
+            _frameZlib = pFrameZlib;
             Ready = frames.Length > 0 && slots.Length > 0;
+        }
+
+        private PxFrameBook(int w, int h, byte[][] groups, int[] fGroup, int[] fOff, int[] fLen,
+            int[] bx, int[] by, int[] bw, int[] bh, ushort[] slots)
+        {
+            W = w; H = h; Count = slots.Length; _frames = null; _groups = groups;
+            _fGroup = fGroup; _fOff = fOff; _fLen = fLen;
+            _bx = bx; _by = by; _bw = bw; _bh = bh; _slots = slots; _mode = ModeColor16;
+            Ready = groups.Length > 0 && slots.Length > 0;
         }
 
         private static readonly Dictionary<string, PxFrameBook> Cache = new Dictionary<string, PxFrameBook>(StringComparer.Ordinal);
@@ -167,6 +184,7 @@ namespace Code.Combat.Fx.PixelFx
             int p = 8;
             if (p + ns * 2 > payload.Length) return new PxFrameBook();
             for (int i = 0; i < ns; i++) { slots[i] = (ushort)(payload[p] | (payload[p + 1] << 8)); p += 2; }
+            if ((flags & 8) != 0) return LoadV2Grouped(payload, p, w, h, nf, slots);
             var frames = new byte[nf][];
             var bx = new int[nf]; var by = new int[nf]; var bw = new int[nf]; var bh = new int[nf];
             for (int i = 0; i < nf; i++)
@@ -183,7 +201,60 @@ namespace Code.Combat.Fx.PixelFx
                 Buffer.BlockCopy(payload, p, frames[i], 0, len);
                 p += len;
             }
-            return new PxFrameBook(w, h, frames, bx, by, bw, bh, slots, mode);
+            return new PxFrameBook(w, h, frames, bx, by, bw, bh, slots, mode, (flags & 4) != 0);
+        }
+
+        /// <summary>
+        /// v2 分组 zlib 真彩（flags bit3）：每存储帧 (ox,oy,w,h,len_uncompressed) → group 表 → 各 group 的 zlib 流。
+        /// 帧数据在 Decode 时按需解组（只留当前 1 组解压缓冲），常驻内存 ≈ 文件体积。
+        /// </summary>
+        private static PxFrameBook LoadV2Grouped(byte[] payload, int p, int w, int h, int nf, ushort[] slots)
+        {
+            var bx = new int[nf]; var by = new int[nf]; var bw = new int[nf]; var bh = new int[nf]; var fLen = new int[nf];
+            for (int i = 0; i < nf; i++)
+            {
+                if (p + 12 > payload.Length) return new PxFrameBook();
+                bx[i] = payload[p] | (payload[p + 1] << 8);
+                by[i] = payload[p + 2] | (payload[p + 3] << 8);
+                bw[i] = payload[p + 4] | (payload[p + 5] << 8);
+                bh[i] = payload[p + 6] | (payload[p + 7] << 8);
+                fLen[i] = payload[p + 8] | (payload[p + 9] << 8) | (payload[p + 10] << 16) | (payload[p + 11] << 24);
+                p += 12;
+            }
+            if (p + 2 > payload.Length) return new PxFrameBook();
+            int gc = payload[p] | (payload[p + 1] << 8); p += 2;
+            if (gc <= 0 || gc > 4096) return new PxFrameBook();
+            var gFirst = new int[gc]; var gCnt = new int[gc];
+            for (int g = 0; g < gc; g++)
+            {
+                if (p + 4 > payload.Length) return new PxFrameBook();
+                gFirst[g] = payload[p] | (payload[p + 1] << 8);
+                gCnt[g] = payload[p + 2] | (payload[p + 3] << 8);
+                p += 4;
+            }
+            var groups = new byte[gc][];
+            for (int g = 0; g < gc; g++)
+            {
+                if (p + 4 > payload.Length) return new PxFrameBook();
+                int clen = payload[p] | (payload[p + 1] << 8) | (payload[p + 2] << 16) | (payload[p + 3] << 24);
+                p += 4;
+                if (clen < 0 || p + clen > payload.Length) return new PxFrameBook();
+                groups[g] = new byte[clen];
+                Buffer.BlockCopy(payload, p, groups[g], 0, clen);
+                p += clen;
+            }
+            var fGroup = new int[nf]; var fOff = new int[nf];
+            for (int g = 0; g < gc; g++)
+            {
+                int off = 0;
+                for (int k = 0; k < gCnt[g]; k++)
+                {
+                    int fid = gFirst[g] + k;
+                    if (fid < 0 || fid >= nf) break;
+                    fGroup[fid] = g; fOff[fid] = off; off += fLen[fid];
+                }
+            }
+            return new PxFrameBook(w, h, groups, fGroup, fOff, fLen, bx, by, bw, bh, slots);
         }
 
         /// <summary>吃 zlib 流（跳过 2 字节 zlib 头，DeflateStream 只认裸 deflate）。</summary>
@@ -213,17 +284,35 @@ namespace Code.Combat.Fx.PixelFx
             if (total > 0)
             {
                 if (_scratch == null || _scratch.Length < total * 4) _scratch = new byte[total * 4];
-                byte[] data = _frames[fid];
+                byte[] data;
+                int p, pEnd;
+                if (_groups != null)
+                {
+                    int g = _fGroup[fid];
+                    if (g != _grpCur || _grpData == null)
+                    {
+                        _grpData = InflateFrame(_groups[g]);
+                        _grpCur = g;
+                    }
+                    data = _grpData; p = _fOff[fid]; pEnd = _fOff[fid] + _fLen[fid];
+                    if (pEnd > data.Length) pEnd = data.Length;
+                }
+                else
+                {
+                    data = _frames[fid];
+                    if (_frameZlib) data = InflateFrame(data);
+                    p = 0; pEnd = data.Length;
+                }
                 if (_mode == ModeIndex8)
                 {
-                    int filled = 0, p = 0;
-                    while (filled < total && p < data.Length)
+                    int filled = 0;
+                    while (filled < total && p < pEnd)
                     {
                         int ctrl = data[p++];
                         if (ctrl < 128)
                         {
                             int cnt = ctrl + 1;
-                            if (p >= data.Length) break;
+                            if (p >= pEnd) break;
                             int b = data[p++];
                             PutIndex(_scratch, filled, cnt, total, b);
                             filled += Math.Min(cnt, total - filled);
@@ -233,7 +322,7 @@ namespace Code.Combat.Fx.PixelFx
                             int cnt = ctrl - 128 + 1;
                             for (int i = 0; i < cnt && filled < total; i++)
                             {
-                                if (p >= data.Length) break;
+                                if (p >= pEnd) break;
                                 PutIndex(_scratch, filled, 1, total, data[p++]);
                                 filled++;
                             }
@@ -242,14 +331,14 @@ namespace Code.Combat.Fx.PixelFx
                 }
                 else
                 {
-                    int filled = 0, p = 0;
-                    while (filled < total && p < data.Length)
+                    int filled = 0;
+                    while (filled < total && p < pEnd)
                     {
                         int ctrl = data[p++];
                         if (ctrl < 128)
                         {
                             int cnt = ctrl + 1;
-                            if (p + 2 > data.Length) break;
+                            if (p + 2 > pEnd) break;
                             int v = data[p] | (data[p + 1] << 8);
                             p += 2;
                             PutColor(_scratch, filled, cnt, total, v);
@@ -260,7 +349,7 @@ namespace Code.Combat.Fx.PixelFx
                             int cnt = ctrl - 128 + 1;
                             for (int i = 0; i < cnt && filled < total; i++)
                             {
-                                if (p + 2 > data.Length) break;
+                                if (p + 2 > pEnd) break;
                                 PutColor(_scratch, filled, 1, total, data[p] | (data[p + 1] << 8));
                                 p += 2;
                                 filled++;
@@ -276,6 +365,28 @@ namespace Code.Combat.Fx.PixelFx
                 }
             }
             _decodedFrame = pFrame;
+        }
+
+        /// <summary>单帧 RLE 的 zlib 流（跳过 2 字节 zlib 头）→ 解压出 RLE 字节；坏数据返回空数组（该帧画空）。</summary>
+        private static byte[] InflateFrame(byte[] src)
+        {
+            if (src == null || src.Length <= 2) return new byte[0];
+            try
+            {
+                using (var ms = new MemoryStream(src, 2, src.Length - 2))
+                using (var ds = new DeflateStream(ms, CompressionMode.Decompress))
+                using (var outMs = new MemoryStream())
+                {
+                    var buf = new byte[8192];
+                    int n;
+                    while ((n = ds.Read(buf, 0, buf.Length)) > 0) outMs.Write(buf, 0, n);
+                    return outMs.ToArray();
+                }
+            }
+            catch (Exception)
+            {
+                return new byte[0];
+            }
         }
 
         private static void PutIndex(byte[] dst, int idx, int cnt, int total, int b)
@@ -368,53 +479,102 @@ namespace Code.Combat.Fx.PixelFx
                 int ix = (int)Math.Floor(u);
                 colOff[c] = (ix < 0 || ix >= W) ? -1 : ix * 4;
             }
-            for (int dy = dy0; dy <= dy1; dy++)
+            bool opaqueAll = alphaMul >= 0.999f;
+            if (palN == 0)
             {
-                float v = pSrcAnchorY + ((dy + 0.5f) - pDstY) * invY;
-                int iy = (int)Math.Floor(v);
-                if (iy < 0 || iy >= H) continue;
-                int rowBase = iy * W * 4;
-                int dstRow = dy * fw + dx0;
-                for (int c = 0; c < cols; c++)
+                // 直通色帧书（真彩整段动画）：不查色板；整像素不透明且全局 alpha=1 时走直写快路径。
+                for (int dy = dy0; dy <= dy1; dy++)
                 {
-                    int coff = colOff[c];
-                    if (coff < 0) continue;
-                    int so = rowBase + coff;
-                    int sa = _decoded[so + 3];
-                    if (sa == 0) continue;
-                    float a = sa * (1f / 255f) * alphaMul;
-                    if (a <= 0.004f) continue;
-                    int sr, sg, sb;
-                    if (palN == 0)
+                    float v = pSrcAnchorY + ((dy + 0.5f) - pDstY) * invY;
+                    int iy = (int)Math.Floor(v);
+                    if (iy < 0 || iy >= H) continue;
+                    int rowBase = iy * W * 4;
+                    int dstRow = dy * fw + dx0;
+                    for (int c = 0; c < cols; c++)
                     {
-                        sr = _decoded[so]; sg = _decoded[so + 1]; sb = _decoded[so + 2];
+                        int coff = colOff[c];
+                        if (coff < 0) continue;
+                        int so = rowBase + coff;
+                        int sa = _decoded[so + 3];
+                        if (sa == 0) continue;
+                        int di = dstRow + c;
+                        int sr = _decoded[so], sg = _decoded[so + 1], sb = _decoded[so + 2];
+                        if (sa == 255 && opaqueAll)
+                        {
+                            dst[di] = 0xFF000000u | ((uint)sb << 16) | ((uint)sg << 8) | (uint)sr;
+                            continue;
+                        }
+                        float a = sa * (1f / 255f) * alphaMul;
+                        if (a <= 0.004f) continue;
+                        uint d = dst[di];
+                        int da = (int)(d >> 24);
+                        if (da == 0)
+                        {
+                            dst[di] = ((uint)(a * 255f + 0.5f) << 24) | ((uint)sb << 16) | ((uint)sg << 8) | (uint)sr;
+                            continue;
+                        }
+                        float daf = da * (1f / 255f);
+                        float oa = a + daf * (1f - a);
+                        float k = oa <= 0f ? 0f : a / oa;
+                        int r = (int)(sr * k + (int)(d & 255u) * (1f - k));
+                        int g = (int)(sg * k + (int)((d >> 8) & 255u) * (1f - k));
+                        int b = (int)(sb * k + (int)((d >> 16) & 255u) * (1f - k));
+                        if (r > 255) r = 255;
+                        if (g > 255) g = 255;
+                        if (b > 255) b = 255;
+                        dst[di] = ((uint)(oa * 255f + 0.5f) << 24) | ((uint)b << 16) | ((uint)g << 8) | (uint)r;
                     }
-                    else
+                }
+            }
+            else
+            {
+                // 索引帧书：R 通道存色板序号（/17），按调用方色板现查现上色。
+                int palMax = palN - 1;
+                for (int dy = dy0; dy <= dy1; dy++)
+                {
+                    float v = pSrcAnchorY + ((dy + 0.5f) - pDstY) * invY;
+                    int iy = (int)Math.Floor(v);
+                    if (iy < 0 || iy >= H) continue;
+                    int rowBase = iy * W * 4;
+                    int dstRow = dy * fw + dx0;
+                    for (int c = 0; c < cols; c++)
                     {
-                        int pi = _decoded[so] / 17;      // 索引帧：R 通道存色板序号
+                        int coff = colOff[c];
+                        if (coff < 0) continue;
+                        int so = rowBase + coff;
+                        int sa = _decoded[so + 3];
+                        if (sa == 0) continue;
+                        int pi = _decoded[so] / 17;
                         if (pi < 0) pi = 0;
-                        if (pi > palN - 1) pi = palN - 1;
+                        if (pi > palMax) pi = palMax;
                         uint c2 = palette[pi];
-                        sr = (int)(c2 & 255u); sg = (int)((c2 >> 8) & 255u); sb = (int)((c2 >> 16) & 255u);
+                        int sr = (int)(c2 & 255u), sg = (int)((c2 >> 8) & 255u), sb = (int)((c2 >> 16) & 255u);
+                        int di = dstRow + c;
+                        if (sa == 255 && opaqueAll)
+                        {
+                            dst[di] = 0xFF000000u | ((uint)sb << 16) | ((uint)sg << 8) | (uint)sr;
+                            continue;
+                        }
+                        float a = sa * (1f / 255f) * alphaMul;
+                        if (a <= 0.004f) continue;
+                        uint d = dst[di];
+                        int da = (int)(d >> 24);
+                        if (da == 0)
+                        {
+                            dst[di] = ((uint)(a * 255f + 0.5f) << 24) | ((uint)sb << 16) | ((uint)sg << 8) | (uint)sr;
+                            continue;
+                        }
+                        float daf = da * (1f / 255f);
+                        float oa = a + daf * (1f - a);
+                        float k = oa <= 0f ? 0f : a / oa;
+                        int r = (int)(sr * k + (int)(d & 255u) * (1f - k));
+                        int g = (int)(sg * k + (int)((d >> 8) & 255u) * (1f - k));
+                        int b = (int)(sb * k + (int)((d >> 16) & 255u) * (1f - k));
+                        if (r > 255) r = 255;
+                        if (g > 255) g = 255;
+                        if (b > 255) b = 255;
+                        dst[di] = ((uint)(oa * 255f + 0.5f) << 24) | ((uint)b << 16) | ((uint)g << 8) | (uint)r;
                     }
-                    int di = dstRow + c;
-                    uint d = dst[di];
-                    int da = (int)(d >> 24);
-                    if (da == 0)
-                    {
-                        dst[di] = ((uint)(a * 255f + 0.5f) << 24) | ((uint)sb << 16) | ((uint)sg << 8) | (uint)sr;
-                        continue;
-                    }
-                    float daf = da * (1f / 255f);
-                    float oa = a + daf * (1f - a);
-                    float k = oa <= 0f ? 0f : a / oa;
-                    int r = (int)(sr * k + (int)(d & 255u) * (1f - k));
-                    int g = (int)(sg * k + (int)((d >> 8) & 255u) * (1f - k));
-                    int b = (int)(sb * k + (int)((d >> 16) & 255u) * (1f - k));
-                    if (r > 255) r = 255;
-                    if (g > 255) g = 255;
-                    if (b > 255) b = 255;
-                    dst[di] = ((uint)(oa * 255f + 0.5f) << 24) | ((uint)b << 16) | ((uint)g << 8) | (uint)r;
                 }
             }
         }
