@@ -3,387 +3,379 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 火凤临·凤翼（tq_huofenglin_fengyi）：A 阶「火凤临」技巧 · 专属意象特效。
-    /// 意象：一对完整焰翅自背后对称展开——翼骨三段（根→肘→腕→尖）亮线，7 根长飞羽扇形排开、5 根覆羽压在上层；
-    /// 凤身水滴形、凤首昂起带三根冠羽与金喙，三条带翎眼的长尾羽呈扇形垂落。
-    /// 分镜：中心聚核 → 焰翅展开/凤身成形 → 扇翼下压（贴地热浪环 + 飘落火羽 + 地面焦阵）→ 悬停轻扇、余烬淡出。
-    /// 不使用通用星爆；扇翼拍是贴地椭圆热浪环 + 圆盘暖闪。
+    /// 火凤临·凤翼（px-tech-huofenglin_fengyi）兽形图元版 v2（tq_huofenglin_fengyi）。
+    ///
+    /// roster 定义（硬约束）：3.0s / 30fps / 90 帧，Field；phenomenon「一对完整焰翅自身后展开，
+    /// 凤翼张起托着人浮在半空，热浪压地，翼下所过之处只剩焦红」。
+    /// 色板（8 阶，只允许板内色）：#100402 #351206 #531B07 #92300B #D0480F #FF5810 #FFBC8F #FFE7D2。
+    ///
+    /// 四段（fxspec stageWindows）：
+    ///   ① 起手 0–0.45s   身后一点白热核聚拢，三簇焰舌自下舔起，火星向心收束
+    ///   ② 展翼 0.45–1.55s 一对真手绘焰翅自背后左右展开（翼根在背，凤首昂起、尾羽垂落、胸腹火团成形）
+    ///   ③ 下压 1.55–2.30s 凤翼一振下压：贴地冲击环 + 地面横掠热浪 + 翼下三团爆焰 + 焦红地皮（HitTime 1.70）
+    ///   ④ 余韵 2.30–3.00s 火凤收翼上浮，薄烟自地升起、火星飘散、地面余烬渐冷
+    ///
+    /// 形状全部来自共享手绘图元：phoenix_wings（一对焰翅同帧，扇动 5 姿态）/ phoenix_head / phoenix_tail /
+    /// white_core / comet_orb / flame_tongue / flame_ribbon / blast_burst / shock_ring /
+    /// smoke_puff / ember_grain / scorch_patch。本类只做：选帧、定标、位移、上色（含降阶查表）。
     /// </summary>
     public sealed class PxTechHuofenglinFengyi : IPxEffect
     {
+        public const int CanvasW = 480;
+        public const int CanvasH = 270;
+        public const float CenterX = 240f;
+        public const float GroundY = 236f;
+        public const float Duration = 3.0f;
+        public const int Fps = 30;
+        /// <summary>凤翼下压热浪触地（伤害结算点）。</summary>
+        public const float HitTime = 1.70f;
+        /// <summary>翼下爆焰开始时刻（命中前 0.08s 压到峰值）。</summary>
+        public const float BlastAt = 1.62f;
+
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
-            "px-tech-huofenglin_fengyi", "火凤临·凤翼", 228, 150, 114, 124, 3.0f, 30, "ground");
+            "px-tech-huofenglin_fengyi", "火凤临·凤翼", CanvasW, CanvasH,
+            (int)CenterX, (int)GroundY, Duration, Fps, "ground");
+
+        public static readonly PxArchetype Archetype = PxArchetype.DomainAura;
+
+        // 四段边界
+        private const float WindEnd = 0.45f;    // f0–f13
+        private const float OpenEnd = 1.55f;    // f14–f46
+        private const float PressEnd = 2.30f;   // f47–f68
+        private const float WingStart = 0.47f;  // 焰翅自背后冒头（渲染器帧 i 的时刻是 (i+1)/fps：f14→0.50s，f13→0.467s 仍是纯起手）
+
+        /// <summary>本条 8 阶色板（roster palette 原序；索引帧按此上色）。</summary>
+        private static readonly uint[] Pal =
+        {
+            PxColor.Hex("#100402"), PxColor.Hex("#351206"), PxColor.Hex("#531B07"), PxColor.Hex("#92300B"),
+            PxColor.Hex("#D0480F"), PxColor.Hex("#FF5810"), PxColor.Hex("#FFBC8F"), PxColor.Hex("#FFE7D2"),
+        };
+
+        /// <summary>色板内降阶查表：索引 i → Pal[map[i]]（烟压暗、余烬压成暗红橙、地皮压到低阶）。</summary>
+        private static uint[] Shade(params int[] pMap)
+        {
+            uint[] a = new uint[pMap.Length];
+            for (int i = 0; i < pMap.Length; i++)
+            {
+                int k = pMap[i] < 0 ? 0 : (pMap[i] > 7 ? 7 : pMap[i]);
+                a[i] = Pal[k];
+            }
+            return a;
+        }
+
+        private static readonly uint[] PalSmoke = Shade(0, 0, 1, 1, 2, 3, 4, 5);
+        private static readonly uint[] PalEmber = Shade(0, 0, 0, 0, 1, 2, 3, 4);
+        private static readonly uint[] PalGround = Shade(0, 0, 0, 1, 2, 3, 4, 5);
+        private static readonly uint[] PalBeast = Shade(0, 1, 2, 3, 4, 5, 6, 7);   // 凤/龙等兽形图元：整体提一阶，缩小后不发闷
 
         private float _t;
 
-        private static readonly uint C_Hi = PxColor.Hex("#FFEFC0");
-        private static readonly uint C_Gold = PxColor.Hex("#FFC83E");
-        private static readonly uint C_Bright = PxColor.Hex("#FF8A2A");
-        private static readonly uint C_Body = PxColor.Hex("#EE4A1C");
-        private static readonly uint C_DarkR = PxColor.Hex("#A82212");
-        private static readonly uint C_Edge = PxColor.Hex("#64140A");
-        private static readonly uint C_Char = PxColor.Hex("#3A140C");
-        private static readonly uint C_Smoke = PxColor.Hex("#8A6A58");
-
-        private const float RoostY = -66f;                  // 凤身中心
-        private const float TCore0 = 0.02f, TCore1 = 0.42f; // 聚核
-        private const float TWing0 = 0.28f, TWing1 = 1.02f; // 展翼
-        private const float TBody0 = 0.46f, TBody1 = 0.92f; // 凤身成形
-        private const float TFlap = 1.22f;                  // 扇翼拍
-
-        public void Update(float dt) { _t += dt; }
-
-        private static float Hover(float t)
+        public void Update(float dt)
         {
-            float baseY = 0f;
-            if (t > TWing1 - 0.1f) baseY += 2.2f * (float)Math.Sin((t - TWing1) * 3.0f);
-            baseY += 4.5f * PxStick.Pulse(t, TFlap - 0.05f, 0.08f, 0.10f, 0.26f);
-            return baseY;
+            _t += dt;
+            if (_t > Duration + 0.05f) _t = Duration + 0.05f;
         }
+
+        /// <summary>确定性伪随机：只取小数部分，全程不使用 Random / Unity API。</summary>
+        private static float _Frac(float v)
+        {
+            return v - (float)Math.Floor(v);
+        }
+
+        /// <summary>ember_grain 第 6 帧是竖白条（放大像白块），火星/余烬一律绕开它：0..1 → 0,1,2,3,4,5,7,8。</summary>
+        private static float EmberU(float pSel)
+        {
+            int k = (int)(pSel * 8f);
+            if (k < 0) k = 0;
+            if (k > 7) k = 7;
+            if (k >= 6) k += 1;
+            return (k + 0.5f) / 9f;
+        }
+
+        /// <summary>凤身中心（悬停浮沉 + 展翼抬升 + 下压反冲上浮）。</summary>
+        private static float BodyY(float t)
+        {
+            float y = 158f;
+            y -= 10f * PxMath.Smooth(0.45f, 1.20f, t);
+            y += 3f * PxMath.Bump(t, 1.50f, 1.86f);        // 扇翼下压身体一沉
+            y -= 8f * PxMath.Smooth(1.66f, 2.10f, t);       // 反冲上浮
+            y -= 4f * PxMath.Smooth(2.40f, 2.95f, t);
+            y += 2.4f * (float)Math.Sin(t * 2.6f) * PxMath.Seg(t, 0.5f, 1.0f);
+            return y;
+        }
+
+        /// <summary>
+        /// 焰翅姿态：帧 0..4 = 右翼（+18°→-18°，越往后翼尖越低），左右镜像帧 5..9。
+        /// 展翼（0.42→0.95s）：从近竖直举翼扫到平展；之后缓扇；1.30→1.66s 狠狠下压到帧 4.25（命中）；
+        /// 1.66→2.05s 回弹；2.05s 后轻扇、收翼、淡出。
+        /// </summary>
+        private static void WingPose(float t, out float pFrame, out float pScale, out float pAlpha)
+        {
+            float k = PxMath.Seg(t, WingStart, 0.95f);
+            pFrame = 2.9f * k;
+            pScale = 0.20f + 0.40f * PxMath.OutCubic(k);
+            pAlpha = PxMath.Seg(t, WingStart, WingStart + 0.018f);
+            if (t >= 0.95f)
+            {
+                pFrame = 2.9f + 0.75f * (float)Math.Sin((t - 0.95f) * 8.976f);
+                if (t >= 1.30f && t < 1.66f)
+                {
+                    pFrame = 2.9f + 1.30f * PxMath.OutQuad(PxMath.Seg(t, 1.30f, 1.66f));
+                }
+                else if (t >= 1.66f && t < 2.05f)
+                {
+                    pFrame = 4.20f - 1.90f * PxMath.OutCubic(PxMath.Seg(t, 1.66f, 2.05f));
+                }
+                else if (t >= 2.05f)
+                {
+                    pFrame = 2.30f + 0.80f * (float)Math.Sin((t - 2.05f) * 7.854f);
+                }
+            }
+            pScale += 0.06f * PxMath.Bump(t, 1.50f, 1.98f);
+            pScale -= 0.12f * PxMath.Seg(t, 2.40f, 2.95f);
+            pAlpha *= 1f - PxMath.Seg(t, 2.55f, 2.95f);
+        }
+
+        // ───────────────────────── 地面层（DrawBack）─────────────────────────
 
         public void DrawBack(PxPainter p)
         {
             float t = _t;
-            float fade = PxArtBrush.FadeTail(t, 3.0f, 0.34f);
-            PxArtBrush.GroundShadow(p, 32f, 7f, C_Char, 0.36f * fade);
-
-            // 展翼：地面渐渐亮起的大阵纹（凤翼投影）
-            float arrK = PxMath.Smooth(TWing0 + 0.10f, TWing1, t) * fade;
-            if (arrK > 0.02f)
+            // 翼下焦红：命中后出现、整片铺开、余韵渐冷
+            float sc = PxMath.Seg(t, BlastAt, BlastAt + 0.20f);
+            if (sc > 0f)
             {
-                float wake = 1f - PxMath.Smooth(1.7f, 2.1f, t);
-                PxArtBrush.GroundArray(p, 0f, 0.5f, 47f, 10.5f, 12, t * 0.22f, C_DarkR, C_Body, 1.2f, 0.50f * arrK);
-                if (wake > 0.02f)
-                    PxArtBrush.GroundArray(p, 0f, 0.5f, 30f, 6.5f, 8, -t * 0.35f, C_Bright, C_Gold, 1.0f, 0.48f * arrK * wake);
+                float cool = 1f - 0.45f * PxMath.Seg(t, BlastAt + 0.55f, Duration);
+                float a = 0.86f * sc * cool;
+                float grow = 0.82f + 0.24f * PxMath.OutCubic(sc);
+                PxFireAtlas.Blit(p, PxFireAtlas.ScorchPatch, 0.15f, CenterX, GroundY, grow, grow, a, PalGround);
+                PxFireAtlas.Blit(p, PxFireAtlas.ScorchPatch, 0.50f, CenterX - 100f, GroundY - 1f, 0.64f * grow, 0.72f, a * 0.82f, PalGround);
+                PxFireAtlas.Blit(p, PxFireAtlas.ScorchPatch, 0.85f, CenterX + 100f, GroundY - 1f, 0.64f * grow, 0.72f, a * 0.82f, PalGround);
             }
-            // 扇翼拍：贴地椭圆热浪环（2 圈外扩，圆环无刺）
-            float fa = t - TFlap;
-            if (fa > 0f && fa < 0.75f)
+            // 地面余烬一排（命中后出现，沿地渐冷）
+            if (t > BlastAt + 0.15f)
             {
-                for (int i = 0; i < 2; i++)
+                float e = PxMath.Smooth(BlastAt + 0.15f, BlastAt + 0.45f, t) * (1f - 0.8f * PxMath.Seg(t, 2.45f, Duration));
+                for (int i = 0; i < 11; i++)
                 {
-                    float q = (fa - i * 0.10f) / 0.58f;
-                    if (q <= 0f || q >= 1f) continue;
-                    float rx = 18f + 50f * PxStick.EaseT(PxStick.Ease.Out, q);
-                    float ry = 4f + 10f * PxStick.EaseT(PxStick.Ease.Out, q);
-                    uint col = i == 0 ? (q < 0.3f ? C_Hi : C_Bright) : C_Body;
-                    PxStick.Ring(p, 0f, 0.5f, rx, ry, 2.2f - 1.0f * q, col, 0.82f * (1f - q) * fade);
+                    float sa = _Frac(i * 0.6180339f + 0.23f);
+                    float sd = _Frac(i * 0.7548776f + 0.41f);
+                    float x = 128f + 224f * sa;
+                    float pulse = 0.70f + 0.30f * (float)Math.Sin(t * 7f + i * 1.9f);
+                    PxFireAtlas.Blit(p, PxFireAtlas.EmberGrain, EmberU(sa * 0.8f), x, GroundY - 2f - 4f * sd,
+                                     0.32f + 0.12f * sd, 0.32f + 0.12f * sd, 0.78f * e * pulse, PalEmber);
                 }
             }
-            // 地面焦红（扇翼后翼下地皮被烤红）
-            float scorch = PxMath.Smooth(TFlap, TFlap + 0.22f, t) * fade;
-            if (scorch > 0.02f)
-            {
-                float cool = 1f - 0.55f * PxMath.Smooth(TFlap + 0.4f, 2.4f, t);
-                p.Ellipse(0f, 1f, 34f, 7.5f, C_DarkR, 0.28f * scorch * cool);
-                p.Ellipse(0f, 0.4f, 22f, 4.6f, C_Body, 0.16f * scorch * cool * (0.75f + 0.25f * (float)Math.Sin(t * 4f)));
-            }
         }
+
+        // ───────────────────────── 主层（Draw）─────────────────────────
 
         public void Draw(PxPainter p)
         {
             float t = _t;
-            if (t < 0.02f) return;
-            float fade = PxArtBrush.FadeTail(t, 3.0f, 0.34f);
-            float hy = Hover(t);
-            DrawCore(p, t, fade);
-            DrawWings(p, t, fade, hy);
-            DrawBody(p, t, fade, hy);
-            DrawFlapFx(p, t, fade);
+            DrawWindup(p, t);
+            DrawPhoenix(p, t);
+            DrawPress(p, t);
+            DrawAfter(p, t);
         }
 
-        // ---------- 1. 中心聚核（蓄势：热流弧向内收） ----------
-        private void DrawCore(PxPainter p, float t, float fade)
+        /// <summary>① 起手：白热核聚拢 + 三簇焰舌 + 向心火星；末尾快速交接给展翼。</summary>
+        private void DrawWindup(PxPainter p, float t)
         {
-            float g = PxMath.Smooth(TCore0, TCore1, t) * (1f - PxMath.Smooth(TWing0 + 0.35f, TWing1, t));
-            if (g <= 0.02f) return;
-            for (int i = 0; i < 10; i++)
+            if (t > 0.72f) return;
+            float u = PxMath.Seg(t, 0f, WindEnd);
+            float a = 1f - PxMath.Seg(t, 0.50f, 0.70f);
+            if (a <= 0.01f) return;
+            PxFireAtlas.Blit(p, PxFireAtlas.WhiteCore, 0.06f + 0.26f * u, CenterX, 150f,
+                             0.18f + 0.18f * u, 0.18f + 0.18f * u, (0.60f + 0.34f * u) * a, Pal);
+            for (int i = 0; i < 3; i++)
             {
-                float a = PxMath.TAU * i / 10f + t * 1.4f;
-                float u = PxMath.Fract(t * 1.5f + i * 0.17f);
-                float r = 44f * (1f - u) * (0.7f + 0.3f * g);
-                float x = (float)Math.Cos(a) * r, y = RoostY + (float)Math.Sin(a) * r * 0.85f;
-                p.Dot(x, y, u < 0.45f ? C_Hi : C_Gold, 0.9f * g * fade);
-                float a2 = a - 0.22f;
-                float r2 = r + 5f;
-                p.Line(x, y, (float)Math.Cos(a2) * r2, RoostY + (float)Math.Sin(a2) * r2 * 0.85f, C_Bright, 0.62f * g * fade);
+                float k = PxMath.Seg(u, i * 0.14f, 0.58f + i * 0.14f);
+                if (k <= 0f) continue;
+                float fx = CenterX + (i - 1) * (20f + 10f * u);
+                float flick = 0.85f + 0.15f * (float)Math.Sin(t * 23f + i * 2.1f);
+                PxFireAtlas.Blit(p, PxFireAtlas.FlameTongue, 0.5f, fx, 172f + i * 3f,
+                                 0.36f + 0.18f * k, (0.34f + 0.24f * k) * flick, 0.84f * k * a, Pal);
             }
-            float r0 = 4f + 7f * g + 1.0f * (float)Math.Sin(t * 18f);
-            PxArtBrush.Bloom(p, 0f, RoostY, r0, C_DarkR, C_Body, C_Hi, 0.82f * g * fade);
-        }
-
-        // ---------- 2. 双翼：覆羽 + 飞羽 + 翼骨 ----------
-        private static void Joint(int sf, float o, float hy, out float x, out float y)
-        {
-            // sf=0 根 / 1 肘 / 2 腕 / 3 尖（右翼），o=展开度；折叠时缩在凤背后上方
-            float[] fx = { 6f, 12f, 15f, 14f }, fy = { -70f, -85f, -96f, -100f };
-            float[] sx = { 6f, 26f, 41f, 77f }, sy = { -72f, -89f, -95f, -78f };
-            x = PxMath.Lerp(fx[sf], sx[sf], o);
-            y = PxMath.Lerp(fy[sf], sy[sf], o) + hy;
-            if (sf >= 2) y += 3f * (float)Math.Sin(o * Math.PI);
-        }
-
-        private void DrawWings(PxPainter p, float t, float fade, float hy)
-        {
-            if (t < TWing0) return;
-            float o = PxStick.EaseT(PxStick.Ease.Out, PxMath.Seg(t, TWing0, TWing1));
-            float flap = PxStick.Pulse(t, TFlap, 0.09f, 0.14f, 0.30f);
-            float hoverFlap = 0.10f * (float)Math.Sin((t - TWing1) * 3.0f) * PxMath.Seg(t, TWing1, TWing1 + 0.2f);
-            float wingK = PxMath.Smooth(TWing0, TWing0 + 0.12f, t) * fade;
-
-            for (int side = -1; side <= 1; side += 2)
+            for (int i = 0; i < 5; i++)
             {
-                float rx, ry, ex, ey, wx, wy, tx, ty;
-                Joint(0, o, hy, out rx, out ry); Joint(1, o, hy, out ex, out ey);
-                Joint(2, o, hy, out wx, out wy); Joint(3, o, hy, out tx, out ty);
-                // 扇翼：腕部整体下压、尖端向外展开
-                float press = flap * 0.30f + hoverFlap;
-                float wx2 = wx + (tx - wx) * 0.25f * press;
-                float wy2 = wy + 9f * press;
-                float tx2 = tx + 5f * flap;
-                float ty2 = ty + 22f * press;
-                float ex2 = ex + 3f * press, ey2 = ey + 5f * press;
-
-                // 2a. 覆羽（5 根，沿肘→腕，短羽压在上层）
-                for (int i = 0; i < 3; i++)
-                {
-                    float u = i / 2f;
-                    float g = PxMath.Clamp((o - 0.10f * u) / 0.72f);
-                    if (g <= 0.02f) continue;
-                    float bx = PxMath.Lerp(ex2, wx2, u) * side;
-                    float by = PxMath.Lerp(ey2, wy2, u) + 1f;
-                    float baseAng = -0.70f + 0.64f * u + 0.30f * press;
-                    float ang = side > 0 ? baseAng : (float)Math.PI - baseAng;
-                    float len = (10f + 6f * u) * g;
-                    uint tip = i >= 1 ? C_Bright : C_Body;
-                    PxArtBrush.Feather(p, bx, by, ang, len, 1.5f, side * (-2.0f + 1.0f * u), C_DarkR, C_Body, tip, C_DarkR, 0.96f * wingK);
-                }
-                // 2b. 主飞羽（7 根，沿腕→尖扇形排开，长而尖）
-                for (int i = 0; i < 6; i++)
-                {
-                    float u = i / 5f;
-                    float g = PxMath.Clamp((o - 0.16f * u) / 0.70f);
-                    if (g <= 0.02f) continue;
-                    float bx = PxMath.Lerp(wx2, tx2, u * 0.90f) * side;
-                    float by = PxMath.Lerp(wy2, ty2, u * 0.90f) + 0.5f;
-                    float baseAng = -0.46f + 1.02f * u + 0.34f * press;
-                    float ang = side > 0 ? baseAng : (float)Math.PI - baseAng;
-                    float len = (26f + 6f * (float)Math.Sin(u * Math.PI * 0.9f)) * g;
-                    float curve = side * (-5.0f + 2.6f * u);
-                    if (flap > 0.05f)
-                        PxStick.Fade(p, 0.36f * flap, () =>
-                            PxArtBrush.Feather(p, bx, by + 4f, ang - side * 0.10f, len, 1.5f, curve, C_DarkR, C_Body, C_Bright, C_DarkR, 0.95f * wingK));
-                    uint mid = i == 0 ? C_Bright : C_Body;
-                    uint tip = (i == 0 || i == 5) ? C_Gold : C_Bright;
-                    uint shaft = i == 2 ? C_Gold : C_DarkR;
-                    PxArtBrush.Feather(p, bx, by, ang, len, 1.6f, curve, C_DarkR, mid, tip, shaft, 1f * wingK);
-                }
-                // 2c. 翼骨亮线：根→肘→腕→尖（发光描边，骨节处亮珠）
-                float bk = o * wingK;
-                if (bk > 0.02f)
-                {
-                    PxStick.Fade(p, bk, () =>
-                    {
-                        float[] bxs = { rx * side, ex2 * side, wx2 * side, tx2 * side };
-                        float[] bys = { ry, ey2, wy2, ty2 };
-                        for (int i = 0; i < 3; i++)
-                        {
-                            p.GlowLine(bxs[i], bys[i], bxs[i + 1], bys[i + 1], 2.8f, C_Body, 0.18f);
-                            p.Line(bxs[i], bys[i], bxs[i + 1], bys[i + 1], C_Bright, 0.98f);
-                            p.Line(bxs[i], bys[i] - 1f, bxs[i + 1], bys[i + 1] - 1f, C_Gold, 0.72f);
-                        }
-                        for (int i = 1; i < 3; i++)
-                        {
-                            p.Circle(bxs[i], bys[i], 2.4f, C_Edge, 0.95f);
-                            p.Circle(bxs[i], bys[i], 1.6f, C_Gold, 1f);
-                            p.Dot(bxs[i] - 0.4f, bys[i] - 0.5f, C_Hi, 1f);
-                        }
-                    });
-                }
+                float sa = _Frac(i * 0.618f + 0.21f);
+                float sd = _Frac(i * 0.3819f + 0.63f);
+                float ang = sa * 6.2831853f;
+                float r = 72f * (1f - u) + 12f;
+                float px = CenterX + (float)Math.Cos(ang) * r * 1.15f;
+                float py = 150f + (float)Math.Sin(ang) * r * 0.62f;
+                PxFireAtlas.Blit(p, PxFireAtlas.EmberGrain, EmberU(sa), px, py, 0.28f + 0.16f * sd, 0.28f + 0.16f * sd,
+                                 (0.50f + 0.45f * u) * a, PalEmber);
             }
         }
 
-        // ---------- 3. 凤身 / 凤首 / 冠羽 / 尾羽 ----------
-        private void DrawBody(PxPainter p, float t, float fade, float hy)
+        /// <summary>②③ 火凤本体：双翼（后）→ 尾羽 → 胸腹火团 → 凤首 → 胸核白热；起手末"羽爆"闪光。</summary>
+        private void DrawPhoenix(PxPainter p, float t)
         {
-            float b = PxMath.Clamp((t - TBody0) / (TBody1 - TBody0));
-            if (b <= 0.01f) return;
-            float g = PxStick.EaseT(PxStick.Ease.OutBack, b);
-            float k = fade * PxMath.Smooth(0f, 0.35f, b);
-            float cy = RoostY + hy;
+            if (t < WingStart) return;
+            float bx = CenterX + 3f * (float)Math.Sin(t * 1.3f);
+            float by = BodyY(t);
+            float rootY = by + 18f;
 
-            PxStick.Fade(p, k, () =>
+            WingPose(t, out float fpos, out float ws, out float wa);
+            float vanish = 1f - PxMath.Seg(t, 2.55f, 2.96f);
+            if (wa > 0.01f)
             {
-                // 3a. 三条长尾羽（扇形垂落，带翎眼），先画在身后
-                float tailG = PxStick.EaseT(PxStick.Ease.Out, PxMath.Seg(t, TBody0 + 0.12f, TBody1 + 0.34f));
-                if (tailG > 0.02f)
+                int fi = (int)Math.Round(fpos);
+                if (fi < 0) fi = 0;
+                if (fi > 4) fi = 4;
+                float wuP = (fi + 0.5f) / 5f;           // 帧 0..4：一对焰翅同帧（左镜像+右）
+                // 翼根底焰：压暗的火舌垫在翼下，给翅膀"从火里长出来"的厚度
+                float ba = 0.86f * PxMath.Seg(t, WingStart + 0.07f, WingStart + 0.16f) * vanish;
+                if (ba > 0.01f)
                 {
-                    float sway = 2.4f * (float)Math.Sin(t * 2.4f);
-                    // 凤首朝右，尾羽向身后（左下）拖成一束流动的焰尾，不等长不平行
-                    float[] tAng = { 1.92f, 2.28f, 2.66f };
-                    float[] tLen = { 24f, 34f, 28f };
-                    float[] tCur = { 7f + sway, -6f + sway, 8f + sway };
-                    for (int i = 0; i < 3; i++)
-                    {
-                        float len = tLen[i] * tailG;
-                        float bx = -2f, by = cy + 12f;
-                        PxArtBrush.Feather(p, bx, by, tAng[i], len, 2.2f, tCur[i], C_DarkR, C_Body, C_Bright, C_Body, 0.96f);
-                        // 尾羽尖的翎眼（小椭圆，顺着羽向，别做成圆脚）
-                        if (tailG > 0.62f)
-                        {
-                            float dxE = (float)Math.Cos(tAng[i]), dyE = (float)Math.Sin(tAng[i]);
-                            float nx = -dyE, ny = dxE;
-                            float bend = tCur[i];
-                            float exx = bx + dxE * len * 0.80f + nx * bend, eyy = by + dyE * len * 0.80f + ny * bend;
-                            p.Circle(exx, eyy, 2.3f, C_Edge, 0.92f);
-                            p.Ellipse(exx, eyy, 1.9f, 1.4f, C_Gold, 0.98f);
-                            p.Dot(exx, eyy, C_Body, 1f);
-                            p.Dot(exx - 0.4f, eyy - 0.5f, C_Hi, 1f);
-                            p.Glow(exx, eyy, 4f, C_Gold, 0.14f);
-                        }
-                    }
+                    float fl = 0.88f + 0.12f * (float)Math.Sin(t * 21f);
+                    float fxs = 0.50f + 0.55f * ws;
+                    float fys = (0.42f + 0.34f * ws) * fl;
+                    PxFireAtlas.Blit(p, PxFireAtlas.FlameTongue, 0.5f, bx + 54f + 60f * ws, rootY + 10f, fxs, fys, ba * 0.80f, PalGround);
+                    PxFireAtlas.Blit(p, PxFireAtlas.FlameTongue, 0.5f, bx - 54f - 60f * ws, rootY + 10f, fxs, fys, ba * 0.80f, PalGround);
                 }
+                PxFireAtlas.Blit(p, PxFireAtlas.PhoenixWings, wuP, bx, rootY, ws, ws, wa, PalBeast);
+            }
 
-                // 3b. 凤身：水滴形三层色（左亮右暗）
-                float bw = 8.5f * g, bh = 16.5f * g;
-                p.Ellipse(0f, cy, bw + 1.2f, bh + 1.2f, C_Edge, 0.96f);
-                p.Ellipse(0f, cy, bw, bh, C_DarkR, 0.98f);
-                p.Ellipse(-1.0f, cy - 0.8f, bw * 0.84f, bh * 0.92f, C_Body, 0.98f);
-                p.Ellipse(-2.2f, cy - 2.6f, bw * 0.56f, bh * 0.68f, C_Bright, 0.95f);
-                p.Ellipse(-2.8f, cy - 4.2f, bw * 0.30f, bh * 0.42f, C_Gold, 0.9f);
-                p.Ellipse(-2.6f, cy - 3.6f, bw * 0.15f, bh * 0.20f, C_Hi, 0.85f);
-                // 胸腹羽纹：三道弧线
-                for (int i = 0; i < 3; i++)
-                {
-                    float yy = cy + 2f + i * 4.6f;
-                    p.Line(-bw * 0.55f, yy, bw * 0.15f, yy + 1.4f, C_DarkR, 0.6f);
-                    p.Line(-bw * 0.38f, yy + 1.4f, bw * 0.34f, yy + 2.6f, C_Gold, 0.42f);
-                }
-                p.Glow(0f, cy - 2f, 16f, C_Body, 0.14f);
+            // 尾羽：自胸下垂落，左右轻摆（3 姿态）
+            float tApp = PxMath.Seg(t, 0.78f, 1.10f);
+            if (tApp > 0.01f)
+            {
+                float tk = PxMath.OutCubic(tApp);
+                float tsc = 0.26f + 0.14f * tk;
+                float ty = by + 8f + 14f * (1f - tk);
+                int tfi = (int)Math.Round(1f + 0.95f * (float)Math.Sin(t * 3.6f + 0.4f));
+                if (tfi < 0) tfi = 0;
+                if (tfi > 2) tfi = 2;
+                PxFireAtlas.Blit(p, PxFireAtlas.PhoenixTail, (tfi + 0.5f) / 3f, bx, ty, tsc, tsc, 0.93f * tApp * vanish, PalBeast);
+            }
 
-                // 3c. 颈 + 头：自身上端昂起，凤首朝右
-                float nk = PxMath.Smooth(0.55f, 1f, b);
-                if (nk > 0.02f)
-                {
-                    float hx = 3f + 0.8f * (float)Math.Sin(t * 2.2f), hyy = cy - 31f * nk + 1.2f * (float)Math.Sin(t * 2.0f);
-                    float[] nx = { 0f, -0.4f, 0.4f, 1.8f, hx };
-                    float[] ny = { cy - 11f, cy - 17f, cy - 23f, cy - 28f, hyy };
-                    for (int i = 0; i < nx.Length - 1; i++)
-                    {
-                        float tl = PxMath.Lerp(5.2f, 3.8f, i / 3f);
-                        for (int th = -2; th <= 2; th++)
-                        {
-                            if (Math.Abs(th) == 2) continue;
-                            float off = th * tl * 0.36f;
-                            p.Line(nx[i] + off * 0.35f, ny[i] + off, nx[i + 1] + off * 0.35f, ny[i + 1] + off,
-                                th == -1 ? C_Edge : th == 1 ? C_DarkR : C_Body, 0.97f);
-                        }
-                        p.Line(nx[i] - 0.6f, ny[i], nx[i + 1] - 0.6f, ny[i + 1], C_Bright, 0.9f);
-                    }
-                    // 头（圆润水滴，面向右）
-                    float hx2 = hx + 1.0f, hy2 = hyy - 1.2f;
-                    p.Circle(hx2, hy2, 6.6f, C_Edge, 0.97f);
-                    p.Circle(hx2, hy2, 5.6f, C_DarkR, 0.98f);
-                    p.Circle(hx2 - 0.5f, hy2 - 0.7f, 4.6f, C_Body, 0.98f);
-                    p.Circle(hx2 - 0.9f, hy2 - 1.4f, 3.0f, C_Bright, 0.95f);
-                    p.Circle(hx2 - 1.2f, hy2 - 1.8f, 1.5f, C_Gold, 0.95f);
-                    // 金喙（向右下钩）
-                    p.Poly(new[] { new[] { hx2 + 4.2f, hy2 - 1.8f }, new[] { hx2 + 13.5f, hy2 + 0.8f }, new[] { hx2 + 4.4f, hy2 + 2.2f } }, C_Edge, 0.96f);
-                    p.Poly(new[] { new[] { hx2 + 4.6f, hy2 - 1.0f }, new[] { hx2 + 12.0f, hy2 + 0.7f }, new[] { hx2 + 4.6f, hy2 + 1.4f } }, C_Gold, 1f);
-                    p.Line(hx2 + 5.2f, hy2 - 0.3f, hx2 + 10.6f, hy2 + 0.5f, C_Hi, 0.85f);
-                    // 凤眼（金圈黑瞳 + 白眼点）
-                    float exx = hx2 + 1.5f, eyy = hy2 - 1.9f;
-                    p.Circle(exx, eyy, 1.9f, C_Edge, 0.95f);
-                    p.Circle(exx, eyy, 1.3f, C_Gold, 1f);
-                    p.Dot(exx + 0.2f, eyy, C_Edge, 0.95f);
-                    p.Dot(exx - 0.3f, eyy - 0.5f, C_Hi, 0.95f);
-                    // 三根冠羽（向上后掠，短而细）
-                    float[] cAng = { -1.95f, -1.62f, -1.30f };
-                    float[] cLen = { 10f, 13f, 10f };
-                    for (int i = 0; i < 3; i++)
-                    {
-                        PxArtBrush.Feather(p, hx2 - 1.2f, hy2 - 5.0f, cAng[i], cLen[i] * nk, 1.7f, -1.8f + i * 0.5f, C_DarkR, C_Body, C_Gold, C_Bright, 0.96f);
-                        p.Dot(hx2 - 1.2f + (float)Math.Cos(cAng[i]) * cLen[i] * nk, hy2 - 5.0f + (float)Math.Sin(cAng[i]) * cLen[i] * nk, C_Hi, 0.9f);
-                    }
-                    // 颊后一撮短羽
-                    PxArtBrush.Feather(p, hx2 - 4.6f, hy2 + 0.8f, 2.75f, 9f * nk, 1.8f, 1.4f, C_DarkR, C_Body, C_Bright, C_Bright, 0.9f);
-                    p.Glow(hx2, hy2, 10f, C_Bright, 0.16f);
-                }
-            });
+            // 胸腹火团（凤身）+ 胸核白热
+            float bApp = PxMath.Seg(t, 0.55f, 0.95f) * vanish;
+            if (bApp > 0.01f)
+            {
+                float pulse = 0.93f + 0.07f * (float)Math.Sin(t * 9f);
+                PxFireAtlas.Blit(p, PxFireAtlas.CometOrb, 0.5f, bx, by + 8f, 0.44f * pulse, 0.48f * pulse, 0.92f * bApp, Pal);
+                PxFireAtlas.Blit(p, PxFireAtlas.WhiteCore, 0.20f, bx, by + 6f, 0.26f, 0.30f, 0.66f * bApp, Pal);
+            }
+
+            // 凤首：自胸后昂起，压翼时仰首清啸（帧 1→0/2 轻摆）
+            float hApp = PxMath.Seg(t, 0.74f, 1.00f);
+            if (hApp > 0.01f)
+            {
+                float hk = PxMath.OutCubic(hApp);
+                float hx = bx + 1f;
+                float hy = by - 20f + 26f * (1f - hk);
+                float hsel = t < 1.30f ? 1f : (t < 2.20f ? 1f + 0.95f * (float)Math.Sin((t - 1.30f) * 7.0f) : 0.8f);
+                int hfi = (int)Math.Round(hsel);
+                if (hfi < 0) hfi = 0;
+                if (hfi > 2) hfi = 2;
+                PxFireAtlas.Blit(p, PxFireAtlas.PhoenixHead, (hfi + 0.5f) / 3f, hx, hy, 0.68f, 0.68f, 0.96f * hApp * vanish, PalBeast);
+            }
+
+            // "羽爆"：展翼瞬间背后的白热闪光（T1 发力跃升点）
+            float pop = 1f - PxMath.Seg(t, WingStart, WingStart + 0.23f);
+            if (pop > 0.01f)
+            {
+                PxFireAtlas.Blit(p, PxFireAtlas.WhiteCore, 0.10f + 0.16f * (1f - pop), bx, by + 2f,
+                                 0.42f + 0.34f * pop, 0.44f + 0.34f * pop, 0.90f * pop, Pal);
+            }
         }
 
-        // ---------- 4. 扇翼拍：飘落火羽 + 下压气浪线 + 余烬 + 暖闪 ----------
-        private void DrawFlapFx(PxPainter p, float t, float fade)
+        /// <summary>③ 下压命中段：冲击环 ×2 + 地面横掠热浪 + 翼下三团爆焰 + 白热星 + 外溅火星。</summary>
+        private void DrawPress(PxPainter p, float t)
         {
-            float fa = t - TFlap;
-            // 扇翼瞬间的圆盘暖闪（非星爆，无刺）
-            if (fa > -0.02f && fa < 0.22f)
+            if (t < BlastAt) return;
+            // 贴地冲击环两圈
+            for (int i = 0; i < 2; i++)
             {
-                float q = Math.Max(0f, fa) / 0.22f;
-                PxArtBrush.Bloom(p, 0f, RoostY - 6f, 15f * (1f - q) + 5f, C_DarkR, C_Body, C_Hi, (1f - q) * 0.42f * fade);
+                float kk = (t - BlastAt - i * 0.10f) / 0.52f;
+                if (kk <= 0f || kk >= 1f) continue;
+                float rx = 0.36f + 1.30f * PxMath.OutCubic(kk);
+                PxFireAtlas.Blit(p, PxFireAtlas.ShockRing, 0.5f, CenterX, 224f + i * 3f, rx, rx * 0.52f,
+                                 0.92f * (1f - PxMath.Seg(kk, 0.45f, 1f)), i == 0 ? Pal : PalGround);
             }
-            // 翼下下压气浪线（从翼缘向下压的短直线，不是放射星爆）
-            float pk = PxMath.Seg(fa, 0f, 0.08f) * (1f - PxMath.Seg(fa, 0.20f, 0.42f));
-            if (pk > 0.02f)
+            // 地面横掠热浪（厚焰带压扁拉宽，自中向右左推开）
+            float rk = (t - BlastAt) / 0.52f;
+            if (rk > 0f && rk < 1f)
             {
-                for (int i = 0; i < 8; i++)
+                float rs = PxMath.OutCubic(rk);
+                PxFireAtlas.Blit(p, PxFireAtlas.FlameRibbon, 0.5f, 474f, 231f, 0.60f + 0.92f * rs, 0.26f + 0.30f * rs,
+                                 0.88f * (1f - PxMath.Seg(rk, 0.35f, 1f)), Pal);
+                float rk2 = (t - BlastAt - 0.08f) / 0.46f;
+                if (rk2 > 0f && rk2 < 1f)
                 {
-                    float u = i / 7f;
-                    float x = -64f + 128f * u;
-                    float arch = 12f * (float)Math.Sin(u * Math.PI);
-                    float y0 = -40f + arch + 6f * (1f - (float)Math.Sin(u * Math.PI));
-                    float len = 14f + 7f * (float)Math.Sin(u * Math.PI);
-                    p.Line(x, y0, x + (u - 0.5f) * 6f, y0 + len * (0.4f + 0.6f * pk), u % 3 == 0 ? C_Hi : C_Bright, 0.6f * pk * fade);
-                }
-            }
-            // 扇翼后飘落的火羽（9 根，旋转下落）
-            if (fa > 0.02f)
-            {
-                for (int i = 0; i < 7; i++)
-                {
-                    float a0 = 0.02f + 0.06f * i;
-                    float ag = fa - a0;
-                    if (ag <= 0f) continue;
-                    float life = 1.05f + 0.30f * PxStick.H(71, i, 1);
-                    if (ag > life) continue;
-                    float u = ag / life;
-                    float x0 = -66f + 132f * PxStick.H(71, i, 2);
-                    float x = x0 + 12f * (float)Math.Sin(ag * 4.2f + i * 1.4f) + (x0 < 0 ? -1 : 1) * 9f * ag;
-                    float y = -48f - 8f * PxStick.H(71, i, 3) + 66f * u + 8f * u * u;
-                    if (y > 16f) y = 16f;
-                    float lk = (1f - PxMath.Smooth(0.62f, 1f, u)) * fade;
-                    if (lk <= 0.03f) continue;
-                    float ang = 1.57f + 0.9f * (float)Math.Sin(ag * 5.2f + i * 1.1f);
-                    float len = 8f + 3.5f * PxStick.H(71, i, 4);
-                    uint tip = u < 0.45f ? C_Gold : C_Body;
-                    PxArtBrush.Feather(p, x, y, ang, len, 1.7f, 1.4f * (float)Math.Sin(ag * 6f + i), C_DarkR, C_Body, tip, C_Bright, 0.94f * lk);
-                    if (u < 0.5f) { p.Dot(x + 0.8f, y - 0.6f, C_Hi, 0.8f * lk); }
+                    float rs2 = PxMath.OutCubic(rk2);
+                    PxFireAtlas.Blit(p, PxFireAtlas.FlameRibbon, 0.5f, 474f, 214f, 0.40f + 0.62f * rs2, 0.20f + 0.22f * rs2,
+                                     0.66f * (1f - PxMath.Seg(rk2, 0.35f, 1f)), PalGround);
                 }
             }
-            // 悬停余烬（持续上升的小火星与灰烟丝）
-            float emK = PxMath.Smooth(TWing1 - 0.2f, TWing1 + 0.1f, t) * fade;
-            if (emK > 0.02f)
+            // 翼下三团爆焰（主爆 + 两侧）
+            float bk = (t - BlastAt) / 0.44f;
+            if (bk >= 0f && bk < 1f)
             {
-                for (int i = 0; i < 12; i++)
-                {
-                    float per = 0.85f + 0.45f * PxStick.H(73, i, 1);
-                    float ph = PxMath.Fract(t / per + PxStick.H(73, i, 2));
-                    if (ph < 0.06f) continue;
-                    float u = (ph - 0.06f) / 0.94f;
-                    float x0 = -64f + 128f * PxStick.H(73, i, 3);
-                    float x = x0 + 5f * (float)Math.Sin(u * 5.5f + i * 1.2f);
-                    float y = -10f - 88f * u;
-                    float ek = (1f - u) * (1f - u * 0.35f) * emK;
-                    uint col = u < 0.3f ? C_Hi : u < 0.65f ? C_Gold : C_Bright;
-                    p.Dot(x, y, col, PxMath.Clamp(ek * 1.25f, 0f, 1f));
-                }
-                // 两缕翼缘烟丝
-                for (int i = 0; i < 2; i++)
-                {
-                    float ph = PxMath.Fract((t - TFlap) / 1.2f + i * 0.47f);
-                    if (t > TFlap && ph > 0.04f && ph < 0.92f)
-                        PxArtBrush.Smoke(p, -30f + i * 60f, -8f, (ph - 0.04f) / 0.88f, 0.7f * emK, 77 + i, C_Smoke, 30f);
-                }
+                float grow = 0.66f + 0.54f * PxMath.OutCubic(Math.Min(1f, bk * 2.2f));
+                float fade = 1f - PxMath.Seg(bk, 0.42f, 1f);
+                PxFireAtlas.Blit(p, PxFireAtlas.BlastBurst, bk * 0.50f, CenterX, 210f, grow, grow * 0.92f, 0.95f * fade, Pal);
+                float sfade = fade * (1f - PxMath.Seg(bk, 0.38f, 0.85f));
+                PxFireAtlas.Blit(p, PxFireAtlas.BlastBurst, 0.08f + bk * 0.42f, CenterX - 84f, 222f, grow * 0.66f, grow * 0.62f, 0.86f * sfade, Pal);
+                PxFireAtlas.Blit(p, PxFireAtlas.BlastBurst, 0.12f + bk * 0.42f, CenterX + 86f, 222f, grow * 0.62f, grow * 0.58f, 0.86f * sfade, Pal);
+            }
+            // 白热星（压到峰值的那一瞬）
+            float wk = (t - BlastAt) / 0.40f;
+            if (wk > 0f && wk < 1f)
+            {
+                float wg = 0.55f + 0.62f * PxMath.OutCubic(Math.Min(1f, wk * 2.0f));
+                PxFireAtlas.Blit(p, PxFireAtlas.WhiteCore, 0.30f + 0.26f * wk, CenterX, 190f, wg, wg * 0.94f,
+                                 0.90f * (1f - PxMath.Seg(wk, 0.38f, 1f)), Pal);
+            }
+            // 热浪外溅火星（沿地向外 + 少量上抛）
+            for (int i = 0; i < 26; i++)
+            {
+                float sa = _Frac(i * 0.6180339f + 0.07f);
+                float sd = _Frac(i * 0.381966f + 0.31f);
+                float born = BlastAt + 0.26f * sd;
+                float age = (t - born) / 0.58f;
+                if (age <= 0f || age >= 1f) continue;
+                float dir = sa < 0.5f ? -1f : 1f;
+                float reach = 120f + 130f * sd;
+                float px = CenterX + dir * PxMath.OutCubic(age) * reach;
+                float py = 226f - (8f + 44f * sd) * PxMath.OutQuad(age) - 10f * sa;
+                PxFireAtlas.Blit(p, PxFireAtlas.EmberGrain, EmberU(sa), px, py, 0.30f + 0.24f * sd, 0.30f + 0.24f * sd,
+                                 0.92f * (1f - age), PalEmber);
+            }
+        }
+
+        /// <summary>④ 余韵：薄烟自地升起、火星飘散；火凤收翼上浮（收翼变量在 WingPose 里）。</summary>
+        private void DrawAfter(PxPainter p, float t)
+        {
+            if (t < 1.95f) return;
+            // 薄烟 4 团
+            for (int i = 0; i < 4; i++)
+            {
+                float born = 1.95f + 0.17f * i;
+                float age = (t - born) / 0.86f;
+                if (age <= 0f || age >= 1f) continue;
+                float k2 = PxMath.Seg(age, 0f, 0.70f);
+                float x = CenterX + (i - 1.5f) * 46f + 14f * (float)Math.Sin(age * 5f + i * 1.7f);
+                float y = 226f - 24f * age - 6f * i;
+                float a = 0.60f * (float)Math.Sin(Math.PI * Math.Min(1f, age * 1.04f));
+                PxFireAtlas.Blit(p, PxFireAtlas.SmokePuff, 0.08f + 0.55f * k2, x, y, 0.40f + 0.24f * age, 0.28f + 0.18f * age, a, PalSmoke);
+            }
+            // 飘散火星（上升 + 侧漂）
+            for (int i = 0; i < 16; i++)
+            {
+                float sa = _Frac(i * 0.6180339f + 0.33f);
+                float sd = _Frac(i * 0.381966f + 0.77f);
+                float born = 1.88f + 0.62f * sa;
+                float age = (t - born) / 0.68f;
+                if (age <= 0f || age >= 1f) continue;
+                float px = CenterX - 100f + 200f * sa + 26f * (sa - 0.5f) * age;
+                float py = 224f - (30f + 42f * sd) * PxMath.OutQuad(age);
+                PxFireAtlas.Blit(p, PxFireAtlas.EmberGrain, EmberU(sa), px, py, 0.30f + 0.20f * sd, 0.30f + 0.20f * sd,
+                                 0.88f * (1f - age), PalEmber);
             }
         }
     }
