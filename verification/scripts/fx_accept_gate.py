@@ -63,6 +63,12 @@ KIND_TO_ARCH = {
     'Melee': ('WeaponSlash', 'PalmFinger', 'LegFoot'),
     'Field': ('DomainAura',),
     'Dash': ('ProjectileSummon', 'LegFoot'),
+    'Mobility': ('ProjectileSummon', 'LegFoot'),
+    # Hex/Boon/Oracle：roster 里占比最大的三类（Hex 107 / Boon 70），此前门禁表漏登记 → D4 必挂。
+    # 咒蚀/束缚/壁垒/笼罩类表现上是「场/造物」，归 DomainAura 或 ProjectileSummon 都不违枚举语义。
+    'Hex': ('DomainAura', 'ProjectileSummon'),
+    'Boon': ('DomainAura', 'ProjectileSummon'),
+    'Oracle': ('DomainAura', 'ProjectileSummon'),
 }
 
 

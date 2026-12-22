@@ -20,7 +20,7 @@
 | D1 | 色板严格等于该条 roster `palette`（逐色相等，含顺序、阶数） | `fx_accept_gate.py`：spec.palette == roster.palette；像素颜色必须落在色板内（最近色距离 0） |
 | D2 | `durationSec` / `fps` / `frames` 与 roster `fxDesign` 严格相等（误差 0） | 渲染帧数 == `frames` == `round(durationSec*fps)`；`PxEffectMeta` 值逐项相等 |
 | D3 | `fxDesign.stages` 有几段就至少几段：逐段落到时间轴且可辨认 | `fxspec.stages` 段数 ≥ roster stages 数；`stageWindows` 段数 == `stages` 数且首段从 0 起、末段到 `durationSec` 止、相邻段首尾相等（门禁自动校验）；每段内至少 1 个非零帧（`stage_info[].nonzero ≥ 1`），且该段平均覆盖与相邻段不同（可辨认） |
-| D4 | `kind` 对应真实枚举 `PxArchetype` 之一（WeaponSlash / PalmFinger / LegFoot / ProjectileSummon / DomainAura，见 `Code/Combat/Fx/PixelFx/PxActionArchetype.cs`） | `fxspec.kind → archetype` 映射表命中（门禁自动校验：WeaponSlash→WeaponSlash，Ranged/Projectile/Summon→ProjectileSummon，Field→DomainAura，Dash→ProjectileSummon\|LegFoot，Melee→WeaponSlash\|PalmFinger\|LegFoot） |
+| D4 | `kind` 对应真实枚举 `PxArchetype` 之一（WeaponSlash / PalmFinger / LegFoot / ProjectileSummon / DomainAura，见 `Code/Combat/Fx/PixelFx/PxActionArchetype.cs`） | `fxspec.kind → archetype` 映射表命中（门禁自动校验：WeaponSlash→WeaponSlash，Ranged/Projectile/Summon→ProjectileSummon，Field→DomainAura，Dash/Mobility→ProjectileSummon\|LegFoot，Melee→WeaponSlash\|PalmFinger\|LegFoot，Hex/Boon/Oracle→DomainAura\|ProjectileSummon） |
 
 ## 三、观感（硬门槛，全部写进自检）
 
