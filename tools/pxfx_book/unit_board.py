@@ -101,10 +101,13 @@ def _fit(im, box):
 def draw_section(board, y0, bg_rgb, fg, sub, data, units=None):
     dr = ImageDraw.Draw(board)
     W = board.width
+    us = units if units is not None else UNITS
+    # 浅底段整段铺浅色底（否则浅底段的深色字落在深底板上看不见）；深底段铺深色底=原色
+    dr.rectangle([0, y0, W - 1, y0 + 34 + len(us) * ROW_H + 6], fill=bg_rgb)
     y = y0
     dr.text((14, y), sub, font=_font(22, True), fill=fg)
     y += 34
-    for name, desc, ax, ay in (units if units is not None else UNITS):
+    for name, desc, ax, ay in us:
         frames = data[name]
         n = len(frames)
         dr.text((14, y + 4), name, font=_font(18, True), fill=fg)
