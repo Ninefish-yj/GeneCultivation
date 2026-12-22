@@ -67,12 +67,12 @@
                 <HintPath>refs\Newtonsoft.Json.dll</HintPath>
     </Reference>
     </ItemGroup>
-  <!-- 火系特效资产预算门禁：GameResources/fx 总字节超过 5MB 直接中断构建，并打印体积榜。
+  <!-- 火系特效资产预算门禁：GameResources/fx 总字节超过 10MB 直接中断构建，并打印体积榜。
        这就是"450 条特效共用一个图集"的唯一硬约束——包体悄悄涨上去比编译错误更难发现。
        本地 Windows（无 python3）用 SkipAssetBudget=true 跳过；CI/云 VM 默认生效。 -->
   <Target Name="CheckFxAssetBudget" BeforeTargets="Build"
           Condition="'$(SkipAssetBudget)' != 'true' and '$(OS)' != 'Windows_NT' and Exists('tools/pxfx_book/asset_budget.py')">
-    <Exec Command="python3 tools/pxfx_book/asset_budget.py --limit-mb 5" ContinueOnError="false" />
+    <Exec Command="python3 tools/pxfx_book/asset_budget.py --limit-mb 10" ContinueOnError="false" />
   </Target>
 
 </Project>

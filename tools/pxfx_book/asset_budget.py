@@ -7,13 +7,13 @@
   只要有人往 fx/ 里塞一本大的专属帧书、或者把某件图元换成未压缩的整屏序列，
   条目数不变、代码也不报错，只有包体悄悄涨上去——所以把它做成构建期断言。
 
-预算（默认 5MB）：
-  GameResources/fx 全部文件合计 ≤ 5*1024*1024 字节。
+预算（默认 10MB，2026-12-22 用户裁决 5MB→10MB：画质优先，旗舰视频帧书可上真彩）：
+  GameResources/fx 全部文件合计 ≤ 10*1024*1024 字节。
   这是"存盘体积"（zip 前的原始体积），比实测的包体增量更保守。
 
 用法：
     python3 tools/pxfx_book/asset_budget.py                # 检查并打印体积榜
-    python3 tools/pxfx_book/asset_budget.py --limit-mb 5   # 指定预算
+    python3 tools/pxfx_book/asset_budget.py --limit-mb 10  # 指定预算
     python3 tools/pxfx_book/asset_budget.py --json out.json
 退出码：0 = 通过；1 = 超预算（构建应当中断）。
 """
@@ -42,7 +42,7 @@ def scan(root):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--limit-mb', type=float, default=5.0)
+    ap.add_argument('--limit-mb', type=float, default=10.0)
     ap.add_argument('--top', type=int, default=15)
     ap.add_argument('--json', default='')
     ap.add_argument('--icons-limit-mb', type=float, default=2.0)
