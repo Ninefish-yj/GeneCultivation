@@ -82,3 +82,9 @@ verification/stickfx/**/frames/
 
 # 126 超能技巧特效关键帧缓存（可由 build_tech126_assets.py 重生成）
 verification/tech126_frames/
+
+# 样板渲染中间产物（可一键重建，不入库）
+verification/fx_samples/*/_plain/
+verification/fx_samples/*/frames/
+verification/fx_samples/*/_ref_*/
+verification/fx_samples/*/_bench/
