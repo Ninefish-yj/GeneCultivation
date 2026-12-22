@@ -35,6 +35,24 @@ UNITS = [
     ('scorch_patch', '灼痕 / 地裂', 160, 21),
 ]
 
+# 生物意象（兽形）图元：龙来自 slash8 longkou_flight 真帧切件；凤/蛇/蟒来自 image_gen 透明底手绘大图。
+# 整条飞龙 longkou_flight(480×270,43 帧) 与落点爆焰 longkou_blast 是 ⑦ 的原帧书，不在此栏逐帧摊开。
+BEAST_UNITS = [
+    ('dragon_head', '龙·龙首（slash8 真帧切件，含颈火带）', 104, 126),
+    ('dragon_coil', '龙·盘卷龙身 / 龙尾（slash8 真帧切件）', 121, 146),
+    ('phoenix_wings', '凤·一对焰翅（同帧左右镜像合成，扇动 5 姿态）', 364, 317),
+    ('phoenix_head', '凤·凤首侧脸（3 姿态）', 67, 181),
+    ('phoenix_tail', '凤·三条长尾羽（3 姿态）', 132, 25),
+    ('snake_head', '蛇·蛇首张口（兜帽颈，3 姿态）', 37, 185),
+    ('snake_body', '蛇·S 形蛇身（3 姿态）', 196, 96),
+    ('python_head', '蟒·蟒首利齿大口（3 姿态）', 32, 154),
+    ('python_coil', '蟒·盘卷蟒身两圈（3 姿态）', 166, 134),
+    ('python_straight', '蟒·白亮直冲巨蟒（1 帧）', 251, 74),
+]
+
+# 生物意象用 8 阶代表色板（火凤临·凤翼 roster 原序）
+REPR_PALETTE8 = ['#100402', '#351206', '#531B07', '#92300B', '#D0480F', '#FF5810', '#FFBC8F', '#FFE7D2']
+
 CELL = 190
 BGPAD = 4
 ROW_H = CELL + 26
@@ -80,13 +98,13 @@ def _fit(im, box):
     return im.resize((w, h), Image.NEAREST)
 
 
-def draw_section(board, y0, bg_rgb, fg, sub, data):
+def draw_section(board, y0, bg_rgb, fg, sub, data, units=None):
     dr = ImageDraw.Draw(board)
     W = board.width
     y = y0
     dr.text((14, y), sub, font=_font(22, True), fill=fg)
     y += 34
-    for name, desc, ax, ay in UNITS:
+    for name, desc, ax, ay in (units if units is not None else UNITS):
         frames = data[name]
         n = len(frames)
         dr.text((14, y + 4), name, font=_font(18, True), fill=fg)
@@ -123,15 +141,24 @@ def main():
     for name, _desc, _ax, _ay in UNITS:
         p = os.path.join(BOOK, name + '.pxb')
         data[name] = [_colorize(im, REPR_PALETTE) for im in read_any(p)]
+    beast = {}
+    for name, _desc, _ax, _ay in BEAST_UNITS:
+        p = os.path.join(BOOK, name + '.pxb')
+        beast[name] = [_colorize(im, REPR_PALETTE8) for im in read_any(p)]
 
     W = 330 + 9 * (CELL + BGPAD) + 20
-    H = 60 + len(UNITS) * ROW_H + 60 + 60 + len(UNITS) * ROW_H + 40
+    nrows = len(UNITS) * 2 + len(BEAST_UNITS) * 2
+    H = 60 + nrows * ROW_H + 60 * 4 + 40
     board = Image.new('RGB', (W, H), (16, 14, 18))
     dark = (16, 14, 18)
     light = (236, 232, 224)
+    sub_d = (190, 180, 168)
+    sub_l = (120, 110, 100)
     y = 16
-    y = draw_section(board, y, dark, (240, 230, 215), '深底（ground 观感）· 共享火元素图集 12 件 v2 手绘切件', data)
-    y2 = draw_section(board, y + 16, light, (30, 28, 26), '浅底（看毛边 / 透明边是否干净）', data)
+    y = draw_section(board, y, dark, (240, 230, 215), '深底（ground 观感）· 一、通用火元素图集 12 件 v2 手绘切件', data)
+    y = draw_section(board, y + 16, light, (30, 28, 26), '浅底（看毛边 / 透明边是否干净）', data)
+    y = draw_section(board, y + 24, dark, (240, 230, 215), '深底 · 二、生物意象（兽形）图元 10 件：龙（slash8 真帧切件）/ 凤 / 蛇 / 蟒（image_gen 手绘大图）', beast, BEAST_UNITS)
+    y2 = draw_section(board, y + 16, light, (30, 28, 26), '浅底（兽形件毛边 / 轮廓 / 色阶检查）', beast, BEAST_UNITS)
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     board.save(args.out)
