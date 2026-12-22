@@ -31,16 +31,15 @@ namespace Code.Combat.Fx.PixelFx
         public const string ScorchPatch = "scorch_patch";     // 320×43, 3 帧，锚=中心
         public const string WhiteCore = "white_core";         // 200×238, 8 帧，锚=中心
 
-        // ── 生物意象（兽形）图元 v1：龙 / 凤 / 蛇 / 蟒（tools/pxfx_book/build_beast_books.py）──
-        // 龙来自 slash8 已抠帧书 longkou_flight 的真帧切件；凤/蛇/蟒来自 image_gen 透明底手绘大图，
-        // 只做裁边/旋转/镜像/缩放/亮度分阶。这些帧书不进 spritesheet（共享 sheet 已 5.3MB），走 .pxb 单帧解码。
+        // ── 生物意象（兽形）图元：龙 / 凤 / 蛇 / 蟒 ──
+        // 龙来自 slash8 已抠帧书 longkou_flight 的真帧切件；凤走与 ⑦ 同一条「关键姿态 → image_to_video → 抽帧暖色抠火」
+        // 管线（tools/pxfx_book/build_phoenix_books.py，整段连续动画帧书，索引帧按条目 8 阶色板上色）；
+        // 蛇/蟒暂为 image_gen 手绘大图切件（后续按凤翼同管线重做位移动画）。这些帧书不进 spritesheet，走 .pxb 单帧解码。
         public const string DragonHead = "dragon_head";         // 208×252, 5 帧（龙首·含颈火带），锚=中心
         public const string DragonCoil = "dragon_coil";         // 242×293, 6 帧（盘卷龙身/龙尾），锚=中心
         public const string DragonFlight = "longkou_flight";    // 480×270, 43 帧（整条飞龙，⑦ 原帧书），锚=左上(0,0)
         public const string DragonBlast = "longkou_blast";      // 480×270, 15 帧（龙口落点爆焰），锚=左上(0,0)
-        public const string PhoenixWings = "phoenix_wings";     // 728×382, 5 帧（一对焰翅同帧：左右镜像合成，5 个扇动姿态），锚=双翼根中心
-        public const string PhoenixHead = "phoenix_head";       // 147×208, 3 帧（凤首·侧脸带冠），锚=颈根
-        public const string PhoenixTail = "phoenix_tail";       // 225×264, 3 帧（三条长尾羽），锚=尾根(上)
+        public const string PhoenixFlight = "phoenix_flight";   // 480×270, 90 帧（整段火凤连续动画，索引帧 8 阶），锚=左上(0,0)
         public const string SnakeHead = "snake_head";           // 208×220, 3 帧（蛇首张口·兜帽颈），锚=颈根
         public const string SnakeBody = "snake_body";           // 392×192, 3 帧（S 形蛇身），锚=中心
         public const string PythonHead = "python_head";         // 228×182, 3 帧（蟒首·利齿大口），锚=颈根
@@ -67,9 +66,7 @@ namespace Code.Combat.Fx.PixelFx
             { DragonCoil, new[] { 121.0f, 146.5f } },
             { DragonFlight, new[] { 0f, 0f } },
             { DragonBlast, new[] { 0f, 0f } },
-            { PhoenixWings, new[] { 364.0f, 316.8f } },
-            { PhoenixHead, new[] { 66.6f, 181.4f } },
-            { PhoenixTail, new[] { 131.8f, 25.3f } },
+            { PhoenixFlight, new[] { 0f, 0f } },
             { SnakeHead, new[] { 37.1f, 185.2f } },
             { SnakeBody, new[] { 196.0f, 96.0f } },
             { PythonHead, new[] { 31.7f, 154.0f } },
@@ -85,16 +82,16 @@ namespace Code.Combat.Fx.PixelFx
             CometOrb, FlameRibbon,
         };
 
-        /// <summary>生物意象（兽形）12 件：不进 spritesheet（共享 sheet 常驻 5.3MB 已满），只走 .pxb 单帧解码。</summary>
+        /// <summary>生物意象（兽形）10 件：不进 spritesheet（共享 sheet 常驻 5.3MB 已满），只走 .pxb 单帧解码。</summary>
         public static readonly string[] BeastUnits =
         {
             DragonHead, DragonCoil, DragonFlight, DragonBlast,
-            PhoenixWings, PhoenixHead, PhoenixTail,
+            PhoenixFlight,
             SnakeHead, SnakeBody,
             PythonHead, PythonCoil, PythonStraight,
         };
 
-        /// <summary>图元全部名称（门禁/自检遍历用）= 通用 12 + 兽形 12。</summary>
+        /// <summary>图元全部名称（门禁/自检遍历用）= 通用 12 + 兽形 10。</summary>
         public static readonly string[] All = BuildAll();
 
         private static string[] BuildAll()

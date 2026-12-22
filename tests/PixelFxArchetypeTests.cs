@@ -122,8 +122,9 @@ namespace GeneCultivation.Tests
                 PxFrameBook b = PxFireAtlas.Get(name);
                 Assert.True(b.Ready, name + " 帧书缺失");
                 Assert.True(b.Count >= 1, name + " 帧数太少");
-                // 整画布原样贴的整龙书（longkou_flight / longkou_blast）锚就是 (0,0)，其余件锚必须在件内
-                bool wholeCanvas = name == PxFireAtlas.DragonFlight || name == PxFireAtlas.DragonBlast;
+                // 整画布原样贴的整段动画书（longkou_flight / longkou_blast / phoenix_flight）锚就是 (0,0)，其余件锚必须在件内
+                bool wholeCanvas = name == PxFireAtlas.DragonFlight || name == PxFireAtlas.DragonBlast
+                    || name == PxFireAtlas.PhoenixFlight;
                 Assert.True(wholeCanvas || (PxFireAtlas.AnchorX(name) > 0f && PxFireAtlas.AnchorY(name) > 0f),
                     name + " 缺少锚点");
                 total += b.Count;
