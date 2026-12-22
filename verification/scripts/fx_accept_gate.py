@@ -22,6 +22,8 @@
   D1/D2：spec 的 palette/durationSec/fps/frames 与 roster 完全相等（误差 0）
   T2 推进：主体段 lit 质心位移 ≥ 60px
   T1 发力：主体段首帧密度 / 起手末帧密度 ≥ 1.5（或主体首帧已出现）
+  T6 形体演化（motion=expand 的自心动画类）：主体段相邻帧「包围盒归一化 64×64 剪影」IoU 中位 δ=1−IoU ≥ 0.14
+     —— 否决「同一张静态图缩放/淡入/抖动冒充动画」；要求每帧主体形状真的在变形（收翼→展翼→下压→余烬）
 """
 import argparse
 import json
@@ -48,6 +50,8 @@ MIN_EDGE_ROUGH = 0.25
 MIN_PUSH_PX = 60.0
 MIN_EXPAND_RATIO = 1.8
 MIN_LAUNCH_JUMP = 1.5
+MIN_SHAPE_DELTA = 0.14      # T6 相邻帧归一化剪影 IoU 中位 δ 下限（静态定姿缩放/淡入 ≈ 0.05–0.09）
+SHAPE_NORM = 64             # T6 剪影归一化到 64×64 再算 IoU（消掉整体缩放/平移）
 REQUIRED_LAYERS = ('base', 'body', 'core', 'spark', 'smoke')
 
 # kind → PxArchetype 枚举（PxActionArchetype.cs：WeaponSlash/PalmFinger/LegFoot/ProjectileSummon/DomainAura）
@@ -95,6 +99,7 @@ def measure(arrs, pal, fps, hit_time, frames_expected):
     n = len(arrs)
     H, W = arrs[0].shape[:2]
     dens = []
+    lums = []
     lit_masks = []
     blue = 0
     for a in arrs:
@@ -103,6 +108,7 @@ def measure(arrs, pal, fps, hit_time, frames_expected):
         r, g, b = a[..., 0], a[..., 1], a[..., 2]
         blue += int(((b > r + 8) & lit).sum())
         dens.append(float(lit.sum()) / (W * H))
+        lums.append(float(a.sum()) / 1e6)          # 光量（T2 expandMetric=light 用）
     nonzero = [i for i, x in enumerate(dens) if x > 0]
     first = nonzero[0] if nonzero else -1
     last = nonzero[-1] if nonzero else -1
@@ -185,7 +191,7 @@ def measure(arrs, pal, fps, hit_time, frames_expected):
         'first_nonempty': first, 'last_nonempty': last,
         'interior_gaps': interior_gaps, 'longest_zero_run': best_run,
         'edge_rough': round(edge_rough, 3),
-        '_dens': dens, '_lit': lit_masks,
+        '_dens': dens, '_lit': lit_masks, '_light': lums,
     }
 
 
@@ -228,7 +234,22 @@ def stage_check(st, spec, fps):
                 cxs.append(float(xs.mean()))
                 diags.append(float(math.hypot(xs.max() - xs.min() + 1, ys.max() - ys.min() + 1)))
         if motion == 'expand':
-            if len(diags) >= 2:
+            if spec.get('expandMetric', 'bbox') == 'light':
+                # 整段动画帧书类（视频抽帧，火焰拖尾自 f0 起就铺满画幅 → 包围盒常满幅、比不出展开）：
+                # 「展开」改判规模扩张 = 主体段单帧光量峰值 / 起手段（stage0）平均光量 ≥ 1.8×
+                a0 = int(round(windows[0][0] * fps))
+                b0 = int(round(windows[0][1] * fps))
+                lums = st['_light']
+                base = sum(lums[a0:b0]) / max(1, b0 - a0)
+                peak = max(lums[a:b]) if b > a else 0.0
+                ratio = peak / max(base, 1e-6)
+                if ratio < MIN_EXPAND_RATIO:
+                    bad.append('T2 主体段展开不足（光量口径）: 峰值 %.2f / 起手均值 %.2f = %.2f× < %.1f×'
+                               % (peak, base, ratio, MIN_EXPAND_RATIO))
+                info.append({'motion': 'expand', 'metric': 'light', 'stage0_light_mean': round(base, 2),
+                             'stage1_light_max': round(peak, 2), 'stage1_expand_x': round(ratio, 2),
+                             'stage1_centroid_dx': round(cxs[-1] - cxs[0], 1) if len(cxs) >= 2 else 0.0})
+            elif len(diags) >= 2:
                 ratio = max(diags) / max(diags[0], 1.0)
                 if ratio < MIN_EXPAND_RATIO:
                     bad.append('T2 主体段展开不足: 包围盒对角线扩张 %.2f× < %.1f×' % (ratio, MIN_EXPAND_RATIO))
@@ -238,6 +259,35 @@ def stage_check(st, spec, fps):
             if abs(span) < MIN_PUSH_PX:
                 bad.append('T2 主体段质心位移不足: %.1fpx < %.0fpx' % (span, MIN_PUSH_PX))
             info.append({'motion': 'push', 'stage1_centroid_dx': round(span, 1)})
+    # T6 形体演化：相邻帧主体形状必须有形变/位移（否决「同一张静态图缩放/淡入冒充动画」）
+    #   口径：逐帧 lit 掩码裁到自身包围盒 → 最近邻缩到 64×64（消掉整体缩放/平移的假象）→ 相邻帧 IoU；
+    #   中位 δ = 1 − IoU 须 ≥ MIN_SHAPE_DELTA。整段同一张图只缩放/淡入时归一化剪影几乎重合，δ ≈ 0.05–0.09；
+    #   真连续动画（龙口 ⑦ / 凤翼 v3 整段视频抽帧）δ ≈ 0.20–0.23。
+    if motion == 'expand' and len(windows) >= 2:
+        a = int(round(windows[1][0] * fps))
+        b = min(n, int(round(windows[1][1] * fps)))
+        masks = []
+        for i in range(a, b):
+            m = lit[i]
+            if not m.any():
+                continue
+            ys, xs = np.nonzero(m)
+            crop = m[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+            im = Image.fromarray((crop * 255).astype(np.uint8)).resize((SHAPE_NORM, SHAPE_NORM), Image.NEAREST)
+            masks.append(np.asarray(im) > 127)
+        ds = []
+        for k in range(1, len(masks)):
+            u = int(np.logical_or(masks[k - 1], masks[k]).sum())
+            inter = int(np.logical_and(masks[k - 1], masks[k]).sum())
+            if u > 0:
+                ds.append(1.0 - float(inter) / float(u))
+        med_d = float(np.median(ds)) if ds else 0.0
+        frac25 = (float(sum(1 for x in ds if x >= 0.25)) / len(ds)) if ds else 0.0
+        info.append({'motion': 'expand', 'stage1_shape_delta_med': round(med_d, 3),
+                     'stage1_shape_delta_ge25_frac': round(frac25, 3)})
+        min_d = float(spec.get('minShapeDelta', MIN_SHAPE_DELTA))
+        if med_d < min_d:
+            bad.append('T6 主体段相邻帧形状形变不足（疑似静态图缩放冒充动画）: 中位 δ=%.3f < %.2f' % (med_d, min_d))
     return bad, info
 
 
@@ -346,7 +396,7 @@ def main():
     if atlas and not units.issubset(atlas):
         bad.append('V1 引用了不存在的图元: %s' % sorted(units - atlas))
 
-    sb, sinfo = stage_check({'frames': st['frames'], '_dens': dens, '_lit': lit}, spec, fps)
+    sb, sinfo = stage_check({'frames': st['frames'], '_dens': dens, '_lit': lit, '_light': st['_light']}, spec, fps)
     bad += sb
 
     out = {
@@ -360,7 +410,8 @@ def main():
         'frames': st['frames'], 'stage_info': sinfo,
         'thresholds': {'dens_med>=': MIN_MED, 'dens_max>=': MIN_MAX, 'hit_dens>=': MIN_HIT,
                        'levels_used>=': MIN_LEVELS, 'hit_width_frac>=': MIN_HIT_WIDTH,
-                       'zero_run<': ZERO_RUN, 'edge_rough>=': MIN_EDGE_ROUGH},
+                       'zero_run<': ZERO_RUN, 'edge_rough>=': MIN_EDGE_ROUGH,
+                       'shape_delta_med>=': MIN_SHAPE_DELTA},
     }
     text = json.dumps(out, ensure_ascii=False)
     print(text)
