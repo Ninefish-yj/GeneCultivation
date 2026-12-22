@@ -5,7 +5,8 @@
 来源（全部真手绘素材，程序只做 切件 / 旋转 / 镜像 / 缩放 / 亮度分阶）：
   * 龙：slash8 已抠帧书 `longkou_flight.pxb`（43 帧完整火龙）——切「龙首」与「盘卷龙身」两套；
         整条飞龙直接用 longkou_flight 原帧书（PxFireAtlas.DragonFlight，锚 0,0）。
-  * 凤：image_gen 透明底大图（≥1024）—— 一对焰翅同帧（左右镜像合成一帧，扇动 5 姿态）、凤首、尾羽。
+  * 凤：已改走与 ⑦ 龙口同一条视频管线（见 build_phoenix_books.py → phoenix_flight.pxb，整段 90 帧连续动画），
+        本脚本不再出静态凤件（旧 phoenix_wings/head/tail 已废弃删除）。
   * 蛇：image_gen —— 蛇首（张口）、S 形蛇身。
   * 蟒：image_gen —— 蟒首、盘卷蟒身、白亮直冲巨蟒。
 
@@ -40,13 +41,6 @@ SPECS = [
          target_w=176, band=(1, 6), gamma=1.45, anchor='center'),
     dict(name='dragon_coil', kind='flight_crop', box=(6, 30, 180, 246), frames=[26, 29, 32, 35, 38, 41],
          target_w=210, band=(1, 6), gamma=1.95, anchor='center'),
-    # ── 凤 ──
-    dict(name='phoenix_wings', kind='wing_pair', src='phoenix_wing.png', target_w=300,
-         angles=[18, 9, 0, -9, -18], anchor=(0.10, 0.88), root_sep=80, band=(1, 7), gamma=1.5),
-    dict(name='phoenix_head', kind='png', src='phoenix_head.png', target_h=176,
-         angles=[-8, 0, 8], anchor=(0.44, 0.94), band=(1, 7), gamma=1.45),
-    dict(name='phoenix_tail', kind='png', src='phoenix_tail.png', target_h=232,
-         angles=[-7, 0, 7], anchor=(0.60, 0.04), band=(1, 7), gamma=1.5),
     # ── 蛇 ──
     dict(name='snake_head', kind='png', src='snake_head.png', target_w=176,
          angles=[-7, 0, 7], anchor=(0.12, 0.90), band=(1, 7), gamma=1.5),

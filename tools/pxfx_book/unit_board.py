@@ -35,14 +35,13 @@ UNITS = [
     ('scorch_patch', '灼痕 / 地裂', 160, 21),
 ]
 
-# 生物意象（兽形）图元：龙来自 slash8 longkou_flight 真帧切件；凤/蛇/蟒来自 image_gen 透明底手绘大图。
+# 生物意象（兽形）图元：龙来自 slash8 longkou_flight 真帧切件；凤走与 ⑦ 同一条「关键姿态→视频→抽帧抠火」
+# 管线（phoenix_flight 整段 90 帧连续动画，板上只抽 10 代表帧摊开）；蛇/蟒暂为 image_gen 透明底手绘大图。
 # 整条飞龙 longkou_flight(480×270,43 帧) 与落点爆焰 longkou_blast 是 ⑦ 的原帧书，不在此栏逐帧摊开。
 BEAST_UNITS = [
     ('dragon_head', '龙·龙首（slash8 真帧切件，含颈火带）', 104, 126),
     ('dragon_coil', '龙·盘卷龙身 / 龙尾（slash8 真帧切件）', 121, 146),
-    ('phoenix_wings', '凤·一对焰翅（同帧左右镜像合成，扇动 5 姿态）', 364, 317),
-    ('phoenix_head', '凤·凤首侧脸（3 姿态）', 67, 181),
-    ('phoenix_tail', '凤·三条长尾羽（3 姿态）', 132, 25),
+    ('phoenix_flight', '凤·整段连续动画（视频抽帧抠火 90 帧，板上抽 10 代表帧：收翼→展翼→下压→余烬）', 0, 0),
     ('snake_head', '蛇·蛇首张口（兜帽颈，3 姿态）', 37, 185),
     ('snake_body', '蛇·S 形蛇身（3 姿态）', 196, 96),
     ('python_head', '蟒·蟒首利齿大口（3 姿态）', 32, 154),
@@ -115,7 +114,13 @@ def draw_section(board, y0, bg_rgb, fg, sub, data, units=None):
         dr.text((14, y + 50), '%dx%d / %d 帧 / 锚(%d,%d)' % (frames[0].width, frames[0].height, n, ax, ay),
                 font=_font(12), fill=(160, 150, 138) if fg[0] > 128 else (130, 120, 110))
         x = 330
-        for i, im in enumerate(frames):
+        # 帧数 > 10 的长动画（如 phoenix_flight 90 帧）只抽 10 个等距代表帧摊开，并标帧号
+        show = list(enumerate(frames))
+        sampled = n > 10
+        if sampled:
+            pick = sorted(set(int(round(k * (n - 1) / 9.0)) for k in range(10)))
+            show = [(i, frames[i]) for i in pick]
+        for i, im in show:
             t = _fit(im, CELL)
             # 每格垫一个浅一点的次底色框，标出图元边界
             cellbg = tuple(min(255, c + 14) if fg[0] > 128 else max(0, c - 10) for c in bg_rgb)
@@ -126,8 +131,8 @@ def draw_section(board, y0, bg_rgb, fg, sub, data, units=None):
             asx = ox + int(round(ax * (t.width / float(im.width))))
             asy = oy + int(round(ay * (t.height / float(im.height))))
             board.paste(t, (ox, oy), t)
-            if x + CELL + 6 < W - 30:
-                pass
+            if sampled:
+                dr.text((x + 4, y + 2), 'f%d' % i, font=_font(12, True), fill=fg)
             x += CELL + BGPAD
             if x + CELL > W - 10:
                 break
@@ -160,7 +165,7 @@ def main():
     y = 16
     y = draw_section(board, y, dark, (240, 230, 215), '深底（ground 观感）· 一、通用火元素图集 12 件 v2 手绘切件', data)
     y = draw_section(board, y + 16, light, (30, 28, 26), '浅底（看毛边 / 透明边是否干净）', data)
-    y = draw_section(board, y + 24, dark, (240, 230, 215), '深底 · 二、生物意象（兽形）图元 10 件：龙（slash8 真帧切件）/ 凤 / 蛇 / 蟒（image_gen 手绘大图）', beast, BEAST_UNITS)
+    y = draw_section(board, y + 24, dark, (240, 230, 215), '深底 · 二、生物意象（兽形）图元 10 件：龙（slash8 真帧切件）/ 凤（视频抽帧抠火整段动画）/ 蛇 / 蟒（image_gen 手绘大图）', beast, BEAST_UNITS)
     y2 = draw_section(board, y + 16, light, (30, 28, 26), '浅底（兽形件毛边 / 轮廓 / 色阶检查）', beast, BEAST_UNITS)
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
