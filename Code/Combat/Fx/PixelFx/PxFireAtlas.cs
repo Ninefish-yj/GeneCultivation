@@ -39,7 +39,7 @@ namespace Code.Combat.Fx.PixelFx
         public const string DragonCoil = "dragon_coil";         // 242×293, 6 帧（盘卷龙身/龙尾），锚=中心
         public const string DragonFlight = "longkou_flight";    // 480×270, 43 帧（整条飞龙，⑦ 原帧书），锚=左上(0,0)
         public const string DragonBlast = "longkou_blast";      // 480×270, 15 帧（龙口落点爆焰），锚=左上(0,0)
-        public const string PhoenixFlight = "phoenix_flight";   // 480×270, 90 帧（整段火凤连续动画，索引帧 8 阶），锚=左上(0,0)
+        public const string PhoenixFlight = "phoenix_flight";   // 480×270, 90 帧（整段火凤连续动画，512 色浅有损真彩·直通色），锚=左上(0,0)
         public const string SnakeHead = "snake_head";           // 208×220, 3 帧（蛇首张口·兜帽颈），锚=颈根
         public const string SnakeBody = "snake_body";           // 392×192, 3 帧（S 形蛇身），锚=中心
         public const string PythonHead = "python_head";         // 228×182, 3 帧（蟒首·利齿大口），锚=颈根

@@ -50,10 +50,11 @@
 
 | 编号 | 硬标准 | 度量 / 门禁 |
 |---|---|---|
-| B1 | fx 资产合计 ≤ 5MB | `tools/pxfx_book/asset_budget.py --limit-mb 5`（构建期 `CheckFxAssetBudget` 自动跑） |
+| B1 | fx 资产合计 ≤ 10MB | `tools/pxfx_book/asset_budget.py --limit-mb 10`（构建期 `CheckFxAssetBudget` 自动跑）。**2026-12-22 用户裁决：5MB→10MB（画质优先，旗舰整段动画帧书可上 RGBA4444 真彩；通用组合图元仍走索引色板，预算省给旗舰）** |
 | B2 | 单条峰值内存 ≤ 5MB | 单条特效**自身增量** = `--bench` 的 `mem_after_rounds_kb − mem_books_kb` ≤ 5120KB；`mem_books_kb` 是共享帧书缓存首次驻留（全局底座，所有特效同一份，单独记入报告） |
 | B3 | 单帧平均 ≤ 1ms | `--bench` 的 `avg_ms` ≤ 1.0（480×270 一帧绘制） |
-| B4 | 整包 ≤ 10MB | 包体 zip 实测 ≤ 10MB（`zip -qr` 后看字节） |
+| B4 | 整包 ≤ 16MB | 包体 zip 实测 ≤ 16MB（`zip -qr` 后看字节）。**2026-12-22 用户裁决：10MB→16MB** |
+| B5 | 共享帧书常驻 `mem_books_kb` ≤ 12MB | `--bench` 的 `mem_books_kb` ≤ 12288KB（全局共享底座；2026-12-22 用户裁决上限 ≤12MB；凤翼 v3 8 阶索引 9.2MB → 画质档升级 512 色真彩后实测 11.9MB 仍 OK。注意整本常驻类帧书 payload ≈ 文件 2–2.5×：真彩整段书常驻 = 解压 RLE payload，不是文件体积；`avg_ms`（B3）与 `mem_books`（B5）在 480×270×90 帧整画布书上互相顶牛，取舍见第十节注） |
 
 ## 六、禁令
 
@@ -134,8 +135,8 @@ python3 verification/scripts/build_fx_sample.py \
 | 项 | 状态 |
 |---|---|
 | 图元底座·通用 | 12 件 v2 真帧切件（`GameResources/fx/ytbook/*.pxb` + sheet `fx_atlas_0.png`，2000×1360）；对照板 `verification/fx_units_board_2026-12-22.png` 第一栏（深/浅底大图） |
-| 图元底座·生物意象（兽形） | 9 件 + 3 整段书：`dragon_head/coil`、`snake_head/body`、`python_head/coil/straight`（`tools/pxfx_book/build_beast_books.py`）；⑦ 的 `longkou_flight/longkou_blast`；凤翼 v3 的 `phoenix_flight`（480×270/90 帧/锚 0,0/1747KB，`tools/pxfx_book/build_phoenix_books.py`）。**旧静态凤件 `phoenix_wings/head/tail` 随 v2 否决已删除**；对照板第二栏（深/浅底，phoenix_flight 抽 10 代表帧）。**不进 spritesheet**（共享 sheet 常驻 5.3MB 已满），走 .pxb 单帧解码 |
-| 兽形样板（火凤临·凤翼 **v3 视频管线**） | **已过全部门禁（含新增 T6 形变门禁）**，交付物 `verification/fx_samples/px-tech-huofenglin_fengyi/`（GIF / 4×2 板 / 命中帧 f51 大图 / 与⑦并排板 / gate.json / bench.json）— 见第十节实测；v2 静态件版已废弃（用户判「丑 + 没有动作」） |
+| 图元底座·生物意象（兽形） | 9 件 + 3 整段书：`dragon_head/coil`、`snake_head/body`、`python_head/coil/straight`（`tools/pxfx_book/build_beast_books.py`）；⑦ 的 `longkou_flight/longkou_blast`；凤翼 v3 的 `phoenix_flight`（480×270/90 帧/锚 0,0/**2478KB 512 色浅有损真彩**，`tools/pxfx_book/build_phoenix_books.py`）。**旧静态凤件 `phoenix_wings/head/tail` 随 v2 否决已删除**；对照板第二栏（深/浅底，phoenix_flight 抽 10 代表帧）。**不进 spritesheet**（共享 sheet 常驻 5.3MB 已满），走 .pxb 单帧解码 |
+| 兽形样板（火凤临·凤翼 **v3 视频管线**） | **已过全部门禁（含新增 T6 形变门禁）**，交付物 `verification/fx_samples/px-tech-huofenglin_fengyi/`（GIF / 4×2 板 / 命中帧 f52 大图 / 与⑦并排板 / gate.json / bench.json；2026-12-22 画质档升级 512 色真彩）— 见第十节实测；v2 静态件版已废弃（用户判「丑 + 没有动作」） |
 | 组合器（per-tech fxspec） | 已落 schema `fxspec/1`；`verification/ability/fxspec/px-tech-hengsao_atlas.json` 首份；量产按 kind→5 类原型节拍 + motif/phenomenon 关键词→图元组 自动生成 |
 | 第 1 条返工样板（熔骨横扫 v4） | **已过全部门禁**，交付物 `verification/fx_samples/px-tech-hengsao_atlas/`（GIF / 4×2 板 / 命中帧大图 / 与⑦并排板 / gate.json / bench.json）— 见下节实测 |
 | 其余 4 条样板（通用） | 等样板过用户体量关后铺开（sweep 刀光 / projectile 流矢 / melee-impact / field-aoe / dash 各挑 1 条） |
@@ -194,9 +195,10 @@ roster 定义：Field · 8 阶色板 `#100402 #351206 #531B07 #92300B #D0480F #F
 1. image_gen 4 张关键姿态（纯黑底手绘火焰凤凰、四分之三侧右前：收翼蓄势 / 展翼上扬 / 下压扇风 / 收势余烬）；
 2. image_to_video（seedance_2.0_fast，5s，16:9，24fps → 121 帧 1280×720）：整段连续动作（收翼火球 → 展开上扬 → 扇翼下压 + 贴地火浪 → 回弹再扇 → 收翼滑翔余烬）；
 3. ffmpeg 抽源帧 → `fire_alpha` 暖色抠火（同 slash8 口径，纯黑底无剪影）+ 预乘 0.375 缩到 480×270；
-4. 按 roster 8 阶色板逐像素最近色量化成 **8bit 索引帧**（R=色板序号×17，A=4bit alpha×17；D1 零越界）——
-   同一帧书 RGBA4444 真彩要 4052KB，索引化后 **1747KB**（90 帧存 83，逐帧裁边 + RLE + zlib）；
-5. 写 `phoenix_flight.pxb`（480×270 / 90 帧 / 锚 (0,0) 整画布 1:1 / 运行时按本条色板上色），`PxFireAtlas.PhoenixFlight`。
+4. **画质档（2026-12-22 用户裁决「放开一点体积·画质优先」后升级）**：8 阶索引（16 色）→ **浅有损真彩 512 色**（RGB 各 3bit + alpha 3bit，nibble 落点 {0,2,4,6,9,11,13,15}；4444 真彩与 3bit 肉眼无差别，对照图 `fv3_quant_cmp`）——
+   同时 alpha<224 的薄雾晕清零（RGBA 全清零，只清 A 会让隐藏 RGB 噪声炸出短 run）；payload 6.79→5.86MB、帧书 2478KB（90 帧存 83，逐帧裁边 + RLE16 + zlib），运行时 `PxFrameBook.Blit`（palette=null 直通色，不再经条目 8 阶色板重映射）；
+5. 写 `phoenix_flight.pxb`（480×270 / 90 帧 / 锚 (0,0) 整画布 1:1；**整本解压常驻**（`mem_books` 11.9MB ≤ 12MB），不走逐帧 zlib —— 逐帧/分组 zlib 实测 inflate 0.52ms/帧 → avg 1.6ms 破 B3 ≤1ms），`PxFireAtlas.PhoenixFlight`。
+   叠层随画质档微调：命中白热闪 `white_core` 放大（0.66→1.0 倍径）+ 加一圈白热外晕（补 alpha 截断后命中帧覆盖 0.4475→0.5016，V5 ≥0.45）。
 
 **时间轴**（演出帧 f0..f89 ← 源帧 n，分段线性）：起手 f0–f13 ← n0..n6（火球蓄势，放慢蓄势）；
 展翼 f14–f46 ← n12..n45（n12 双翼爆开 **T1 1.62×**；高举上扬 → 扇动第一拍：翼下压触地 → 再扬；与源动画 1:1，不慢放不出重复帧）；
@@ -211,25 +213,28 @@ roster 定义：Field · 8 阶色板 `#100402 #351206 #531B07 #92300B #D0480F #F
 
 | 门禁项 | 阈值 | 实测 | 结果 |
 |---|---|---|---|
-| 覆盖 `dens_med`（非零帧中位） | ≥ 0.15 | **0.3767** | ✅ |
-| 峰值 `dens_max` | ≥ 0.35 | **0.4941** | ✅ |
-| 命中帧峰值 `hit_dens`（f51） | ≥ 0.45 | **0.4941** | ✅ |
+| 覆盖 `dens_med`（非零帧中位） | ≥ 0.15 | **0.3232** | ✅ |
+| 峰值 `dens_max` | ≥ 0.35 | **0.5016** | ✅ |
+| 命中帧峰值 `hit_dens`（f52，命中窗 [50,52] 内） | ≥ 0.45 | **0.5016** | ✅ |
 | 命中宽度 `hit_width_frac` | ≥ 0.40 | **1.000** | ✅ |
 | 色阶数 `levels_used` | ≥ 4 | **8**（用满 8 阶） | ✅ |
-| 边缘毛边 `edge_rough` | ≥ 0.25 | **0.926** | ✅ |
+| 边缘毛边 `edge_rough` | ≥ 0.25 | **0.925** | ✅ |
 | 偏蓝像素 `blue_px` | == 0 | **0** | ✅ |
 | 夹空帧 `interior_gaps` / 最长零覆盖 | 无 / < 3 帧 | **[] / 0** | ✅ |
-| 段覆盖（4 段平均密度） | 每段有内容且可辨 | 0.2068 / 0.3773 / 0.4339 / 0.3454 | ✅ |
-| T1 发力跃升（f14 / f13） | ≥ 1.5× | **1.62×**（0.3524 / 0.2171） | ✅ |
-| T2 主体段（motion=expand，`expandMetric=light`） | 光量峰值 / 起手均值 ≥ 1.8× | **2.73×**（20.89 / 7.65；质心位移 22.3px 仅记录） | ✅ |
-| **T6 形体演化（新增）** | 相邻帧归一化剪影 IoU 中位 δ ≥ 0.14 | **0.196**（≥0.25 的相邻对 16.1%；v2 静态拼装仅 0.102 不过，⑦ 龙口 0.166） | ✅ |
+| 段覆盖（4 段平均密度） | 每段有内容且可辨 | 0.1795 / 0.3307 / 0.4022 / 0.2931 | ✅ |
+| T1 发力跃升（f14 / f13） | ≥ 1.5× | **1.62×** | ✅ |
+| T2 主体段（motion=expand，`expandMetric=light`） | 光量峰值 / 起手均值 ≥ 1.8× | **2.74×**（19.64 / 7.16；质心位移 18.9px 仅记录） | ✅ |
+| **T6 形体演化** | 相邻帧归一化剪影 IoU 中位 δ ≥ 0.14 | **0.226**（≥0.25 的相邻对 38.7%；v2 静态拼装仅 0.102 不过，⑦ 龙口 0.166） | ✅ |
 | 层数 `layers`（base/body/core/spark/smoke） | ⊇ 5 角色 | 5 层 / 7 件图元（整段书 1 + 通用 6） | ✅ |
-| 预算：`avg_ms`（480×270 单帧，90 帧） | ≤ 1.0ms | **0.977ms**（p95 1.84，max 3.49） | ✅ |
-| 预算：单条峰值内存（自身增量） | ≤ 5120KB | `mem_after_rounds_kb − mem_books_kb` = 9337 − 9168 = **169KB** | ✅ |
-| 资产：`phoenix_flight.pxb` | 单条计入 5MB 合计 | **1747KB**（fx 合计 4.50MB / 5MB，`asset_budget.py` 余量 0.50MB） | ✅ |
-| 共享底座：帧书常驻 `mem_books_kb` | 单列报告 | **9168KB**（通用 sheet 5.3MB + longkou/phoenix 等整段书压缩数据驻留；比 v2 的 5339KB 多 ~3.8MB，来自 90 帧索引帧书本体 + 解码缓冲） | 见注 |
+| 预算：`avg_ms`（480×270 单帧，90 帧） | ≤ 1.0ms | **0.991ms**（p95 1.87，max 6.03） | ✅（贴线） |
+| 预算：单条峰值内存（自身增量） | ≤ 5120KB | `mem_after_rounds_kb − mem_books_kb` = 12219 − 11915 = **304KB** | ✅ |
+| 资产：`phoenix_flight.pxb` | 单条计入 10MB 合计 | **2478KB**（fx 合计 4.75MB / 10MB，`asset_budget.py` 余量 5.25MB） | ✅ |
+| 共享底座：帧书常驻 `mem_books_kb` | ≤ 12288KB（B5） | **11915KB**（通用 sheet 5.3MB + phoenix 解压 RLE payload 5.86MB；8 阶索引时代 9168KB） | ✅（余量 373KB） |
 
-> 注（内存与体积取舍）：`PxFrameBook` 每本只保留 1 帧解码缓冲（480×270×4≈0.5MB），解码不随帧数涨；
-> `mem_books_kb` 增量来自 `phoenix_flight.pxb` 压缩数据 1.75MB + 读取缓冲常驻。若要再压：减帧（隔帧存）或降画布，需用户裁决。
-> 8 阶索引化是有损的（逐像素最近色）：真彩 RGBA4444 版 4052KB 超预算 2.46MB 余量、且 D1 仍会用条目色板经 nearest 映射，
-> 索引化后观感是「像素手绘火焰 8 阶」（红橙主色 + 黄白亮芯，色阶用满 8 阶），与全仓图元同一套 BlitIndexed 通路。
+> 注（画质档取舍，2026-12-22 实测）：`PxFrameBook` 常驻内存 = 解压后的 RLE payload（≈ 文件 2–2.5×），不是文件体积；`avg_ms` 只算绘制，不含解压（除非解压放进 Decode）。
+> 三条硬线（B3 avg≤1ms / B5 mem≤12MB / V5 命中覆盖≥0.45）下实测过的档位：
+> - RGBA4444 真彩整本常驻：文件 4955KB，payload 8.0MB → mem_books **14219KB ✗ B5**；avg 1.022 ✗ B3；
+> - 512 色（3+3bit）逐帧/分组 zlib（内存=文件体积 3405KB → mem 9642 ✓）：inflate 0.52ms/帧 → avg **1.598 ✗ B3**（分组不摊薄，inflate 耗时 ∝ 输出字节）；
+> - 512 色整本常驻 + alpha<224 清零（本版）：payload 5.86MB → mem **11915 ✓**、avg **0.991 ✓**、文件 2478KB；命中覆盖靠白热外晕补回 0.5016 ✓；
+> - 8 阶索引（上一版）：mem 9168 ✓ / avg 0.977 ✓ / 1747KB，但用户裁决画质优先后弃用。
+> 后续视频帧书（凤族余 3 + 龙族主战）：480×270×90 帧整画布书的常驻内存/耗时代价已达上限，务必减画布（如 320×180–360×203）+ 按内容裁边，单本目标 ≤0.85MB、mem_books ≤12288KB、avg_ms ≤1ms 实测为准。`PxFrameBook` 现已支持 v2 逐帧 zlib（flags bit2）与分组 zlib（flags bit3），仅适合小 payload 书（<1.5MB）。

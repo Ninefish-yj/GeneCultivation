@@ -11,7 +11,8 @@ namespace Code.Combat.Fx.PixelFx
     ///
     /// v3 管线与 ⑦ 龙口同源（tools/pxfx_book/build_phoenix_books.py）：
     ///   image_gen 4 张关键姿态 → image_to_video 5s 连续动画 → 抽帧 → fire_alpha 暖色抠火 →
-    ///   8 阶色板索引化 → phoenix_flight.pxb（480×270 / 90 帧 / 锚 0,0 / 整画布 1:1 贴）。
+    ///   RGBA4444 真彩帧书 → phoenix_flight.pxb（480×270 / 90 帧 / 锚 0,0 / 整画布 1:1 贴）。
+    ///   （2026-12-22 用户裁决「放开一点体积」：帧书 8 阶索引 → RGBA4444 真彩，保手绘火焰的细腻色阶。）
     ///   帧书本身是「收翼蓄势 → 展翼上扬 → 扇翼下压 + 贴地火浪 → 回弹再扇 → 收势滑翔余烬」整段连续动作
     ///   （相邻帧主体形状中位形变 δ≈0.19，门禁 T6），本类只补层：起手收束火星、命中叠层
     ///   （爆焰 / 白热芯 / 冲击环 / 贴地横掠热浪 / 焦红地皮 / 余烬 / 薄烟）。
@@ -76,6 +77,21 @@ namespace Code.Combat.Fx.PixelFx
         private static readonly uint[] PalGround = Shade(0, 0, 0, 0, 1, 2, 3, 4);
 
         private float _t;
+
+        // 真彩（RGBA4444）整段帧书：颜色已烘进帧里，直接走 PxFrameBook.Blit 直通色通路（palette=null），
+        // 不再经 PxFireAtlas 的索引上色（索引通路会把 R 通道当色板序号查表，色相会错）。
+        private static PxFrameBook _book;
+        private static bool _bookChecked;
+
+        private static PxFrameBook Book()
+        {
+            if (!_bookChecked)
+            {
+                _book = PxFrameBook.Get(PxFireAtlas.PhoenixFlight);
+                _bookChecked = true;
+            }
+            return _book;
+        }
 
         public void Update(float dt)
         {
@@ -176,7 +192,12 @@ namespace Code.Combat.Fx.PixelFx
             int fi = (int)Math.Floor(t * Fps - 1e-4f);
             if (fi < 0) fi = 0;
             if (fi > BookFrames - 1) fi = BookFrames - 1;
-            PxFireAtlas.Blit(p, PxFireAtlas.PhoenixFlight, (fi + 0.5f) / BookFrames, 0f, 0f, 1f, 1f, fade, Pal);
+            PxFrameBook book = Book();
+            if (book != null && book.Ready)
+            {
+                if (fi > book.Count - 1) fi = book.Count - 1;
+                book.Blit(p, fi, 0f, 0f, 0f, 0f, 1f, 1f, fade);
+            }
         }
 
         /// <summary>③ 下压命中段：贴地冲击环 ×2 + 贴地横掠热浪 + 命中白热闪 + 外溅火星（主爆层留给帧书自身的压地火浪）。</summary>
@@ -211,8 +232,11 @@ namespace Code.Combat.Fx.PixelFx
             float wk = (t - BlastAt) / 0.17f;
             if (wk > 0f && wk < 1f)
             {
-                float wg = 0.50f + 0.28f * PxMath.OutCubic(wk);
+                float wg = 0.66f + 0.34f * PxMath.OutCubic(wk);
                 PxFireAtlas.Blit(p, PxFireAtlas.WhiteCore, 0.03f + 0.19f * wk, CenterX + 6f, GroundY - 40f, wg, wg * 0.92f, 1f, Pal);
+                // 白热外晕：软一圈的亮芯，命中帧兜住火体提亮后的覆盖（V5 hit_dens）
+                PxFireAtlas.Blit(p, PxFireAtlas.WhiteCore, 0.10f + 0.22f * wk, CenterX + 6f, GroundY - 46f, wg * 1.55f, wg * 1.30f,
+                                 0.72f * (1f - PxMath.Seg(wk, 0.55f, 1f)), Pal);
             }
             // 热浪外溅火星（沿地向外 + 少量上抛）
             for (int i = 0; i < 26; i++)

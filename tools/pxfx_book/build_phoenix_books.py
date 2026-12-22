@@ -16,8 +16,9 @@
        展翼 f14–f46  ← n12..n45 （n12 双翼爆开 1.62× 跃升 → 高举上扬 → 扇动第一拍：翼下压触地 → 再扬；与源动画 1:1）
        下压 f47–f68  ← n46..n68 （n48 翼高举 → n50–n55 下压扫落 = 命中区（f52←n51）→ n60–n66 收翼拍地；与源动画 1:1）
        余韵 f69–f89  ← n70..n100（收翼 → 再扬 → 滑翔余势拖尾；effect 侧再叠淡出 + 烟/余烬）
-  5. 按 roster 8 阶色板逐像素最近色量化成 8bit 索引帧（D1 零越界），写 v2 帧书（逐帧裁透明边 + RLE + zlib）；
-     整画布 480×270，锚 (0,0)，运行时 PxFrameBook 单帧流式解码 + 按条目色板上色。
+  5. 量化到 RGBA4444 真彩帧（每通道 4bit，2026-12-22 用户裁决放开预算后由 8 阶索引升级），
+     写 v2 color 帧书（逐帧裁透明边 + RLE + zlib）；整画布 480×270，锚 (0,0)，
+     运行时 PxFrameBook 单帧流式解码，特效类直接 PxFrameBook.Blit 直通色（约 4.0MB）。
 
 用法：
     python3 tools/pxfx_book/build_phoenix_books.py [--video <mp4>] [--frames <dir>] [--out GameResources/fx/ytbook]
@@ -110,35 +111,36 @@ def extract_sources(video, frames_dir):
     return sorted(os.path.join(frames_dir, f) for f in os.listdir(frames_dir) if f.endswith('.png'))
 
 
-def to_index_frame(im):
-    """RGBA → 8bit 索引帧（R=G=B=色板序号*17，A=alpha 量化到 4bit*17）；alpha < ALPHA_CUT 置透明。"""
-    a = np.asarray(im).astype(np.float32)
-    pal = np.array([[int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16)] for h in PAL], np.float32)
-    rgb = a[..., :3].reshape(-1, 3)
-    idx = np.empty(len(rgb), np.int64)
-    for s0 in range(0, len(rgb), 200000):
-        blk = rgb[s0:s0 + 200000]
-        d2 = ((blk[:, None, :] - pal[None, :, :]) ** 2).sum(2)
-        idx[s0:s0 + 200000] = d2.argmin(1)
-    idx = idx.reshape(a.shape[:2])
-    al = a[..., 3]
-    alq = (np.round(al / 255.0 * 15.0) * 17.0).astype(np.uint8)
-    alq[al < ALPHA_CUT] = 0
-    out = np.zeros(a.shape[:2] + (4,), np.uint8)
-    g = (idx * 17).astype(np.uint8)
-    out[..., 0] = g
-    out[..., 1] = g
-    out[..., 2] = g
-    out[..., 3] = alq
-    return Image.fromarray(out, 'RGBA')
+# 浅有损真彩：RGB 各 3bit（8 级/通道 → 512 色），alpha 3bit（8 级）。
+# 存到 RGBA4444 的 nibble 上时取最近可表示 nibble（level*15/7 四舍五入 → {0,2,4,6,9,11,13,15}）。
+def _q3(v):
+    lv = np.clip(np.round(v / 255.0 * 7.0), 0, 7)
+    return np.round(lv * 15.0 / 7.0).astype(np.int32) * 17
+
+
+ALPHA_KEEP = 224   # 真彩帧只保留 alpha ≥ 224 的火焰本体（去掉低 alpha 薄雾晕）
+
+
+def to_color_frame(im):
+    """RGBA → 浅有损真彩帧（2026-12-22 用户裁决「放开一点体积」：画质优先，不再硬卡 8 阶索引）。
+
+    量化：RGB 3bit（8 级/通道 → 512 色）+ alpha 3bit（8 级），比 8 阶索引（8 色）细 64 倍；
+    4444 真彩与 3bit 肉眼无差别（对照图 fv3_quant_cmp），但 4444 payload 8.0MB 会把
+    mem_books 顶到 14.2MB 超 B5（≤12MB）。
+    体积/内存：整本常驻（不做逐帧解压，avg_ms 才守得住 B3 ≤1ms）；去薄雾晕（alpha<224 清零）
+    后 payload 5.86MB → 帧书 2478KB，mem_books ≈ 11.9MB ≤ 12MB。
+    帧书走 `PxFrameBook.Blit`（palette=null 直通色）；运行时解码 nibble*17 与本函数逐像素一致。
+    """
+    a = np.asarray(im.convert('RGBA')).astype(np.int32)
+    out = np.dstack([_q3(a[..., 0]), _q3(a[..., 1]), _q3(a[..., 2]), _q3(a[..., 3])])
+    out[a[..., 3] < ALPHA_KEEP] = 0   # 去薄雾晕：RGBA 全清零（只清 alpha 会让隐藏 RGB 噪声炸出无数短 run）
+    return Image.fromarray(out.astype(np.uint8), 'RGBA')
 
 
 def lit_density(im):
-    """按条目 8 阶色板上色后、叠在黑底上的 lit 覆盖率（门禁口径 r+g+b>24）。"""
+    """真彩帧叠在黑底上的 lit 覆盖率（门禁口径 r+g+b>24，alpha 预乘）。"""
     a = np.asarray(im).astype(np.float32)
-    pal = np.array([[int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16)] for h in PAL], np.float32)
-    idx = (a[..., 0].astype(np.int32) // 17).clip(0, 7)
-    over = pal[idx] * (a[..., 3:4] / 255.0)
+    over = a[..., :3] * (a[..., 3:4] / 255.0)
     return float((over.sum(2) > 24).mean())
 
 
@@ -155,7 +157,7 @@ def main():
     need = sorted(set(src_map(f) for f in range(OUT_FRAMES)))
     for n in need:
         cache[n] = matte_frame(Image.open(src_files[n]))
-    frames = [to_index_frame(cache[src_map(f)]) for f in range(OUT_FRAMES)]
+    frames = [to_color_frame(cache[src_map(f)]) for f in range(OUT_FRAMES)]
     dens = [lit_density(im) for im in frames]
     # T1 跃升 = 主体首帧(f14) / 起手末帧(f13)
     print('T1 dens[f14]/dens[f13] = %.4f / %.4f = %.2f×' % (dens[14], dens[13], dens[14] / max(dens[13], 1e-6)))
@@ -166,7 +168,7 @@ def main():
 
     os.makedirs(args.out, exist_ok=True)
     path = os.path.join(args.out, 'phoenix_flight.pxb')
-    st = write_v2(path, frames, trim=True, dedupe=True, mode='index')
+    st = write_v2(path, frames, trim=True, dedupe=True, mode='color')
     print('phoenix_flight  %dx%d  %d 帧(存 %d)  %.1f KB  -> %s'
           % (frames[0].width, frames[0].height, st['slots'], st['stored'], st['bytes'] / 1024.0, path))
 
