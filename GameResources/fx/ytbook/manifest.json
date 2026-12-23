@@ -1,431 +1,83 @@
 {
- "source": "https://aka.doubaocdn.com/s/Mr7ItR8wU7",
- "fps": 24,
- "flight_n": [
-  9,
-  10,
-  11,
-  12,
-  14,
-  17,
-  19,
-  21,
-  23,
-  26,
-  28,
-  30,
-  32,
-  35,
-  37,
-  39,
-  41,
-  44,
-  46,
-  47,
-  48,
-  49,
-  50,
-  51,
-  52,
-  52,
-  53,
-  54,
-  55,
-  56,
-  57,
-  58,
-  59,
-  60,
-  61,
-  62,
-  63,
-  63,
-  64,
-  65,
-  66,
-  67,
-  68
- ],
- "blast_n": [
-  70,
-  71,
-  72,
-  73,
-  74,
-  76,
-  78,
-  80,
-  83,
-  86,
-  90,
-  95,
-  102,
-  110,
-  119
- ],
- "canon_anchor": [
-  100.0,
-  232.0
- ],
- "blast_canon_center": [
-  353,
-  177
- ],
+ "schema": "gc-fx-books/2",
+ "note": "现行手绘帧书：5 本 480×270 整画布真彩直通色旗舰书（longkou_flight / longkou_blast / phoenix_flight / tianzhu_pillar / hengsao_ring）；灼环专用的 2 本索引帧书（base_ring_wave 共享底座 + kf_zhuohuan 专属关键帧，4bit 色板序号+4bit alpha，运行时按条目色板 BlitIndexed 现染）。旧 12 通用图元 / 10 兽形切件不在 manifest 内（走 fx/atlas 共享 spritesheet，缺 sheet 时回退同名 .pxb）。",
  "books": {
-  "longkou_flight": {
-   "frames": 43,
+  "base_ring_wave": {
    "size": [
     480,
     270
    ],
-   "bytes": 998914,
+   "bytes": 570232,
    "format": "pxb2",
-   "stored": 41
+   "encoding": "pxb2 索引 4bit序号+4bit alpha",
+   "frames": 60,
+   "stored": 60
+  },
+  "hengsao_ring": {
+   "size": [
+    480,
+    270
+   ],
+   "bytes": 514539,
+   "format": "pxb2",
+   "encoding": "pxb2 真彩直通色",
+   "frames": 45,
+   "stored": 44
+  },
+  "kf_zhuohuan": {
+   "size": [
+    480,
+    270
+   ],
+   "bytes": 18083,
+   "format": "pxb2",
+   "encoding": "pxb2 索引 4bit序号+4bit alpha",
+   "frames": 3,
+   "stored": 3
   },
   "longkou_blast": {
-   "frames": 15,
    "size": [
     480,
     270
    ],
    "bytes": 573918,
    "format": "pxb2",
-   "stored": 15
-  },
-  "blast_core": {
+   "encoding": "pxb2 真彩直通色",
    "frames": 15,
-   "size": [
-    240,
-    250
-   ],
-   "bytes": 463079,
-   "format": "pxb2",
    "stored": 15
   },
-  "fire_orb": {
-   "frames": 1,
+  "longkou_flight": {
    "size": [
-    95,
-    90
+    480,
+    270
    ],
-   "bytes": 7253,
+   "bytes": 998914,
    "format": "pxb2",
-   "stored": 1
+   "encoding": "pxb2 真彩直通色",
+   "frames": 43,
+   "stored": 41
   },
-  "dragon_spear": {
-   "frames": 1,
+  "phoenix_flight": {
    "size": [
-    255,
-    130
+    480,
+    270
    ],
-   "bytes": 16358,
+   "bytes": 1328555,
    "format": "pxb2",
-   "stored": 1
+   "encoding": "pxb2 真彩直通色",
+   "frames": 90,
+   "stored": 90
   },
-  "fire_wave": {
-   "frames": 1,
+  "tianzhu_pillar": {
    "size": [
-    250,
-    105
+    480,
+    270
    ],
-   "bytes": 16613,
+   "bytes": 995253,
    "format": "pxb2",
-   "stored": 1
+   "encoding": "pxb2 真彩直通色",
+   "frames": 84,
+   "stored": 84
   }
- },
- "silhouette_audit": {
-  "frames": 56,
-  "masked_px_total": 774596,
-  "residual_frames": 56,
-  "per_frame": [
-   {
-    "src": 9,
-    "masked_px": 13029,
-    "residual": 17
-   },
-   {
-    "src": 10,
-    "masked_px": 10185,
-    "residual": 10
-   },
-   {
-    "src": 11,
-    "masked_px": 8667,
-    "residual": 12
-   },
-   {
-    "src": 12,
-    "masked_px": 8228,
-    "residual": 7
-   },
-   {
-    "src": 14,
-    "masked_px": 9591,
-    "residual": 16
-   },
-   {
-    "src": 17,
-    "masked_px": 13299,
-    "residual": 21
-   },
-   {
-    "src": 19,
-    "masked_px": 13104,
-    "residual": 21
-   },
-   {
-    "src": 21,
-    "masked_px": 12131,
-    "residual": 21
-   },
-   {
-    "src": 23,
-    "masked_px": 12953,
-    "residual": 7
-   },
-   {
-    "src": 26,
-    "masked_px": 13509,
-    "residual": 18
-   },
-   {
-    "src": 28,
-    "masked_px": 13768,
-    "residual": 16
-   },
-   {
-    "src": 30,
-    "masked_px": 13378,
-    "residual": 17
-   },
-   {
-    "src": 32,
-    "masked_px": 12811,
-    "residual": 12
-   },
-   {
-    "src": 35,
-    "masked_px": 14394,
-    "residual": 8
-   },
-   {
-    "src": 37,
-    "masked_px": 14721,
-    "residual": 14
-   },
-   {
-    "src": 39,
-    "masked_px": 12569,
-    "residual": 4
-   },
-   {
-    "src": 41,
-    "masked_px": 12711,
-    "residual": 20
-   },
-   {
-    "src": 44,
-    "masked_px": 11787,
-    "residual": 18
-   },
-   {
-    "src": 46,
-    "masked_px": 13715,
-    "residual": 20
-   },
-   {
-    "src": 47,
-    "masked_px": 14473,
-    "residual": 17
-   },
-   {
-    "src": 48,
-    "masked_px": 15352,
-    "residual": 28
-   },
-   {
-    "src": 49,
-    "masked_px": 15333,
-    "residual": 25
-   },
-   {
-    "src": 50,
-    "masked_px": 15838,
-    "residual": 21
-   },
-   {
-    "src": 51,
-    "masked_px": 15889,
-    "residual": 18
-   },
-   {
-    "src": 52,
-    "masked_px": 15997,
-    "residual": 18
-   },
-   {
-    "src": 53,
-    "masked_px": 15104,
-    "residual": 17
-   },
-   {
-    "src": 54,
-    "masked_px": 15580,
-    "residual": 26
-   },
-   {
-    "src": 55,
-    "masked_px": 15580,
-    "residual": 27
-   },
-   {
-    "src": 56,
-    "masked_px": 17110,
-    "residual": 37
-   },
-   {
-    "src": 57,
-    "masked_px": 16898,
-    "residual": 44
-   },
-   {
-    "src": 58,
-    "masked_px": 15784,
-    "residual": 41
-   },
-   {
-    "src": 59,
-    "masked_px": 15144,
-    "residual": 50
-   },
-   {
-    "src": 60,
-    "masked_px": 15330,
-    "residual": 54
-   },
-   {
-    "src": 61,
-    "masked_px": 15420,
-    "residual": 49
-   },
-   {
-    "src": 62,
-    "masked_px": 15917,
-    "residual": 32
-   },
-   {
-    "src": 63,
-    "masked_px": 16903,
-    "residual": 34
-   },
-   {
-    "src": 64,
-    "masked_px": 18156,
-    "residual": 33
-   },
-   {
-    "src": 65,
-    "masked_px": 19294,
-    "residual": 43
-   },
-   {
-    "src": 66,
-    "masked_px": 17317,
-    "residual": 46
-   },
-   {
-    "src": 67,
-    "masked_px": 16894,
-    "residual": 47
-   },
-   {
-    "src": 68,
-    "masked_px": 11277,
-    "residual": 181
-   },
-   {
-    "src": 70,
-    "masked_px": 19720,
-    "residual": 239
-   },
-   {
-    "src": 71,
-    "masked_px": 18460,
-    "residual": 235
-   },
-   {
-    "src": 72,
-    "masked_px": 9287,
-    "residual": 238
-   },
-   {
-    "src": 73,
-    "masked_px": 9265,
-    "residual": 256
-   },
-   {
-    "src": 74,
-    "masked_px": 13072,
-    "residual": 215
-   },
-   {
-    "src": 76,
-    "masked_px": 11635,
-    "residual": 145
-   },
-   {
-    "src": 78,
-    "masked_px": 9431,
-    "residual": 188
-   },
-   {
-    "src": 80,
-    "masked_px": 8770,
-    "residual": 164
-   },
-   {
-    "src": 83,
-    "masked_px": 9798,
-    "residual": 108
-   },
-   {
-    "src": 86,
-    "masked_px": 9733,
-    "residual": 180
-   },
-   {
-    "src": 90,
-    "masked_px": 13399,
-    "residual": 181
-   },
-   {
-    "src": 95,
-    "masked_px": 15213,
-    "residual": 195
-   },
-   {
-    "src": 102,
-    "masked_px": 14168,
-    "residual": 265
-   },
-   {
-    "src": 110,
-    "masked_px": 15556,
-    "residual": 399
-   },
-   {
-    "src": 119,
-    "masked_px": 11949,
-    "residual": 47
-   }
-  ]
- },
- "encoding": {
-  "format": "PXFB v2 (zlib + 逐帧裁透明边 + slot 索引)",
-  "modes": {
-   "index": "1 字节/像素 = 4bit 色板序号 + 4bit alpha（共享图集/索引帧书）",
-   "color": "RGBA4444（手绘素材帧书，颜色精度与 v1 一致）"
-  },
-  "note": "包围盒偏移在解码时贴回原画布，调用方锚点不变；相同帧只存一份，播放帧数不变。"
  }
 }
