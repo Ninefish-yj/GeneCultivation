@@ -218,7 +218,7 @@ namespace Code.UI
             GUI.color = Theme.TitleText;
             GUI.Label(box, glyph, _nodeLeadStyle);
             GUI.color = oldG;
-            var label = new Rect(c.x - n.W * 0.5f * _zoom, c.y + r + 4f, n.W * _zoom, LABEL_H * _zoom);
+            var label = new Rect(c.x - n.W * 0.5f * _zoom, c.y + r + 4f, n.W * _zoom, LabelH * _zoom);
             LabelText(n, label, Theme.TitleText, _nodeLeadStyle);
         }
 
@@ -234,7 +234,7 @@ namespace Code.UI
             TextAnchor anchor = side > 0.25f ? TextAnchor.MiddleLeft : side < -0.25f ? TextAnchor.MiddleRight : TextAnchor.MiddleCenter;
             Vector2 off = dir * (r + 12f * _zoom);
             float lw = n.W * _zoom;
-            float lh = LABEL_H * _zoom;
+            float lh = LabelH * _zoom;
             Rect label;
             if (anchor == TextAnchor.MiddleLeft)
                 label = new Rect(c.x + off.x, c.y + off.y - lh * 0.5f, lw, lh);
@@ -259,7 +259,7 @@ namespace Code.UI
             if (_zoom < 0.6f && !hot) return;
 
             float lw = n.W * _zoom;
-            float lh = LABEL_H * _zoom;
+            float lh = LabelH * _zoom;
             if (n.Stacked)
             {
                 Rect stacked = new Rect(c.x - lw * 0.5f, c.y + r + 3f * _zoom, lw, lh);
@@ -282,7 +282,7 @@ namespace Code.UI
             var box = new Rect(c.x - r, c.y - r, r * 2f, r * 2f);
             DSUIRoundArt.DrawDisc(box, new Color(0.075f, 0.075f, 0.080f, 0.82f));
             DSUIRoundArt.DrawRing(box, hot ? Theme.AccentRed : Theme.BorderDim);
-            Rect label = new Rect(c.x - n.W * 0.5f * _zoom, c.y + r + 4f, n.W * _zoom, LABEL_H * _zoom);
+            Rect label = new Rect(c.x - n.W * 0.5f * _zoom, c.y + r + 4f, n.W * _zoom, LabelH * _zoom);
             LabelText(n, label, hot ? Theme.TitleText : Theme.FaintText, _nodeStyle);
         }
 

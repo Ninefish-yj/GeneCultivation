@@ -226,7 +226,11 @@ namespace Code.UI
 
 		private void DrawBookContent(Rect contentRect)
 		{
-			float barH = Mathf.Max(36f, DSGUIStylePool.BtnHeight(15));
+			// 底栏：前后翻页/目录按钮与页码行共用同一高度，取设计下限、按钮字号行高、页码字号行高三者较大者。
+			int pageNoBase = Mathf.Max(9, _fontSize - 2);
+			float barH = Mathf.Max(36f,
+				DSGUIStylePool.BtnHeight(_fontSize),
+				DSGUIStylePool.LineH(pageNoBase) + UIScale.Px(6f));
 			bool isCover = _mode == ModeCover;
 			Rect pageArea = isCover
 				? new Rect(contentRect.x, contentRect.y, contentRect.width, contentRect.height - barH - 2f)

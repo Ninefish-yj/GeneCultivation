@@ -79,5 +79,17 @@ namespace Code.UI
             if (pLines <= 0) return true;
             return LineHeight(pBaseFont, pScale) * pLines <= pHeight + 0.5f;
         }
+
+        /// <summary>
+        /// 行高兜底（唯一口径，UIScale.FitRow 与单测共用）：
+        /// 取「设计下限（屏幕像素）」与「当前倍率下的行高 + 内边距」的较大者。
+        /// 设计下限不乘倍率，所以 1.0 档视觉不变，只在字放大到装不下时才把行顶开。
+        /// </summary>
+        public static float FitRow(float pDesignMin, int pBaseFont, float pScale, float pPad = 8f)
+        {
+            if (pDesignMin < 0f) pDesignMin = 0f;
+            float lh = LineHeight(pBaseFont, pScale);
+            return Math.Max(pDesignMin, lh + pPad * ClampScale(pScale));
+        }
     }
 }

@@ -21,6 +21,21 @@ namespace Code.UI
         private const float ValueWidth = 40f;
         private const float MeasureInterval = 0.2f;
 
+        private static int FontPx(float pScale)
+        {
+            return Code.Core.GeneCultivationConfig.ScaleFont(Mathf.RoundToInt(10f * pScale));
+        }
+
+        private static float RowH(float pScale)
+        {
+            return Mathf.Ceil(FontPx(pScale) * 1.35f) + 1f;
+        }
+
+        private static float GapH(float pScale)
+        {
+            return Mathf.Max(2f, RowGap * pScale);
+        }
+
         // 债务条按档位压缩量程：第一档占前 45%，深伤 28%，反噬 17%，封顶段 10%。
         // 单次代价通常只有零点零几，按线性量到六几乎看不出动静；压第一档才看得见累积。
         private const float Seg0 = 0.45f;
@@ -43,7 +58,7 @@ namespace Code.UI
 
         internal static float Height(float pScale)
         {
-            return _labels.Length * RowHeight * pScale + (_labels.Length - 1) * RowGap * pScale;
+            return _labels.Length * RowH(pScale) + (_labels.Length - 1) * GapH(pScale);
         }
 
         /// <summary>按刷新间隔取数；树里可强制刷新，避免刚打开时读到上一帧的空值。</summary>
@@ -84,10 +99,11 @@ namespace Code.UI
         internal void Draw(Rect pArea, float pScale)
         {
             if (!Visible) return;
-            float rowH = RowHeight * pScale;
-            float rowGap = RowGap * pScale;
-            float labelW = LabelWidth * pScale;
-            float valueW = ValueWidth * pScale;
+            float rowH = RowH(pScale);
+            float rowGap = GapH(pScale);
+            int fs = FontPx(pScale);
+            float labelW = Mathf.Max(LabelWidth * pScale, fs * 3.2f);
+            float valueW = Mathf.Max(ValueWidth * pScale, fs * 2.8f);
             float bx = pArea.x + labelW;
             float bw = Mathf.Max(24f * pScale, pArea.width - labelW - valueW);
 
@@ -170,7 +186,7 @@ namespace Code.UI
 
         private static GUIStyle LabelStyle(float pScale, int pTier)
         {
-            var style = new GUIStyle(DSGUIStylePool.Label(Mathf.RoundToInt(10f * pScale)))
+            var style = new GUIStyle(DSGUIStylePool.LabelExact(FontPx(pScale)))
             {
                 alignment = TextAnchor.MiddleLeft
             };
@@ -182,7 +198,7 @@ namespace Code.UI
 
         private static GUIStyle ValueStyle(float pScale, int pTier)
         {
-            var style = new GUIStyle(DSGUIStylePool.Label(Mathf.RoundToInt(10f * pScale)))
+            var style = new GUIStyle(DSGUIStylePool.LabelExact(FontPx(pScale)))
             {
                 alignment = TextAnchor.MiddleRight
             };

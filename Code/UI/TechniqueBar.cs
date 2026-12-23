@@ -225,6 +225,8 @@ namespace Code.UI
                 float barH2 = TechniqueBarLayout.Height(scale);
 
                 Rect plate = new Rect(x0, y0, barW2, barH2);
+                // 常驻 HUD 也要上报矩形，否则点在技能栏上的鼠标事件会穿透到世界（选单位/拖地图）。
+                InputBlocker.ReportWindowRect(plate);
                 DrawPlate(plate, scale);
 
                 float sx = x0 + padI;
@@ -235,7 +237,10 @@ namespace Code.UI
                 // 栏右侧的附按钮：触屏设备没有键盘，开技巧库在这里点。
                 float bh = barH2 - padI * 2f;
                 float bx = x0 + barW2 + 8f * scale;
-                Rect libR = new Rect(bx, y0 + padI, 44f * scale, bh);
+                GUIStyle libStyle = Style("aux", 15, FontStyle.Bold, TextAnchor.MiddleCenter, DSUITheme.BodyText, scale);
+                float libW = UIScale.FitTextW(libStyle, "库", 44f * scale, 8f);
+                Rect libR = new Rect(bx, y0 + padI, libW, bh);
+                InputBlocker.ReportWindowRect(libR);
                 if (DrawAuxButton(libR, "库", scale, false))
                 {
                     try { TechniqueLibraryPanel.Toggle(this, _unit, _known); }
@@ -247,11 +252,16 @@ namespace Code.UI
         /// <summary>左上角的演武按钮：贴在屏幕左上，不压战场中心；演武中显示「停止」。</summary>
         private void DrawDemoCorner(float pScale)
         {
-            float aw = 76f * pScale;
-            float ah = 34f * pScale;
+            string label = Code.Combat.Moves.TechniqueDemo.IsActive ? "停止" : "演武";
+            // 双缩放：基准字号先乘屏幕比例 pScale，行高再按全局字号倍率走；宽走实测中文宽兜底。
+            int auxBase = Mathf.RoundToInt(15f * pScale);
+            GUIStyle auxStyle = Style("aux", 15, FontStyle.Bold, TextAnchor.MiddleCenter,
+                Code.Combat.Moves.TechniqueDemo.IsActive ? DSUITheme.AccentGold : DSUITheme.BodyText, pScale);
+            float aw = UIScale.FitTextW(auxStyle, label, 76f * pScale, 8f);
+            float ah = Mathf.Max(34f * pScale, DSGUIStylePool.LineH(auxBase));
             Rect r = new Rect(10f * pScale, 10f * pScale, aw, ah);
-            if (DrawAuxButton(r, Code.Combat.Moves.TechniqueDemo.IsActive ? "停止" : "演武", pScale,
-                    Code.Combat.Moves.TechniqueDemo.IsActive))
+            InputBlocker.ReportWindowRect(r);
+            if (DrawAuxButton(r, label, pScale, Code.Combat.Moves.TechniqueDemo.IsActive))
                 ToggleDemo();
         }
 
@@ -334,8 +344,10 @@ namespace Code.UI
                     "+", Style("empty", 20, FontStyle.Normal, TextAnchor.MiddleCenter, new Color(0.32f, 0.33f, 0.38f, 0.8f), pScale));
             }
 
-            // 键位角标：左上，极淡。
-            GUI.Label(new Rect(pRect.x + 5f * pScale, pRect.y + 2f * pScale, 22f * pScale, 15f * pScale),
+            // 键位角标：左上，极淡。框高取「设计值」与「基准字号在当前倍率下的行高」较大者。
+            int keyBase = Mathf.RoundToInt(10f * pScale);
+            float keyH = Mathf.Max(15f * pScale, DSGUIStylePool.LineH(keyBase));
+            GUI.Label(new Rect(pRect.x + 5f * pScale, pRect.y + 2f * pScale, 22f * pScale, keyH),
                 (pIndex + 1).ToString(), Style("key", 10, FontStyle.Normal, TextAnchor.UpperLeft, DSUITheme.DimText, pScale));
 
             // 冷却：自下而上退去，中心显示剩余整秒。
@@ -349,12 +361,17 @@ namespace Code.UI
                     Mathf.CeilToInt(cd).ToString(), Style("cd", 16, FontStyle.Bold, TextAnchor.MiddleCenter, DSUITheme.TitleText, pScale));
             }
 
-            // 境界不足：右下角标所需阶位。
+            // 境界不足：右下角标所需阶位。「N阶」含中文，宽走实测兜底；高跟基准字号行高走。
             if (def != null && !usable)
             {
-                GUI.Label(new Rect(pRect.x + pRect.width - 22f * pScale, pRect.y + pRect.height - 17f * pScale,
-                        20f * pScale, 14f * pScale),
-                    def.RequireRealmTier + "阶", Style("lock", 9, FontStyle.Normal, TextAnchor.MiddleRight, new Color(0.78f, 0.52f, 0.34f, 0.9f), pScale));
+                string lockText = def.RequireRealmTier + "阶";
+                GUIStyle lockStyle = Style("lock", 9, FontStyle.Normal, TextAnchor.MiddleRight,
+                    new Color(0.78f, 0.52f, 0.34f, 0.9f), pScale);
+                int lockBase = Mathf.RoundToInt(9f * pScale);
+                float lockW = UIScale.FitTextW(lockStyle, lockText, 20f * pScale, 4f);
+                float lockH = Mathf.Max(14f * pScale, DSGUIStylePool.LineH(lockBase));
+                GUI.Label(new Rect(pRect.x + pRect.width - lockW, pRect.y + pRect.height - lockH, lockW, lockH),
+                    lockText, lockStyle);
             }
 
             if (Event.current.type == EventType.MouseDown && Event.current.button == 1

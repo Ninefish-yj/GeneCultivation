@@ -21,8 +21,6 @@ namespace Code.UI
 	{
 		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), GenericScrollArea());
 		List<SectData> allSects = SectManager.GetAllSects();
-		int num = _currentFontSize + 6;
-		int num2 = _currentFontSize + 8;
 		float num3 = Mathf.Clamp(((_windowRect).width - NavWidth - LeftPanelWidth) * 0.25f, 100f, 200f);
 		GUILayout.Label(string.Format(UILocalization.Get("sect_total_fmt"), allSects.Count), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		int num4 = 0;
@@ -40,7 +38,7 @@ namespace Code.UI
 		_newSectName = GUILayout.TextField(_newSectName, (GUILayoutOption[])(object)new GUILayoutOption[2]
 		{
 			GUILayout.Width(num3),
-			GUILayout.Height(Mathf.Max((float)num2, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 10f))
+			GUILayout.Height(UIScale.FitRow(_currentFontSize, 24f, 2f))
 		});
 		GUI.color = Color.white;
 		if (PillBtn(UILocalization.Get("random_name"), _currentFontSize - 2, false, 76f))
@@ -93,7 +91,8 @@ namespace Code.UI
 			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			bool isExpanded = _selectedSectId == item2.Id;
 			GUI.color = isExpanded ? DSUITheme.AccentGold : Color.white;
-			if (GUILayout.Button("\ud83c\udfdb\ufe0f <b>" + item2.Name + "</b>" + (isExpanded ? " ▲" : " ▼"), GUI.skin.label, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(Mathf.Max((float)(num + 4), Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f)) }))
+			GUIStyle sectHeadStyle = DSGUIStylePool.LabelRich(_currentFontSize, FontStyle.Normal, false, TextAnchor.MiddleLeft);
+			if (GUILayout.Button("\ud83c\udfdb\ufe0f <b>" + item2.Name + "</b>" + (isExpanded ? " ▲" : " ▼"), sectHeadStyle, GUILayout.Height(UIScale.FitRow(_currentFontSize, 24f, 2f))))
 			{
 				_selectedSectId = isExpanded ? null : item2.Id;
 			}
@@ -106,7 +105,7 @@ namespace Code.UI
 			if (val4 != null)
 			{
 				GUI.color = DSUITheme.AccentGold;
-				if (GUILayout.Button(val4.getName(), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(Mathf.Max((float)(num - 2), Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f)) }))
+				if (GUILayout.Button(val4.getName(), DSGUIStylePool.Button(_currentFontSize), GUILayout.Height(UIScale.FitRow(_currentFontSize, 22f, 0f))))
 				{
 					ActionLibrary.openUnitWindow(val4);
 				}
@@ -166,7 +165,7 @@ namespace Code.UI
 							_ => UILocalization.Get("sect_rank_member")
 						};
 						GUI.color = DSUITheme.AccentGold;
-						if (GUILayout.Button("  " + Code.Realm.TitleSuffixManager.GetBaseName(member) + "（" + memberRankName + "）", GUI.skin.label, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(Mathf.Max((float)(num - 2), Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f)) }))
+						if (GUILayout.Button("  " + Code.Realm.TitleSuffixManager.GetBaseName(member) + "（" + memberRankName + "）", DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, false, TextAnchor.MiddleLeft), GUILayout.Height(UIScale.FitRow(_currentFontSize, 22f, 0f))))
 						{
 							ActionLibrary.openUnitWindow(member);
 						}

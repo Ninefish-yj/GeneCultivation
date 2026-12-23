@@ -42,7 +42,7 @@ namespace Code.UI
             if (_actorListDirty) RefreshActorList();
             if (_actorListCache.Count > 0)
             {
-                GUILayout.BeginVertical(GUI.skin.box);
+                GUILayout.BeginVertical(DSGUIStylePool.Box());
                 _actorListScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_actorListScroll, GUILayout.Height(180f), GUILayout.ExpandHeight(false)),
                     new Rect(_windowRect.x + 4f, _windowRect.y + 24f, _windowRect.width - 8f, _windowRect.height - 32f));
                 for (int i = 0; i < _actorListCache.Count; i++)
@@ -406,7 +406,8 @@ namespace Code.UI
                 Code.Realm.Prototype.TemporaryMorph.IsMorphed(actor) ? Color.magenta : Color.gray);
 
             GUILayout.BeginHorizontal();
-            GUILayout.Label("单位ID", GUILayout.Width(56f));
+            var morphIdStyle = DSGUIStylePool.Label(11, FontStyle.Normal, true);
+            GUILayout.Label("单位ID", morphIdStyle, GUILayout.Width(UIScale.FitTextW(morphIdStyle, "单位ID", 56f, 12f)));
             _morphAssetId = GUILayout.TextField(_morphAssetId, GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13)));
             GUILayout.EndHorizontal();
 
@@ -520,7 +521,7 @@ namespace Code.UI
         private void DrawStatusRow(string label, string value, Color valueColor)
         {
             GUILayout.BeginHorizontal();
-            GUILayout.Label(label, DSGUIStylePool.Label(Code.Core.GeneCultivationConfig.ScaleFont(11), FontStyle.Normal, true), GUILayout.MinWidth(160f), GUILayout.ExpandWidth(true));
+            GUILayout.Label(label, DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.MinWidth(160f), GUILayout.ExpandWidth(true));
             GUI.color = valueColor;
             GUILayout.Label(value, GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             GUI.color = Color.white;

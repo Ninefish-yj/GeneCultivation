@@ -1,4 +1,4 @@
-
+﻿
 using System;
 using System.Collections.Generic;
 using Code.Core;
@@ -79,7 +79,9 @@ namespace Code.UI
         private Rect _cardRect;
         private bool _cardCollapsed;
         private string _prevSelected = "";
-        private const float CARD_COLLAPSED_H = 46f;
+        private const float CARD_COLLAPSED_H_MIN = 46f;
+        private static float Lh(int pBaseFont) { return DSGUIStylePool.LineH(pBaseFont); }
+        private static float LabelH { get { return Mathf.Max(26f, Lh(12) + 6f); } }
 
         private string _queuedSelected;
         private bool _hasQueuedSelected;
@@ -241,16 +243,17 @@ namespace Code.UI
             DrawRect(new Rect(0f, 0f, Screen.width, Screen.height), Theme.InkBg);
             InputBlocker.ReportWindowRect(new Rect(0f, 0f, Screen.width, Screen.height));
 
-            float navW = Mathf.Clamp(Screen.width * 0.19f, 200f, 250f);
+            float navW = Mathf.Clamp(Screen.width * 0.21f, Mathf.Max(200f, Lh(13) * 11f), 290f);
             float pad = 24f;
-            _headerRect = new Rect(pad, 12f, Screen.width - navW - pad * 2f, 104f);
+            float headerH = Lh(10) + Lh(30) + Lh(12) * 2f + 22f;
+            _headerRect = new Rect(pad, 12f, Screen.width - navW - pad * 2f, headerH);
             _navRect = new Rect(Screen.width - navW, 0f, navW, Screen.height);
             float cardW = Mathf.Clamp(Screen.width * 0.40f, 380f, 640f);
             bool hasSel = !string.IsNullOrEmpty(_selected);
             if (hasSel && _selected != _prevSelected) _cardCollapsed = false;
             _prevSelected = _selected;
             bool collapsed = _cardCollapsed || !hasSel;
-            float cardH = collapsed ? CARD_COLLAPSED_H : Mathf.Clamp(Screen.height * 0.55f, 300f, 560f);
+            float cardH = collapsed ? Mathf.Max(CARD_COLLAPSED_H_MIN, Lh(12) + 18f) : Mathf.Clamp(Screen.height * 0.55f, Mathf.Max(300f, Lh(13) * 18f + Lh(12) * 6f + 60f), 640f);
             _cardRect = new Rect(pad, Screen.height - cardH - pad, cardW, cardH);
 
             BuildNodes();

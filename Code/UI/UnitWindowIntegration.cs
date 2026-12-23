@@ -211,7 +211,7 @@ namespace Code.UI
                         if (Event.current != null)
                         {
                             GUILayout.Space(6);
-                            if (GUILayout.Button(UILocalization.Get("unit_move_to_sanctuary"), DSGUIStylePool.Label(Code.Core.GeneCultivationConfig.ScaleFont(12), FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.ExpandWidth(true)))
+                            if (GUILayout.Button(UILocalization.Get("unit_move_to_sanctuary"), DSGUIStylePool.Button(12, FontStyle.Bold), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(12)), GUILayout.ExpandWidth(true)))
                             {
                                 Code.Realm.TrueGodManager.TrueGodData moved = Code.Realm.TrueGodManager.MoveGodToSanctuary(actor);
                                 if (moved != null)

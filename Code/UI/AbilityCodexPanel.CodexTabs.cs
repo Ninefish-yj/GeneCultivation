@@ -139,7 +139,7 @@ namespace Code.UI
 
 	private void DrawRealmNavRail(Rect r)
 	{
-	    CosmicWidgets.SectionLabel(new Rect(r.x, r.y, r.width, 16f), "// NAV");
+	    CosmicWidgets.SectionLabel(new Rect(r.x, r.y, r.width, Mathf.Max(16f, DSGUIStylePool.LineH(10))), "// NAV");
 
 	    int tabCount = VisibleTabCount();
 	    float top = r.y + DSGUIStylePool.LineH(10) + UIScale.Px(8f);

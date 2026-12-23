@@ -1,4 +1,4 @@
-
+﻿
 using System;
 using Code.Combat.Fx;
 using Code.Realm.AbilityCodex;
@@ -24,12 +24,14 @@ namespace Code.UI
             GUI.Label(new Rect(_headerRect.x + 4f, Screen.height * 0.30f, wm, wm), mark, _watermarkStyle);
             GUI.color = oldColor;
 
-            GUI.Label(new Rect(_headerRect.x, _headerRect.y, _headerRect.width, 14f),
+            float kickerH = Lh(10);
+            GUI.Label(new Rect(_headerRect.x, _headerRect.y, _headerRect.width, kickerH),
                 Bi("基因修炼 ／ 超能树", "GENE CULTIVATION  /  ABILITY TREE"), _kickerStyle);
 
             string title = cur != null ? AbilityCodexStages.NameOf(_actor) : Bi("超能体系", "Ability System");
-            float textW = _headerRect.width - 84f;
-            Rect tr = new Rect(_headerRect.x, _headerRect.y + 18f, textW, 42f);
+            float textW = _headerRect.width - Mathf.Max(84f, Lh(24) * 3f);
+            float displayH = Lh(30) + 4f;
+            Rect tr = new Rect(_headerRect.x, _headerRect.y + kickerH + 2f, textW, displayH);
             GUI.Label(tr, title, _displayStyle);
 
             float brushW = Mathf.Min(_displayStyle.CalcSize(new GUIContent(title)).x + 18f, textW * 0.9f);
@@ -47,7 +49,8 @@ namespace Code.UI
                 sub = Bi("尚未觉醒", "Not Awakened");
             }
 
-            Rect sr = new Rect(_headerRect.x, tr.yMax + 8f, textW, 18f);
+            float smallH = Lh(12) + 2f;
+            Rect sr = new Rect(_headerRect.x, tr.yMax + 4f, textW, smallH);
             GUI.color = Theme.DimText;
             GUI.Label(sr, sub, _smallStyle);
 
@@ -57,15 +60,18 @@ namespace Code.UI
                 + Bi("图鉴", "Codex") + " " + total + "　　"
                 + Bi("本系", "Series") + " " + seriesCount;
             GUI.color = Theme.BodyText;
-            GUI.Label(new Rect(_headerRect.x, sr.yMax + 4f, textW, Mathf.Max(18f, DSGUIStylePool.LineH(12))), stats, _smallStyle);
+            GUI.Label(new Rect(_headerRect.x, sr.yMax + 2f, textW, smallH), stats, _smallStyle);
             GUI.color = Color.white;
 
-            float emblem = 56f;
+            float emblem = Mathf.Max(56f, Lh(12) * 3f);
             Rect er = new Rect(_headerRect.xMax - emblem, _headerRect.y + 6f, emblem, emblem);
             DSUIRoundArt.DrawRound(er, Theme.PanelSoft, 4f);
             DrawCornerMarks(new Rect(er.x - 3f, er.y - 3f, er.width + 6f, er.height + 6f), Theme.Border, 9f);
 
-            Sprite art = cur != null ? AbilityCodexArt.TryResolve(cur.Art) : null;
+            // 徽记优先用该超能自己的纹章图标（ability_icons 那套 512 深红火纹），
+            // 找不到才回落到旧特效图元，再没有才显示首字。
+            Sprite art = cur != null ? AbilityIconCache.Get(cur.Id) : null;
+            if (art == null) art = cur != null ? AbilityCodexArt.TryResolve(cur.Art) : null;
             if (art != null)
             {
                 Rect ir = new Rect(er.x + 7f, er.y + 7f, er.width - 14f, er.height - 14f);
@@ -136,7 +142,7 @@ namespace Code.UI
                 int count = AbilityCodexDb.BySeries((AbilitySeries)si).Count;
                 if (count <= 0) continue;   // 未成篇的系不占位，点进去只有空的
 
-                Rect row = GUILayoutUtility.GetRect(innerW, 30f);
+                Rect row = GUILayoutUtility.GetRect(innerW, Mathf.Max(30f, Lh(13) + 12f));
                 if (active)
                 {
                     DrawRect(new Rect(row.x, row.y + 2f, 2f, row.height - 4f), Theme.AccentRed);
@@ -145,10 +151,11 @@ namespace Code.UI
                 }
                 if (current) DrawRect(new Rect(row.x + 8f, row.y + row.height * 0.5f - 2.5f, 5f, 5f), Theme.AccentRed);
 
-                Rect lr = new Rect(row.x + (current ? 22f : 12f), row.y, row.width - 46f, row.height);
+                float cntW = Mathf.Max(34f, Lh(12) * 2.2f);
+                Rect lr = new Rect(row.x + (current ? 22f : 12f), row.y, row.width - cntW - 12f, row.height);
                 GUI.Label(lr, SeriesName(si), active ? _navItemActive : _navItemNormal);
 
-                Rect cr = new Rect(row.xMax - 34f, row.y, 34f, row.height);
+                Rect cr = new Rect(row.xMax - cntW, row.y, cntW, row.height);
                 GUI.color = active ? Theme.DimText : Theme.FaintText;
                 GUI.Label(cr, count.ToString(), _smallStyle);
                 GUI.color = Color.white;
@@ -163,7 +170,7 @@ namespace Code.UI
             GUILayout.EndScrollView();
 
             GUILayout.FlexibleSpace();
-            Rect closeRow = GUILayoutUtility.GetRect(innerW, 30f);
+            Rect closeRow = GUILayoutUtility.GetRect(innerW, Mathf.Max(30f, Lh(13) + 12f));
             GUI.Label(new Rect(closeRow.x + 12f, closeRow.y, closeRow.width, closeRow.height),
                 Bi("关闭", "Close"), _navItemNormal);
             if (Event.current.type == EventType.MouseDown && Event.current.button == 0
@@ -180,7 +187,7 @@ namespace Code.UI
 
         private void DrawNavButton(bool pActive, string pLabel, Action pOnClick, bool pEnabled = true)
         {
-            Rect row = GUILayoutUtility.GetRect(_navRect.width - 36f, 32f);
+            Rect row = GUILayoutUtility.GetRect(_navRect.width - 36f, Mathf.Max(32f, Lh(13) + 14f));
             if (!pEnabled)
             {
                 // 置灰但仍占同一行、同一控件数，Layout/Repaint 两遍序列一致；点击无效。
@@ -302,7 +309,8 @@ namespace Code.UI
         {
             if (_noticeT <= 0f || string.IsNullOrEmpty(_notice)) return;
             float w = Mathf.Min(360f, Screen.width * 0.5f);
-            Rect r = new Rect(_cardRect.x, _cardRect.y - 24f, w, 20f);
+            float noticeH = Lh(12) + 4f;
+            Rect r = new Rect(_cardRect.x, _cardRect.y - noticeH - 2f, w, noticeH);
             Color __old = GUI.color;
             GUI.color = Theme.AccentRed;
             GUI.Label(r, "· " + _notice, _smallStyle);
@@ -394,18 +402,22 @@ namespace Code.UI
             DrawCornerMarks(new Rect(_cardRect.x - 4f, _cardRect.y - 4f, _cardRect.width + 8f, _cardRect.height + 8f),
                 Theme.Border, 14f);
 
+            float topRowH = Mathf.Max(24f, Lh(12) + 8f);
+            float numW = Mathf.Max(92f, Lh(22) * 2.4f);
             if (_selected.StartsWith("entry:"))
             {
                 AbilityCodexEntry e = AbilityCodexDb.Get(_selected.Substring(6));
                 if (e != null)
                 {
-                    GUI.Label(new Rect(_cardRect.xMax - 108f, _cardRect.y + 6f, 92f, 28f),
+                    GUI.Label(new Rect(_cardRect.xMax - numW - 16f, _cardRect.y + (topRowH - Lh(22)) * 0.5f, numW, Lh(22)),
                         "#" + NumberOf(e), _indexStyle);
                 }
             }
 
-            Rect collapseBtn = new Rect(_cardRect.x + 10f, _cardRect.y + 7f, 56f, 20f);
-            GUI.Label(collapseBtn, "▼ " + Bi("收起", "Hide"), _smallStyle);
+            string collapseText = "▼ " + Bi("收起", "Hide");
+            float collapseW = Mathf.Max(56f, _smallStyle.CalcSize(new GUIContent(collapseText)).x + 8f);
+            Rect collapseBtn = new Rect(_cardRect.x + 10f, _cardRect.y + (topRowH - Lh(12)) * 0.5f, collapseW, Lh(12));
+            GUI.Label(collapseBtn, collapseText, _smallStyle);
             if (Event.current.type == EventType.MouseDown && Event.current.button == 0
                 && collapseBtn.Contains(Event.current.mousePosition))
             {
@@ -417,7 +429,11 @@ namespace Code.UI
             if (_selected.StartsWith("entry:"))
             {
                 string switchId = _selected.Substring(6);
-                Rect switchBtn = new Rect(_cardRect.xMax - 214f, _cardRect.y + 6f, 100f, 21f);
+                string switchLabel = SwitchButtonLabel(switchId);
+                float switchW = Mathf.Max(100f, _smallStyle.CalcSize(new GUIContent(switchLabel)).x + 16f);
+                float switchH = Mathf.Max(21f, Lh(12) + 4f);
+                float switchX = _cardRect.xMax - numW - 34f - switchW;
+                Rect switchBtn = new Rect(switchX, _cardRect.y + (topRowH - switchH) * 0.5f, switchW, switchH);
                 bool usable = _actor != null && AbilityCodexDb.Get(switchId) != null && !IsCurrentAbility(switchId);
                 Color __old = GUI.color;
                 GUI.color = usable ? Theme.AccentRed : Theme.FaintText;
@@ -426,7 +442,7 @@ namespace Code.UI
                 DrawRect(new Rect(switchBtn.x, switchBtn.y, 1f, switchBtn.height), GUI.color);
                 DrawRect(new Rect(switchBtn.xMax - 1f, switchBtn.y, 1f, switchBtn.height), GUI.color);
                 GUI.Label(new Rect(switchBtn.x + 6f, switchBtn.y, switchBtn.width - 12f, switchBtn.height),
-                    SwitchButtonLabel(switchId), _smallStyle);
+                    switchLabel, _smallStyle);
                 GUI.color = __old;
                 if (usable && Event.current.type == EventType.MouseDown && Event.current.button == 0
                     && switchBtn.Contains(Event.current.mousePosition))
@@ -436,7 +452,8 @@ namespace Code.UI
                 }
             }
 
-            Rect cardArea = new Rect(_cardRect.x + 18f, _cardRect.y + 30f, _cardRect.width - 36f, _cardRect.height - 44f);
+            float cardTop = topRowH + 10f;
+            Rect cardArea = new Rect(_cardRect.x + 18f, _cardRect.y + cardTop, _cardRect.width - 36f, _cardRect.height - cardTop - 14f);
             GUILayout.BeginArea(cardArea);
             _cardScroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_cardScroll, false, true), cardArea);
             DrawCardContent();

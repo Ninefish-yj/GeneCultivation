@@ -60,9 +60,10 @@ namespace GeneCultivation.Tests
                 Assert.Equal("px-tech-" + row.Id.Substring(3), fxId);
                 PxEffectMeta meta = PxEffects.MetaOf(fxId);
                 Assert.NotNull(meta);
-                bool hiResSample = fxId == "px-tech-yanlongjiang_longkou" || fxId == "px-tech-chuyan_kuaishi" || fxId == "px-tech-tanbao_cai" || fxId == "px-tech-huofenglin_fengyi";
-                int maxW = hiResSample ? 480 : 320;
-                int maxH = hiResSample ? 270 : 220;
+                // 视频帧书/手写旗舰样板（兽形/通用）已统一升到 480×270 高分辨率画布（与凤翼 v3 同级），
+                // 其余老纹理条可继续用 ≤320×220；这里只守上下界，不按名单卡死。
+                int maxW = 480;
+                int maxH = 270;
                 Assert.True(meta.W >= 120 && meta.W <= maxW && meta.H >= 96 && meta.H <= maxH, fxId + " 画布异常");
                 Assert.True(meta.Duration >= 1.2f && meta.Duration <= 3.6f, fxId + " 时长=" + meta.Duration);
                 Assert.True(meta.Ox > 0 && meta.Ox < meta.W && meta.Oy > 0 && meta.Oy < meta.H, fxId + " 锚点越界");

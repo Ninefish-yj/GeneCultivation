@@ -39,9 +39,9 @@ namespace Code.UI
 
                 GUIStyle nameStyle = DSGUIStylePool.Label(11, FontStyle.Normal, false, TextAnchor.MiddleCenter);
                 Vector2 ts = nameStyle.CalcSize(new GUIContent(inhabitant.ActorName));
-                float maxW = Mathf.Max(40f, pCanvas.width - 8f);
-                float labelW = Mathf.Clamp(ts.x + 8f, 40f, maxW);
-                float labelH = Mathf.Max(20f, ts.y + 6f);
+                float maxW = Mathf.Max(UIScale.Px(40f), pCanvas.width - UIScale.Px(8f));
+                float labelW = Mathf.Clamp(ts.x + UIScale.Px(8f), UIScale.Px(40f), maxW);
+                float labelH = Mathf.Max(UIScale.Px(20f), ts.y + UIScale.Px(6f));
                 float lx = Mathf.Clamp(center.x - labelW * 0.5f,
                     pCanvas.x + 2f, pCanvas.x + pCanvas.width - labelW - 2f);
                 Rect labelRect = new Rect(lx, center.y + unitSize * 0.55f + 2f, labelW, labelH);
@@ -68,10 +68,11 @@ namespace Code.UI
                 GUI.color = Cosmic.Muted;
                 string hint = UILocalization.Get("dim_window_no_units");
                 GUIStyle hintStyle = DSGUIStylePool.Label(14, FontStyle.Normal, true, TextAnchor.MiddleCenter);
-                float hintH = Mathf.Max(80f, DSUIText.Height(hint, hintStyle, pCanvas.width - 40f));
+                float hintW = pCanvas.width - UIScale.Px(40f);
+                float hintH = Mathf.Max(UIScale.Px(80f), DSUIText.Height(hint, hintStyle, hintW));
                 float hintY = Mathf.Clamp(pCanvas.y + pCanvas.height * 0.30f - hintH * 0.5f,
-                    pCanvas.y + 8f, pCanvas.y + pCanvas.height - hintH - 8f);
-                GUI.Label(new Rect(pCanvas.x + 20f, hintY, pCanvas.width - 40f, hintH), hint, hintStyle);
+                    pCanvas.y + UIScale.Px(8f), pCanvas.y + pCanvas.height - hintH - UIScale.Px(8f));
+                GUI.Label(new Rect(pCanvas.x + UIScale.Px(20f), hintY, hintW, hintH), hint, hintStyle);
                 GUI.color = Color.white;
             }
         }

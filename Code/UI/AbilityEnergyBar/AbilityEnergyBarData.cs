@@ -1,4 +1,4 @@
-
+﻿
 using UnityEngine;
 
 namespace Code.UI
@@ -9,6 +9,7 @@ namespace Code.UI
         public float Cur;
         public float Max;
         public string TierName;
+        public string IconId;
         public bool Visible;
 
         public static AbilityEnergyBarData Of(Actor pActor)
@@ -38,6 +39,9 @@ namespace Code.UI
 
             try { data.TierName = UILocalization.GetTierName(tier); }
             catch (System.Exception __safeEx) { Code.Core.Safe.Report("AbilityEnergyBarData", __safeEx); data.TierName = string.Empty; }
+
+            try { data.IconId = Code.Realm.AbilityCodex.AbilityCodexIdentity.GetId(pActor); }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("AbilityEnergyBarData", __safeEx); data.IconId = null; }
 
             data.Visible = data.Awakened && data.Max > 1f;
             return data;

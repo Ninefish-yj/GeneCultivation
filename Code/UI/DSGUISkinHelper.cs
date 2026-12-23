@@ -82,6 +82,35 @@ namespace Code.UI
             return style;
         }
 
+        /// <summary>
+        /// 富文本版标签样式（含 &lt;b&gt; 等标记的文案）：与 <see cref="Label"/> 同一套字号缩放，
+        /// 但 richText 写进缓存键，不去改池里共享实例的属性（改共享实例会污染同字号的所有标签）。
+        /// </summary>
+        public static GUIStyle LabelRich(int fontSize, FontStyle fontStyle = FontStyle.Normal,
+            bool wordWrap = false, TextAnchor alignment = TextAnchor.MiddleLeft)
+        {
+            EnsureScale();
+            if (!SuppressFontScale) fontSize = Code.Core.GeneCultivationConfig.ScaleFont(fontSize);
+            string key = "r" + fontSize + "|" + (int)fontStyle + "|" + (wordWrap ? 1 : 0) + "|" + (int)alignment;
+            GUIStyle style;
+            if (!_labelPool.TryGetValue(key, out style))
+            {
+                style = new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = fontSize,
+                    fontStyle = fontStyle,
+                    wordWrap = wordWrap,
+                    alignment = alignment,
+                    richText = true,
+                    clipping = TextClipping.Overflow
+                };
+                style.padding = new RectOffset(0, 0, 0, 0);
+                style.margin = new RectOffset(0, 0, 0, 0);
+                _labelPool[key] = style;
+            }
+            return style;
+        }
+
         public static GUIStyle Button(int fontSize, FontStyle fontStyle = FontStyle.Normal)
         {
             EnsureScale();
@@ -175,6 +204,7 @@ namespace Code.UI
         private readonly int _originalFontSize;
         private readonly GUIStyle _originalLabelStyle;
         private readonly GUIStyle _originalButtonStyle;
+        private readonly GUIStyle _originalTextFieldStyle;
         private bool _disposed;
 
         private DSGUISkinInjector(int fontSize)
@@ -183,6 +213,7 @@ namespace Code.UI
             _originalFontSize = GUI.skin.label.fontSize;
             _originalLabelStyle = new GUIStyle(GUI.skin.label);
             _originalButtonStyle = new GUIStyle(GUI.skin.button);
+            _originalTextFieldStyle = GUI.skin.textField != null ? new GUIStyle(GUI.skin.textField) : null;
 
             GUI.skin.label.fontSize = fontSize;
             GUI.skin.button.fontSize = fontSize;
@@ -191,6 +222,8 @@ namespace Code.UI
             GUI.skin.button.padding = new RectOffset(6, 6, 3, 3);
             if (GUI.skin.box != null) GUI.skin.box.fontSize = fontSize;
             if (GUI.skin.toggle != null) GUI.skin.toggle.fontSize = fontSize;
+            // 输入框也算文本：不跟着放大就会出现"框拉高了、里面还是小字"（宗门名输入框就是这么露的）。
+            if (GUI.skin.textField != null) GUI.skin.textField.fontSize = fontSize;
         }
 
         public static DSGUISkinInjector Inject(int fontSize)
@@ -206,6 +239,7 @@ namespace Code.UI
             GUI.skin.label = _originalLabelStyle;
             GUI.skin.button = _originalButtonStyle;
             GUI.skin.label.fontSize = _originalFontSize;
+            if (_originalTextFieldStyle != null) GUI.skin.textField = _originalTextFieldStyle;
         }
     }
     public static class DSGUISkinHelper

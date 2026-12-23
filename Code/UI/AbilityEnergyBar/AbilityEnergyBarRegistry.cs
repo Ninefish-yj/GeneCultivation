@@ -1,4 +1,4 @@
-
+﻿
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,6 +14,7 @@ namespace Code.UI
             public Component Host;
             public Transform Parent;
             public StatBar Bar;
+            public Actor Actor;
         }
 
         private static readonly Dictionary<int, Entry> _bars = new Dictionary<int, Entry>(4);
@@ -45,12 +46,13 @@ namespace Code.UI
                     if (template == null) return;
                     StatBar bar = EnsureBar(template, pParent);
                     if (bar == null) return;
-                    entry = new Entry { Host = pHost, Parent = pParent, Bar = bar };
+                    entry = new Entry { Host = pHost, Parent = pParent, Bar = bar, Actor = pActor };
                     _bars[key] = entry;
                 }
-                else if (pHost != null)
+                else
                 {
-                    entry.Host = pHost;
+                    if (pHost != null) entry.Host = pHost;
+                    entry.Actor = pActor;
                 }
 
                 Apply(entry.Bar, AbilityEnergyBarData.Of(pActor));
@@ -66,11 +68,11 @@ namespace Code.UI
         public static void RefreshAll(Actor pActor)
         {
             if (_bars.Count == 0) return;
-            AbilityEnergyBarData data = AbilityEnergyBarData.Of(pActor);
             Prune();
             foreach (var entry in _bars.Values)
             {
-                Apply(entry.Bar, data);
+                Actor owner = entry.Actor != null && entry.Actor.isAlive() ? entry.Actor : pActor;
+                Apply(entry.Bar, AbilityEnergyBarData.Of(owner));
             }
         }
 
@@ -196,7 +198,7 @@ namespace Code.UI
             }
 
             Tint(bar);
-            HideManaIcon(bar);
+            PrepareAbilityIcon(bar);
             CleanManaResidue(bar);
             AttachTooltip(bar);
             AttachTextAnchor(bar);
@@ -273,14 +275,43 @@ namespace Code.UI
             { Code.Core.Safe.Report("AbilityEnergyBarRegi", ex); }
         }
 
-        private static void HideManaIcon(StatBar pBar)
+        private static Image FindIcon(StatBar pBar)
+        {
+            if (pBar == null) return null;
+            Transform icon = pBar.transform.Find("icon");
+            if (icon == null) icon = pBar.transform.Find("Icon");
+            if (icon == null) return null;
+            Image img = icon.GetComponent<Image>();
+            if (img == null) img = icon.GetComponentInChildren<Image>(true);
+            return img;
+        }
+
+        /// <summary>把能量条左侧原版法力图标位置腾出来，改为按单位当前超能动态换图（见 Apply）。</summary>
+        private static void PrepareAbilityIcon(StatBar pBar)
         {
             if (pBar == null) return;
             try
             {
-                Transform icon = pBar.transform.Find("icon");
-                if (icon == null) icon = pBar.transform.Find("Icon");
-                if (icon != null) icon.gameObject.SetActive(false);
+                Image icon = FindIcon(pBar);
+                if (icon == null) return;
+                icon.sprite = null;
+                icon.gameObject.SetActive(false);
+            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("AbilityEnergyBarRegi", __safeEx); }
+        }
+
+        private static void ApplyAbilityIcon(StatBar pBar, string pAbilityId)
+        {
+            try
+            {
+                Image icon = FindIcon(pBar);
+                if (icon == null) return;
+                Sprite sp = string.IsNullOrEmpty(pAbilityId) ? null : AbilityIconCache.Get(pAbilityId);
+                if (sp == null) { icon.gameObject.SetActive(false); return; }
+                if (icon.sprite != sp) icon.sprite = sp;
+                icon.color = Color.white;
+                icon.preserveAspect = true;
+                if (!icon.gameObject.activeSelf) icon.gameObject.SetActive(true);
             }
             catch (System.Exception __safeEx) { Code.Core.Safe.Report("AbilityEnergyBarRegi", __safeEx); }
         }
@@ -377,6 +408,7 @@ namespace Code.UI
                     pBar.gameObject.SetActive(pData.Visible);
                 if (!pData.Visible) return;
 
+                ApplyAbilityIcon(pBar, pData.IconId);
                 float ratio = pData.Max > 0f ? Mathf.Clamp01(pData.Cur / pData.Max) : 0f;
                 pBar.setBar(ratio * 1000f, 1000f, string.Empty,
                     pReset: false, pFloat: false, pUpdateText: false, 0.25f);

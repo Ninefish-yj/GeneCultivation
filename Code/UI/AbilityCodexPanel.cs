@@ -148,7 +148,11 @@ public partial class AbilityCodexPanel : MonoBehaviour
 
 	private float NavWidth => 136f;
 	private float LeftPanelWidth => 246f;
-	private const float FooterH = 28f;
+	/// <summary>
+	/// 底部信息条高度：设计下限 28 屏素，字号放大到信息条里的字（以及关闭/刷新圆键）装不下时自动顶开。
+	/// 口径与 CultivationRankWindow.FooterH 一致，1.0 档仍是 28（LineH(13)=20 + 8 = 28）。
+	/// </summary>
+	private float FooterH => Mathf.Max(28f, DSGUIStylePool.LineH(13) + UIScale.Px(8f));
 	private float _titleBarH = 30f;
 	private Vector2 _leftScroll = Vector2.zero;
 	private Rect _contentScreenRect;

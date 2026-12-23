@@ -144,7 +144,7 @@ namespace Code.UI
                 GUI.color = new Color(0.8f, 0.85f, 0.9f);
                 GUILayout.Label(line.Label, DSGUIStylePool.Label(9), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
                 GUI.color = new Color(0.9f, 0.75f, 0.4f);
-                GUILayout.Label(line.Value, DSGUIStylePool.Label(Code.Core.GeneCultivationConfig.ScaleFont(9), FontStyle.Bold, true), (GUILayoutOption[])(object)new GUILayoutOption[2] { GUILayout.MinWidth(70f), GUILayout.ExpandWidth(true) });
+                GUILayout.Label(line.Value, DSGUIStylePool.Label(9, FontStyle.Bold, true), (GUILayoutOption[])(object)new GUILayoutOption[2] { GUILayout.MinWidth(70f), GUILayout.ExpandWidth(true) });
                 GUI.color = Color.white;
                 GUILayout.EndHorizontal();
             }

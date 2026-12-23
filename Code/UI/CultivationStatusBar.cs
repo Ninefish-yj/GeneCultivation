@@ -11,6 +11,7 @@ namespace Code.UI
     public sealed class CultivationStatusBar : MonoBehaviour
     {
         private readonly CultivationStatusView _view = new CultivationStatusView();
+        private Actor _lastUnit;
 
         private void OnGUI()
         {
@@ -20,8 +21,18 @@ namespace Code.UI
 
         private void Draw()
         {
-            _view.Refresh(SelectedUnit.unit);
+            // 只在「操控单位」期间作为技能栏的配套条出现；普通选中单位不挂常驻浮层。
+            Actor unit = null;
+            try
+            {
+                if (ControllableUnit.isControllingUnit()) unit = ControllableUnit.getControllableUnit();
+            }
+            catch (Exception) { unit = null; }
+            bool changed = !ReferenceEquals(unit, _lastUnit);
+            _lastUnit = unit;
+            _view.Refresh(unit, changed);
             if (!_view.Visible) return;
+            if (TechniqueLibraryPanel.IsOpen) return;
 
             float s = TechniqueBarLayout.Scale;
             float w = TechniqueBarLayout.Width(s);
@@ -32,6 +43,7 @@ namespace Code.UI
             float y0 = TechniqueBarLayout.Y0(s) - stripH - 6f * s;
 
             Rect plate = new Rect(x0, y0 - pad, w, stripH + pad * 2f);
+            InputBlocker.ReportWindowRect(plate);
             DSUIRoundArt.DrawRound(plate, new Color(0.09f, 0.10f, 0.13f, 0.80f), 6f * s);
             DSUIRoundArt.DrawRound(new Rect(plate.x + s, plate.y + s, plate.width - 2f * s, plate.height - 2f * s),
                 new Color(0.13f, 0.14f, 0.18f, 0.45f), 5f * s);

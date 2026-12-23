@@ -89,7 +89,9 @@ namespace Code.UI
 			GUI.color = Color.white;
 
 			GUI.color = new Color(0.9f, 0.3f, 0.3f);
-			if (CosmicWidgets.RoundButton(new Rect(closeRect.x + (closeRect.width - 28f) * 0.5f, closeRect.y + (closeRect.height - 28f) * 0.5f, 28f, 28f), "×", false, null))
+			// 关闭圆键：28 屏素是设计下限，字号放大后按键里的「×」（基准 13）要跟着变大，否则 2.0 档会顶满。
+			float closeBtn = Mathf.Max(28f, DSGUIStylePool.LineH(13) + UIScale.Px(4f));
+			if (CosmicWidgets.RoundButton(new Rect(closeRect.x + (closeRect.width - closeBtn) * 0.5f, closeRect.y + (closeRect.height - closeBtn) * 0.5f, closeBtn, closeBtn), "×", false, null))
 			{
 				_visible = false;
 				Event.current.Use();
@@ -112,7 +114,7 @@ namespace Code.UI
 
 			string footerLeft = "SECTOR " + TabCodes[(int)_currentTab] + "  ·  " + UILocalization.Get(TabKeys[(int)_currentTab]);
 			if (_currentTab == Tab.RealmCodex) footerLeft += "  ·  " + GetUnlockedRealmCount() + " / 13";
-			CosmicWidgets.InfoFooter(new Rect(_windowRect.x, _windowRect.yMax - 28f, _windowRect.width, 28f),
+			CosmicWidgets.InfoFooter(new Rect(_windowRect.x, _windowRect.yMax - FooterH, _windowRect.width, FooterH),
 				footerLeft, null, null, null);
 			Rect resizeHandle = new Rect(_windowRect.xMax - 22f, _windowRect.yMax - 22f, 20f, 20f);
 			if (current != null && current.type == EventType.MouseDown && current.button == 0
@@ -128,10 +130,13 @@ namespace Code.UI
 			{
 				Vector2 mousePosition = Event.current.mousePosition;
 				string tooltip = GUI.tooltip;
+				// 提示框字号必须跟面板同一套倍率：原来借用 GUI.skin.label（原版 skin，不跟 UiFontScale），
+				// 大字号下提示框是唯一"小字"，所以这里改走 DSGUIStylePool.Label 的缩放样式。
+				GUIStyle tipStyle = DSGUIStylePool.Label(Mathf.Max(10, _currentFontSize - 2), FontStyle.Normal, true, TextAnchor.UpperLeft);
 				GUIContent val = new GUIContent(tooltip);
-				Vector2 val2 = GUI.skin.label.CalcSize(val);
+				Vector2 val2 = tipStyle.CalcSize(val);
 				float num3 = Mathf.Min(val2.x + 16f, (_windowRect).width - 20f);
-				float num4 = Code.UI.DSUIText.Height(tooltip, GUI.skin.label, num3 - 16f) + 10f;
+				float num4 = Code.UI.DSUIText.Height(tooltip, tipStyle, num3 - 16f) + 10f;
 				float num5 = mousePosition.x + 12f;
 				float num6 = mousePosition.y + 12f;
 				if (num5 + num3 > (_windowRect).width - 5f)
@@ -150,7 +155,7 @@ namespace Code.UI
 				GUI.DrawTexture(new Rect(num5, num6, 1f, num4), (Texture)(object)Texture2D.whiteTexture);
 				GUI.DrawTexture(new Rect(num5 + num3 - 1f, num6, 1f, num4), (Texture)(object)Texture2D.whiteTexture);
 				GUI.color = DSUITheme.BodyText;
-				Code.UI.DSUIText.Draw(new Rect(num5 + 8f, num6 + 5f, num3 - 16f, num4 - 10f), tooltip, GUI.skin.label);
+				Code.UI.DSUIText.Draw(new Rect(num5 + 8f, num6 + 5f, num3 - 16f, num4 - 10f), tooltip, tipStyle);
 				GUI.color = Color.white;
 			}
 			DrawResizeHandle();

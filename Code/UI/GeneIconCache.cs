@@ -13,6 +13,20 @@ namespace Code.UI
         private static readonly Dictionary<string, Sprite> _cache = new Dictionary<string, Sprite>();
         private static string _modRoot;
         private static bool _rootSearched;
+        // 缺图只警告一次（按 rel 去重），不刷屏。
+        private static readonly HashSet<string> _warnedMiss = new HashSet<string>();
+
+        private static void WarnMissOnce(string pKey, string pMessage)
+        {
+            if (!_warnedMiss.Add(pKey)) return;
+            Code.Core.DSDebug.Warning(pMessage);
+        }
+
+        private static string FileInfoText(string pFile)
+        {
+            try { return File.Exists(pFile) ? (pFile + "，" + new FileInfo(pFile).Length + " 字节") : (pFile + "（文件不存在）"); }
+            catch (System.Exception) { return pFile; }
+        }
 
         public static Sprite Get(string pGeneId)
         {
@@ -22,6 +36,8 @@ namespace Code.UI
 
             Sprite sp = Load(pGeneId);
             if (sp == null) sp = FallbackWithinFamily(pGeneId);
+            if (sp == null)
+                WarnMissOnce("gene:" + pGeneId, "[GeneCultivation] 基因图标缺失：" + RelDir + "/" + pGeneId + ".png（" + Diagnose() + "）");
             _cache[pGeneId] = sp;
             return sp;
         }
@@ -62,7 +78,11 @@ namespace Code.UI
             if (_uiIconMiss.Contains(pRel)) return null;
             Sprite sp = LoadUiIcon(pRel);
             if (sp != null) _uiIconCache[pRel] = sp;
-            else _uiIconMiss.Add(pRel);
+            else
+            {
+                _uiIconMiss.Add(pRel);
+                WarnMissOnce("ui:" + pRel, "[GeneCultivation] 界面/超能图标缺失：" + pRel + ".png（" + Diagnose() + "）");
+            }
             return sp;
         }
 
@@ -74,16 +94,18 @@ namespace Code.UI
                 if (sp != null) return sp;
             }
             catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneIconCache", __safeEx); }
+            string file = null;
             try
             {
                 string root = FindModRoot();
                 if (string.IsNullOrEmpty(root)) return null;
-                string file = Path.Combine(root, "GameResources", pRel.Replace('/', Path.DirectorySeparatorChar) + ".png");
+                file = Path.Combine(root, "GameResources", pRel.Replace('/', Path.DirectorySeparatorChar) + ".png");
                 if (!File.Exists(file)) return null;
                 return NCMS.Utils.Sprites.LoadSprite(file);
             }
             catch (System.Exception e)
             {
+                Code.Core.DSDebug.Warning("[GeneCultivation] 图标解码失败：" + FileInfoText(file) + "：" + e.GetType().Name + ": " + e.Message);
                 Code.Core.Safe.Report("GeneIconCache", e);
                 return null;
             }
@@ -100,16 +122,18 @@ namespace Code.UI
             }
             catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneIconCache", __safeEx); }
 
+            string file = null;
             try
             {
                 string root = FindModRoot();
                 if (string.IsNullOrEmpty(root)) return null;
-                string file = Path.Combine(root, "GameResources", RelDir.Replace('/', Path.DirectorySeparatorChar), pGeneId + ".png");
+                file = Path.Combine(root, "GameResources", RelDir.Replace('/', Path.DirectorySeparatorChar), pGeneId + ".png");
                 if (!File.Exists(file)) return null;
                 return NCMS.Utils.Sprites.LoadSprite(file);
             }
             catch (System.Exception e)
             {
+                Code.Core.DSDebug.Warning("[GeneCultivation] 基因图标解码失败：" + FileInfoText(file) + "：" + e.GetType().Name + ": " + e.Message);
                 Code.Core.Safe.Report("GeneIconCache", e);
                 return null;
             }

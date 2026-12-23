@@ -61,6 +61,39 @@ namespace GeneCultivation.Tests.Core
             Assert.True(UiFontAutoScale.LineHeight(12, phone) >= 24f);
             Assert.True(UiFontAutoScale.LineHeight(12, pc) >= 18f);
         }
+
+        [Fact]
+        public void FitRow_KeepsDesignFloor_AtOneAnd_GrowsWithScale()
+        {
+            // 1.0 档：设计下限（屏幕像素）不被改动，视觉与原稿一致
+            Assert.Equal(34f, UiFontAutoScale.FitRow(34f, 13, 1.0f));
+            Assert.Equal(38f, UiFontAutoScale.FitRow(38f, 13, 1.0f));
+            // 2.0 档：13 基准字号 → 26px，行高 ceil(26*1.45)+1=39，+8 内边距 → 47，必须顶开设计下限
+            float at2 = UiFontAutoScale.FitRow(34f, 13, 2.0f);
+            Assert.True(at2 >= 39f, "2.0 档行高必须容得下放大后的字，实际 " + at2);
+            Assert.Equal(UiFontAutoScale.LineHeight(13, 2.0f) + 16f, at2, 3);
+            // 设计下限本身更大时（如 96px 卡片）保持设计值
+            Assert.Equal(96f, UiFontAutoScale.FitRow(96f, 13, 1.35f));
+            // 倍率越界按 1.0~2.0 钳制
+            Assert.Equal(UiFontAutoScale.FitRow(34f, 13, 2.0f), UiFontAutoScale.FitRow(34f, 13, 9f));
+        }
+
+        [Fact]
+        public void FitRow_AtEveryScale_IsNotSmallerThanTheTextHeight()
+        {
+            float[] scales = { 1.0f, 1.15f, 1.25f, 1.35f, 1.5f, 1.75f, 2.0f };
+            int[] bases = { 9, 10, 12, 13, 15, 20 };
+            for (int i = 0; i < scales.Length; i++)
+            {
+                for (int j = 0; j < bases.Length; j++)
+                {
+                    float row = UiFontAutoScale.FitRow(0f, bases[j], scales[i], 8f);
+                    float textH = UiFontAutoScale.LineHeight(bases[j], scales[i]);
+                    Assert.True(row >= textH,
+                        "基准 " + bases[j] + " @ " + scales[i] + "：行高 " + row + " < 字高 " + textH);
+                }
+            }
+        }
     }
 }
 #endif

@@ -119,17 +119,26 @@ namespace Code.UI
             catch (Exception ex) { Code.Core.Safe.Report("TechniqueLibraryPane", ex); }
         }
 
+        private static int FontPx(int pBase, float pScale)
+        {
+            return Code.Core.GeneCultivationConfig.ScaleFont(Mathf.Max(1, Mathf.RoundToInt(pBase * pScale)));
+        }
+
         private void Draw()
         {
             float s = TechniqueBarLayout.Scale;
             float w = 460f * s;
-            float rowH = 34f * s;
-            float headH = 52f * s;
+            float titleLh = Mathf.Ceil(FontPx(16, s) * 1.4f);
+            float subLh = Mathf.Ceil(FontPx(11, s) * 1.4f);
+            float rowH = Mathf.Max(34f * s, Mathf.Ceil(FontPx(13, s) * 1.55f) + 8f * s);
+            float headH = titleLh + subLh + 20f * s;
             int shown = Mathf.Min(Mathf.Max(1, _known.Count), VisibleRows);
-            float h = headH + shown * rowH + 34f * s;
+            float bottomH = Mathf.Max(27f * s, Mathf.Ceil(FontPx(13, s) * 1.5f) + 8f * s);
+            float h = headH + shown * rowH + bottomH + 14f * s;
             float x = (Screen.width - w) * 0.5f;
             float y = Mathf.Max(24f * s, (Screen.height - h) * 0.32f);
             Rect box = new Rect(x, y, w, h);
+            InputBlocker.ReportWindowRect(box);
             ClampScroll();
             if (Event.current.type == EventType.ScrollWheel && box.Contains(Event.current.mousePosition))
             {
@@ -144,12 +153,12 @@ namespace Code.UI
             DSUIRoundArt.DrawRound(box, new Color(0.08f, 0.09f, 0.12f, 0.97f), 10f * s);
             DSUIRoundArt.DrawRound(Inner(box, 1f * s), new Color(0.34f, 0.30f, 0.24f, 0.6f), 9f * s);
 
-            GUI.Label(new Rect(x + 16f * s, y + 12f * s, w - 52f * s, 22f * s), TitleText(), TitleStyle(s));
-            GUI.Label(new Rect(x + 16f * s, y + 32f * s, w - 32f * s, 16f * s),
+            GUI.Label(new Rect(x + 16f * s, y + 10f * s, w - 52f * s, titleLh), TitleText(), TitleStyle(s));
+            GUI.Label(new Rect(x + 16f * s, y + 10f * s + titleLh + 2f * s, w - 32f * s, subLh),
                 "点选一条，按 1~9 或点下方槽位绑定；R/Esc 或点 × 关闭", SubStyle(s));
 
             // 关闭按钮：触屏没有 Esc，必须有个能点掉的。
-            Rect closeR = new Rect(x + w - 38f * s, y + 9f * s, 28f * s, 28f * s);
+            Rect closeR = new Rect(x + w - 38f * s, y + 9f * s, Mathf.Max(28f * s, titleLh), Mathf.Max(28f * s, titleLh));
             bool closeHover = closeR.Contains(Event.current.mousePosition);
             DSUIRoundArt.DrawRound(closeR, closeHover ? DSUITheme.HoverBg : DSUITheme.InputBg, 6f * s);
             GUI.Label(closeR, "×", CloseStyle(s));
@@ -173,7 +182,7 @@ namespace Code.UI
 
             // 底部九个槽位按钮：手机/触屏点选行之后再点这里，等于按 1~9 绑定。
             float rowY = y + headH + shown * rowH + 3f * s;
-            float rowH2 = 27f * s;
+            float rowH2 = bottomH;
             float gap = 4f * s;
             float cellW = (w - 20f * s - gap * (TechniqueBarLayout.Slots - 1)) / TechniqueBarLayout.Slots;
             for (int i = 0; i < TechniqueBarLayout.Slots; i++)

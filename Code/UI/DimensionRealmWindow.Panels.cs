@@ -102,6 +102,9 @@ namespace Code.UI
         #region 成员页
         private void DrawMembersPanel()
         {
+            // 行高：设计下限 34 / 38 屏幕像素，字号放大到装不下时自动顶开（1.0 档视觉不变）。
+            float rowH = UIScale.FitRow(13, 34f, 12f);
+            float rowH2 = UIScale.FitRow(13, 38f, 12f);
             DrawPanelHeading(UILocalization.Get("dim_window_in_space_label"));
 
             List<DimensionInhabitant> inhabitants = DimensionRealmManager.GetAllInhabitants();
@@ -116,15 +119,16 @@ namespace Code.UI
 
                     GUILayout.BeginHorizontal();
                     if (GUILayout.Button(row, selected ? _cosRowActiveStyle : _cosRowStyle,
-                        GUILayout.ExpandWidth(true), GUILayout.Height(34f)))
+                        GUILayout.ExpandWidth(true), GUILayout.Height(rowH)))
                     {
                         _selectedInhabitantId = inhabitant.ActorId;
                         _selectedActor = SystemManagerExtensions.FindActorById(inhabitant.ActorId);
                     }
 
                     string rmKey = "rm_" + inhabitant.ActorId;
-                    if (GUILayout.Button(Mark(rmKey, UILocalization.Get("dim_window_remove_inhabitant")),
-                        _cosDangerStyle, GUILayout.Width(78f), GUILayout.Height(34f)))
+                    string rmText = Mark(rmKey, UILocalization.Get("dim_window_remove_inhabitant"));
+                    if (GUILayout.Button(rmText,
+                        _cosDangerStyle, GUILayout.Width(UIScale.FitTextW(_cosDangerStyle, rmText, 78f, 16f)), GUILayout.Height(rowH)))
                     {
                         Actor target = SystemManagerExtensions.FindActorById(inhabitant.ActorId);
                         if (target != null && DimensionRealmManager.UnregisterInhabitant(target))
@@ -167,15 +171,16 @@ namespace Code.UI
 
                     GUILayout.BeginHorizontal();
                     if (GUILayout.Button(row, selected ? _cosRowActiveStyle : _cosRowStyle,
-                        GUILayout.ExpandWidth(true), GUILayout.Height(38f)))
+                        GUILayout.ExpandWidth(true), GUILayout.Height(rowH2)))
                     {
                         _selectedActor = actor;
                         _selectedInhabitantId = -1;
                     }
 
                     string enKey = "en_" + actor.getID();
-                    if (GUILayout.Button(Mark(enKey, UILocalization.Get("dim_window_enter_row")),
-                        _cosButtonStyle, GUILayout.Width(64f), GUILayout.Height(38f)))
+                    string enText = Mark(enKey, UILocalization.Get("dim_window_enter_row"));
+                    if (GUILayout.Button(enText,
+                        _cosButtonStyle, GUILayout.Width(UIScale.FitTextW(_cosButtonStyle, enText, 64f, 16f)), GUILayout.Height(rowH2)))
                     {
                         _selectedActor = actor;
                         _selectedInhabitantId = -1;
@@ -271,7 +276,7 @@ namespace Code.UI
                 string btnText = justExecuted ? UILocalization.Get("dim_window_executed") : UILocalization.Get("dim_window_execute");
                 GUILayout.Space(4f);
                 if (GUILayout.Button(btnText, justExecuted ? _cosRowActiveStyle : _cosButtonStyle,
-                    GUILayout.Height(30f), GUILayout.ExpandWidth(true)))
+                    GUILayout.Height(UIScale.FitRow(justExecuted ? 13 : 12, 30f, 12f)), GUILayout.ExpandWidth(true)))
                 {
                     if (pNeedSelection && _selectedActor == null)
                     {
