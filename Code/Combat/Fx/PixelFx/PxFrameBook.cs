@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -19,7 +19,7 @@ namespace Code.Combat.Fx.PixelFx
     ///     另有 slot→frame 索引表：完全相同的帧只存一份，播放帧数/节拍不变。
     /// 裁剪不改变画面：解码时把包围盒贴回原画布坐标，调用方的锚点/坐标一律不用改。
     ///
-    /// 目录查找：从程序根/当前目录/程序集目录逐级向上找 GameResources/fx/ytbook。
+    /// 目录查找：统一走 Code.Core.ModPaths.ResolveDir（安卓/PC 通用的模组根解析）。
     /// </summary>
     public sealed class PxFrameBook
     {
@@ -67,75 +67,217 @@ namespace Code.Combat.Fx.PixelFx
             Ready = groups.Length > 0 && slots.Length > 0;
         }
 
+        // ---- 按需加载 + LRU 常驻预算 ----
+        // 全量 415 条共用 8 本底座 + 403 本 kf = 418 本帧书（文件合计 ≈6.3MB），但逐本解码还要 _decoded 518KB/本，
+        // 全部常驻会顶爆 B5（≤12MB）。这里按「文件字节 + 已分配解码缓冲」记账，超 9MB 就把最久未用的书淘汰
+        // （正在播/刚用的最近 4 本受保护不淘汰），下次 Get 会重新按需加载。
+        // 并发约定（xunit 并行集合 / 未来多线程渲染）：静态缓存表由 _cacheLock 保护；单本的解码缓冲由 _io 保护。
+        // 锁序只允许 _io → _cacheLock（Decode 内 GrowWeight 取 _cacheLock）；淘汰后的 Trim 放在释放 _cacheLock 之后，
+        // 不在持 _cacheLock 时去拿 _io → 不会死锁。
+        private static readonly object _cacheLock = new object();
+        private readonly object _io = new object();
         private static readonly Dictionary<string, PxFrameBook> Cache = new Dictionary<string, PxFrameBook>(StringComparer.Ordinal);
+        private static long _useTick;
+        private static long _cacheBytes;
+        private const long CacheBudgetBytes = 9L * 1024 * 1024;
+        private static readonly string[] _recent = new string[4];
+        private static int _recentNext;
         private static string _dir;
+        private static bool _dirWarned;
+        // 资源缺失/损坏只警告一次（按 key 去重），避免实机刷屏；ResetCache 时清空（测试/热重载可重新触发）。
+        private static readonly HashSet<string> _warned = new HashSet<string>(StringComparer.Ordinal);
+        private string _srcPath;
+        private int _srcBytes;
+        private string _name;
+        private long _lastUse;
+        private long _weight;
+        private bool _inCache;               // 是否仍挂在静态 Cache 里（只在 _cacheLock 下改）
 
-        /// <summary>取（并缓存）帧书；素材缺失时返回 Ready=false 的占位（调用方走旧程序版回退）。</summary>
-        public static PxFrameBook Get(string pName)
+        private static void MarkUsed(string pName)   // 调用方须持 _cacheLock
         {
-            PxFrameBook b;
-            if (Cache.TryGetValue(pName, out b)) return b;
-            b = Load(pName);
-            Cache[pName] = b;
-            return b;
+            _useTick++;
+            for (int i = 0; i < _recent.Length; i++)
+                if (_recent[i] == pName) { _recent[i] = null; break; }
+            _recent[_recentNext] = pName;
+            _recentNext = (_recentNext + 1) % _recent.Length;
         }
 
-        /// <summary>测试/热重载用：清缓存。</summary>
+        private static bool IsRecent(string pName)   // 调用方须持 _cacheLock
+        {
+            for (int i = 0; i < _recent.Length; i++)
+                if (_recent[i] == pName) return true;
+            return false;
+        }
+
+        /// <summary>调用方须持 _cacheLock：把超预算的最久未用条目摘出 Cache 并记进返回值（由调用方在锁外 Trim）。</summary>
+        private static List<PxFrameBook> EvictToBudget(string pKeep)
+        {
+            List<PxFrameBook> victims = null;
+            while (_cacheBytes > CacheBudgetBytes)
+            {
+                string victim = null;
+                long oldest = long.MaxValue;
+                foreach (var kv in Cache)
+                {
+                    if (kv.Key == pKeep || IsRecent(kv.Key)) continue;
+                    if (kv.Value._lastUse < oldest) { oldest = kv.Value._lastUse; victim = kv.Key; }
+                }
+                if (victim == null) break;
+                PxFrameBook vb = Cache[victim];
+                _cacheBytes -= vb._weight;
+                Cache.Remove(victim);
+                vb._inCache = false;
+                if (victims == null) victims = new List<PxFrameBook>(4);
+                victims.Add(vb);
+            }
+            return victims;
+        }
+
+        /// <summary>LRU 淘汰时调用：丢弃当前帧解码缓冲（_frames 不动）。</summary>
+        private void Trim()
+        {
+            lock (_io)
+            {
+                _decoded = null;
+                _scratch = null;
+                _grpData = null;
+                _decodedFrame = -1;
+                _grpCur = -1;
+            }
+        }
+
+        /// <summary>本对象占用的常驻字节变化时同步总账（只在仍是缓存里那一本时计）。</summary>
+        private void GrowWeight(int pBytes)
+        {
+            if (pBytes == 0) return;
+            lock (_cacheLock)
+            {
+                _weight += pBytes;
+                if (_inCache) _cacheBytes += pBytes;
+            }
+        }
+
+        private static void WarnOnce(string pKey, string pMessage)
+        {
+            lock (_cacheLock)
+            {
+                if (!_warned.Add(pKey)) return;
+            }
+            Code.Core.DSDebug.Warning(pMessage);
+        }
+
+        /// <summary>取（并缓存）帧书；素材缺失时返回 Ready=false 的占位（调用方直接跳过绘制，首次缺失打一条 Warning）。</summary>
+        public static PxFrameBook Get(string pName)
+        {
+            if (pName == null) pName = "";
+            PxFrameBook b;
+            lock (_cacheLock)
+            {
+                if (Cache.TryGetValue(pName, out b))
+                {
+                    MarkUsed(pName);
+                    b._lastUse = _useTick;
+                    return b;
+                }
+            }
+            PxFrameBook nb = Load(pName);      // 文件读 + 解析放在锁外（并行测试时同本并发加载只会多读一次，入表时再查重）
+            // 加载失败（目录暂未找到/文件缺失/解码失败）不写进缓存：否则一次瞬时失败会把这本书永久钉成空占位，
+            // 后续即使资源就绪也不再重试（实机上表现为该技巧一直无画面）。警告仍由 WarnOnce 按名去重。
+            if (!nb.Ready) return nb;
+            List<PxFrameBook> victims = null;
+            lock (_cacheLock)
+            {
+                PxFrameBook cur;
+                if (Cache.TryGetValue(pName, out cur))
+                {
+                    MarkUsed(pName);
+                    cur._lastUse = _useTick;
+                    return cur;
+                }
+                nb._name = pName;
+                nb._weight = nb._srcBytes;
+                nb._inCache = true;
+                Cache[pName] = nb;
+                _cacheBytes += nb._weight;
+                MarkUsed(pName);
+                nb._lastUse = _useTick;
+                victims = EvictToBudget(pName);
+            }
+            if (victims != null)
+            {
+                // 立刻放掉被淘汰书的解码缓冲（_frames 数据仍在，持有引用的调用方下次 Decode 自行重分配）；在 _cacheLock 外做
+                for (int i = 0; i < victims.Count; i++) victims[i].Trim();
+            }
+            return nb;
+        }
+
+        /// <summary>测试/热重载用：清缓存（含缺失警告去重表）。</summary>
         public static void ResetCache()
         {
-            Cache.Clear();
-            _dir = null;
+            lock (_cacheLock)
+            {
+                foreach (var kv in Cache) kv.Value._inCache = false;
+                Cache.Clear();
+                _cacheBytes = 0;
+                _useTick = 0;
+                _recentNext = 0;
+                for (int i = 0; i < _recent.Length; i++) _recent[i] = null;
+                _warned.Clear();
+                _dirWarned = false;
+                _dir = null;
+            }
+            Code.Core.ModPaths.Reset();
         }
 
         public static string FindDir()
         {
-            if (_dir != null) return _dir;
-            string rel = Path.Combine("GameResources", "fx", "ytbook");
-            var roots = new List<string>();
-            try { roots.Add(AppContext.BaseDirectory); } catch (Exception) { }
-            try { roots.Add(Directory.GetCurrentDirectory()); } catch (Exception) { }
-            try
+            if (!string.IsNullOrEmpty(_dir)) return _dir;
+            lock (_cacheLock)
             {
-                string loc = typeof(PxFrameBook).Assembly.Location;
-                if (!string.IsNullOrEmpty(loc)) roots.Add(Path.GetDirectoryName(loc));
-            }
-            catch (Exception) { }
-            for (int r = 0; r < roots.Count; r++)
-            {
-                string d = roots[r];
-                for (int up = 0; up < 10 && !string.IsNullOrEmpty(d); up++)
+                if (!string.IsNullOrEmpty(_dir)) return _dir;
+                // 统一走 ModPaths：手机版靠这个才能找到模组内的 GameResources/fx/ytbook。
+                // 找不到时不要把空串锁进缓存——留给下次重试（模组根可能稍后才可读）。
+                string found = Code.Core.ModPaths.ResolveDir("GameResources", "fx", "ytbook");
+                if (!string.IsNullOrEmpty(found)) { _dir = found; return _dir; }
+                if (!_dirWarned)
                 {
-                    string cand = Path.Combine(d, rel);
-                    if (Directory.Exists(cand)) { _dir = cand; return _dir; }
-                    DirectoryInfo par = null;
-                    try { par = Directory.GetParent(d); } catch (Exception) { }
-                    if (par == null) break;
-                    d = par.FullName;
+                    _dirWarned = true;
+                    WarnOnce("nx-dir", "[GeneCultivation] 帧书目录未找到（GameResources/fx/ytbook）；"
+                        + Code.Core.ModPaths.Diagnose() + "；依赖帧书的技巧将降级为程序自绘/无画面");
                 }
+                return "";
             }
-            _dir = "";
-            return _dir;
         }
 
         private static PxFrameBook Load(string pName)
         {
-            try
+            string dir = FindDir();
+            if (string.IsNullOrEmpty(dir)) return new PxFrameBook();
+            string path = Path.Combine(dir, pName + ".pxb");
+            if (!File.Exists(path))
             {
-                string dir = FindDir();
-                if (string.IsNullOrEmpty(dir)) return new PxFrameBook();
-                string path = Path.Combine(dir, pName + ".pxb");
-                if (!File.Exists(path)) return new PxFrameBook();
-                byte[] all = File.ReadAllBytes(path);
-                if (all.Length < 11 || all[0] != 'P' || all[1] != 'X' || all[2] != 'F' || all[3] != 'B')
-                    return new PxFrameBook();
-                if (all[4] == 1) return LoadV1(all);
-                if (all[4] == 2) return LoadV2(all);
+                WarnOnce("nx-miss:" + pName, "[GeneCultivation] 帧书缺失：" + path + "（" + Code.Core.ModPaths.Diagnose()
+                    + "）；依赖它的技巧将不显示特效");
                 return new PxFrameBook();
             }
-            catch (Exception)
+            byte[] all = File.ReadAllBytes(path);
+            int bytes = all.Length;
+            if (all.Length < 11 || all[0] != 'P' || all[1] != 'X' || all[2] != 'F' || all[3] != 'B')
             {
+                WarnOnce("nx-magic:" + pName, "[GeneCultivation] 帧书解码失败（文件头/长度不符）：" + path + "，" + bytes + " 字节");
                 return new PxFrameBook();
             }
+            PxFrameBook book = null;
+            if (all[4] == 1) book = LoadV1(all);
+            else if (all[4] == 2) book = LoadV2(all);
+            if (book == null || !book.Ready)
+            {
+                WarnOnce("nx-decode:" + pName, "[GeneCultivation] 帧书解码失败（v" + all[4] + " 结构损坏）：" + path + "，" + bytes + " 字节");
+                return new PxFrameBook();
+            }
+            book._srcPath = path;
+            book._srcBytes = bytes;
+            return book;
         }
 
         private static PxFrameBook LoadV1(byte[] all)
@@ -257,10 +399,15 @@ namespace Code.Combat.Fx.PixelFx
             return new PxFrameBook(w, h, groups, fGroup, fOff, fLen, bx, by, bw, bh, slots);
         }
 
-        /// <summary>吃 zlib 流（跳过 2 字节 zlib 头，DeflateStream 只认裸 deflate）。</summary>
+        /// <summary>
+        /// 吃 zlib 流：2 字节头 + 裸 deflate + 4 字节 Adler-32。DeflateStream 只认裸 deflate，按 zlib 规格把
+        /// 头尾都截掉——早先把尾随 4 字节 Adler-32 也喂了进去，.NET 桌面版容忍、部分运行时（Mono/安卓）会判流损坏。
+        /// </summary>
         private static byte[] Inflate(byte[] src, int pOffset)
         {
-            using (var ms = new MemoryStream(src, pOffset + 2, src.Length - pOffset - 2))
+            int len = src.Length - pOffset - 6;
+            if (len <= 0) return new byte[0];
+            using (var ms = new MemoryStream(src, pOffset + 2, len))
             using (var ds = new DeflateStream(ms, CompressionMode.Decompress))
             using (var outMs = new MemoryStream())
             {
@@ -273,17 +420,27 @@ namespace Code.Combat.Fx.PixelFx
 
         private void Decode(int pFrame)
         {
+            lock (_io) { DecodeCore(pFrame); }
+        }
+
+        private void DecodeCore(int pFrame)
+        {
             if (pFrame < 0) pFrame = 0;
             if (pFrame >= Count) pFrame = Count - 1;
             if (_decodedFrame == pFrame && _decoded != null) return;
-            if (_decoded == null) _decoded = new byte[W * H * 4];
+            if (_decoded == null) { _decoded = new byte[W * H * 4]; GrowWeight(W * H * 4); }
             else Array.Clear(_decoded, 0, _decoded.Length);
             int fid = _slots[pFrame];
             int ox = _bx[fid], oy = _by[fid], bw = _bw[fid], bh = _bh[fid];
             int total = bw * bh;
             if (total > 0)
             {
-                if (_scratch == null || _scratch.Length < total * 4) _scratch = new byte[total * 4];
+                if (_scratch == null || _scratch.Length < total * 4)
+                {
+                    int oldScratch = _scratch == null ? 0 : _scratch.Length;
+                    _scratch = new byte[total * 4];
+                    GrowWeight(_scratch.Length - oldScratch);
+                }
                 byte[] data;
                 int p, pEnd;
                 if (_groups != null)
@@ -367,25 +524,22 @@ namespace Code.Combat.Fx.PixelFx
             _decodedFrame = pFrame;
         }
 
-        /// <summary>单帧 RLE 的 zlib 流（跳过 2 字节 zlib 头）→ 解压出 RLE 字节；坏数据返回空数组（该帧画空）。</summary>
-        private static byte[] InflateFrame(byte[] src)
+        /// <summary>单帧/分组 RLE 的 zlib 流：截掉 2 字节头与 4 字节 Adler-32 后解压；段过短返回空数组（首次报一条 Warning）。</summary>
+        private byte[] InflateFrame(byte[] src)
         {
-            if (src == null || src.Length <= 2) return new byte[0];
-            try
+            if (src == null || src.Length <= 6)
             {
-                using (var ms = new MemoryStream(src, 2, src.Length - 2))
-                using (var ds = new DeflateStream(ms, CompressionMode.Decompress))
-                using (var outMs = new MemoryStream())
-                {
-                    var buf = new byte[8192];
-                    int n;
-                    while ((n = ds.Read(buf, 0, buf.Length)) > 0) outMs.Write(buf, 0, n);
-                    return outMs.ToArray();
-                }
-            }
-            catch (Exception)
-            {
+                WarnOnce("nx-inflate-len:" + _srcPath, "[GeneCultivation] 帧书帧数据损坏（zlib 段过短）：" + _srcPath + "，" + _srcBytes + " 字节");
                 return new byte[0];
+            }
+            using (var ms = new MemoryStream(src, 2, src.Length - 6))
+            using (var ds = new DeflateStream(ms, CompressionMode.Decompress))
+            using (var outMs = new MemoryStream())
+            {
+                var buf = new byte[8192];
+                int n;
+                while ((n = ds.Read(buf, 0, buf.Length)) > 0) outMs.Write(buf, 0, n);
+                return outMs.ToArray();
             }
         }
 
@@ -422,7 +576,7 @@ namespace Code.Combat.Fx.PixelFx
         public void Blit(PxPainter p, int pFrame, float pSrcAnchorX, float pSrcAnchorY,
             float pDstX, float pDstY, float pSx, float pSy, float pAlpha = 1f)
         {
-            BlitCore(p, pFrame, pSrcAnchorX, pSrcAnchorY, pDstX, pDstY, pSx, pSy, pAlpha, null);
+            lock (_io) BlitCore(p, pFrame, pSrcAnchorX, pSrcAnchorY, pDstX, pDstY, pSx, pSy, pAlpha, null);
         }
 
         /// <summary>
@@ -435,7 +589,7 @@ namespace Code.Combat.Fx.PixelFx
             float pDstX, float pDstY, float pSx, float pSy, uint[] pPalette, float pAlpha = 1f)
         {
             if (pPalette == null || pPalette.Length == 0) return;
-            BlitCore(p, pFrame, pSrcAnchorX, pSrcAnchorY, pDstX, pDstY, pSx, pSy, pAlpha, pPalette);
+            lock (_io) BlitCore(p, pFrame, pSrcAnchorX, pSrcAnchorY, pDstX, pDstY, pSx, pSy, pAlpha, pPalette);
         }
 
         /// <summary>
@@ -464,7 +618,7 @@ namespace Code.Combat.Fx.PixelFx
             if (dx1 < dx0 || dy1 < dy0) return;
             float invX = 1f / ax, invY = 1f / ay;
             int palN = palette == null ? 0 : palette.Length;
-            // 列→源字节偏移表（与 PxSheetAtlas.BlitIndexed 同款优化、同一套公式）：
+            // 列→源字节偏移表（列偏移预计算，内层循环不做浮点乘除）：
             // ix 只与 dx 有关，先算一次列映射，内层循环不再逐像素做浮点乘法 + floor。
             int cols = dx1 - dx0 + 1;
             int[] colOff = _colScratch;

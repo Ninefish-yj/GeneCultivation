@@ -50,7 +50,8 @@ namespace Code.Combat.Fx
         internal PxLayerView(string pEffectId, Vector2 pPos, float pWorldTiles,
             float pHue, float pAlpha, float pDelay, float pLifeOverride, int pOrder, bool pGroundAlign,
             bool pHighPriority, Actor pFollow = null,
-            Actor pAimCaster = null, Actor pAimTarget = null, float pAimDirX = 1f, float pAimMaxRangePx = 0f)
+            Actor pAimCaster = null, Actor pAimTarget = null, float pAimDirX = 1f, float pAimMaxRangePx = 0f,
+            bool pMirrorX = false)
         {
             HighPriority = pHighPriority;
             _meta = PxEffects.MetaOf(pEffectId);
@@ -79,7 +80,7 @@ namespace Code.Combat.Fx
             _go.transform.position = new Vector3(pPos.x, pPos.y, 0f);
             float ppu = Mathf.Max(1f, _sprite.Sprite.pixelsPerUnit);
             float ls = Mathf.Max(0.0001f, pWorldTiles) * ppu / Mathf.Max(1f, _meta.W);
-            _go.transform.localScale = new Vector3(ls, ls, 1f);
+            _go.transform.localScale = new Vector3(pMirrorX ? -ls : ls, ls, 1f);
             _baseScale = ls;
             _aimFx = _fx as IPxAimEffect;
             _aimCaster = pAimCaster;
@@ -309,8 +310,9 @@ namespace Code.Combat.Fx
         /// <summary>起一层。特效 id 未注册直接返回 false（调用方负责回退，不抛）。</summary>
         public static bool Play(string pEffectId, Vector2 pPos, float pScale, float pHue, float pAlpha,
             float pDelay, float pLifeOverride, int pOrder, bool? pGroundAlign = null, bool pHighPriority = false,
-            Actor pFollow = null)
+            Actor pFollow = null, bool pMirrorX = false)
         {
+            BindWorld();
             PxEffectMeta meta = PxEffects.MetaOf(pEffectId);
             if (meta == null) return false;
             if (!IsFinite(pPos) || float.IsNaN(pScale) || float.IsInfinity(pScale)) return false;
@@ -334,7 +336,8 @@ namespace Code.Combat.Fx
             try
             {
                 var view = new PxLayerView(pEffectId, pPos, WorldTilesOf(meta, pScale),
-                    pHue, pAlpha, pDelay, pLifeOverride, pOrder, groundAlign, pHighPriority, pFollow);
+                    pHue, pAlpha, pDelay, pLifeOverride, pOrder, groundAlign, pHighPriority, pFollow,
+                    null, null, 1f, 0f, pMirrorX);
                 Live.Add(view);
                 if (Live.Count > PeakCount) PeakCount = Live.Count;
                 return true;
@@ -353,6 +356,7 @@ namespace Code.Combat.Fx
         public static bool PlayAimed(string pEffectId, Actor pCaster, Actor pTarget, float pCastDirX,
             float pMaxRangePx, float pScale, float pHue, float pAlpha, float pDelay, int pOrder)
         {
+            BindWorld();
             PxEffectMeta meta = PxEffects.MetaOf(pEffectId);
             if (meta == null || pCaster == null) return false;
             Vector2 foot;
@@ -387,7 +391,11 @@ namespace Code.Combat.Fx
             }
         }
 
-        public static void Tick(float pDt)
+        /// <summary>
+        /// 世界切换时清场。必须在「起层之前」也调用（Play/PlayAimed 入口），不能只在 Tick 里做：
+        /// 否则新世界里的第一层会在下一帧 Tick 被当成旧世界残留清掉（实机表现为进世界后第一发技能没特效）。
+        /// </summary>
+        private static void BindWorld()
         {
             MapBox world = World.world;
             if (!ReferenceEquals(world, _boundWorld))
@@ -395,6 +403,11 @@ namespace Code.Combat.Fx
                 _boundWorld = world;
                 Clear();
             }
+        }
+
+        public static void Tick(float pDt)
+        {
+            BindWorld();
             if (pDt <= 0f || float.IsNaN(pDt) || float.IsInfinity(pDt) || Live.Count == 0) return;
             for (int i = Live.Count - 1; i >= 0; i--)
             {

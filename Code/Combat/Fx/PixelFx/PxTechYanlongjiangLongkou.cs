@@ -8,7 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 1.7917s（第 43 帧）命中起爆→巨幅白热放射星爆/火球团/烟团/余烬（15 帧爆焰收尾）→总时长 2.4167s。
     /// 定向契约保留：IPxAimEffect / PxStage.PlayAimed / PxTechniqueDirection 写回目标距离；画布原点 = 施法者脚下，
     /// 飞行帧绕锚点按 k=aimX/253 缩放使龙首末帧正落目标；命中帧爆焰贴目标中心；无目标/目标死亡飞满 MaxAimPx 末端炸开。
-    /// 伤害由 TechniqueCaster 延迟到 HitTime 命中帧结算，与爆焰起爆同一拍。素材缺失时回退旧程序图元版（Legacy）。
+    /// 伤害由 TechniqueCaster 延迟到 HitTime 命中帧结算，与爆焰起爆同一拍。
     /// </summary>
     public sealed class PxTechYanlongjiangLongkou : IPxEffect, IPxAimEffect
     {
@@ -42,9 +42,6 @@ namespace Code.Combat.Fx.PixelFx
         private float _t;
         private float _aimX = DefaultAimPx;
         private float _aimY;
-        private bool _hasTarget;
-        private PxTechYanlongjiangLongkouLegacy _legacy;
-        private bool _legacyActive;
 
         private static PxFrameBook _flight, _blast;
         private static bool _booksChecked;
@@ -53,40 +50,26 @@ namespace Code.Combat.Fx.PixelFx
             if (_booksChecked) return;
             _flight = PxFrameBook.Get("longkou_flight");
             _blast = PxFrameBook.Get("longkou_blast");
-            _booksChecked = true;
+            // 未就绪不锁死：下次调用重试（PxFrameBook 不缓存失败结果），帧书稍后就绪时仍能恢复演出。
+            _booksChecked = _flight != null && _flight.Ready && _blast != null && _blast.Ready;
         }
 
         public void SetAim(float pDistPx, float pDyPx, bool pHasTarget)
         {
             _aimX = PxMath.Clamp(pDistPx, 40f, MaxAimPx);
             _aimY = PxMath.Clamp(pDyPx, -48f, 48f);
-            _hasTarget = pHasTarget;
-            if (_legacy != null) _legacy.SetAim(pDistPx, pDyPx, pHasTarget);
         }
 
         public void Update(float dt)
         {
             EnsureBooks();
             _t += dt;
-            if (_legacyActive) _legacy.Update(dt);
-        }
-
-        private void EnsureLegacy()
-        {
-            EnsureBooks();
-            if (_legacy == null)
-            {
-                _legacy = new PxTechYanlongjiangLongkouLegacy();
-                _legacy.SetAim(_aimX, _aimY, _hasTarget);
-                _legacy.Update(_t);
-            }
-            _legacyActive = true;
         }
 
         public void DrawBack(PxPainter p)
         {
             EnsureBooks();
-            if (!_flight.Ready || !_blast.Ready) { EnsureLegacy(); _legacy.DrawBack(p); return; }
+            if (_flight == null || !_flight.Ready || _blast == null || !_blast.Ready) return;
             float t = _t;
             if (t <= 0.001f) return;
             float fade = PxArtBrush.FadeTail(t, Duration, 0.28f);
@@ -118,7 +101,7 @@ namespace Code.Combat.Fx.PixelFx
         public void Draw(PxPainter p)
         {
             EnsureBooks();
-            if (!_flight.Ready || !_blast.Ready) { EnsureLegacy(); _legacy.Draw(p); return; }
+            if (_flight == null || !_flight.Ready || _blast == null || !_blast.Ready) return;
             float t = _t;
             if (t <= 0.001f) return;
 
