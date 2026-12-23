@@ -1,1 +1,1 @@
-{"effect":"px-tech-hengsao_atlas","canvas":"480x270","fps":30,"frames":45,"cold_first_ms":112.40,"avg_ms":0.679,"p95_ms":1.896,"max_ms":2.182,"budget60_avg_pct":4.1,"mem_books_kb":5330,"mem_after_rounds_kb":5334}
+{"effect":"px-tech-hengsao_atlas","canvas":"480x270","fps":30,"frames":45,"cold_first_ms":159.54,"avg_ms":1.419,"p95_ms":3.535,"max_ms":4.623,"budget60_avg_pct":8.5,"mem_books_kb":7032,"mem_after_rounds_kb":7286}

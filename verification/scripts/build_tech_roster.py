@@ -74,7 +74,7 @@ ROSTER = [
         "passiveBasis": "认下可燃物的范围版；1–5 阶不留场，六阶变式才走场域节拍（D2 保持 Wave）。",
         "motif": "一圈引线在落点铺开，一片同时着火。",
         "palette": ["#3A1008", "#8F2B10", "#C83E12", "#FF7A2A", "#FFB05A", "#FFE8C0", "#FFFFFF"],
-"fxDesign": {"durationSec": 1.5, "fps": FPS,
+"fxDesign": {"durationSec": 1.6, "fps": FPS,
                       "stages": [
                           "起手：落点火线一点亮起",
                           "主体：火舌沿地面前进铺开成一片火面，前沿带余烬火星",
@@ -364,7 +364,7 @@ ROSTER = [
         "passiveBasis": "MeltBoneSystem：命中半径 1.4，0.30 倍 + weakened 3.0s（破防近似）+ burning 0.6×；自付 1% 气血；冷却 2.5s。横扫取宽弧面范围破防，区别于熔骨穿的单体点穿刺。",
         "motif": "熔骨之力横扫一弧，弧上敌人骨节发脆、甲片崩裂。",
         "palette": ["#2B0E06", "#6E1F0C", "#B03A12", "#E85A1E", "#FF8A3C", "#FFC490", "#FFF0DC"],
-"fxDesign": {"durationSec": 1.5, "fps": FPS,
+"fxDesign": {"durationSec": 1.2, "fps": FPS,
                       "stages": [
                           "起手：热量聚到抬起的刃上",
                           "主体：宽弧横扫扫过，弧面占主帧，沿途崩出暖褐/熔橙碎块",
@@ -384,7 +384,7 @@ ROSTER = [
         "passiveBasis": "BurningWindSystem：命中 0.15 倍 + weakened 2.5s + 击退 1.0 格；刃取 OnHit 那一下的单体窄刃弱化，区别于焚风卷的 AoE 浪。",
         "motif": "压缩的一道热风刃离手，落点目标气息一滞、动作发沉。",
         "palette": ["#241A12", "#6B3A18", "#B5652A", "#E89A3C", "#F5C06A", "#FBE7C4", "#FFFFFF"],
-"fxDesign": {"durationSec": 0.9, "fps": FPS,
+"fxDesign": {"durationSec": 1.0, "fps": FPS,
                       "stages": [
                           "起手：一道窄热风刃在身前凝起",
                           "主体：窄弧刃痕离手扫过，亮橙暖边拖余烬",

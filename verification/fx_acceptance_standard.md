@@ -26,7 +26,7 @@
 
 | 编号 | 硬标准 | 度量 / 门禁（480×270，`--bg none` 的 plain 帧） |
 |---|---|---|
-| V1 | 大尺寸真手绘图元：slash8 已抠帧书切件 + 缺件手绘/生图；兽形意象（龙/凤/蛇/蟒）必须用兽形图元（`build_beast_books.py` 烘的 `dragon_*/phoenix_*/snake_*/python_*` + `longkou_*`），不得拿通用旋转弧冒充兽；**禁止程序抖动多边形当造型** | 图元清单来自 `fxspec.unitsUsed` 且全部在 `PxFireAtlas.All` 里；通用件源为 `tools/pxfx_book/build_fire_atlas_src.py`，兽形件源为 `tools/pxfx_book/build_beast_books.py`（龙=slash8 真帧切件，凤/蛇/蟒=image_gen 透明底手绘大图经旋转/镜像/索引分阶，见 `verification/fx_units_board_2026-12-22.png` 第二栏）；不得引用 `build_fire_atlas.py`(v1) 产物 |
+| V1 | 大尺寸真手绘图元：slash8 已抠帧书切件 + 缺件手绘/生图；兽形意象（龙/凤/蛇/蟒）必须用兽形图元（`build_beast_books.py` 烘的 `dragon_*/phoenix_*/snake_*/python_*` + `longkou_*`），不得拿通用旋转弧冒充兽；**禁止程序抖动多边形当造型** | 图元清单来自 `fxspec.unitsUsed` 且全部在 `PxFireAtlas.All` 里；通用件源为 `tools/pxfx_book/build_fire_atlas_src.py`，兽形件源为 `tools/pxfx_book/build_beast_books.py`（龙=slash8 真帧切件，凤/蛇/蟒=image_gen 透明底手绘大图经旋转/镜像/索引分阶，见 `verification/fx_units_board_2026-12-22.png` 第二栏）；不得引用 `build_fire_atlas.py`(v1，已删除) 产物 |
 | V2 | 每条 ≥ 5 层：底焰 / 主体 / 白热芯 / 飞散火星 / 烟 | `fxspec.layers` 的角色集合 ⊇ {base, body, core, spark, smoke}，且每层有对应图元 |
 | V3 | 用到色阶 ≥ 4 | 全片 lit 像素按最近色映射到 roster palette，被用到的不同 palette 索引数 ≥ 4 |
 | V4 | 单帧覆盖密度：中位 ≥ **0.15**，峰值 ≥ **0.35** | lit 像素 = `r+g+b > 24`；`dens_med`（非零帧的中位）≥0.15；`dens_max`（全片最大）≥0.35 |

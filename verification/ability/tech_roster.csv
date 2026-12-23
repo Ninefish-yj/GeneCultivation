@@ -1,7 +1,7 @@
 law,lawName,id,name,nameEn,kind,role,requireRealmTier,tier,costKind,costValue,cooldown,effectKind,pattern,power,radius,duration,statusId,statusDuration,motif,phenomenon,durationSec,frames,gaps
 sprite_001,引火,tq_liaoren,燎刃,Blaze Edge,Melee,近身单体,1,1,None,0.0,3.0,Damage,Burst,1.0,1.6,0.6,burning,2.5,把余温压进刃口，贴脸一刀既砍又烧。,一道赤热刃口贴着目标划过去，刃路一瞬转白热，目标身上留一道焦黑割线。,0.75,22,
 sprite_001,引火,tq_liushi,流矢,Ember Bolt,Ranged,远程单体,1,1,None,0.0,5.0,Damage,Beam,1.1,1.2,0.5,burning,3.0,一点余温顺手甩出，落点同帧先亮。,一点赤热火星离手直线飞出去，尾后拖一条极细热丝，砸在落点炸开一小片。,1.2,36,G2 无飞行弹道/瞄准线/中途拦截
-sprite_001,引火,tq_yinran,引燃,Kindle Field,Field,范围点燃,1,1,BodyHeat,0.03,10.0,Damage,Wave,1.0,2.6,6.0,burning,4.0,一圈引线在落点铺开，一片同时着火。,一条细火线从落点往前奔涌，所过之处地面连片烧红，火面上一层矮火苗在舔。,1.5,45,G6 低阶无持久焦土贴片
+sprite_001,引火,tq_yinran,引燃,Kindle Field,Field,范围点燃,1,1,BodyHeat,0.03,10.0,Damage,Wave,1.0,2.6,6.0,burning,4.0,一圈引线在落点铺开，一片同时着火。,一条细火线从落点往前奔涌，所过之处地面连片烧红，火面上一层矮火苗在舔。,1.6,48,G6 低阶无持久焦土贴片
 sprite_001,引火,tq_tuihuo,退火,Ash Retreat,Mobility,位移脱身,1,1,None,0.0,6.0,Move,Wave,0.6,1.8,0.4,slowness,2.0,人化成灰退开，原地那片还冒着烟。,施法者本人当着原地塌成一蓬灰，灰被气流带走，原地留一摊还冒烟的余烬。,1.6,48,G9 位移路径火痕/持久地形贴纸
 sprite_001,引火,tq_yuwen,余温护体,Lingering Warmth,Boon,自保护盾,1,1,None,0.0,14.0,Shield,Buff,0.8,1.6,6.0,shield,6.0,余温收回体表，浮起一层暖色的壳替人挡。,体表往外顶起一层贴身的暖壳，壳面火纹明灭，挨打时壳面凹陷、碎屑剥落。,2.4,72,G7 无独立护盾厚度字段；G5 护盾破碎/受击钩子
 sprite_001,引火,tq_furan,复燃,Rekindle,Hex,咒蚀标记/连招入口,1,1,BodyHeat,0.02,8.0,Debuff,Attach,1.1,1.6,5.0,burning,5.0,在目标身上烙一个等下次火点上去的记号。,目标身上被烫出一处火记，火记先暗红跳动、边缘烬屑剥落，等下一次火点上来。,4.2,126,G1 跨条目标记不可读；G3 烙印层数/贴肤状态白名单外
@@ -15,6 +15,6 @@ sprite_008,余烬不熄,tq_yujin,余烬折壳,Ember Shell,Boon,自保折损,1,1,
 sprite_009,涅槃,tq_niepan,涅槃归位,Nirvana Rebirth,Boon,归位重生 + 反冲,2,2,None,0.0,30.0,Heal,Buff,1.0,5.0,1.2,burning,2.0,灰烬余烬向本体收拢重聚，火光自余烬回升，最后一圈火环沿地外溢反冲。,散落的灰烬被吸回本体重新聚成人形，火从灰里一点点回升，最后一圈火贴地外溢反冲。,4.8,144,NegateLethal 免死原语不存在于 kit；G5 技巧级 OnStruck 钩子
 sprite_002,薪火,tq_zhuohuan,灼环,Scorch Ring,Field,落点环火推出,3,3,BodyHeat,0.03,10.0,Damage,Field,0.9,1.9,6.0,burning,3.0,一圈火从脚下推出去扫过，推完就散。,一圈火浪从脚下贴地向外推出去，推过的地方被烧黑，推到边缘就散掉。,3.9,117,G6 低阶持久焦土贴片；六阶以下 Field 只算落点
 sprite_003,焚风,tq_huibu,灰步,Ash Step,Mobility,位移脱身留灰,4,3,None,0.0,6.0,Move,Wave,0.6,1.8,0.4,weakened,2.0,人化成灰退开，原地那片还冒着烟，落点留一道灰痕。,人塌成一蓬灰往一侧退开，原地留一摊冒烟的灰，落点再聚出形。,1.6,48,
-sprite_004,熔骨,tq_hengsao,熔骨横扫,Molten Sweep,Melee,近范围宽弧破防,2,2,Health,0.01,4.0,Damage,Slash,0.3,1.8,0.8,weakened,3.0,熔骨之力横扫一弧，弧上敌人骨节发脆、甲片崩裂。,一道宽弧从身前扫过，被扫到的目标甲片崩裂，碎屑带火甩出去。,1.5,45,G3 破甲无独立状态，用 weakened 近似
-sprite_003,焚风,tq_fengren,焚风刃,Gust Lash,Ranged,单体窄刃削弱,2,2,None,0.0,5.0,Debuff,Beam,0.25,1.2,0.5,weakened,2.5,压缩的一道热风刃离手，落点目标气息一滞、动作发沉。,一道细长压缩的热风从手侧甩出去，飞过处空气被压出一道抖动，命中只炸一小簇横风丝。,0.9,27,
+sprite_004,熔骨,tq_hengsao,熔骨横扫,Molten Sweep,Melee,近范围宽弧破防,2,2,Health,0.01,4.0,Damage,Slash,0.3,1.8,0.8,weakened,3.0,熔骨之力横扫一弧，弧上敌人骨节发脆、甲片崩裂。,一道宽弧从身前扫过，被扫到的目标甲片崩裂，碎屑带火甩出去。,1.2,36,G3 破甲无独立状态，用 weakened 近似
+sprite_003,焚风,tq_fengren,焚风刃,Gust Lash,Ranged,单体窄刃削弱,2,2,None,0.0,5.0,Debuff,Beam,0.25,1.2,0.5,weakened,2.5,压缩的一道热风刃离手，落点目标气息一滞、动作发沉。,一道细长压缩的热风从手侧甩出去，飞过处空气被压出一道抖动，命中只炸一小簇横风丝。,1.0,30,
 sprite_007,焚天,tq_huozhao,焚天火沼,Ember Mire,Field,落点焦土翻涌,3,3,Health,0.02,8.0,Terrain,Field,0.4,2.5,4.0,burning,2.5,落点地面灼裂，一道贴地火沼翻卷，踩入者持续灼烫。,落点地面灼裂成缝，缝里翻出贴地的火沼，火沼在焦土上翻卷舔动。,2.5,75,Terrain 分支无留场节拍；G6 低阶持久焦土贴片；击退 1.5 格分支无 Knockback 原语

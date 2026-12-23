@@ -8,7 +8,7 @@
 
 输出（verification/stickfx/overview/）：
     九律总览.png       3×3 九域拼图（每格=该律领域 8×2 关键帧拼图 + 律名）
-    56技巧总览.png     56 个技巧拼图缩略总表（7 列 × 8 行）
+    56技巧总览.png     九律 47 个技巧拼图缩略总表（7 列）
     <律名>_律.png      每律一张整律拼图（领域 + 该律全部技巧，各带小标题）
 """
 import os
@@ -22,7 +22,7 @@ OUT = os.path.join(HERE, "overview")
 
 LAWS = [
     ("引火", "liuwen", ["furan", "liaoren", "liushi", "tuihuo", "yinran", "yuwen", "huozhong", "wenyang"]),
-    ("薪火", "xuxin", ["yanghuo", "tianxin", "shouxin", "yaxin", "zhuohuan", "chouxin"]),
+    ("薪火", "xuxin", ["yanghuo", "tianxin", "shouxin", "yaxin", "zhuohuan", "chouxin"]),   # 阳火已回名册，按 roster 次序置首
     ("焚风", "jiaofeng", ["fenfeng", "fengren", "fengyin", "fengkou", "huibu", "fenglie", "nifeng"]),
     ("熔骨", "rongku", ["ronggu", "cuigu", "hengsao", "tieshui", "xiaogu"]),
     ("燎原", "yuanhuo", ["liaoyuan", "bohuo", "yanshao", "shaohuang", "yehuo"]),

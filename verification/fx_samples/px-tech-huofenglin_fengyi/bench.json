@@ -1,1 +1,1 @@
-{"effect":"px-tech-huofenglin_fengyi","canvas":"480x270","fps":30,"frames":90,"cold_first_ms":177.39,"avg_ms":0.991,"p95_ms":1.873,"max_ms":6.026,"budget60_avg_pct":5.9,"mem_books_kb":11915,"mem_after_rounds_kb":12219}
+{"effect":"px-tech-huofenglin_fengyi","canvas":"480x270","fps":30,"frames":90,"cold_first_ms":169.71,"avg_ms":1.088,"p95_ms":3.167,"max_ms":5.750,"budget60_avg_pct":6.5,"mem_books_kb":8830,"mem_after_rounds_kb":9251}
