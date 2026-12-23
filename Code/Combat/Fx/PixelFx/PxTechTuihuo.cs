@@ -70,6 +70,21 @@ namespace Code.Combat.Fx.PixelFx
         {
             float t = _t;
 
+            // 0) 起手灰蓬（0–0.16s）：塌灰聚在站位，第 0 帧起就有像素
+            if (t <= CollapseEnd + 0.02f)
+            {
+                for (int i = 0; i < 10; i++)
+                {
+                    float ang = PxStick.H(_seed, i, 71) * PxStick.Tau;
+                    float rad = 2f + 4.5f * PxStick.H(_seed, i, 72);
+                    float x = (float)Math.Cos(ang) * rad;
+                    float y = CY + 2f + (float)Math.Sin(ang) * rad * 0.55f;
+                    p.Dot(x, y, i % 3 == 0 ? _cols[1] : (i % 3 == 1 ? _ash[3] : _ash[2]), 1f);
+                    if (i < 4) p.Dot(x + 0.8f, y + 0.6f, _ash[4], 1f);
+                }
+                p.Dot(0f, CY + 1f, _ash[3], 1f);
+            }
+
             // 1) 剥落的灰蓬：错峰脱开，被右侧气流卷起旋出，边飘边冷
             DrawMotes(p, t);
 

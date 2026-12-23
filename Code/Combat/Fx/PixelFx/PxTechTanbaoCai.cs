@@ -3,13 +3,11 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 炭爆·踩裂（tq_tanbao_cai）：⑤「后退半步一脚踩向闷到极处的炭块，热气轰然炸开，近者先被震」。
-    /// 按 tech_roster 定义实现（硬约束）：1.6s / 30fps / 48 帧，palette 暗炭系
-    /// (#100402 #321308 #4B1C0A #853310 #BA4C17 #DE5E1C #F1B384 #F8DBC2)，Burst v0，radius 2.1。
-    /// 节拍：后退半步蓄势(0–4帧) → 第 5 帧跺脚：脚底闷炭先裂、缝里透暗红，同帧**原地**热气轰然炸开
-    /// （球形热浪环外扩 + 崩飞的烧红碎炭带拖尾 + 扬尘），落地/命中在跺脚帧结算(5/30) → 收尾：
-    /// 碎炭落地、暗红余烬明灭、烟尘沉降到 1.6s。**全程没有远距离飞行体**（Burst 不是投射）。
-    /// 素材：自有暗炭板 coal_block / heat_wave / coal_dust（tools/pxfx_book/build_atlas_books.py）。
+    /// 炭爆·踩裂（tq_tanbao_cai）：⑤「后退半步一脚踩向闷到极处的炭块，热气轰然炸开，近者先被震得耳膜一紧」。
+    /// 自绘重做（暗炭系 8 阶，480×270 / 1.6s / 30fps / 定向 IPxAimEffect，命中=跺脚帧 f5）。
+    /// 分镜：脚底一块闷炭闷得缝里透红（前 5 帧蓄势发亮，带火星上飘）→ 踩碎：炭块裂开、原地焰柱成扇炸开
+    /// （十二根火舌 + 实心热核 + 两道贴地热浪环 + 七条锯齿地裂 + 抛飞的烧红碎炭 + 扬尘）→ 热浪沿地推到落点
+    /// 再炸起第二团小焰柱 → 余烬明灭、裂缝渐暗、尘烟升起收尾。全程实心绘制，不用网点填充、不用白色星爆。
     /// </summary>
     public sealed class PxTechTanbaoCai : IPxEffect, IPxAimEffect
     {
@@ -20,7 +18,7 @@ namespace Code.Combat.Fx.PixelFx
         public const float Duration = 1.6f;
         public const int Fps = 30;
         public const float HitTime = 5f / 30f;         // 0.1667s 跺脚踩碎炭块 = 热气炸开帧（伤害结算）
-        public const float LaunchTime = 5f / 30f;      // 与命中同帧：Burst 无飞行段
+        public const float LaunchTime = 5f / 30f;
         public const float MaxAimPx = 224f;
         public const float DefaultAimPx = 150f;
 
@@ -28,227 +26,388 @@ namespace Code.Combat.Fx.PixelFx
             "px-tech-tanbao_cai", "炭爆·踩裂", CanvasW, CanvasH,
             (int)OriginX, (int)OriginY, Duration, Fps, "ground");
 
-        /// <summary>离线渲染 GIF 时置真：叠加火柴人施法者/靶子剪影；实机恒 false。</summary>
-        public static bool PreviewDummies;
-
-        // coal_block 58×46（底边中心为锚）；heat_wave 210×124（中心为锚）；coal_dust 150×80（底边中心）
-        private const float CoalAx = 29f, CoalAy = 42f;
-        private const float WaveCx = 105f, WaveCy = 77f;
-        private const float DustAx = 75f, DustAy = 66f;
-
-        // 暗炭板 8 阶
-        private static readonly uint C_Char = PxColor.Hex("#100402");
-        private static readonly uint C_Coal = PxColor.Hex("#321308");
-        private static readonly uint C_Dark = PxColor.Hex("#4B1C0A");
-        private static readonly uint C_Rust = PxColor.Hex("#853310");
-        private static readonly uint C_Ember = PxColor.Hex("#BA4C17");
-        private static readonly uint C_Hot = PxColor.Hex("#DE5E1C");
-        private static readonly uint C_DustA = PxColor.Hex("#F1B384");
-        private static readonly uint C_DustB = PxColor.Hex("#F8DBC2");
-
-        private const int ShardCount = 7;
-        private readonly float[] _shardAng = new float[ShardCount];
-        private readonly float[] _shardDist = new float[ShardCount];
-        private readonly float[] _shardSize = new float[ShardCount];
+        // 暗炭 8 阶（roster palette 由暗到亮）
+        private static readonly uint C0 = PxColor.Hex("#100402");
+        private static readonly uint C1 = PxColor.Hex("#321308");
+        private static readonly uint C2 = PxColor.Hex("#4B1C0A");
+        private static readonly uint C3 = PxColor.Hex("#853310");
+        private static readonly uint C4 = PxColor.Hex("#BA4C17");
+        private static readonly uint C5 = PxColor.Hex("#DE5E1C");
+        private static readonly uint C6 = PxColor.Hex("#F1B384");
+        private static readonly uint C7 = PxColor.Hex("#F8DBC2");
+        private static readonly uint[] Spark = { PxColor.Hex("#F8DBC2"), PxColor.Hex("#F1B384"), PxColor.Hex("#DE5E1C"), PxColor.Hex("#BA4C17") };
 
         private float _t;
         private float _aimX = DefaultAimPx;
         private float _aimY;
-        private bool _hasTarget;
-        private bool _seeded;
-        private PxTechTanbaoCaiLegacy _legacy;
-        private bool _legacyActive;
-
-        private static PxFrameBook _coal, _wave, _dust;
-        private static bool _checked;
-
-        private static void EnsureBooks()
-        {
-            if (_checked) return;
-            _coal = PxFrameBook.Get("coal_block");
-            _wave = PxFrameBook.Get("heat_wave");
-            _dust = PxFrameBook.Get("coal_dust");
-            _checked = true;
-        }
-
-        private void Seed()
-        {
-            if (_seeded) return;
-            _seeded = true;
-            // 碎炭飞散：确定性伪随机（同一特效实例每帧一致，离线渲染可复现）
-            uint s = 0x9E3779B9u;
-            for (int i = 0; i < ShardCount; i++)
-            {
-                s = s * 1664525u + 1013904223u;
-                float r1 = (s >> 8) / 16777216f;
-                s = s * 1664525u + 1013904223u;
-                float r2 = (s >> 8) / 16777216f;
-                s = s * 1664525u + 1013904223u;
-                float r3 = (s >> 8) / 16777216f;
-                _shardAng[i] = -0.15f - (i / (float)ShardCount) * 1.9f + (r1 - 0.5f) * 0.35f;
-                _shardDist[i] = 26f + 74f * r2;
-                _shardSize[i] = 2.2f + 2.6f * r3;
-            }
-        }
 
         public void SetAim(float pDistPx, float pDyPx, bool pHasTarget)
         {
             _aimX = PxMath.Clamp(pDistPx, 40f, MaxAimPx);
             _aimY = PxMath.Clamp(pDyPx, -48f, 48f);
-            _hasTarget = pHasTarget;
-            if (_legacy != null) _legacy.SetAim(pDistPx, pDyPx, pHasTarget);
         }
 
-        public void Update(float dt)
-        {
-            EnsureBooks();
-            Seed();
-            _t += dt;
-            if (_t > Duration + 0.05f) _t = Duration + 0.05f;
-            if (_legacyActive) _legacy.Update(dt);
-        }
+        public void Update(float dt) { _t += dt; if (_t > Duration + 0.05f) _t = Duration + 0.05f; }
 
-        private void EnsureLegacy()
-        {
-            EnsureBooks();
-            if (_legacy == null)
-            {
-                _legacy = new PxTechTanbaoCaiLegacy();
-                _legacy.SetAim(_aimX, _aimY, _hasTarget);
-                _legacy.Update(_t);
-            }
-            _legacyActive = true;
-        }
+        private float AimX { get { return _aimX; } }
+        private float AimY { get { return -_aimY; } }
+        /// <summary>热浪沿地推到落点的延迟（越远越晚）。</summary>
+        private float Arrive { get { return 0.07f + _aimX / 1500f; } }
+
+        // ======================= 背层：脚底炭块（未踩/踩碎）与地面焦痕 =======================
 
         public void DrawBack(PxPainter p)
         {
-            EnsureBooks();
-            if (!_coal.Ready || !_wave.Ready || !_dust.Ready) { EnsureLegacy(); _legacy.DrawBack(p); return; }
-            float age = _t - HitTime;
-            if (age <= 0f) return;
-            // 地面震裂：落点一圈被压出来的暗色裂痕（越往外越淡）
-            float k = 1f - PxMath.Seg(age, 0.1f, Duration - HitTime);
-            if (k > 0.01f)
+            float t = _t;
+            float fade = 1f - PxMath.Smooth(Duration - 0.35f, Duration, t);
+            if (t < HitTime)
             {
-                float rr = 20f + 46f * PxMath.OutQuad(PxMath.Seg(age, 0f, 0.55f));
-                p.Ellipse(OriginX, -1f, rr, 3.4f, C_Char, 0.42f * k);
-                p.Ellipse(OriginX, -1.5f, rr * 0.66f, 2.2f, C_Rust, 0.30f * k);
+                // 闷到极处的炭块：暗块 + 缝里透红（越近跺脚越亮）
+                float hotK = 0.22f + 0.78f * PxMath.Seg(t, 0f, HitTime);
+                hotK *= 0.86f + 0.14f * (float)Math.Sin(t * 46f);
+                p.Glow(0f, -8f, 22f, C4, 0.24f * hotK);
+                DrawSlab(p, 0f, 0f, hotK);
+                return;
+            }
+            float age = t - HitTime;
+            // 脚底焦痕 + 压裂的地面弧坑（铺放宽一点，冷却收得慢，尾段仍留一层暗炭铺面）
+            PxCharBrush.Patch(p, 0f, 1f, 42f + 12f * PxMath.Seg(age, 0f, 0.3f), 10f, 411, C1, C0, C3,
+                0.42f * (1f - PxMath.Seg(age, 0.45f, 1.50f)));
+            // 踩碎的炭块残块（散落在脚边）
+            DrawRubble(p, t, fade);
+            // 落点焦痕
+            float agT = age - Arrive;
+            if (agT > 0f)
+            {
+                PxCharBrush.Patch(p, AimX, AimY + 1f, 26f + 10f * PxMath.Seg(agT, 0f, 0.25f), 7.5f, 417, C1, C0, C3,
+                    0.38f * (1f - PxMath.Seg(agT, 0.35f, 1.30f)));
             }
         }
 
+        /// <summary>整块闷炭：暗描边块 + 炭面 + 顶棱亮边 + 三道透红裂口。</summary>
+        private static void DrawSlab(PxPainter p, float cx, float cy, float hotK)
+        {
+            float[][] outer =
+            {
+                new[] { cx - 19f, cy - 9f }, new[] { cx - 12f, cy - 17f }, new[] { cx + 10f, cy - 18f },
+                new[] { cx + 19f, cy - 10f }, new[] { cx + 17f, cy - 2f }, new[] { cx + 7f, cy + 1.5f },
+                new[] { cx - 9f, cy + 1.5f }, new[] { cx - 18f, cy - 3f }
+            };
+            float[][] face =
+            {
+                new[] { cx - 16f, cy - 9f }, new[] { cx - 10f, cy - 15f }, new[] { cx + 9f, cy - 16f },
+                new[] { cx + 16f, cy - 10f }, new[] { cx + 14f, cy - 3f }, new[] { cx + 6f, cy + 0.5f },
+                new[] { cx - 8f, cy + 0.5f }, new[] { cx - 15f, cy - 3f }
+            };
+            p.Poly(outer, C0, 1f);
+            p.Poly(face, C1, 1f);
+            // 顶面受光棱（炭面两段）
+            var top = new[]
+            {
+                new[] { cx - 12f, cy - 13f }, new[] { cx + 9f, cy - 14f },
+                new[] { cx + 12f, cy - 10f }, new[] { cx - 9f, cy - 9.5f }
+            };
+            p.Poly(top, C2, 1f);
+            p.Line(cx - 11f, cy - 13.5f, cx + 8f, cy - 14.5f, C3, 1f);
+            p.Line(cx - 11f, cy - 12.5f, cx - 2f, cy - 13f, C4, 1f);
+            // 三道透红裂口（随 hotK 变亮）
+            uint seam = hotK > 0.86f ? C6 : hotK > 0.62f ? C5 : hotK > 0.38f ? C4 : C3;
+            uint seamHi = hotK > 0.8f ? C7 : hotK > 0.5f ? C5 : C4;
+            p.Line(cx - 2f, cy - 10f, cx - 10f, cy - 6f, seam, 1f);
+            p.Line(cx - 2f, cy - 10f, cx + 4f, cy - 13f, seam, 1f);
+            p.Line(cx - 2f, cy - 10f, cx + 8f, cy - 5f, seam, 1f);
+            p.Dot(cx - 2f, cy - 10f, seamHi, 1f);
+            p.Dot(cx - 7f, cy - 8f, seamHi, 1f);
+            p.Dot(cx + 5f, cy - 6f, seamHi, 1f);
+        }
+
+        /// <summary>踩碎后的炭块残块：四块分开的棱角小块，表面还留余热。</summary>
+        private static void DrawRubble(PxPainter p, float t, float fade)
+        {
+            float cool = 1f - PxMath.Seg(t, 0.5f, 1.35f);
+            float[][] pos =
+            {
+                new[] { -13f, -4f, 4.6f }, new[] { 11f, -6f, 4.2f }, new[] { -3f, -1f, 3.6f }, new[] { 17f, -2f, 3.0f }
+            };
+            for (int i = 0; i < pos.Length; i++)
+            {
+                float cx = pos[i][0], cy = pos[i][1], s = pos[i][2];
+                var q = new[]
+                {
+                    new[] { cx - s, cy - s * 0.35f }, new[] { cx - s * 0.2f, cy - s * 0.75f },
+                    new[] { cx + s, cy - s * 0.25f }, new[] { cx + s * 0.6f, cy + s * 0.45f },
+                    new[] { cx - s * 0.5f, cy + s * 0.5f }
+                };
+                p.Poly(q, C0, 1f);
+                var qin = new[]
+                {
+                    new[] { cx - s * 0.76f, cy - s * 0.28f }, new[] { cx - s * 0.15f, cy - s * 0.58f },
+                    new[] { cx + s * 0.74f, cy - s * 0.18f }, new[] { cx + s * 0.42f, cy + s * 0.28f },
+                    new[] { cx - s * 0.38f, cy + s * 0.32f }
+                };
+                p.Poly(qin, C1, 1f);
+                p.Line(cx - s * 0.5f, cy - s * 0.32f, cx + s * 0.4f, cy - s * 0.3f, C2, 1f);
+                if (cool > 0.05f)
+                {
+                    uint hc = cool > 0.6f ? C5 : C4;
+                    p.Dot(cx - s * 0.1f, cy - s * 0.12f, hc, 1f);
+                    p.Dot(cx + s * 0.25f, cy + s * 0.08f, C3, 1f);
+                }
+            }
+        }
+
+        // ======================= 前层 =======================
+
         public void Draw(PxPainter p)
         {
-            EnsureBooks();
-            if (!_coal.Ready || !_wave.Ready || !_dust.Ready) { EnsureLegacy(); _legacy.Draw(p); return; }
-            Seed();
             float t = _t;
             if (t <= 0.001f) return;
 
-            if (PreviewDummies)
-            {
-                PxBookPreview.Caster(p, t, HitTime, HitTime, HitTime, 2);
-                PxBookPreview.Target(p, _aimX, -_aimY, t, HitTime, true);
-            }
-
-            float ox = OriginX;
-            float oy = OriginY;
-
             if (t < HitTime)
             {
-                // 起手：后退半步蓄势（重心后坐），脚边那块闷炭整块暗着、只余一线暗红
-                float u = PxMath.Seg(t, 0f, HitTime);
-                float pulse = 0.72f + 0.28f * (float)Math.Sin(t * 30f);
-                _coal.Blit(p, 0, CoalAx, CoalAy, ox + 2f, oy, 1f, 1f, pulse);
-                if (u > 0.55f)
+                // 蓄势：炭缝里冒起的热汽与飞出的火星 + 临近跺脚时缝里先窜小火舌
+                float hotK = PxMath.Seg(t, 0f, HitTime);
+                for (int i = 0; i < 3; i++)
                 {
-                    // 炭块表面先亮起裂缝（闷到极处要炸的前兆）
-                    _coal.Blit(p, 1, CoalAx, CoalAy, ox + 2f, oy, 1f, 1f, (u - 0.55f) / 0.45f * 0.85f);
+                    float h = (4f + 9f * hotK) * (i == 1 ? 1.2f : 0.8f);
+                    PxTechFamKit.SolidFlame(p, -4f + i * 4f, -11f, h, 5.0f, (i - 1) * 1.4f, 1.0f, t, 51 + i, C3, C5, C6, 1f);
                 }
+                PxStick.Sparks(p, 0f, -12f, t, 0.02f, 0.24f, 5, -1.9f, -1.1f, 26f, 54f, 30f, 53, Spark, 1f, 1.2f, 0f);
                 return;
             }
 
             float age = t - HitTime;
-            float life = Duration - HitTime;
+            float fade = 1f - PxMath.Smooth(Duration - 0.35f, Duration, t);
 
-            // 1) 脚底闷炭碎裂（0–0.12s：碎裂 3 帧）
-            if (age < 0.14f)
+            // 1) 原地焰柱炸开
+            BurstAt(p, 0f, -2f, age, 1f, 61, t, HitTime, fade);
+            // 2) 沿地推到落点的热浪前锋（贴地弧带一路外扩，直到落点）
+            DrawShockFront(p, age);
+            // 3) 落点第二团小焰柱
+            float agT = age - Arrive;
+            if (agT > 0f)
             {
-                int si = 3 + (int)Math.Floor(PxMath.Seg(age, 0f, 0.14f) * 3f);
-                if (si > 5) si = 5;
-                _coal.Blit(p, si, CoalAx, CoalAy, ox + 2f, oy, 1f, 1f, 1f - PxMath.Seg(age, 0.10f, 0.14f) * 0.5f);
+                BurstAt(p, AimX, AimY - 2f, agT, 0.72f, 97, t, HitTime + Arrive, fade);
             }
-
-            // 2) 原地热气轰然炸开：球形热浪以脚底为中心向外扩散（无飞行体）
-            float wu = PxMath.Seg(age, 0f, 0.62f);
-            if (wu < 1f)
+            // 4) 尾段：两处余烬明灭 + 尘烟轻起
+            if (age > 0.45f)
             {
-                int wi = (int)Math.Floor(wu * _wave.Count);
-                if (wi > _wave.Count - 1) wi = _wave.Count - 1;
-                float sc = 0.85f + 0.35f * wu;
-                _wave.Blit(p, wi, WaveCx, WaveCy, ox, oy - 6f, sc, sc * 0.92f, 1f);
-            }
-            // 冲击抵达落点：环锋扫到目标处时，目标脚下再爆一小圈（近者先被震，远者后到）
-            float arrive = Math.Min(0.26f, 0.10f + _aimX / 900f);
-            float au = PxMath.Seg(age, arrive, arrive + 0.42f);
-            if (au > 0f && au < 1f)
-            {
-                int wi2 = (int)Math.Floor(au * _wave.Count);
-                if (wi2 > _wave.Count - 1) wi2 = _wave.Count - 1;
-                float sc2 = 0.42f + 0.22f * au;
-                _wave.Blit(p, wi2, WaveCx, WaveCy, OriginX + _aimX, OriginY - _aimY - 4f, sc2, sc2 * 0.9f, 0.85f);
-            }
-
-            // 3) 崩飞的烧红碎炭（带拖尾，暗红小块），落点在 0.55s 前后
-            float fly = PxMath.Seg(age, 0f, 0.55f);
-            for (int i = 0; i < ShardCount; i++)
-            {
-                float e = PxMath.OutCubic(fly);
-                float a = _shardAng[i];
-                float d = _shardDist[i] * e;
-                float x = ox + (float)Math.Cos(a) * d;
-                float y = oy - 6f + (float)Math.Sin(a) * d * 0.62f - 26f * (float)Math.Sin(Math.PI * fly) * (0.4f + 0.6f * _shardSize[i] / 4f);
-                float s = _shardSize[i] * (1f - 0.35f * fly);
-                float al = 1f - PxMath.Seg(age, 0.42f, 0.72f);
-                if (al <= 0.01f) continue;
-                // 拖尾
-                if (fly > 0.05f && fly < 0.85f)
+                float q = PxMath.Seg(age, 0.45f, Duration - HitTime);
+                float k = 1f - q;
+                for (int i = 0; i < 10; i++)
                 {
-                    float dPrev = d * 0.78f;
-                    float xp = ox + (float)Math.Cos(a) * dPrev;
-                    float yp = oy - 6f + (float)Math.Sin(a) * dPrev * 0.62f - 26f * (float)Math.Sin(Math.PI * fly * 0.78f) * 0.6f;
-                    p.Line(xp, yp, x, y, _ => C_Ember, 0.35f * al);
-                }
-                p.Rect(x - s * 0.5f, y - s * 0.5f, s, s * 0.85f, C_Coal, al);
-                p.Rect(x - s * 0.25f, y - s * 0.5f, s * 0.5f, 1f, C_Rust, al * 0.9f);
-                if (fly < 0.5f) p.Dot(x, y, C_Hot, 0.55f * al);
-            }
-
-            // 4) 扬尘：脚底一圈 + 落点一圈，沉降到 1.2s
-            float du = PxMath.Seg(age, 0f, 1.05f);
-            if (du < 1f)
-            {
-                int di = (int)Math.Floor(du * _dust.Count);
-                if (di > _dust.Count - 1) di = _dust.Count - 1;
-                _dust.Blit(p, di, DustAx, DustAy, ox, oy, 0.95f, 0.8f, 0.85f);
-                _dust.Blit(p, di, DustAx, DustAy, OriginX + _aimX, OriginY - _aimY, 0.8f, 0.7f, 0.6f);
-            }
-
-            // 5) 余烬明灭 + 烟尘沉降收尾
-            float eu = PxMath.Seg(age, 0.35f, life);
-            if (eu > 0f && eu < 1f)
-            {
-                float k = 1f - eu;
-                for (int i = 0; i < 6; i++)
-                {
-                    float a = i * 1.047f + 0.4f;
-                    float rr = 8f + 30f * (i / 5f);
+                    float a = i * 0.628f + 0.4f;
+                    float rr = 8f + 30f * (i / 9f);
                     float tw = 0.55f + 0.45f * (float)Math.Sin(age * 11f + i * 1.7f);
-                    p.Dot(ox + (float)Math.Cos(a) * rr, oy - 2f + (float)Math.Sin(a) * rr * 0.32f,
-                        i % 2 == 0 ? C_Ember : C_Hot, 0.5f * k * tw);
+                    uint c = i % 2 == 0 ? C5 : C4;
+                    if (tw > 0.72f) p.Dot((float)Math.Cos(a) * rr, -1f + (float)Math.Sin(a) * rr * 0.3f, c, 1f);
+                    if (tw > 0.66f && k > 0.15f) p.Dot(AimX + (float)Math.Cos(a) * rr * 0.7f, AimY - 1f + (float)Math.Sin(a) * rr * 0.28f, c, 1f);
                 }
-                p.Ellipse(ox, oy - 3f, 14f + 10f * eu, 3.2f, C_Dark, 0.30f * k);
-                p.Ellipse(OriginX + _aimX, OriginY - _aimY - 3f, 10f + 8f * eu, 2.6f, C_Dark, 0.24f * k);
+                // 尾段贴地散炭：焦床两侧外缘各铺一排暗炭残点，稳住尾段铺面
+                for (int i = 0; i < 14; i++)
+                {
+                    float side = i % 2 == 0 ? -1f : 1f;
+                    float sx = side * (46f + 9f * PxStick.H(411, i, 98));
+                    float sy = 0.6f - 1.2f * PxStick.H(411, i, 97);
+                    p.Circle(sx, sy, 1.8f, i % 2 == 0 ? C2 : C3, 1f);
+                }
+                // 尘烟：实心降阶烟团（不用 PxArtBrush.Smoke 的 alpha 网点），随时间缩团、逐节上浮散尽
+                if (k > 0.10f)
+                {
+                    float rise = 14f * q;
+                    float grow = 1f - 0.55f * q;
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float xx = -12f + i * 6f;
+                        float yy = -10f - rise * (0.7f + 0.15f * i);
+                        float rr = (7f - i * 1.3f) * grow;
+                        if (rr < 1.2f) continue;
+                        p.Circle(xx, yy, rr + 1.2f, C1, 1f);
+                        p.Circle(xx, yy, rr, C2, 1f);
+                        p.Circle(xx - rr * 0.15f, yy - rr * 0.2f, rr * 0.5f, C3, 1f);
+                    }
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float xx = AimX - 7f + i * 5f;
+                        float yy = AimY - 8f - rise * (0.65f + 0.2f * i);
+                        float rr = (6f - i * 1.4f) * grow * 0.9f;
+                        if (rr < 1.2f) continue;
+                        p.Circle(xx, yy, rr + 1.1f, C1, 1f);
+                        p.Circle(xx, yy, rr, C2, 1f);
+                        p.Circle(xx - rr * 0.15f, yy - rr * 0.2f, rr * 0.45f, C3, 1f);
+                    }
+                }
             }
+        }
+
+        /// <summary>贴地热浪前锋：两道低低的暖弧带贴着地面从脚底一路推到落点（每道只在很小范围内画，不出画幅）。</summary>
+        private void DrawShockFront(PxPainter p, float age)
+        {
+            for (int j = 0; j < 2; j++)
+            {
+                float dur = 0.22f + _aimX / 1100f;
+                float q = PxMath.Seg(age, 0.02f + 0.06f * j, 0.02f + 0.06f * j + dur);
+                if (q <= 0f || q >= 1f) continue;
+                float fx = 10f + (_aimX - 8f) * PxMath.OutQuad(q);
+                float fade = 1f - PxMath.Seg(q, 0.82f, 1f);
+                uint mid = q < 0.5f ? C5 : C4;
+                uint hot = q < 0.5f ? C6 : C5;
+                // 贴着地面的小弧带（前沿）
+                PxTechFamKit.GroundBand(p, fx, 0f, 11f, 3.4f, 0.66f, C2, mid, hot, 1f);
+                // 前沿上被带起的三根矮火舌 + 往前甩的两粒火星
+                for (int k = 0; k < 3; k++)
+                {
+                    float h = (7f + 5f * PxStick.H(71 + j, k, 3)) * fade;
+                    if (h < 1.6f) continue;
+                    PxTechFamKit.SolidFlame(p, fx + (k - 1) * 4.5f, -1f, h, 5.0f, 4.5f * fade, 0.9f, age * 30f + k, 300 + j * 10 + k, C3, C5, C6, 1f);
+                }
+                p.Dot(fx + 10f + 3f * fade, -2f, C5, 1f);
+                p.Dot(fx + 14f + 4f * fade, -1f, C4, 1f);
+            }
+        }
+
+        /// <summary>一团炸开的热浪焰柱：(cx,cy) 中心，sc 缩放，age 距起爆时间。</summary>
+        private static void BurstAt(PxPainter p, float cx, float cy, float age, float sc, int seed, float t, float t0, float fade)
+        {
+            float grow = PxMath.OutCubic(PxMath.Seg(age, 0f, 0.10f));
+            float life = 1f - PxMath.Seg(age, 0.26f, 0.62f);
+
+            // 热核实心三层（一缩）+ 暖光
+            if (age < 0.12f)
+            {
+                float k = 1f - age / 0.12f;
+                float r = (3f + 5f * k) * sc;
+                p.Circle(cx, cy - 8f * sc, r, C4, 1f);
+                p.Circle(cx, cy - 8f * sc, r * 0.68f, C5, 1f);
+                p.Circle(cx, cy - 8f * sc, r * 0.38f, C7, 1f);
+                p.Glow(cx, cy - 8f * sc, r * 3.0f, C5, 0.44f * k);
+            }
+
+            // 焰柱扇面：十二根火舌 + 四根内芯亮舌
+            if (life > 0.02f && grow > 0.02f)
+            {
+                for (int i = 0; i < 12; i++)
+                {
+                    float ang = (float)Math.PI + (float)Math.PI * (i + 0.5f) / 12f;
+                    float cs = (float)Math.Cos(ang), sn = (float)Math.Sin(ang);
+                    float rx = cx + cs * (5f + 4f * PxStick.H(seed, i, 3)) * sc;
+                    float ry = cy - 4f * sc + sn * 3f * sc;
+                    float h = (25f + 21f * PxStick.H(seed, i, 5)) * sc * grow * life;
+                    if (h < 2f) continue;
+                    float w = (6.5f + 3.0f * PxStick.H(seed, i, 7)) * sc;
+                    float lean = cs * (7f + 7f * PxStick.H(seed, i, 9)) * (0.45f + 0.55f * life);
+                    PxTechFamKit.SolidFlame(p, rx, ry, h, w, lean, 2.2f, t, seed + i * 5, C3, C5, C6, 1f);
+                }
+                for (int i = 0; i < 4; i++)
+                {
+                    float fx = cx + (-7.5f + i * 5f) * sc;
+                    float h = (20f + 9f * (float)Math.Sin(t * 21f + i * 1.9f)) * sc * grow * life;
+                    if (h < 2.5f) continue;
+                    float lean = (i - 1.5f) * 1.6f + 1.0f * (float)Math.Sin(t * 17f + i);
+                    PxTechFamKit.SolidFlame(p, fx, cy - 3f * sc, h, 6.0f * sc, lean, 1.4f, t, seed + 200 + i, C4, C5, C7, 1f);
+                }
+            }
+
+            // 两道贴地热浪环（实心椭圆弧带，随外扩换暗一阶）
+            for (int j = 0; j < 2; j++)
+            {
+                float q = PxMath.Seg(age, 0.02f + 0.05f * j, 0.32f + 0.06f * j);
+                if (q <= 0f || q >= 1f) continue;
+                float rr = (12f + 38f * PxMath.OutCubic(q)) * sc;
+                uint mid = q < 0.4f ? C5 : q < 0.72f ? C4 : C3;
+                uint hot = q < 0.4f ? C6 : q < 0.72f ? C5 : C4;
+                PxTechFamKit.GroundBand(p, cx, cy, rr, rr * 0.32f, 0.82f, C2, mid, hot, 1f);
+            }
+
+            // 七条锯齿地裂（暗沟 + 熔红芯，渐暗）
+            float cgrow = PxMath.Seg(age, 0f, 0.12f);
+            float cool = 1f - PxMath.Seg(age, 0.45f, 1.30f);
+            if (cgrow > 0.02f && cool > 0.02f)
+            {
+                cgrow = PxStick.EaseT(PxStick.Ease.Snap, cgrow);
+                uint hotC = cool > 0.55f ? C5 : cool > 0.25f ? C4 : C3;
+                uint coreC = cool > 0.5f ? C6 : cool > 0.2f ? C4 : C3;
+                for (int c = 0; c < 7; c++)
+                {
+                    float a = PxMath.TAU * c / 7f + 0.32f + 0.2f * (PxStick.H(seed + c, 1, 2) - 0.5f);
+                    float len = (26f + 17f * PxStick.H(seed + c, 2, 1)) * sc;
+                    PxTechFamKit.Crack(p, cx, cy, a, len, seed + 17 * c, C1, hotC, coreC, 1f, cgrow);
+                }
+            }
+
+            // 抛飞的烧红碎炭（带拖尾，落地后停住余热渐暗）
+            if (age > 0.01f)
+            {
+                for (int i = 0; i < 9; i++)
+                {
+                    float ang = -2.95f + 2.70f * PxStick.H(seed, i, 21);
+                    float sp = (90f + 110f * PxStick.H(seed, i, 23)) * sc;
+                    float vx = (float)Math.Cos(ang) * sp, vy = (float)Math.Sin(ang) * sp * 0.85f;
+                    float gy = 430f * sc;
+                    float s = (2.2f + 2.2f * PxStick.H(seed, i, 25)) * sc;
+                    float tx = cx + vx * age;
+                    if (tx < -58f) tx = -58f;
+                    float ty = cy - 6f * sc + vy * age + 0.5f * gy * age * age;
+                    bool landed = ty > 0f;
+                    if (landed) ty = 0f;
+                    float al = 1f - PxMath.Seg(age, 0.72f, 1.15f);
+                    if (al <= 0.02f) continue;
+                    // 拖尾
+                    if (!landed && age > 0.03f)
+                    {
+                        float a2 = age - 0.03f;
+                        float pxT = cx + vx * a2, pyT = cy - 6f * sc + vy * a2 + 0.5f * gy * a2 * a2;
+                        p.Line(pxT, pyT, tx, ty, C3, 1f);
+                        p.Line((pxT + tx) * 0.5f, (pyT + ty) * 0.5f, tx, ty, C4, 1f);
+                    }
+                    float rot = PxStick.H(seed, i, 27) * 6.28f + 15f * age;
+                    DrawCoalChunk(p, tx, ty, s, rot, !landed && age < 0.3f);
+                    if (!landed)
+                    {
+                        p.Dot(tx, ty - s * 0.4f, C6, 1f);
+                    }
+                }
+                // 细火星：贴地四溅
+                PxStick.Sparks(p, cx, cy - 8f * sc, t, t0, 0.62f, 16, -2.85f, -0.25f, 70f, 230f, 280f,
+                    seed + 33, Spark, 1f, 1.3f, 0f);
+            }
+
+            // 扬尘：贴地几团粗糙暖尘，冷却段慢慢散尽
+            float dq = PxMath.Seg(age, 0.02f, 1.05f);
+            if (dq > 0f && dq < 1f)
+            {
+                for (int i = 0; i < 7; i++)
+                {
+                    float dir = i < 2 ? -1f : i == 2 ? 0f : 1f;
+                    float dx = cx + dir * (10f + 14f * dq) * sc * (0.6f + 0.5f * PxStick.H(seed, i, 41));
+                    if (dx < -58f) dx = -58f;
+                    float dy = cy - 2f - 12f * dq * (0.4f + 0.6f * PxStick.H(seed, i, 43)) * sc;
+                    float r = (5f + 5f * PxStick.H(seed, i, 45)) * sc * (0.5f + 0.5f * dq);
+                    float rk = 1f - dq;
+                    if (rk < 0.15f) continue;
+                    p.Circle(dx, dy, r, C2, 1f);
+                    p.Circle(dx - r * 0.25f, dy - r * 0.3f, r * 0.62f, C3, 1f);
+                    p.Circle(dx - r * 0.4f, dy - r * 0.45f, r * 0.28f, C4, 1f);
+                }
+            }
+        }
+
+        /// <summary>一块棱角碎炭：暗描边 + 炭体 + 顶棱亮边（hot 时带熔红芯）。</summary>
+        private static void DrawCoalChunk(PxPainter p, float x, float y, float s, float rot, bool hot)
+        {
+            float cs = (float)Math.Cos(rot), sn = (float)Math.Sin(rot);
+            var q = new float[5][];
+            float[] lx = { -1f, -0.1f, 1f, 0.5f, -0.6f };
+            float[] ly = { -0.35f, -0.85f, -0.15f, 0.65f, 0.6f };
+            for (int i = 0; i < 5; i++)
+                q[i] = new[] { x + lx[i] * s * cs - ly[i] * s * sn, y + lx[i] * s * sn + ly[i] * s * cs };
+            p.Poly(q, C0, 1f);
+            var qin = new float[5][];
+            for (int i = 0; i < 5; i++)
+                qin[i] = new[] { x + lx[i] * s * 0.74f * cs - ly[i] * s * 0.74f * sn, y + lx[i] * s * 0.74f * sn + ly[i] * s * 0.74f * cs };
+            p.Poly(qin, hot ? C2 : C1, 1f);
+            p.Line(qin[0][0], qin[0][1], qin[2][0], qin[2][1], hot ? C4 : C3, 1f);
+            if (hot) p.Dot(x - s * 0.15f, y - s * 0.25f, C5, 1f);
         }
     }
 }

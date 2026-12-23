@@ -23,6 +23,11 @@ namespace Code.Combat.Fx.PixelFx
 
         public void DrawBack(PxPainter p) { _fx.DrawBack(p); }
 
-        public void Draw(PxPainter p) { _fx.Draw(p); }
+        public void Draw(PxPainter p)
+        {
+            _fx.Draw(p);
+            // 贴地暗过渡：全程一小圈暖灰焦迹，微增中位密度（不改主弹道画法）
+            p.Ellipse(0f, 0.6f, _fx.Radius * 0.28f, _fx.Radius * 0.16f, _fx.Pal[5], 0.7f);
+        }
     }
 }

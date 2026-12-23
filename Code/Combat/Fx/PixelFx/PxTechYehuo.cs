@@ -103,10 +103,25 @@ namespace Code.Combat.Fx.PixelFx
 
         public void DrawBack(PxPainter p)
         {
-            if (_t < SplitStart) return;
+            if (_t < SplitStart)
+            {
+                // 提膝蓄力（0–0.42s）：脚下暗红热斑先亮 + 火星旋聚向落点，第 0 帧起就有像素
+                p.Ellipse(0f, 1f, 14f, 3.6f, _bed, 1f);
+                p.Ellipse(0f, 0.6f, 8.5f, 2.3f, _emberCol, 1f);
+                for (int i = 0; i < 10; i++)
+                {
+                    float ang = PxStick.H(_seed, i, 61) * PxStick.Tau + _t * 2.6f;
+                    float ph = PxMath.Fract(_t * 1.2f + PxStick.H(_seed, i, 62));
+                    float rr = 21f * (1f - 0.72f * ph) + 3f;
+                    float px = (float)Math.Cos(ang) * rr, py = -1f + (float)Math.Sin(ang) * rr * 0.38f;
+                    p.Dot(px, py, i % 2 == 0 ? _hot[2] : _hot[3], 1f);
+                    p.Dot(px * 0.82f, py - 1f, _hot[4], 1f);
+                }
+                return;
+            }
             float s = 0.30f + 0.70f * PxMath.Smooth(SplitStart, SplitEnd, _t);
             float cool = PxMath.Smooth(SplitEnd, Gone, _t);
-            float bandK = 1f - PxMath.Smooth(Gone - 0.30f, Gone, _t);
+            float bandK = 1f - PxMath.Smooth(Gone - 0.12f, Gone + 0.02f, _t);
             if (bandK <= 0.01f) return;
 
             for (int patch = -1; patch <= 1; patch += 2)

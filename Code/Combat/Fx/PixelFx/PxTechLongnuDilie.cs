@@ -42,7 +42,7 @@ namespace Code.Combat.Fx.PixelFx
         {
             float t = _t;
             float fade = PxArtBrush.FadeTail(t, 2.4f, 0.30f);
-            PxArtBrush.GroundShadow(p, 44f, 10f, C_Char, 0.42f * fade);
+            if (t < 2.4f) p.Ellipse(0f, 1f, 44f, 10f, C_Char, 1f);   // 贴地压影保持到末帧（实心，收尾不空白）
 
             // 蓄势：收缩的地面阵环（越收越亮，0.5s 炸开）
             float chg = PxMath.Smooth(0.02f, 0.16f, t) * (1f - PxMath.Smooth(TB - 0.02f, TB + 0.06f, t));
@@ -50,8 +50,8 @@ namespace Code.Combat.Fx.PixelFx
             {
                 float tight = PxStick.EaseT(PxStick.Ease.In, PxMath.Seg(t, 0.04f, TB));
                 float rx = 68f - 36f * tight, ry = 26f - 14f * tight;
-                PxArtBrush.GroundArray(p, 0f, -1.5f, rx, ry, 14, t * (2.2f + 3f * tight), C_DarkR, C_Bright, 1.4f, (0.48f + 0.42f * tight) * chg * fade);
-                PxStick.Ring(p, 0f, -1.5f, rx * 0.66f, ry * 0.66f, 1.2f, C_Gold, 0.55f * tight * chg * fade, 1.1f, -t * 3f, 0);
+                GroundAr(p, 0f, -1.5f, rx, ry, 14, t * (2.2f + 3f * tight), C_DarkR, C_Bright, 1.4f, (0.48f + 0.42f * tight) * chg * fade);
+                PxStick.Ring(p, 0f, -1.5f, rx * 0.66f, ry * 0.66f, 1.2f, C_Gold, G(0.55f * tight * chg * fade), 1.1f, -t * 3f, 0);
             }
         }
 
@@ -76,13 +76,13 @@ namespace Code.Combat.Fx.PixelFx
             if (g <= 0.02f) return;
             float tight = PxMath.Seg(t, 0.02f, TB);
             // 中心赤红核（越来越亮、越来越小）
-            PxArtBrush.Bloom(p, 0f, -14f, 22f - 8f * tight + 1.6f * (float)Math.Sin(t * 24f), C_DarkR, C_Body, C_Gold, 0.86f * g * fade);
+            BloomS(p, 0f, -14f, 22f - 8f * tight + 1.6f * (float)Math.Sin(t * 24f), C_DarkR, C_Body, C_Gold, 0.86f * g * fade);
             // 向上蒸腾的赤红怒气火舌
             for (int i = 0; i < 5; i++)
             {
                 float fx = -22f + 11f * i + 2f * (float)Math.Sin(t * 9f + i);
                 float fh = (16f + 8f * (float)Math.Sin(i * 1.7f)) * (0.4f + 0.6f * tight);
-                PxArtBrush.Flame(p, fx, -6f, fh, 8f, 1.5f * (float)Math.Sin(i * 2.3f), 1.6f, t, 21 + i, C_DarkR, C_Body, C_Gold, 0.62f * g * fade);
+                PxTechFamKit.SolidFlame(p, fx, -6f, fh, 8f, 1.5f * (float)Math.Sin(i * 2.3f), 1.6f, t, 21 + i, C_DarkR, C_Body, C_Gold, 0.62f * g * fade);
             }
             // 向内收的赤红热丝（从四周收向中心）
             for (int i = 0; i < 12; i++)
@@ -92,13 +92,13 @@ namespace Code.Combat.Fx.PixelFx
                 float r = 46f * (1f - u) * (1f - 0.45f * tight);
                 float x0 = (float)Math.Cos(a) * r, y0 = -8f + (float)Math.Sin(a) * r * 0.72f;
                 float r2 = r + 9f;
-                p.Line((float)Math.Cos(a) * r2, -8f + (float)Math.Sin(a) * r2 * 0.72f, x0, y0, i % 2 == 0 ? C_Bright : C_Body, 0.72f * g * fade);
-                p.Dot(x0, y0, C_Gold, 0.9f * g * fade);
+                p.Line((float)Math.Cos(a) * r2, -8f + (float)Math.Sin(a) * r2 * 0.72f, x0, y0, i % 2 == 0 ? C_Bright : C_Body, G(0.72f * g * fade));
+                p.Dot(x0, y0, C_Gold, G(0.9f * g * fade));
             }
             // 龙怒赤气：两道拱形红弧往中心压
             float pr = 26f + 10f * (float)Math.Sin(t * 9f);
-            PxStick.Arc(p, 0f, -8f, pr, -2.7f, -1.2f, C_Body, 0.55f * g * fade, 0.75f, 1.6f);
-            PxStick.Arc(p, 0f, -8f, pr, 0.42f, 1.92f, C_Body, 0.45f * g * fade, 0.75f, 1.6f);
+            PxStick.Arc(p, 0f, -8f, pr, -2.7f, -1.2f, C_Body, G(0.55f * g * fade), 0.75f, 1.6f);
+            PxStick.Arc(p, 0f, -8f, pr, 0.42f, 1.92f, C_Body, G(0.45f * g * fade), 0.75f, 1.6f);
         }
 
         // ---------- 2. 地裂：7 条带分叉的锯齿裂纹（暗炭沟 + 熔红芯） ----------
@@ -144,15 +144,15 @@ namespace Code.Combat.Fx.PixelFx
                 float qx = (float)Math.Cos(aa) * rr, qy = (float)Math.Sin(aa) * rr;
                 float x0 = SX(px, py), y0 = SY(px, py), x1 = SX(qx, qy), y1 = SY(qx, qy);
                 // 暗炭沟
-                p.Line(x0, y0, x1, y1, C_Char, 0.95f * k);
-                PxStick.Seg(p, x0, y0, x1, y1, (int)Math.Max(1f, Math.Round(3.4f * w)), C_Char, 0.95f * k);
+                p.Line(x0, y0, x1, y1, C_Char, G(0.95f * k));
+                PxStick.Seg(p, x0, y0, x1, y1, (int)Math.Max(1f, Math.Round(3.4f * w)), C_Char, G(0.95f * k));
                 // 沟边焦红（被烤红的土沿）
-                PxStick.Seg(p, x0, y0 - 2.2f * w, x1, y1 - 2.2f * w, 2, C_DarkR, 0.62f * cool * k);
+                PxStick.Seg(p, x0, y0 - 2.2f * w, x1, y1 - 2.2f * w, 2, C_DarkR, G(0.62f * cool * k));
                 // 熔红芯（喷发最盛时才有亮白芯，冷却后只剩暗红）
                 uint core = cool > 0.82f ? C_Hi : cool > 0.52f ? C_Gold : cool > 0.26f ? C_Bright : C_Body;
-                PxStick.Seg(p, x0, y0, x1, y1, (int)Math.Max(1f, Math.Round(1.9f * w)), core, (0.40f + 0.60f * cool) * k);
+                PxStick.Seg(p, x0, y0, x1, y1, (int)Math.Max(1f, Math.Round(1.9f * w)), core, G((0.40f + 0.60f * cool) * k));
                 if (cool > 0.6f && i % 3 == 0)
-                    p.Dot(x1 + (PxStick.H(seed, i, 7) - 0.5f) * 2f, y1 - 1f, C_Hi, 0.9f * k);
+                    p.Dot(x1 + (PxStick.H(seed, i, 7) - 0.5f) * 2f, y1 - 1f, C_Hi, G(0.9f * k));
                 px = qx; py = qy;
             }
         }
@@ -168,7 +168,7 @@ namespace Code.Combat.Fx.PixelFx
             if (age < 0.22f)
             {
                 float q = age / 0.22f;
-                PxArtBrush.Bloom(p, 0f, -10f, 28f * (1f - q) + 6f, C_DarkR, C_Body, C_Hi, (1f - q) * 0.9f * k);
+                BloomS(p, 0f, -10f, 28f * (1f - q) + 6f, C_DarkR, C_Body, C_Hi, (1f - q) * 0.9f * k);
             }
             // 贴地椭圆冲击环（两圈）
             for (int i = 0; i < 2; i++)
@@ -178,7 +178,7 @@ namespace Code.Combat.Fx.PixelFx
                 float rx = 14f + 82f * PxStick.EaseT(PxStick.Ease.Out, q);
                 float ry = 4f + 20f * PxStick.EaseT(PxStick.Ease.Out, q);
                 uint col = i == 0 ? (q < 0.28f ? C_Hi : C_Bright) : C_Body;
-                PxStick.Ring(p, 0f, -3f, rx, ry, 3.6f - 1.8f * q, col, 0.88f * (1f - q) * k);
+                PxStick.Ring(p, 0f, -3f, rx, ry, 3.6f - 1.8f * q, col, G(0.88f * (1f - q) * k));
             }
             // 熔滴飞溅（12 颗亮点，抛物线甩出落回地面）
             for (int i = 0; i < 12; i++)
@@ -190,8 +190,8 @@ namespace Code.Combat.Fx.PixelFx
                 if (y > -1f) continue;
                 float lk = (1f - PxMath.Seg(age, 0.30f, 0.56f)) * k;
                 if (lk <= 0.03f) continue;
-                p.Dot(x, y, age < 0.12f ? C_Hi : C_Gold, 0.95f * lk);
-                p.Line(x - (float)Math.Cos(a) * 3f, y - (float)Math.Sin(a) * 2f, x, y, C_Body, 0.8f * lk);
+                p.Dot(x, y, age < 0.12f ? C_Hi : C_Gold, G(0.95f * lk));
+                p.Line(x - (float)Math.Cos(a) * 3f, y - (float)Math.Sin(a) * 2f, x, y, C_Body, G(0.8f * lk));
                 if (age < 0.2f) p.Glow(x, y, 3.2f, C_Bright, 0.20f * lk);
             }
         }
@@ -225,7 +225,7 @@ namespace Code.Combat.Fx.PixelFx
                     xs[v] = x + (float)Math.Cos(an) * rr;
                     ys[v] = y + (float)Math.Sin(an) * rr * 0.86f + (v == 6 ? 1f : 0f);
                 }
-                p.Poly(new[] { new[] { xs[0], ys[0] }, new[] { xs[1], ys[1] }, new[] { xs[2], ys[2] }, new[] { xs[3], ys[3] }, new[] { xs[4], ys[4] }, new[] { xs[5], ys[5] } }, C_Char, 0.95f * k);
+                p.Poly(new[] { new[] { xs[0], ys[0] }, new[] { xs[1], ys[1] }, new[] { xs[2], ys[2] }, new[] { xs[3], ys[3] }, new[] { xs[4], ys[4] }, new[] { xs[5], ys[5] } }, C_Char, G(0.95f * k));
                 for (int v = 0; v < 6; v++)
                 {
                     float an = rot + PxMath.TAU * v / 6f;
@@ -234,16 +234,16 @@ namespace Code.Combat.Fx.PixelFx
                         new[] { x, y },
                         new[] { x + (float)Math.Cos(an) * sz * 0.78f, y + (float)Math.Sin(an) * sz * 0.68f },
                         new[] { x + (float)Math.Cos(an + 1.05f) * sz * 0.78f, y + (float)Math.Sin(an + 1.05f) * sz * 0.68f },
-                    }, v % 2 == 0 ? C_Stone : C_StoneD, 0.96f * k);
+                    }, v % 2 == 0 ? C_Stone : C_StoneD, G(0.96f * k));
                 }
                 p.Poly(new[]
                 {
                     new[] { x - sz * 0.3f, y - sz * 0.3f }, new[] { x + sz * 0.25f, y - sz * 0.42f },
                     new[] { x + sz * 0.4f, y + sz * 0.1f }, new[] { x - sz * 0.1f, y + sz * 0.3f },
-                }, C_StoneH, 0.85f * k);
+                }, C_StoneH, G(0.85f * k));
                 // 受热的一面：橙红亮沿（贴着裂纹的底面）
-                p.Line(xs[0], ys[0], xs[1], ys[1], C_Bright, 0.9f * k);
-                p.Line(xs[1], ys[1], xs[2], ys[2], C_Body, 0.8f * k);
+                p.Line(xs[0], ys[0], xs[1], ys[1], C_Bright, G(0.9f * k));
+                p.Line(xs[1], ys[1], xs[2], ys[2], C_Body, G(0.8f * k));
                 if (ag < 0.5f) p.Glow(x, y + 2f, sz * 1.5f, C_Body, 0.20f * k);
             }
         }
@@ -283,9 +283,9 @@ namespace Code.Combat.Fx.PixelFx
                 if (ag < 0.55f)
                 {
                     float lx = ca * (dist - 16f), ly = y + 4f;
-                    p.Line(lx, ly, x, y, C_Char, 0.95f * 0.9f * k);
+                    p.Line(lx, ly, x, y, C_Char, G(0.95f * 0.9f * k));
                     p.GlowLine(lx, ly, x, y, 3.0f, C_Body, 0.22f * k);
-                    p.Line(lx, ly, x, y, C_Body, 0.75f * k);
+                    p.Line(lx, ly, x, y, C_Body, G(0.75f * k));
                 }
                 // 龙鳞刃本体：菱形（尖端朝前，后端带缺口）
                 float[][] pts =
@@ -301,20 +301,20 @@ namespace Code.Combat.Fx.PixelFx
                     new[] { x + n2x * (wid + 1.3f), y + n2y * (wid + 1.3f) },
                     new[] { x - tx * (len * 0.72f + 1.2f), y - ty * (len * 0.72f + 1.2f) },
                     new[] { x - n2x * (wid + 1.3f), y - n2y * (wid + 1.3f) },
-                }, C_Edge, 0.95f * k);
+                }, C_Edge, G(0.95f * k));
                 // 暗红背（后半）+ 橙体（前半）
-                p.Poly(new[] { pts[0], pts[1], pts[3] }, C_DarkR, 0.96f * k);
+                p.Poly(new[] { pts[0], pts[1], pts[3] }, C_DarkR, G(0.96f * k));
                 p.Poly(new[]
                 {
                     new[] { x + tx * len, y + ty * len },
                     new[] { x + n2x * wid, y + n2y * wid },
                     new[] { x - tx * 0.5f, y - ty * 0.5f },
-                }, C_Body, 0.96f * k);
+                }, C_Body, G(0.96f * k));
                 // 白金边：刃尖到两侧的亮沿 + 中脊
-                p.Line(x + tx * len, y + ty * len, x + n2x * wid, y + n2y * wid, C_Hi, 0.95f * k);
-                p.Line(x + tx * len, y + ty * len, x - n2x * wid, y - n2y * wid, C_Gold, 0.92f * k);
-                p.Line(x + tx * len * 0.92f, y + ty * len * 0.92f, x - tx * len * 0.6f, y - ty * len * 0.6f, C_Hi, 0.85f * k);
-                p.Dot(x + tx * len * 0.45f - n2x * 0.6f, y + ty * len * 0.45f - n2y * 0.6f, C_Hi, 0.95f * k);
+                p.Line(x + tx * len, y + ty * len, x + n2x * wid, y + n2y * wid, C_Hi, G(0.95f * k));
+                p.Line(x + tx * len, y + ty * len, x - n2x * wid, y - n2y * wid, C_Gold, G(0.92f * k));
+                p.Line(x + tx * len * 0.92f, y + ty * len * 0.92f, x - tx * len * 0.6f, y - ty * len * 0.6f, C_Hi, G(0.85f * k));
+                p.Dot(x + tx * len * 0.45f - n2x * 0.6f, y + ty * len * 0.45f - n2y * 0.6f, C_Hi, G(0.95f * k));
                 if (ag < 0.4f) p.Glow(x, y, 8f, C_Body, 0.22f * k);
             }
         }
@@ -338,14 +338,14 @@ namespace Code.Combat.Fx.PixelFx
                     float ph = PxStick.Pulse(t, TB + 0.02f + 0.015f * i, 0.10f, 0.26f, 0.52f);
                     float h = (26f + 16f * PxStick.H(151, i, 2)) * ph + 3.5f * (float)Math.Sin(t * 11f + i * 1.4f) * ph;
                     float w = 10f + 4f * PxStick.H(151, i, 3);
-                    PxArtBrush.Flame(p, x, y, h, w, 2.4f * (float)Math.Sin(i * 1.9f), 2.0f, t, 151 + i, C_DarkR, C_Body, C_Gold, 0.86f * fk);
+                    PxTechFamKit.SolidFlame(p, x, y, h, w, 2.4f * (float)Math.Sin(i * 1.9f), 2.0f, t, 151 + i, C_DarkR, C_Body, C_Gold, 0.86f * fk);
                     if (ph > 0.4f) p.Glow(x, y - h * 0.4f, h * 0.9f, C_Body, 0.15f * fk);
                 }
                 // 裂心直冲的一道主火柱
                 float mh = 58f * PxStick.Pulse(t, TB, 0.12f, 0.20f, 0.65f);
-                PxArtBrush.Flame(p, 0f, -8f, mh, 22f, 0f, 3.6f, t, 163, C_DarkR, C_Body, C_Gold, 0.86f * fk);
-                PxArtBrush.Flame(p, -13f, -4f, mh * 0.62f, 14f, -4f, 2.4f, t, 165, C_DarkR, C_Body, C_Hi, 0.78f * fk);
-                PxArtBrush.Flame(p, 14f, -4f, mh * 0.66f, 14f, 4f, 2.4f, t, 167, C_DarkR, C_Body, C_Hi, 0.78f * fk);
+                PxTechFamKit.SolidFlame(p, 0f, -8f, mh, 22f, 0f, 3.6f, t, 163, C_DarkR, C_Body, C_Gold, 0.86f * fk);
+                PxTechFamKit.SolidFlame(p, -13f, -4f, mh * 0.62f, 14f, -4f, 2.4f, t, 165, C_DarkR, C_Body, C_Hi, 0.78f * fk);
+                PxTechFamKit.SolidFlame(p, 14f, -4f, mh * 0.66f, 14f, 4f, 2.4f, t, 167, C_DarkR, C_Body, C_Hi, 0.78f * fk);
             }
             // 尘烟：沿裂纹升起的暖灰烟丝
             float sk = PxMath.Seg(age, 0.12f, 0.34f) * fade;
@@ -357,7 +357,7 @@ namespace Code.Combat.Fx.PixelFx
                     float rr = 38f + 14f * (i % 2);
                     float x = (float)Math.Cos(a) * rr, y = SY((float)Math.Cos(a) * rr, (float)Math.Sin(a) * rr);
                     float u = (age - 0.14f - 0.05f * i) / 1.15f;
-                    PxArtBrush.Smoke(p, x, y, u, 0.85f * sk, 171 + i, C_Smoke, 26f + 4f * (i % 3));
+                    SmokeS(p, x, y, u, 0.85f * sk, 171 + i, C_Smoke, 26f + 4f * (i % 3));
                 }
             }
         }
@@ -379,8 +379,58 @@ namespace Code.Combat.Fx.PixelFx
                 float y = SY((float)Math.Cos(a) * rr, (float)Math.Sin(a) * rr) - 2f - 58f * u;
                 float ek = (1f - u) * (1f - u * 0.3f) * fade * (1f - PxMath.Smooth(2.05f, 2.4f, t));
                 if (ek <= 0.04f) continue;
-                p.Dot(x, y, u < 0.3f ? C_Hi : u < 0.65f ? C_Gold : C_Body, PxMath.Clamp(ek * 1.25f, 0f, 1f));
+                p.Dot(x, y, u < 0.3f ? C_Hi : u < 0.65f ? C_Gold : C_Body, G(PxMath.Clamp(ek * 1.25f, 0f, 1f)));
             }
         }
+    
+        // ======================= dither 收口：实心落色辅助 =======================
+        // alpha 只作可见性闸门：≥0.10 一跳实心（1f），杜绝 4×4 Bayer 棋盘网点；语义/画法保持原样。
+        private static float G(float a) { return a > 0.10f ? 1f : 0f; }
+
+        private static void Gate(float k, Action draw) { if (k > 0.10f) draw(); }
+
+        private static void GroundSh(PxPainter p, float rx, float ry, uint col, float k)
+        {
+            if (k > 0.10f) p.Ellipse(0f, 1f, rx, ry, col, 1f);
+        }
+
+        private static void GroundAr(PxPainter p, float cx, float cy, float rx, float ry, int ticks, float rot,
+            uint ringCol, uint tickCol, float thick, float k)
+        {
+            if (k <= 0.10f || rx < 2f || ry < 1f) return;
+            PxStick.Ring(p, cx, cy, rx, ry, thick, ringCol, 1f, 0f, 0f, 0);
+            for (int i = 0; i < ticks; i++)
+            {
+                float a = rot + PxMath.TAU * i / ticks;
+                float cs = (float)Math.Cos(a), sn = (float)Math.Sin(a);
+                p.Line(cx + cs * rx * 0.78f, cy + sn * ry * 0.78f, cx + cs * rx * 0.98f, cy + sn * ry * 0.98f, tickCol, 1f);
+            }
+        }
+
+        private static void BloomS(PxPainter p, float x, float y, float r, uint cOut, uint cMid, uint cCore, float k)
+        {
+            if (r < 0.8f || k <= 0.10f) return;
+            p.Circle(x, y, r, cOut, 1f);
+            p.Circle(x, y, r * 0.72f, cMid, 1f);
+            if (r > 2.2f) p.Circle(x, y, r * 0.44f, cCore, 1f);
+            p.Glow(x, y, r * 1.9f, cMid, 0.32f * k);
+        }
+
+        private static void SmokeS(PxPainter p, float x, float y, float age, float k, int seed, uint col, float height = 14f)
+        {
+            if (k <= 0.10f || age < 0f || age > 1f) return;
+            float rise = height * age;
+            float sway = (PxMath.Noise(age * 3.1f, seed) - 0.5f) * 4.2f;
+            const int Steps = 6;
+            for (int s = 0; s <= Steps; s++)
+            {
+                float u = s / (float)Steps;
+                float sy = y - rise * u;
+                float sx = x + sway * u + (PxMath.Noise(u * 4.2f, seed + s) - 0.5f) * 1.8f * u;
+                p.Circle(sx, sy, 0.8f, col, 1f);
+                if (u > 0.4f) p.Dot(sx + 1.2f, sy - 0.5f, col, 1f);
+            }
+        }
+
     }
 }

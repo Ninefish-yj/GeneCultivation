@@ -19,10 +19,22 @@ namespace Code.Combat.Fx.PixelFx
             new uint[] { PxColor.Hex("#FFEBD5"), PxColor.Hex("#FFAF47"), PxColor.Hex("#FF7E2E"), PxColor.Hex("#DA581E") },
             3, false);
 
-        public void Update(float dt) { _fx.Update(dt); }
+        private float _t;
+
+        public void Update(float dt) { _t += dt; _fx.Update(dt); }
 
         public void DrawBack(PxPainter p) { _fx.DrawBack(p); }
 
-        public void Draw(PxPainter p) { _fx.Draw(p); }
+        public void Draw(PxPainter p)
+        {
+            _fx.Draw(p);
+            // 收尾贴地残火：母题尾段淡出后，末段补一层暗阶余烬，避免尾帧全空
+            if (_t < Meta.Duration - 0.28f) return;
+            p.Ellipse(0f, 1.6f, 10f, 2.2f, _fx.Pal[5], 1f);
+            p.Ellipse(-3f, 1.2f, 4.5f, 1.4f, _fx.Pal[6], 1f);
+            p.Ellipse(4f, 1.4f, 4f, 1.3f, _fx.Pal[6], 1f);
+            p.Dot(-6f, -1.6f, _fx.Spark[2], 1f);
+            p.Dot(6f, -2.2f, _fx.Spark[2], 1f);
+        }
     }
 }

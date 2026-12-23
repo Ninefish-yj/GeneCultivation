@@ -23,6 +23,12 @@ namespace Code.Combat.Fx.PixelFx
 
         public void DrawBack(PxPainter p) { _fx.DrawBack(p); }
 
-        public void Draw(PxPainter p) { _fx.Draw(p); }
+        public void Draw(PxPainter p)
+        {
+            _fx.Draw(p);
+            // 贴地暗床：全程压一层暖暗过渡，补足稀疏缠脉段的中位密度
+            p.Ellipse(0f, 1.6f, 12f, 2.6f, _fx.Pal[5], 1f);
+            p.Ellipse(0f, 1.3f, 6.5f, 1.5f, _fx.Pal[6], 1f);
+        }
     }
 }

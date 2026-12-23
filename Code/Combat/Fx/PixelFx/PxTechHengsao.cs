@@ -66,8 +66,24 @@ namespace Code.Combat.Fx.PixelFx
 
         public void DrawBack(PxPainter p)
         {
+            // 起手聚热（0–0.24s）：抬刃处一簇暖热光点 + 绕热火星，第 0 帧起就有像素
+            if (_t <= HitAt)
+            {
+                float hx0 = CX + R * (float)Math.Cos(A0), hy0 = CY + R * (float)Math.Sin(A0) * SY;
+                p.Circle(hx0, hy0, 4.2f, _hot[4], 1f);
+                p.Circle(hx0, hy0, 2.8f, _hot[3], 1f);
+                p.Dot(hx0 - 0.6f, hy0 - 0.6f, _hot[1], 1f);
+                for (int i = 0; i < 8; i++)
+                {
+                    float ang = PxStick.H(_seed, i, 91) * PxStick.Tau + _t * 2.2f;
+                    float rr = 6f + 4f * PxStick.H(_seed, i, 92) + 6f * _t;
+                    p.Dot(hx0 + (float)Math.Cos(ang) * rr, hy0 + (float)Math.Sin(ang) * rr * 0.55f,
+                        i % 2 == 0 ? _hot[2] : _hot[3], 1f);
+                    p.Dot(hx0 + (float)Math.Cos(ang + 0.3f) * rr * 0.7f, hy0 + (float)Math.Sin(ang + 0.3f) * rr * 0.4f, _hot[4], 1f);
+                }
+                return;
+            }
             // 扫过之后贴地留一道暗弧痕，随冷却退掉；收尾保留一点淡焦痕垫底
-            if (_t <= HitAt) return;
             float markK = 1f - PxMath.Smooth(HoldEnd + 0.20f, Gone, _t);
             p.Ellipse(0f, 0.6f, 20f, 1.6f, _hot[5], 0.14f);
             if (markK <= 0.01f) return;
@@ -76,6 +92,20 @@ namespace Code.Combat.Fx.PixelFx
                 ArcAt(s, out float mx, out float my);
                 uint mark = PxMath.Noise(s * 18f, 41) > 0.5f ? _hot[5] : _hot[4];
                 p.Dot(mx, my, mark, 0.55f * markK);
+            }
+            // 收束起贴地余烬垫底：焦痕 + 零散余烬点，随冷却压暗阶
+            if (_t > HoldEnd)
+            {
+                uint cOuter = _t < RecoverEnd ? _hot[5] : _hot[6];
+                uint cInner = _t < RecoverEnd ? _hot[4] : _hot[5];
+                p.Ellipse(0f, 0.6f, 25f, 2.4f, cOuter, 1f);
+                p.Ellipse(0f, 0.4f, 15f, 1.4f, cInner, 1f);
+                for (int i = 0; i < 10; i++)
+                {
+                    float ex = -20f + 40f * PxStick.H(_seed, i, 71);
+                    float ey = 0.4f + 1.6f * (PxStick.H(_seed, i, 72) - 0.5f);
+                    p.Dot(ex, ey, i % 2 == 0 ? _hot[3] : _hot[4], 1f);
+                }
             }
         }
 

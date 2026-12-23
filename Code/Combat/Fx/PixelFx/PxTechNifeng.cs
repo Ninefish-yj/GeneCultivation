@@ -54,42 +54,54 @@ namespace Code.Combat.Fx.PixelFx
         {
             float cx = SlideX();
 
-            // 脚下影子随滑退位置移动
-            p.Ellipse(cx, 0.6f, 6.5f, 1.6f, _soot, 0.35f);
+            // 脚下影子随滑退位置移动（实心，略放大）
+            p.Ellipse(cx, 0.6f, 9f, 2.4f, _soot, 1f);
+            p.Ellipse(cx, 0.2f, 6.5f, 1.8f, _dust[1], 1f);
 
-            // 身后风压弧痕：沉身起压出，大半圈弧
+            // 贴地滑退尘带：从起脚点拖到当前位置
+            if (cx > 1.5f)
+            {
+                for (float x = 0f; x <= cx; x += 1.1f)
+                {
+                    float wob = 1.4f + 1.1f * PxStick.H(_seed, (int)Math.Round(x * 2f), 91);
+                    p.Dot(x, 0.8f, _dust[2], 1f);
+                    p.Dot(x, 0.8f + wob, _dust[1], 1f);
+                    p.Dot(x, 0.8f - wob * 0.5f, _dust[2], 1f);
+                    if (PxStick.H(_seed, (int)Math.Round(x * 2f), 92) > 0.55f)
+                        p.Dot(x + 0.5f, 0.4f + wob, _dust[2], 1f);
+                }
+            }
+
+            // 身后风压弧痕：沉身起压出，大半圈弧（三行实心点）
             if (_t > Load)
             {
-                float env = _t < PeakEnd ? 0.60f : 0.22f * (1f - PxMath.Clamp((_t - PeakEnd) / (Gone - PeakEnd)));
-                if (env > 0.02f)
+                float env = _t < PeakEnd ? 1f : 1f - PxMath.Smooth(PeakEnd, Gone, _t);
+                if (env > 0.10f)
                 {
-                    const int seg = 22;
+                    const int seg = 26;
                     for (int i = 0; i <= seg; i++)
                     {
                         float u = i / (float)seg;
                         float ang = (float)Math.PI * (0.55f + 0.98f * u);
                         float x = -3f + (float)Math.Cos(ang) * 10f;
                         float y = 0.6f + (float)Math.Sin(ang) * 2.4f;
-                        p.Dot(x, y, _hot[2], 0.55f * env);
-                        p.Dot(x, y + 1f, _hot[3], 0.40f * env);
+                        p.Dot(x, y - 0.8f, _hot[2], 1f);
+                        p.Dot(x, y, _hot[3], 1f);
+                        p.Dot(x, y + 0.8f, _hot[4], 1f);
                     }
                 }
             }
 
-            // 余韵：原地留一圈淡尘痕
+            // 余韵：原地留一圈尘痕，末段仍可见
             if (_t > PeakEnd)
             {
-                float v = PxMath.Clamp((_t - PeakEnd) / (Gone - PeakEnd));
-                float k = 0.40f * (1f - v);
-                if (k > 0.03f)
+                for (int i = 0; i < 15; i++)
                 {
-                    for (int i = 0; i < 11; i++)
-                    {
-                        float ang = PxStick.H(_seed, i, 81) * PxStick.Tau;
-                        float x = (float)Math.Cos(ang) * 9.5f;
-                        float y = 0.5f + (float)Math.Sin(ang) * 2.4f;
-                        p.Dot(x, y, _dust[2], k);
-                    }
+                    float ang = PxStick.H(_seed, i, 81) * PxStick.Tau;
+                    float x = (float)Math.Cos(ang) * 10.5f;
+                    float y = 0.5f + (float)Math.Sin(ang) * 2.8f;
+                    p.Dot(x, y, _dust[2], 1f);
+                    if (i < 8) p.Dot(x + 0.8f, y + 0.6f, _dust[2], 1f);
                 }
             }
         }
@@ -104,8 +116,8 @@ namespace Code.Combat.Fx.PixelFx
             if (t > Load && t < SlideEnd + 0.05f)
             {
                 float k = 1f - PxMath.Seg(t, SlideEnd - 0.05f, SlideEnd + 0.12f);
-                PxStick.SpeedLines(p, SlideX() - 8f, -10f, -1f, 0f, 30f, 14f, 8,
-                    _seed + 31, _hot[3], 0.65f * k);
+                PxStick.SpeedLines(p, SlideX() - 8f, -10f, -1f, 0f, 30f, 14f, 10,
+                    _seed + 31, _hot[3], 1f);
             }
 
             // 2) 落定轻冲击帧（新位置，暖灰不做硬白爆）
@@ -117,14 +129,14 @@ namespace Code.Combat.Fx.PixelFx
             {
                 float age = t - SlideEnd;
                 float k = PxMath.Clamp(1f - Math.Max(0f, t - PeakEnd) / 0.10f);
-                PxStick.Ring(p, 0f, -1.2f, 6f + 4f * age, 2.6f, 1.4f, _dust[1], 0.60f * k, 0.18f, 0f, 0);
-                for (int i = 0; i < 11; i++)
+                PxStick.Ring(p, 0f, -1.2f, 6f + 4f * age, 2.6f, 1.6f, _dust[1], k > 0.10f ? 1f : 0f, 0.18f, 0f, 0);
+                for (int i = 0; i < 14; i++)
                 {
                     float ang = PxStick.H(_seed, i, 51) * PxStick.Tau;
                     float rad = 8.5f + 2f * age;
                     float x = (float)Math.Cos(ang) * rad;
                     float y = -1.2f + (float)Math.Sin(ang) * 2.6f;
-                    PxBrushGust.DustMote(p, x, y, k, 1.2f, _dust);
+                    PxBrushGust.DustMote(p, x, y, k > 0.10f ? 1f : 0f, 1.6f, _dust);
                 }
             }
 
@@ -138,15 +150,22 @@ namespace Code.Combat.Fx.PixelFx
                 float pk = 1f - pa / life;
                 float px = PxStick.HS(_seed, i, 63) * 3f + (PxStick.H(_seed, i, 64) - 0.5f) * 16f * pa;
                 float py = -1f - PxStick.H(_seed, i, 65) * 16f * pa + 20f * pa * pa;
-                PxBrushGust.DustMote(p, px, py, pk, 1.3f, _dust);
+                PxBrushGust.DustMote(p, px, py, pk > 0.10f ? 1f : 0f, 1.7f, _dust);
             }
 
             // 5) 余韵：两脚落点各留一粒暗尘
             if (t > PeakEnd)
             {
                 float v = PxMath.Clamp((t - PeakEnd) / (Gone - PeakEnd));
-                p.Dot(SlideX() - 2f, 0.4f, _dust[2], 0.5f * (1f - v));
-                p.Dot(SlideX() + 3f, 0.4f, _dust[2], 0.4f * (1f - v));
+                p.Dot(SlideX() - 2f, 0.4f, _dust[2], 1f);
+                p.Dot(SlideX() + 3f, 0.4f, _dust[2], 1f);
+                for (int i = 0; i < 10; i++)
+                {
+                    float ex = SlideX() - 8f + 16f * PxStick.H(_seed, i, 71);
+                    float ey = 0.4f + 1.8f * (PxStick.H(_seed, i, 72) - 0.5f);
+                    p.Dot(ex, ey, i % 2 == 0 ? _dust[2] : _dust[2], 1f);
+                    if (v < 0.6f && i < 4) p.Dot(ex + 0.7f, ey + 0.5f, _hot[4], 1f);
+                }
             }
         }
     }

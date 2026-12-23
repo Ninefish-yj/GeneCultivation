@@ -82,7 +82,7 @@ namespace Code.Combat.Fx.PixelFx
             // ── 熔骨 ──
             { "tq_ronggu", new[] { new PxLayerSpec("px-tech-ronggu", 0f, 1f, 0f, 1f, PxAnchor.Target, true) } },
             { "tq_cuigu", new[] { new PxLayerSpec("px-tech-cuigu", 0f, 1f, 0f, 1f, PxAnchor.Self, true) } },
-            { "tq_hengsao", new[] { new PxLayerSpec("px-tech-hengsao", 0f, 1f, 0f, 1f, PxAnchor.Target, true) } },
+            { "tq_hengsao", new[] { new PxLayerSpec("px-tech-hengsao", 0f, 1f, 0f, 1f, PxAnchor.Self, true) } },
             { "tq_tieshui", new[] { new PxLayerSpec("px-tech-tieshui", 0f, 1f, 0f, 1f, PxAnchor.Target, true) } },
             { "tq_xiaogu", new[] { new PxLayerSpec("px-tech-xiaogu", 0f, 1f, 0f, 1f, PxAnchor.Target, true) } },
             { "tq_rongku", new[] { new PxLayerSpec("px-tech-rongku", 0f, 1f, 0f, 1f, PxAnchor.Ground, true) } },

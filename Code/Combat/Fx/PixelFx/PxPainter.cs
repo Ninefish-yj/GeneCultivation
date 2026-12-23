@@ -111,17 +111,79 @@ namespace Code.Combat.Fx.PixelFx
             a *= Fade;
             if (c == 0u || a <= 0.004f) return;
             int x = sx - _ox, y = sy - _oy;
-            if (x < 0 || y < 0 || x >= _w || y >= _h) return;
+            if ((uint)x >= (uint)_w || (uint)y >= (uint)_h) return;
             int i = y * _w + x;
             uint d = _c[i];
-            float da = (d >> 24) / 255f;
-            float oa = a + da * (1f - a);
-            float k = oa <= 0f ? 0f : a / oa;
-            int ch(int shift)
+            int da = (int)(d >> 24);
+            // 快路径①：底为空 → 直接落色（等价于 k=1 的混合结果）
+            if (da == 0)
             {
-                return (int)(((c >> shift) & 255u) * k + ((d >> shift) & 255u) * (1f - k)) & 255;
+                _c[i] = ((uint)(a * 255f) << 24) | (c & 0xFFFFFFu);
+                return;
             }
-            _c[i] = ((uint)((int)(oa * 255f) & 255) << 24) | ((uint)ch(16) << 16) | ((uint)ch(8) << 8) | (uint)ch(0);
+            // 快路径②：全不透明覆盖 → 直接落色
+            if (a >= 0.999f)
+            {
+                _c[i] = 0xFF000000u | (c & 0xFFFFFFu);
+                return;
+            }
+            float daf = da * (1f / 255f);
+            float oa = a + daf * (1f - a);
+            float k = a / oa;
+            // 内联三通道混合（不捕闭包：逐像素调用量级 1e5/帧，局函闭包会带来可观的分配与调用开销）
+            float ik = 1f - k;
+            int r = (int)((c & 255u) * k + (d & 255u) * ik) & 255;
+            int g = (int)(((c >> 8) & 255u) * k + ((d >> 8) & 255u) * ik) & 255;
+            int b = (int)(((c >> 16) & 255u) * k + ((d >> 16) & 255u) * ik) & 255;
+            _c[i] = ((uint)((int)(oa * 255f) & 255) << 24) | ((uint)b << 16) | ((uint)g << 8) | (uint)r;
+        }
+
+        /// <summary>
+        /// 批量混合一段同色同 alpha 的水平像素（屏幕坐标，含端点；自动裁剪到帧内）。
+        /// 给程序化块面/环带/三角的逐行填充用：把 alpha/Fade 与通道拆分提到行外，内层只做逐像素混合。
+        /// </summary>
+        public void BlendSpan(int sx0, int sx1, int sy, uint c, float a)
+        {
+            if (sx1 < sx0) return;
+            a *= Fade;
+            if (c == 0u || a <= 0.004f) return;
+            int y = sy - _oy;
+            if ((uint)y >= (uint)_h) return;
+            int x0 = sx0 - _ox, x1 = sx1 - _ox;
+            if (x1 < 0 || x0 >= _w) return;
+            if (x0 < 0) x0 = 0;
+            if (x1 >= _w) x1 = _w - 1;
+            uint[] buf = _c;
+            int row = y * _w;
+            int cr = (int)(c & 255u), cg = (int)((c >> 8) & 255u), cb = (int)((c >> 16) & 255u);
+            uint cRGB = c & 0xFFFFFFu;
+            int a8 = (int)(a * 255f);
+            bool opaque = a >= 0.999f;
+            float om = 1f - a;
+            for (int x = x0; x <= x1; x++)
+            {
+                int i = row + x;
+                uint d = buf[i];
+                int da = (int)(d >> 24);
+                if (da == 0)
+                {
+                    buf[i] = ((uint)(a8 & 255) << 24) | cRGB;
+                    continue;
+                }
+                if (opaque)
+                {
+                    buf[i] = 0xFF000000u | cRGB;
+                    continue;
+                }
+                float daf = da * (1f / 255f);
+                float oa = a + daf * om;
+                float k = a / oa;
+                float ik = 1f - k;
+                int r = (int)(cr * k + (d & 255u) * ik) & 255;
+                int g = (int)(cg * k + ((d >> 8) & 255u) * ik) & 255;
+                int b = (int)(cb * k + ((d >> 16) & 255u) * ik) & 255;
+                buf[i] = ((uint)((int)(oa * 255f) & 255) << 24) | ((uint)b << 16) | ((uint)g << 8) | (uint)r;
+            }
         }
 
         public void Blend(float x, float y, uint c, float a)

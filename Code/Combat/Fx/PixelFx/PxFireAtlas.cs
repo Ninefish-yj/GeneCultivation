@@ -8,7 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 为什么要有这一层：如果每条都从零画素材，既画不动，各条之间也必然走形。
     /// 所以把"火怎么画"收敛到这些图元（焰舌/余烬/暖烟/月牙弧/直刺束/贴地环/灼痕/白热核），
     /// 条目之间只差**阶段节拍、缩放、目标距离、色板重出**。图元由
-    /// <c>tools/pxfx_book/build_fire_atlas.py</c> 生成（逐像素吸附 8 阶色板，只允许板内色）。
+    /// <c>tools/pxfx_book/build_fire_atlas_src.py</c> 生成（逐像素吸附 8 阶色板，只允许板内色）。
     ///
     /// 生成器支持 <c>--palette</c> 换律重出，文件名不变（同名覆盖到 GameResources/fx/ytbook/），
     /// 因此代码只需要记图元名与锚点，换律不用改代码。
@@ -50,6 +50,12 @@ namespace Code.Combat.Fx.PixelFx
         public const string PythonHead = "python_head";         // 228×182, 3 帧（蟒首·利齿大口），锚=颈根
         public const string PythonCoil = "python_coil";         // 332×268, 3 帧（盘卷蟒身两圈），锚=中心
         public const string PythonStraight = "python_straight"; // 502×147, 1 帧（白亮直冲巨蟒），锚=中心
+
+        // ── 手写旗舰沿用的整画布帧书常量（真彩直通色 + 灼环索引帧书）──
+        public const string TianzhuPillar = "tianzhu_pillar";     // 480×270 炎龙降·天柱整段帧书（真彩）
+        public const string HengsaoRing = "hengsao_ring";         // 480×270 熔骨横扫整段帧书（真彩）
+        public const string ZhuohuanRingWave = "base_ring_wave";  // 480×270 灼环共享底座（索引，按条目色板现染）
+        public const string ZhuohuanKeyframes = "kf_zhuohuan";    // 灼环专属关键帧 3 帧（索引）
 
         /// <summary>图元名 → 源锚点（像素）。Blit 时把该源点对到目标点。</summary>
         private static readonly Dictionary<string, float[]> Anchors = new Dictionary<string, float[]>
@@ -152,7 +158,7 @@ namespace Code.Combat.Fx.PixelFx
 
         /// <summary>
         /// 按图元名 + 帧占比贴图（锚点自动对齐），并用**条目自己的 8 阶色板**上色。
-        /// 图集帧书存的是色板序号（见 tools/pxfx_book/build_fire_atlas.py），
+        /// 图集帧书存的是色板序号（见 tools/pxfx_book/build_fire_atlas_src.py），
         /// 因此同一条图元可以被 450 条各不相同的色板复用，且永远不会串到板外颜色。
         /// </summary>
         public static void Blit(PxPainter p, string pName, float pU,

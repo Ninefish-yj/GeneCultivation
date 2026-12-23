@@ -137,7 +137,23 @@ namespace Code.Combat.Fx.PixelFx
 
         public void DrawBack(PxPainter p)
         {
-            if (_t < Release - 0.04f) return;
+            if (_t < Release - 0.04f)
+            {
+                // 起手：掌心里一粒火种先暗红发亮 + 绕火星，第 0 帧起就有像素
+                const float sx = 0f, sy = -14f;
+                p.Circle(sx, sy, 3.8f, _hot[4], 1f);
+                p.Circle(sx, sy, 2.4f, _hot[2], 1f);
+                p.Dot(sx - 0.5f, sy - 0.5f, _hot[1], 1f);
+                for (int i = 0; i < 10; i++)
+                {
+                    float ang = PxStick.H(_seed, i, 71) * PxStick.Tau + _t * 2.6f;
+                    float rr = 5f + 4f * PxStick.H(_seed, i, 72) + 7f * _t;
+                    p.Dot(sx + (float)Math.Cos(ang) * rr, sy + (float)Math.Sin(ang) * rr * 0.55f,
+                        i % 2 == 0 ? _hot[2] : _hot[3], 1f);
+                    p.Dot(sx + (float)Math.Cos(ang + 0.4f) * rr * 0.75f, sy + (float)Math.Sin(ang + 0.4f) * rr * 0.4f, _hot[4], 1f);
+                }
+                return;
+            }
             float front = FrontAt(_t);
             float settle = 1f - PxMath.Smooth(Full, Gone, _t) * 0.5f;
 

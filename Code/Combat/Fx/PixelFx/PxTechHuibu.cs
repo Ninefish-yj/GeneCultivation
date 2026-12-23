@@ -69,14 +69,29 @@ namespace Code.Combat.Fx.PixelFx
                 }
             }
 
-            // 落点脚下淡影
-            p.Ellipse(LX, 0.6f, 7f, 1.6f, _ash[1], 0.30f * RefAlpha());
+            // 起手灰堆 + 全程贴地灰床（实心暗阶：保证首帧非空、中段覆盖托底）
+            float bedK = 1f - 0.40f * PxMath.Seg(_t, ReformEnd, Duration);
+            float op = 1f - PxMath.Seg(_t, CollapseEnd, TravelEnd);
+            p.Ellipse(0f, 0.4f, 7.6f, 2.2f, _ash[1], 1f);
+            p.Ellipse(LX, 0.5f, 7.4f, 2.2f, _ash[1], 1f);
+            p.Ellipse(0f, 0.3f, 4.8f, 1.4f, _ash[2], 1f);
+            p.Ellipse(LX, 0.4f, 4.6f, 1.4f, _ash[2], 1f);
+            if (op > 0f)
+            {
+                p.Ellipse(0f, 0.3f, 4.2f * (0.55f + 0.45f * op), 1.3f, _ash[2], 1f);
+                p.Ellipse(0f, 0.1f, 2.4f * (0.55f + 0.45f * op), 0.9f, _ash[3], 1f);
+            }
+            // 落点脚下实心暗影（随回聚增强）
+            p.Ellipse(LX, 0.6f, 7f, 1.6f, _ash[1], Math.Max(0.30f * RefAlpha(), 0f) > 0f ? 1f : 0f);
         }
 
         public void Draw(PxPainter p)
         {
             float t = _t;
             PxStick.Shake(t, ReformEnd, 0.18f, 1.6f, _seed + 21, out float shx, out float shy);
+
+            // 0) 起手塌灰：原地灰堆上聚拢的碎灰粒（t=0 即非空）
+            DrawOpening(p, t);
 
             // 1) 飞行碎灰团
             DrawTravelAsh(p, t);
@@ -111,6 +126,22 @@ namespace Code.Combat.Fx.PixelFx
             // 5) 落点聚起时甩出的几粒暖灰渣
             PxStick.Shards(p, LX, -10f, t - ReformEnd, 7, -2.6f, -0.5f, 30f, 80f, 160f,
                 _seed + 41, 1.8f, _ash[3], _ash[0], 1f, 1f, -1f, 0.40f);
+        }
+
+        /// <summary>起手塌灰：原地向内塌缩的一圈碎灰粒（实心，不产出网点）。</summary>
+        private void DrawOpening(PxPainter p, float t)
+        {
+            if (t >= CollapseEnd) return;
+            float u = PxMath.Seg(t, 0f, CollapseEnd);
+            for (int i = 0; i < 9; i++)
+            {
+                float ang = PxStick.Tau * i / 9f + 0.4f * PxStick.H(_seed, i, 51);
+                float rr = 6.5f * (1f - 0.72f * u) + 0.6f * PxStick.H(_seed, i, 52);
+                float x = (float)Math.Cos(ang) * rr;
+                float y = -1.2f - 3.6f * (0.30f + 0.70f * PxStick.H(_seed, i, 53)) * (1f - 0.35f * u)
+                    - Math.Abs((float)Math.Sin(ang)) * 1.0f;
+                p.Circle(x, y, 1.6f - 0.6f * u, i % 3 == 0 ? _ash[4] : _ash[3], 1f);
+            }
         }
 
         /// <summary>碎灰团：从原地脱开，沿低弧窜向落点，路上留灰。</summary>

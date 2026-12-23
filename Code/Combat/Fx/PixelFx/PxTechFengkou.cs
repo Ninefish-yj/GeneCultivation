@@ -53,7 +53,7 @@ namespace Code.Combat.Fx.PixelFx
             float env = 1f - PxMath.Seg(_t, HoldEnd + 0.35f, Dur);
 
             // 脚下贴地淡痕
-            GroundPatch(p, 0f, 17f, 3.4f, _seed + 3, _hot[6], _hot[5], 0.16f + 0.30f * suck);
+            GroundPatch(p, 0f, 21f, 4.4f, _seed + 3, _hot[6], _hot[5], 0.30f + 0.34f * suck);
 
             // 两侧背层流线：远端往风口方向弯收（淡、细）
             const int N = 14;

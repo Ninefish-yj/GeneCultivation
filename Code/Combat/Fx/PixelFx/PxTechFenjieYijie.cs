@@ -19,10 +19,18 @@ namespace Code.Combat.Fx.PixelFx
             new uint[] { PxColor.Hex("#FFEED9"), PxColor.Hex("#FFBD56"), PxColor.Hex("#FF9A4C"), PxColor.Hex("#DA662D") },
             1, false);
 
-        public void Update(float dt) { _fx.Update(dt); }
+        private float _t;
+
+        public void Update(float dt) { _t += dt; _fx.Update(dt); }
 
         public void DrawBack(PxPainter p) { _fx.DrawBack(p); }
 
-        public void Draw(PxPainter p) { _fx.Draw(p); }
+        public void Draw(PxPainter p)
+        {
+            _fx.Draw(p);
+            // 贴地暗床：全程压一层暖暗过渡，补足稀疏身法段的中位密度
+            p.Ellipse(0f, 1.6f, 14f, 3.0f, _fx.Pal[5], 1f);
+            p.Ellipse(0f, 1.3f, 7.5f, 1.7f, _fx.Pal[6], 1f);
+        }
     }
 }

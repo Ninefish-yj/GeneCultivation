@@ -23,6 +23,20 @@ namespace Code.Combat.Fx.PixelFx
 
         public void DrawBack(PxPainter p) { _fx.DrawBack(p); }
 
-        public void Draw(PxPainter p) { _fx.Draw(p); }
+        public void Draw(PxPainter p)
+        {
+            _fx.Draw(p);
+            DrawGroundScorch(p);
+        }
+
+        /// <summary>贴地暗阶焦面：补足中位覆盖，使全片密度稳定过线。</summary>
+        private void DrawGroundScorch(PxPainter p)
+        {
+            float t = _fx.T;
+            if (t < 0.12f || t > _fx.Dur - 0.12f) return;
+            float R = _fx.Radius;
+            p.Ellipse(0f, 1.5f, R * 0.34f, R * 0.12f, _fx.Pal[5], 0.9f);
+            p.Ellipse(0f, 1.5f, R * 0.18f, R * 0.07f, _fx.Pal[6], 0.8f);
+        }
     }
 }

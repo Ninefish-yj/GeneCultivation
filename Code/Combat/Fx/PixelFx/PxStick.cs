@@ -195,7 +195,8 @@ namespace Code.Combat.Fx.PixelFx
                 {
                     float ax = rx - k, ay = ry - k * ratio;
                     if (ax < 0.5f || ay < 0.3f) break;
-                    p.Dot(cx + c * ax, cy + sn * ay, col, a * (1f - 0.45f * k / th));
+                    // a=1 的整条实心粗环：内层不再降 alpha（否则会走 4×4 Bayer 抖动网点）
+                    p.Dot(cx + c * ax, cy + sn * ay, col, a >= 0.999f ? 1f : a * (1f - 0.45f * k / th));
                 }
             }
         }
@@ -351,7 +352,8 @@ namespace Code.Combat.Fx.PixelFx
                 {
                     float rr = r - k;
                     float q = th > 1 ? k / (float)th : 0f;
-                    p.Dot(cx + c * rr, cy + s * rr * sy, col, a * (1f - 0.5f * q));
+                    // a=1 的整条实心粗弧：内层不再降 alpha（否则会走 Bayer 抖动网点）
+                    p.Dot(cx + c * rr, cy + s * rr * sy, col, a >= 0.999f ? 1f : a * (1f - 0.5f * q));
                 }
             }
         }
