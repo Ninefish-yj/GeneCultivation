@@ -121,7 +121,7 @@ def _q3(v):
 ALPHA_KEEP = 224   # 真彩帧只保留 alpha ≥ 224 的火焰本体（去掉低 alpha 薄雾晕）
 
 
-def to_color_frame(im):
+def to_color_frame(im, alpha_keep=ALPHA_KEEP):
     """RGBA → 浅有损真彩帧（2026-12-22 用户裁决「放开一点体积」：画质优先，不再硬卡 8 阶索引）。
 
     量化：RGB 3bit（8 级/通道 → 512 色）+ alpha 3bit（8 级），比 8 阶索引（8 色）细 64 倍；
@@ -133,7 +133,7 @@ def to_color_frame(im):
     """
     a = np.asarray(im.convert('RGBA')).astype(np.int32)
     out = np.dstack([_q3(a[..., 0]), _q3(a[..., 1]), _q3(a[..., 2]), _q3(a[..., 3])])
-    out[a[..., 3] < ALPHA_KEEP] = 0   # 去薄雾晕：RGBA 全清零（只清 alpha 会让隐藏 RGB 噪声炸出无数短 run）
+    out[a[..., 3] < alpha_keep] = 0   # 去薄雾晕：RGBA 全清零（只清 alpha 会让隐藏 RGB 噪声炸出无数短 run）
     return Image.fromarray(out.astype(np.uint8), 'RGBA')
 
 
