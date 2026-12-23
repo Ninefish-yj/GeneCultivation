@@ -1,4 +1,4 @@
-using Code.Combat.Fx;
+﻿using Code.Combat.Fx;
 using Code.Combat.Moves;
 using Code.Data;
 using UnityEngine;
@@ -62,19 +62,20 @@ namespace Code.Realm.AbilityCodex
                 { pReason = "气血不足，无法支付代价"; return false; }
             }
 
-            Actor target = pTarget;
-            if (target == null || target == pCaster || !target.isAlive())
-                target = pCaster.attack_target as Actor;
-            if (target == null || target == pCaster || !target.isAlive()) target = null;
+            // 目标解析：显式目标 → 攻击目标 → 射程内最近敌人。玩家从技能栏施放时前两者都为空，
+            // 这里必须补就近锁定，否则落点退化成身前空地、敌人完全不掉血（见 TechniqueAim）。
+            Actor target = TechniqueAim.Resolve(pCaster, pDef, pTarget);
 
             AbilityCodexEntry entry = pDef.ToEntry();
             // 场域类招式一律在自身脚下铺开（<see cref="AbilityAnchor"/> 的跟随口径之外再补一条）。
             bool selfCentered = AbilityAnchor.IsSelfCentered(entry) || entry.Pattern == AbilityFxPattern.Field;
+            Vector2 casterFoot = FxAnchors.Of(pCaster, pCaster.current_position);
+            float faceSign = pCaster.flip ? 1f : -1f; // WorldBox：flip=true 面向 +x（右）
             Vector2 center = selfCentered
-                ? FxAnchors.Of(pCaster, pCaster.current_position)
+                ? casterFoot
                 : target != null
                     ? FxAnchors.Of(target, target.current_position) + new Vector2(0f, 0.35f)
-                    : FxAnchors.Of(pCaster, pCaster.current_position) + new Vector2(1f, 0.2f);
+                    : casterFoot + new Vector2(faceSign * 1.2f, 0.2f);
 
             int stage = 1;
             try { stage = AbilityCodexStages.StageOf(pCaster); }

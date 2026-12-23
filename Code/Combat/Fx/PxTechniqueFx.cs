@@ -81,7 +81,9 @@ namespace Code.Combat.Fx
                 }
                 if (follow != null && !SafeAlive(follow)) follow = null;
                 bool groundAlign = s.Anchor != PxAnchor.Hand;
-                if (PxStage.Play(s.Fx, pos, s.Scale, s.Hue, s.Alpha, s.T, 0f, order, groundAlign, true, follow)) started++;
+                // 朝左施放时把目标向像素层水平镜像，避免“人朝左、龙朝右”。
+                bool mirrorX = s.Anchor == PxAnchor.Target && caster != null && !caster.flip;
+                if (PxStage.Play(s.Fx, pos, s.Scale, s.Hue, s.Alpha, s.T, 0f, order, groundAlign, true, follow, mirrorX)) started++;
             }
             return started > 0;
         }

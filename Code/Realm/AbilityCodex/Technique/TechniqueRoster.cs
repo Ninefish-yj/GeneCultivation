@@ -1,7 +1,7 @@
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>
-    /// 火篇技巧名册：九条火律 56 条（<c>Fire/TechniqueRows001~009.cs</c>）+ 其余 126 条超能技巧（<c>Fire/TechniqueRows010+.cs</c>），本类只做合流。
+    /// 火篇技巧名册：九条火律 56 条（<c>Fire/TechniqueRows001~009.cs</c>）+ 其余 126 条超能技巧 394 条（<c>Fire/TechniqueRows010+.cs</c>），合计 450 条，本类只做合流。
     /// 纯数据、无 Unity 依赖，供 <see cref="TechniqueDb"/> 映射与单元测试直接校验。
     /// 事实源：<c>verification/ability/tech_roster.json</c>。
     /// </summary>

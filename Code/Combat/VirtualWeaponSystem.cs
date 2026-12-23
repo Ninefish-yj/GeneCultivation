@@ -117,6 +117,7 @@ namespace Code.Combat
                 blade.path_slash_animation = "effects/slashes/slash_sword";
                 blade.path_gameplay_sprite = "items/weapons/w_ds_energy_blade";
                 blade.has_locales = false;
+                if (blade.base_stats == null) blade.base_stats = new BaseStats();
                 blade.base_stats["damage"] = 6f;
                 blade.base_stats["damage_range"] = 0.8f;
                 blade.base_stats["range"] = 14f;

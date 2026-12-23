@@ -35,6 +35,8 @@ namespace Code.Combat.Fx
 
         private static string _cachedId;
         private static RiftTearBook _cached;
+        private static readonly HashSet<string> _warnedMiss = new HashSet<string>();
+        private static readonly HashSet<string> _warnedDecode = new HashSet<string>();
 
         /// <summary>取裂隙帧书；无素材或帧不足时返回 false（调用方静默跳过）。</summary>
         internal static bool TryGet(string pId, out RiftTearBook pBook)
@@ -71,7 +73,9 @@ namespace Code.Combat.Fx
 
             if (frames == null || frames.Length < 2)
             {
-                Code.Core.DSDebug.Verbose("[GeneCultivation] 裂隙帧书不足，跳过演出: " + pId);
+                if (_warnedMiss.Add(pId))
+                    Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙帧书缺失或帧数不足，跳过演出：" + pId
+                        + "（dir=" + (dir ?? "null") + "；" + GeneIconCache.Diagnose() + "）");
                 return default(RiftTearBook);
             }
 
@@ -140,9 +144,10 @@ namespace Code.Combat.Fx
 
         private static Sprite LoadFileSprite(string pFile, Vector2 pPivot, float pPpu)
         {
+            byte[] bytes = null;
             try
             {
-                byte[] bytes = File.ReadAllBytes(pFile);
+                bytes = File.ReadAllBytes(pFile);
                 Texture2D tex = new Texture2D(1, 1, TextureFormat.RGBA32, false)
                 {
                     filterMode = FilterMode.Bilinear,
@@ -152,6 +157,8 @@ namespace Code.Combat.Fx
                 if (!tex.LoadImage(bytes))
                 {
                     UnityEngine.Object.Destroy(tex);
+                    if (_warnedDecode.Add(pFile))
+                        Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙帧图解码失败：" + pFile + "，" + bytes.Length + " 字节");
                     return null;
                 }
                 // 上传后丢弃 CPU 侧像素副本：裂隙帧只用于渲染、从不 GetPixels。
@@ -161,6 +168,9 @@ namespace Code.Combat.Fx
             }
             catch (Exception e)
             {
+                if (_warnedDecode.Add(pFile))
+                    Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙帧图读取/解码异常：" + pFile + "，"
+                        + (bytes != null ? bytes.Length.ToString() : "0") + " 字节：" + e.GetType().Name + ": " + e.Message);
                 Code.Core.Safe.Report("RiftTearBook", e);
                 return null;
             }

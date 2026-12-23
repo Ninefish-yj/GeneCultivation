@@ -19,7 +19,7 @@ namespace Code.Data
         {
             if (actor == null) return false;
             var d0 = ActorDataAccessor.GetData(actor);
-            if (d0 == null) return false;
+            if (d0 == null || d0.custom_data_bool == null) return false;
             d0.custom_data_bool.TryGetValue(K_DIM_SPACE_ACTIVE, out bool val);
             return val;
         }
