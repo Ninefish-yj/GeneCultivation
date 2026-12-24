@@ -240,7 +240,7 @@
   "graph_attr_cooldown": "Tiempo de reutilización -{0}%",
   "unit_percent": "%",
   "gene_type_energy": "Energía",
-  "lang_zh": "中文",
+  "lang_zh": "Chino",
   "debug_tab_actor": "Unidad",
   "found_fail": "Fundación fallida",
   "sect_common_suffix_10": "Confederación",
@@ -339,7 +339,7 @@
   "era_spirit": "Era del espíritu",
   "god_name_life_4": "Dios de las bendiciones",
   "dim_exit": "{0} exited the dimension space and returned to the real world",
-  "lang_cz": "Chino",
+  "lang_cz": "Chino simplificado",
   "god_name_spirit_7": "Emperador del espíritu",
   "debug_output_status": "Mostrar estado del sistema",
   "codex_times": "  veces",
@@ -350,7 +350,7 @@
   "event_breakthrough_title": "Avance",
   "debug_actor_qi_zero": "Qi cero",
   "found_sect": "Fundar organización",
-  "lang_button": "中/EN",
+  "lang_button": "EN",
   "dim_window_inhabitant_info": "Rango: {0} | Energía: {1:F0}",
   "special_traits_category": "Especial",
   "god_name_time_12": "Dios del reloj de arena",
@@ -3131,5 +3131,9 @@
   "EnableDebugTools_desc": "Apagado: sonda/panel de rendimiento, registro detallado, registro estricto de excepciones y depuración del editor de genes no tienen efecto; encendido: actívalos en las pestañas del panel de depuración",
   "EnableDebugTools Description": "Apagado: sonda/panel de rendimiento, registro detallado, registro estricto de excepciones y depuración del editor de genes no tienen efecto; encendido: actívalos en las pestañas del panel de depuración",
   "gene_cultivation_config_enable_debug_tools": "Modo de depuración (interruptor principal)",
-  "gene_cultivation_config_enable_debug_tools Description": "Apagado: sonda/panel de rendimiento, registro detallado, registro estricto de excepciones y depuración del editor de genes no tienen efecto; encendido: actívalos en las pestañas del panel de depuración"
+  "gene_cultivation_config_enable_debug_tools Description": "Apagado: sonda/panel de rendimiento, registro detallado, registro estricto de excepciones y depuración del editor de genes no tienen efecto; encendido: actívalos en las pestañas del panel de depuración",
+  "Zerg_Mutation_id": "Zerg Mutation",
+  "Zerg_Mutation_des": "Zerg genes have mutated, granting a new form and new abilities.",
+  "gc_unit_gene_tab_desc": "Resumen del cultivo génico de la unidad actual: afinidad, bonificaciones en vivo, fuentes vanilla",
+  "gc_ability_energy_bar_desc": "Barra de energía de habilidad: energía acumulada mediante el cultivo genético. Se llena al cultivar; al alcanzar el umbral permite un avance de reino."
 }

@@ -240,7 +240,7 @@
   "graph_attr_cooldown": "Temps de recharge -{0}%",
   "unit_percent": "%",
   "gene_type_energy": "Énergie",
-  "lang_zh": "中文",
+  "lang_zh": "Chinois",
   "debug_tab_actor": "Unité",
   "found_fail": "Fondation échouée",
   "sect_common_suffix_10": "Confédération",
@@ -339,7 +339,7 @@
   "era_spirit": "Ère de l'esprit",
   "god_name_life_4": "Dieu des bénédictions",
   "dim_exit": "{0} exited the dimension space and returned to the real world",
-  "lang_cz": "Chinois",
+  "lang_cz": "Chinois simplifié",
   "god_name_spirit_7": "Empereur de l'esprit",
   "debug_output_status": "Afficher l'état du système",
   "codex_times": "  fois",
@@ -350,7 +350,7 @@
   "event_breakthrough_title": "Perceée",
   "debug_actor_qi_zero": "Qi zéro",
   "found_sect": "Fonder une organisation",
-  "lang_button": "中/EN",
+  "lang_button": "EN",
   "dim_window_inhabitant_info": "Rang : {0} | Énergie : {1:F0}",
   "special_traits_category": "Spécial",
   "god_name_time_12": "Dieu du sablier",
@@ -3131,5 +3131,9 @@
   "EnableDebugTools_desc": "Désactivé : sonde/panneau de perf, journal détaillé, journal strict des exceptions et débogage de l'éditeur de gènes sont inactifs ; activé : réglez-les dans les onglets du panneau de débogage",
   "EnableDebugTools Description": "Désactivé : sonde/panneau de perf, journal détaillé, journal strict des exceptions et débogage de l'éditeur de gènes sont inactifs ; activé : réglez-les dans les onglets du panneau de débogage",
   "gene_cultivation_config_enable_debug_tools": "Mode débogage (interrupteur principal)",
-  "gene_cultivation_config_enable_debug_tools Description": "Désactivé : sonde/panneau de perf, journal détaillé, journal strict des exceptions et débogage de l'éditeur de gènes sont inactifs ; activé : réglez-les dans les onglets du panneau de débogage"
+  "gene_cultivation_config_enable_debug_tools Description": "Désactivé : sonde/panneau de perf, journal détaillé, journal strict des exceptions et débogage de l'éditeur de gènes sont inactifs ; activé : réglez-les dans les onglets du panneau de débogage",
+  "Zerg_Mutation_id": "Zerg Mutation",
+  "Zerg_Mutation_des": "Zerg genes have mutated, granting a new form and new abilities.",
+  "gc_unit_gene_tab_desc": "Aperçu de la culture génique de l'unité actuelle : affinité, bonus en direct, sources vanilla",
+  "gc_ability_energy_bar_desc": "Barre d'énergie de capacité : énergie accumulée par la cultivation génétique. Se remplit en cultivant ; au seuil, elle permet une percée de royaume."
 }

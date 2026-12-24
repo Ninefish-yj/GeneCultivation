@@ -3180,5 +3180,9 @@
   "unit_realm_hint_mark_gene_resonance": "基因共鳴",
   "unit_realm_hint_mark_separator": " · ",
   "unit_realm_hint_mark_none": "無",
-  "breakthrough_success": "突破成功"
+  "breakthrough_success": "突破成功",
+  "Zerg_Mutation_id": "虫族变异",
+  "Zerg_Mutation_des": "虫族基因发生变异，获得新的形态与能力。",
+  "gc_unit_gene_tab_desc": "當前單位的基因修煉總覽：染色體親和、實時加成、原生基因來源",
+  "gc_ability_energy_bar_desc": "超能能量條：由基因修煉累積的能量，修煉會持續填充，達到門檻後即可突破境界。"
 }

@@ -240,7 +240,7 @@
   "graph_attr_cooldown": "Abklingzeit -{0}%",
   "unit_percent": "%",
   "gene_type_energy": "Energie",
-  "lang_zh": "中文",
+  "lang_zh": "Chinesisch",
   "debug_tab_actor": "Aktor",
   "found_fail": "Gründung fehlgeschlagen",
   "sect_common_suffix_10": "Konföderation",
@@ -339,7 +339,7 @@
   "era_spirit": "Geist-Ära",
   "god_name_life_4": "Gott der Segnungen",
   "dim_exit": "{0} exited the dimension space and returned to the real world",
-  "lang_cz": "Chinesisch",
+  "lang_cz": "Chinesisch (Vereinfacht)",
   "god_name_spirit_7": "Geist-Kaiser",
   "debug_output_status": "Systemstatus ausgeben",
   "codex_times": "  mal",
@@ -350,7 +350,7 @@
   "event_breakthrough_title": "Durchbruch",
   "debug_actor_qi_zero": "Qi null",
   "found_sect": "Organisation gründen",
-  "lang_button": "中/EN",
+  "lang_button": "EN",
   "dim_window_inhabitant_info": "Rang: {0} | Energie: {1:F0}",
   "special_traits_category": "Spezial",
   "god_name_time_12": "Gott der Sanduhr",
@@ -3131,5 +3131,9 @@
   "EnableDebugTools_desc": "Aus: Performance-Sonde/-Panel, ausführliches Log, strenges Ausnahmeprotokoll und Gen-Editor-Debug sind alle wirkungslos; Ein: einzeln in den Debug-Panel-Reitern schaltbar",
   "EnableDebugTools Description": "Aus: Performance-Sonde/-Panel, ausführliches Log, strenges Ausnahmeprotokoll und Gen-Editor-Debug sind alle wirkungslos; Ein: einzeln in den Debug-Panel-Reitern schaltbar",
   "gene_cultivation_config_enable_debug_tools": "Debug-Modus (Hauptschalter)",
-  "gene_cultivation_config_enable_debug_tools Description": "Aus: Performance-Sonde/-Panel, ausführliches Log, strenges Ausnahmeprotokoll und Gen-Editor-Debug sind alle wirkungslos; Ein: einzeln in den Debug-Panel-Reitern schaltbar"
+  "gene_cultivation_config_enable_debug_tools Description": "Aus: Performance-Sonde/-Panel, ausführliches Log, strenges Ausnahmeprotokoll und Gen-Editor-Debug sind alle wirkungslos; Ein: einzeln in den Debug-Panel-Reitern schaltbar",
+  "Zerg_Mutation_id": "Zerg Mutation",
+  "Zerg_Mutation_des": "Zerg genes have mutated, granting a new form and new abilities.",
+  "gc_unit_gene_tab_desc": "Gen-Kultivierungsübersicht der aktuellen Einheit: Affinität, laufende Boni, Vanilla-Quellen",
+  "gc_ability_energy_bar_desc": "Fähigkeitsenergie-Leiste: Energie, die durch Genkultivierung angesammelt wird. Füllt sich beim Kultivieren; bei Erreichen der Schwelle ist ein Durchbruch möglich."
 }

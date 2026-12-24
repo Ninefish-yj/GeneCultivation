@@ -240,7 +240,7 @@
   "graph_attr_cooldown": "Время перезарядки -{0}%",
   "unit_percent": "%",
   "gene_type_energy": "Энергия",
-  "lang_zh": "中文",
+  "lang_zh": "Китайский",
   "debug_tab_actor": "Юнит",
   "found_fail": "Основание провалено",
   "sect_common_suffix_10": "Конфедерация",
@@ -339,7 +339,7 @@
   "era_spirit": "Эра духа",
   "god_name_life_4": "Бог благословений",
   "dim_exit": "{0} exited the dimension space and returned to the real world",
-  "lang_cz": "Китайский",
+  "lang_cz": "Китайский (упрощённый)",
   "god_name_spirit_7": "Император духа",
   "debug_output_status": "Вывести состояние системы",
   "codex_times": " раз",
@@ -350,7 +350,7 @@
   "event_breakthrough_title": "Прорыв",
   "debug_actor_qi_zero": "Ци к нулю",
   "found_sect": "Основать организацию",
-  "lang_button": "中/EN",
+  "lang_button": "EN",
   "dim_window_inhabitant_info": "Ранг: {0} | Энергия: {1:F0}",
   "special_traits_category": "Особое",
   "god_name_time_12": "Бог песочных часов",
@@ -3131,5 +3131,9 @@
   "EnableDebugTools_desc": "Выкл: зонд/панель производительности, подробный журнал, строгий журнал исключений и отладка редактора генов не действуют; вкл: переключайте по отдельности во вкладках панели отладки",
   "EnableDebugTools Description": "Выкл: зонд/панель производительности, подробный журнал, строгий журнал исключений и отладка редактора генов не действуют; вкл: переключайте по отдельности во вкладках панели отладки",
   "gene_cultivation_config_enable_debug_tools": "Режим отладки (главный переключатель)",
-  "gene_cultivation_config_enable_debug_tools Description": "Выкл: зонд/панель производительности, подробный журнал, строгий журнал исключений и отладка редактора генов не действуют; вкл: переключайте по отдельности во вкладках панели отладки"
+  "gene_cultivation_config_enable_debug_tools Description": "Выкл: зонд/панель производительности, подробный журнал, строгий журнал исключений и отладка редактора генов не действуют; вкл: переключайте по отдельности во вкладках панели отладки",
+  "Zerg_Mutation_id": "Zerg Mutation",
+  "Zerg_Mutation_des": "Zerg genes have mutated, granting a new form and new abilities.",
+  "gc_unit_gene_tab_desc": "Обзор генной культивации текущего юнита: родство, текущие бонусы, базовые источники.",
+  "gc_ability_energy_bar_desc": "Полоса энергии способности: энергия, накопленная в ходе культивации генов. Заполняется по мере культивации; при достижении порога открывает прорыв."
 }

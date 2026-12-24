@@ -340,7 +340,7 @@
   "era_spirit": "Spirit Era",
   "god_name_life_4": "God of Blessings",
   "dim_exit": "{0} returns from the dimension space to the real world, a faint glow of dimensional energy still clinging to their robes.",
-  "lang_cz": "中文",
+  "lang_cz": "Chinese (Simplified)",
   "god_name_spirit_7": "Emperor of Spirit",
   "debug_output_status": "Output System Status",
   "codex_times": " times",
@@ -351,7 +351,7 @@
   "event_breakthrough_title": "Breakthrough",
   "debug_actor_qi_zero": "Zero Qi",
   "found_sect": "Found Organization",
-  "lang_button": "中/EN",
+  "lang_button": "EN",
   "dim_window_inhabitant_info": "Realm: Tier {0} | Energy: {1:F0}",
   "special_traits_category": "Special",
   "god_name_time_12": "God of the Hourglass",
@@ -3180,5 +3180,9 @@
   "unit_realm_hint_mark_gene_resonance": "Gene Resonance",
   "unit_realm_hint_mark_separator": " · ",
   "unit_realm_hint_mark_none": "None",
-  "breakthrough_success": "Breakthrough succeeded"
+  "breakthrough_success": "Breakthrough succeeded",
+  "Zerg_Mutation_id": "Zerg Mutation",
+  "Zerg_Mutation_des": "Zerg genes have mutated, granting a new form and new abilities.",
+  "gc_unit_gene_tab_desc": "Current unit's gene cultivation overview: affinity, live boosts, vanilla sources",
+  "gc_ability_energy_bar_desc": "Ability Energy bar: energy accumulated through gene cultivation. It fills as the unit cultivates; reaching the threshold allows a realm breakthrough."
 }

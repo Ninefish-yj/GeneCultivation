@@ -240,7 +240,7 @@
   "graph_attr_cooldown": "クールダウン -{0}%",
   "unit_percent": "%",
   "gene_type_energy": "エネルギー",
-  "lang_zh": "中文",
+  "lang_zh": "中国語",
   "debug_tab_actor": "ユニット",
   "found_fail": "設立失敗",
   "sect_common_suffix_10": "邦連",
@@ -339,7 +339,7 @@
   "era_spirit": "精神時代",
   "god_name_life_4": "祝福の神",
   "dim_exit": "{0}は次元空間から帰還し、現実世界へ戻った。衣の裾にはまだ次元エネルギーの微光が纏わりついている。",
-  "lang_cz": "中文",
+  "lang_cz": "簡体字中国語",
   "god_name_spirit_7": "精神の皇帝",
   "debug_output_status": "システム状態出力",
   "codex_times": " 回",
@@ -350,7 +350,7 @@
   "event_breakthrough_title": "突破",
   "debug_actor_qi_zero": "エネルギーゼロ",
   "found_sect": "組織設立",
-  "lang_button": "中/EN",
+  "lang_button": "EN",
   "dim_window_inhabitant_info": "階位: {0}階 | エネルギー: {1:F0}",
   "special_traits_category": "特殊",
   "god_name_time_12": "沙漏の神",
@@ -3131,5 +3131,9 @@
   "EnableDebugTools_desc": "オフ時は性能プローブ/性能パネル/詳細ログ/厳密例外ログ/遺伝子エディタデバッグが全て無効；オン時はデバッグパネルのタブで個別切替",
   "EnableDebugTools Description": "オフ時は性能プローブ/性能パネル/詳細ログ/厳密例外ログ/遺伝子エディタデバッグが全て無効；オン時はデバッグパネルのタブで個別切替",
   "gene_cultivation_config_enable_debug_tools": "デバッグモード（マスタースイッチ）",
-  "gene_cultivation_config_enable_debug_tools Description": "オフ時は性能プローブ/性能パネル/詳細ログ/厳密例外ログ/遺伝子エディタデバッグが全て無効；オン時はデバッグパネルのタブで個別切替"
+  "gene_cultivation_config_enable_debug_tools Description": "オフ時は性能プローブ/性能パネル/詳細ログ/厳密例外ログ/遺伝子エディタデバッグが全て無効；オン時はデバッグパネルのタブで個別切替",
+  "Zerg_Mutation_id": "Zerg Mutation",
+  "Zerg_Mutation_des": "Zerg genes have mutated, granting a new form and new abilities.",
+  "gc_unit_gene_tab_desc": "現在のユニットの遺伝子修行総覧：染色体親和、リアルタイムボーナス、原版遺伝子の由来",
+  "gc_ability_energy_bar_desc": "能力エネルギーゲージ：遺伝子修練で蓄積されるエネルギー。修練で溜まり、閾値に達すると境界突破が可能。"
 }
