@@ -39,419 +39,47 @@
 > 只保留 v0.41.0 起的记录。更早的 **426 个版本（v0.11.x ~ v0.39.6）** 已归档到
 > [docs/CHANGELOG-archive.md](docs/开发运维.md)（从 git 历史原样摘出，未改写措辞）。
 
-### v1.5.30（2026-12-24）— 450 条技巧伤害/地形/AI 接线修复 + 超能自身施放取消 + 技能栏/技巧库响应式布局
+### v2.0.0（2026-12-24）— 1.3.2 之后全部实际改动整合：火之九律与 136 超能领域、450 条技巧战斗体系、像素特效与 UI 全面升级
 
-- **超能自身施放不出画面（保留领域 + 450 技巧像素特效）**：`AbilitySystemManager.ReleaseCast` 不再调用 `AbilityCodexShow.Play`，只走结算（OnRelease / Move / state 照旧）；`AbilityCodexShow.cs` 整文件删除（5 项旧图元 Flash/Spark/Ring/Pillar 与像素桥一并摘除）；`TechniqueCaster` 不再回落任何旧程序化图元或超能施放特效——450 条技巧全在 `PxTechniqueTable`（450 条各自独立 fx id），领域技继续走 `PxDomainFieldFx` 常驻领域场。
-- **系列归属按 RequireEntryId 带入（去硬编码）**：`TechniqueDef` 新增 `Series` 字段，构造时由 `AbilityResolutionPlan.ResolveSeries(RequireEntryId)` 取对应超能条目的系列；`ToEntry()` 不再硬编码 `AbilitySeries.Element`；`TechniqueCaster` 的 `field.Element` 不再写死 `"fire"`，改为 `AbilityKit.ElementOf(entry.Series)`；`TechniqueFieldSystem` 删掉硬编码 `_element`。审计确认：当前 450 条名册技巧全部挂在火系元素条目（`RequireEntryId` 均指向 `sprite_001…135`，系列均为 `Element` → `fire`），因此旧 `ElementOf(Element)` 实际仍为 fire；但仍把「系列来源」从硬编码改为按条目解析，后续扩展非火系条目即自动生效。
-- **地形破坏修复（9 条 EffectKind.Terrain）**：旧 `AbilityKit` 走 `CombatFx.ApplyTerrain(..., 0.6f)`，破坏半径按「境界半径 × 0.6 × 1.5」稀释，与技巧自身 `Radius`（1.9~5.6 格）脱节；新增 `CombatFx.ApplyTerrainAt(pos, radius, tier, element, caster)`，9 条地形技直接按 `plan.TerrainRadius = clamp(row.Radius, 1.2, 7)` 与所属系列元素（火系 → `FireLava`）破坏地形，冷却仍为 8~11s（技能栏/冷却状态照旧），并保留 `TerrainChance = 0.50 + tier*0.04`。
-- **伤害/状态/治疗/地形统一进入可测计划**：新增纯逻辑 `AbilityResolutionPlan`（无 UnityEngine / Actor 依赖，`AbilityKit` 与单测共用同一公式）：按 EffectKind 计算实际伤害系数（Damage 1.0 / Dot 0.35 / Terrain 0.4 / Debuff 0.25 / Control·Move 0.2 / Summon 0.6 / Heal 0.8 / Utility 0.4），并解析 Radius（clamp 1.2~7）、Status（`RootedStatusResolver.Derive`）、Duration（clamp 0.5~12）与 Terrain 半径/元素；`AbilityKit.ExecuteDefault` 消费该计划调用 `DSAoEDamageManager` / 状态 / 地形 / 净化，不再让 entry 或目标为空时静默跳过结算公式。450 条单测逐条断言 `HasPayload` 非空（伤害/恢复/状态/地形/净化至少一项）。
-- **AI 实战释放 450 条技巧**：新增纯逻辑 `TechniqueCombatRule` + 运行时 `TechniqueCombatCast`，挂在 `CombatBrain` 的领域技释放之后、**领域技独立额度**：`TechniqueDomainCast` 继续只放领域技（17 条名册真领域 + 119 条合成领域）；`TechniqueCombatCast` 从 `TechniqueDb.CollectForActor` 排除领域后，按境界达标 / 冷却已好 / 气血付得起 / 射程内有敌 / 自身治疗不空放（HP<88%）选招，按 0.35s 扫描 + 同单位 1.1s 间隔走 `TechniqueCaster.Cast`（命中后照常走 `AbilityKit` 与 `PxTechniqueFx`）。433 条一般技巧 + 17 条领域技 = 450 条全覆盖；火主（`sprite_136`）持有全部 450 条前置。
-- **技能栏避让原版单位面板**：纯布局 `TechniqueUiLayout` 默认停靠面板**右侧、底边对齐**（间距 12×scale，x = 面板右缘 + 间距，y = 面板底边 - 栏高）；右侧放不下（窄屏/手机竖屏）自动切换**面板上方水平居中**（间距 8×scale）；仍放不下则逐级缩槽位 scale（最低 0.35）直到栏 + 库按钮全部落在屏幕安全区且不压面板。库按钮随栏移动（上方模式右侧放不下时换到栏左侧），`InputBlocker.ReportWindowRect` 同步上报栏与库按钮矩形；`CultivationStatusBar` 跟随新栏位。原版面板矩形优先取 `UnitWindowIntegration.TryGetActivePanelRect`（真实 `UnitWindow` RectTransform 转 GUI 坐标）；拿不到则按原版 460×430@1080p 居中贴底 6px 估算（代码已注明依据）。
-- **特效图层排序审计（PxRenderLayers 收口）**：地面类 `Field`（领域场）与 `UnitGround`（地面落点/AoE/大范围爆炸）统一走 Ground 槽（`World.world` 真实地图排序层，反编译核实 `MapLayer.create` 复制该层且低于 `Objects`）：Field order 30000..30019（默认 30008）、UnitGround order 30020..30059（默认 30024），均在真实地表之上、单位/树/建筑之下；贴身/命中/斩击/投射物/被动/辉光/顶层保持 Screen 槽（优先 `MapOverlay`，缺失才退化 `EffectsTop`/`Objects`）画在单位之上，Top 仍是 `SpriteRenderer`（IMGUI 永远最上，无需改、已验证）。辉光层恒为底色 order + 1（`LightOrderAfter(_baseOrder)`，同排序层成对不分离）。`CombatFxCore` 层解析改为枚举原版真实 `SortingLayer.layers`（弃用 `NameToID`+`IsValid(0)`，避免缺失层落到默认 layer 0）；Ground 槽只取严格低于 `Objects` 的层，World.world 层不可用时找低于 Objects 的可用层，再不行才退化到 Objects + 负 order（Field -220 / UnitGround -200）。最终层序（含地形/单位/UI 相对关系）见 `docs/代码地图.md`。
-- **技巧库响应式布局**：`TechniqueLibraryLayout` 纯逻辑 + `TechniqueLibraryPanel` 接入：宽高按屏幕可用区 clamp（含顶部/底部安全区），字号/行高/标题/关闭按钮/底部 9 槽由同一 scale 联动；可见行数按可用高度动态计算（最多 16 行），滚轮与光标自动翻页共用动态行数并正确夹紧；列宽按优先级分配（名称主列 + 英文副列 + 信息列，窄屏自动切 Compact 隐藏英文并列，编号/名称/信息互不重叠）；标题、关闭按钮、列表、底部 9 槽始终在窗口内，窗口矩形沿用 `InputBlocker.ReportWindowRect`。
-- **测试**：新增 `TechniqueCombatResolutionTests`（6 条：450 条非空结算/系列去硬编码/9 条地形专项/伤害公式/AI 选招 433+17=450 与火主前置/旧图元源码摘除）、`TechniqueLayoutTests`（22 条：9 组分辨率技能栏不压面板不越界 + 宽屏右侧底对齐 + 竖屏上方缩 scale + 9 组分辨率技巧库所有矩形在窗口内且不重叠 + 动态行数滚动夹紧 + 窄屏 Compact），并更新 `PixelFxRenderLayerTests` 至 8 条（Field/UnitGround 均在单位之下、命中/主体/顶层在单位之上、Ground 兜底负 order、排序层源码解析门禁）；主工程完整 Rebuild **0 Warning / 0 Error**，全量单测 **668/668 通过**。
+> 本版将 `v1.4.0`～`v1.5.30` 实际落地并保留至今的功能整合为一个版本。中途试验后撤除、未真正落地或「加了又删」的方案不计入本版（如六阶自动开域、古字形点阵、旧程序化图元/旧招式编排、135/136 超能专属施放特效等）。
 
-### v1.5.29（2026-12-24）— 领域场改在施法者脚下 + 像素呈现语义层统一收口
+**超能、品质与领域体系**
 
-- **领域场落在脚底**：136 超能纯领域场中心一律取施法者 `current_position` 地面投影（不取胸腹 +0.35、不随跳跃/飞行上浮、不挂目标/落点），逐帧跟随施法者脚底移动；椭圆中心（画布 192,148）经 `PxPlacement` pivot 精确落在脚底锚点，展开/收尾/判定半径贴合不变。
-- **语义层表 `PxRenderLayers`**：集中定义 Field / UnitGround / PassiveBack / Passive / Overlay / Main / Top 的排序槽、order 区间、默认 order 与默认锚点；领域场 Field 走地表层（WorldBox 世界地图层，低于 Objects 单位层），其余技巧层保持 MapOverlay 层级不变；`PxDomainFieldFx` / `PxTechniqueFx` / `PxPassiveFx` 全部按语义层选层，不再散写 order 魔法数字（如 8/30/34）。
-- 新增 `PxDomainAnchor` 纯逻辑（脚底锚点/跟随位移），补 6 条单测断言锚点（脚底 x/y、飞行/跳跃不上浮、跟随位移）、椭圆中心 pivot 与语义层相对顺序（领域 < 单位 < 被动/地面 < 辅助 < 技巧主体 < 顶层）。
-- **旧程序化图元摘除 / 施放统一像素管线**：`AbilityCodexShow` 重写为纯像素桥（不再走 Flash/Spark/Ring/Pillar 旧图元），`TechniqueShow` 整文件删除，`TechniqueCaster` / `TechniqueFieldSystem` 不再回落旧符文图元；136 条超能自身不再单独出施放画面（v1.5.30 起 `AbilityCodexShow` 整文件删除），演出只保留 136 专属领域场 + 450 条技巧像素特效。
+- **火本源论与火之九律**：新增《火本源论篇章》，超能按本源分篇重建，火系先落火之九律（引火 / 薪火 / 焚风 / 熔骨 / 燎原 / 心火 / 焚天 / 余烬不熄 / 涅槃）；九律显式绑定火系本源基因，按阶位逐级加深，火系超能扩充至 135 条（`sprite_001…135`）并按 F→九律递减的潜力金字塔分布，九律各自独立；另有主超能 `sprite_136`「火主」（主宰），持有全部火系超能前置。
+- **品质 × 综合天赋决定境界上限**：可突破最高境界 = `Clamp(6 + 综合分, 6, 13)`；综合分由超能品质档（F=0…九律=9、主宰=10）、悟性、本源基因数量、感悟经验、基因共鸣特质相加；普通突破、年度自动突破与深度觉醒三条路径统一拦截，保底 6 阶（保证所有超能都能展开领域）。
+- **全 136 超能专属纯领域场**：136 个超能条目各配一张专属 WorldBox 原版像素画风领域场（384×288 贴地、96×72 逻辑格 ×4px 块、14 色族 A…N 每域 14 色硬边平涂、无半透明/无 dither/无偏蓝）；名册 34 条六阶域技经重审为 **17 条真领域技 + 10 条大范围 AoE + 7 条 Hex 控制阵**，其余 119 条超能条目补为合成领域（`dm_sprite_XXX`）；领域场由代码逐像素绘制生成纹理，不占外部贴图资源。
+- **领域技改为战斗中主动释放**：玩家可在技巧栏 / 技巧库施放，修炼者 NPC 接敌 2~7 格择机释放；领域场锚点固定在施法者脚底（`current_position` 地面投影，不随跳跃/飞行上浮），逐帧跟随；展开 1.05s 固定，存续由纯逻辑 `DomainSustain` 运行时判定 10 种收域原因（死亡 / 失能 / 驱散 / 覆盖 / 压制 / 离场 / 战场结束 / 维持耗尽 / 脱战等），不写死固定时长（4.5~60s 随境界、门槛、品质、能量与战斗状态浮动），收域播散尽后摘层并同步 `ds_domain`。
+- **纪元主宰链路**：超神降世触发纪元主宰争夺（首任选最强 / 夺权 / 失败虚弱 / 年度补位），主宰获得攻防与速度加成特质，死亡清理与纪元重置链路齐全；个人挑战失败提示改为单位面板个人状态，不再全局播报。
+- **超能树交互**：新增「换用该超能」玩家按钮及「返回上一个超能」撤消历史栈，可直接给单位更换主超能。
 
-### v1.5.28（2026-12-24）— 实机 PxStage 与离线预览渲染管线统一（含 v1.5.27 警告清理）
+**技巧战斗体系（450 条）**
 
-- **辉光合成统一**：新增纯逻辑 `PxRenderPipeline`，实机改为「底色层（正常 alpha 混合）+ 辉光层（Additive，A=255）」两层渲染，与预览共用 `dest = clamp(c*pa + bg*(1-pa) + light)`；不再把辉光折进透明底 alpha 导致实机偏暗/硬边。
-- **EdgeFade 统一**：`PxRenderPipeline.RenderFrame` 固定调用 `EdgeFade(8)`，预览与实机同码；画幅边缘不再出现硬裁切亮边。
-- **缩放/锚点/朝向统一**：新增 `PxPlacement` 锁定 32 画布 px = 1 格；实机 sprite pivot 改为 `(Ox/W, 1-Oy/H)`，修正 `Ox≠W/2` 技巧的横向/纵向偏移；领域场按判定半径贴合；新增 `PxWorldComposer` 让预览按世界缩放/锚点/镜像出图并叠 32px 格网与格高剪影，对比用 `--world/--scale/--fit-radius/--anchor/--mirror`。
-- **Hue/Alpha 统一**：`PxTint` 移入纯逻辑层，预览与实机共用同一两层色相/透明度应用。
-- **领域预览掉色**：`verification/domain_field/build_previews.py` 的 GIF 由 32 色改为 256 色 palette，并重出 001 留温。
-- **对照验证**：新增 `verification/render_pipeline/compare.py`，对火龙龙口 / 留温领域场 / 搏回三条样例在相同 t、同一世界取景（640×480）与底图下出预览帧与无头实机帧，逐像素 diff 均为 0，并排图与说明见 `verification/render_pipeline/REPORT.md`；补 12 条组合成/缩放对齐单测。
+- **450 条技巧名册**：九律 56 条 + 扩展 394 条，共 450 条火系技巧；每条记录前置超能（按 `RequireEntryId` 解析系列/元素，不再硬编码）、境界门槛、类型、代价、冷却、范围与演出形态。
+- **每条技巧独立专属像素特效**：450 条在 `PxTechniqueTable` 中一一映射到各自独立的 `PxTech*` 自绘像素特效（透明底、暖色同阶跳变、逐条语义母题，无程序化图元兜底）；炎龙降·龙口 / 火凤临·凤翼 / 炎龙降·天柱 / 熔骨·横扫 / 召魂保留手绘旗舰与索引帧书。**超能自身不再单独出施放画面**，演出只保留「136 专属领域场 + 450 条技巧像素特效」。
+- **伤害 / 状态 / 治疗 / 地形统一结算**：新增纯逻辑 `AbilityResolutionPlan`，把 EffectKind → 伤害系数（Damage 1.0 / Dot 0.35 / Terrain 0.4 / Debuff 0.25 / Control·Move 0.2 / Summon 0.6 / Heal 0.8 / Utility 0.4）、Radius（1.2~7 格 clamp）、状态、持续时间、地形元素/半径统一收口；`AbilityKit.ExecuteDefault` 与单测共用同一公式，450 条逐条断言至少有一项有效结算（伤害 / 恢复 / 状态 / 地形 / 净化）。
+- **地形破坏修复（9 条 EffectKind.Terrain）**：对齐原版 `MapAction.explodeTile` 机制——按 `explode_strength` 阈值（Generic / FireLava / EnergyStorm=3，DimensionalStrike / DivinePunishment=4）削地形、按目标格到施放锚点的真实距离/半径做衰减与概率、关闭逐格像素特效只统一重绘一次、建筑走原版 `getHit`；移除 60 秒封格表、随机跳过与圆心冷却，改为单次施放内去重 + 确定性抽样；按快照对比「主类型 / 表层 / 建筑」真实变化才计数。9 条地形技直接按技巧自身 `Radius`（1.9~5.6 格）与所属系列元素（火系 → `FireLava`）破坏地形，火系地面出岩浆。
+- **AI 实战释放 450 条技巧**：`TechniqueCombatCast` 挂在 `CombatBrain` 领域技释放之后：433 条一般技巧按境界达标 / 冷却已好 / 气血付得起 / 射程内有敌 / 治疗不空放（HP<88%）轮转选招，0.35s 扫描、同单位 1.1s 间隔；17 条真领域技仍由 `TechniqueDomainCast` 以独立额度释放，合计 450 条全覆盖；玩家侧技巧栏 1~9 键释放、技巧库点选绑定 / F·回车施放。
+- **真实单位招式动作层**：新增 `ActorPosture` 姿态轨系统（真实单位施法姿态、前冲/劈砍/施法动作与命中姿态），配合 `IPxAimEffect` 定向飞行与命中帧延迟结算；新增 F8 演武演示与左上角「演武」按钮，手机触屏可点入口与手机字号自动适配。
 
-### v1.5.27（2026-12-24）— 清理 8 条既有编译器警告（仅删纯残留声明，零行为改动）
+**像素特效渲染与图层**
 
-- 删除未使用声明：`PxFallingLeaves` 的局部 `back`、`PxMuzzlePistol` 的 `_lobes` 字段、`PxShatterDeath.Piece.Born`、`PxSmallExplosion.Ring.X/Y`、`PxSummonRise` 未使用的 `Rock` 内部类、`PxTechFenshiGuijin` 的局部 `seed`、`PxTechHuoyiMo` 的局部 `v`；不改变任何绘制/逻辑。
-- 主工程完整 Rebuild **0 warning / 0 error**；全量单测 620/620 通过。
+- **实机与离线预览统一管线**：`PxRenderPipeline` 实机改为「底色层正常 alpha 混合 + 辉光层 Additive」两层渲染，与预览共用同一合成公式与 `EdgeFade(8)`；`PxPlacement` 锁定 32 画布 px = 1 格、sprite pivot = `(Ox/W, 1-Oy/H)`，领域场按判定半径贴合；`PxTint` 统一色相/透明度；三条样例（龙口 / 留温领域场 / 搏回）预览与无头实机逐像素 diff = 0。
+- **语义图层排序**：`PxRenderLayers` 收口为唯一层序来源——`Field`（领域场）与 `UnitGround`（地面落点 / AoE / 大范围爆炸）走地表层（WorldBox 地图排序层，位于真实地表之上、单位/树/建筑之下）；`PassiveBack / Passive / Overlay / Main / Top` 走屏幕覆盖层（优先 `MapOverlay`），画在单位之上；辉光层恒为底色 order + 1；`Top` 仍低于 IMGUI 面板；`CombatFxCore` 改为枚举原版真实 `SortingLayer.layers`，缺失时按低于 `Objects` 的层兜底。
+- **旧程序化图元清退**：136 超能专属施放特效与旧 `AbilityCodexShow` / `TechniqueShow` 程序化图元（Flash / Spark / Ring / Pillar / 符文图元）整层删除，`TechniqueCaster` 不再回落旧图元。
+- **资源压缩与清理**：共享火元素图集走 spritesheet 优先 + `.pxb` 回退，资产预算门禁（火系素材 ≤10MB、图标 ≤2MB）；136 张超能图标压缩为 8bit 索引色 + tRNS；清理 13 个无引用旧图标资源。
 
-### v1.5.26（2026-12-24）— 地形破坏实机根因修复：对齐原版 `explodeTile` 阈值/真实距离衰减，只按实际变化计数，移除 60s 封格与随机跳过
+**UI 与体验**
 
-- **根因 1：`explode_strength` 恒为 0** → 原版 `MapAction.explodeTile` 只在 `tile.Type.strength <= options.explode_strength` 时 `decreaseTile`，而旧代码从未赋值，strength>0 的陆地/山体永远不削，却无条件 `return true` 计入 destroyed 并写入 60s `_recentlyDestroyed`，造成「经常完全不破坏 + 漏块」。现按类型设阈值：`Generic / FireLava / EnergyStorm = 3`（削普通陆地/山体），`DimensionalStrike / DivinePunishment = 4`（可削古代墙，不误伤 strength 10 的光墙）；阈值选择集中在纯逻辑 `TerrainDestructionCore.ExplodeStrengthFor`。
-- **根因 2：每格 `pDist=0 / pRadius=1` 恒满衰减 + 逐格 `setDirty`** → 改为按目标格到施放锚点的真实距离/半径调用 `MapAction.explodeTile(tile, dist, radius, centerTile, options)`，衰减与概率交由原版 `1 - pDist/pRadius` 与 `Randy` 判定；`TerraformOptions.explosion_pixel_effect=false` 关掉每格 `explosion_layer.setDirty`，一次施放结束只调用一次 `World.world.resetRedrawTimer()`。
-- **根因 3：带建筑直接 `return false` / `damage_buildings` 失效 / 手动多次 `decreaseTile` 破坏过头** → 移除带建筑早退，按原版 `applyTileDamage` 顺序对活建筑调用 `building.getHit(options.damage)`；移除 DimensionalStrike / DivinePunishment 额外的手动 `decreaseTile` 叠挖，每格每次施放只由原版 `explodeTile` 削一层（表层 → 主类型逐层变化），不再一次挖空整块地形；液体仅在 DimensionalStrike 下走 `MapAction.removeLiquid`。
-- **根因 4：随机跳过 + 圆心冷却 + 60s 封格** → `CombatFx.ApplyTerrain` 删除 `Random.value < 0.1f` 与 0.6s `TerrainCooldown`；`DSTerrainDestruction` 删除 `_recentlyDestroyed` 60s 封格表和 `new System.Random()`，改为单次施放内 `TerrainTileDedup` 去重 + 纯逻辑确定性 `TileRoll` 抽样（中心必中，边缘按 `ChanceAt` 线性衰减到 `destructionChance`），同一格下一次施放立即可再次生效。
-- **只按实际变化计数**：破坏前对 `tile.Type / tile.top_type / tile.building（引用、health、alive、onRemove）` 取快照，只有主类型/表层/建筑真的变化才计入 `destroyed`；只是 `setBurned` / 加热等伴随状态变化不再误计数。
-- **形状/中心与特效对齐**：`InShape` 去掉 hash jitter 与 spokes wobble，Circle / Ring / Arc / Line / Spokes 严格按施放锚点浮点中心与真实半径判定（`dist >= radius` 与原版 `explodeTile` 早退口径一致，边界不纳入目标）；`DestroyTerrainMasked` 同步到同一套阈值/真实距离/去重/计数口径。
-- **死代码清理**：删除全仓无调用方的 `DSTerrainDestruction.Blast / Furrow / ApplyForceToTile / FinalForce / ForceForTier / ScaleRadius / DestructionScale`，只保留仍被年度 tick 使用的 `CoolOldLava` 与 `RegisterOurLava`；不再保留第二套破坏口径。
-- **未改动**：岩浆生成概率与条件（FireLava 5 阶+ 30% lava3、DimensionalStrike 40%、DivinePunishment 55%、EnergyStorm 30%）、`LavaHelper.addLava/coolDownLava/removeLava` 链路与 `CoolOldLava` 冷却年限均保持原样。
-- **测试**：新增 `Code/Combat/TerrainDestructionCore.cs` 纯逻辑（无 UnityEngine 依赖，已链接进测试工程）与 `tests/Combat/TerrainDestructionCoreTests.cs` 13 Fact（阈值选择与默认 0 对比、Circle/Ring/Arc/Line/Spokes 无 jitter 形状、浮点中心不取整、中心必中/边缘衰减与确定性抽样、地图裁剪、单次施放去重不封格、`Changed` 只认主类型/表层/建筑真实变化）；主工程 build 0 error（8 条既有警告），全量测试 620/620 通过。
+- **技巧栏停靠避让原版单位面板**：`TechniqueUiLayout` 纯布局——宽屏默认停靠原版单位面板**右侧、底边对齐**（间距 12×scale）；右侧放不下自动切**面板上方水平居中**（间距 8×scale）；仍放不下逐级缩槽位（最低 0.35）确保栏 + 库按钮都在安全区且不压面板；库按钮随栏移动；`InputBlocker.ReportWindowRect` 与修为状态条同步跟随。
+- **技巧库响应式布局**：`TechniqueLibraryLayout` 按屏幕可用区 clamp 宽高（含上下安全区），字号 / 行高 / 标题 / 关闭按钮 / 底部 9 槽同一 scale 联动；可见行数按高度动态计算（最多 16 行），滚轮与光标翻页共享并夹紧；列宽按优先级分配，窄屏自动 Compact 隐藏英文副列，所有子区域不越界不重叠。
+- **单位面板「境界」行悬浮提示窗**：不新增面板行；鼠标悬停 / 移动端点按「境界」行弹出独立浮窗（四边避让、不阻塞面板输入、关闭面板即消失），分三段展示当前境界与上限、综合天赋分项（品质档 / 悟性 / 本源基因 / 感悟 / 特质）、当前限制与下一阶缺口及个人提示。
+- **字号与移动端**：全模组 UI 字号缩放统一走 `UiFontScale` / `ScaleFont` / `DSGUIStylePool` 与行高联动，手机端自动大字号；所有自建 IMGUI 浮层补齐 `InputBlocker.ReportWindowRect` 鼠标穿透拦截；修复移动端打开单位面板 / 操控单位闪退与像素层压力问题。
+- **配置与异常处理**：配置项精简 53 → 36 项（通过组合联动保持功能不变、兼容旧设置）；全仓空 catch / 静默 catch 统一收口到 `Safe.Report` / `Safe.Run`（按模块限流 + 熔断自恢复），不再静默吞错；本地化新增 key 补齐简中 `cz` / 繁中 `ch` / 英文 `en` 三语言，其余语言走英文回落。
 
-### v1.5.25（2026-12-24）— 超能品质×综合天赋决定境界上限；单位面板「境界」行悬浮提示窗；个人级提示不再全局播报；136 超能领域 / 纪元主宰同批收口
+**验证**
 
-- **品质×综合天赋境界上限**：新增纯逻辑 `Code/Realm/RealmTalentLimit.cs`（`TalentCapBreakdown` / `Evaluate` / `EvaluateCap`）：`可突破最高境界 = Clamp(6 + 综合分, 6, 13)`。综合分 = 超能品质档（F=0、E=1、D=2、C=3、B=4、A=5、S=6、SS=7、SSS=8、九律=9、主宰=10；主超能取持久化品质，普通超能按身份条目链顶派生）+ 悟性（原版智力 ≥8 +1 / ≥14 +2 / ≥20 +3）+ 本源基因（Group 0 基因数 ≥4 +1 / ≥7 +2 / ≥10 +3 / ≥15 +4）+ 感悟（深度觉醒经验 ≥20000 +1 / ≥80000 +2 / ≥300000 +3）+ 基因共鸣 `ds_trait_gene_resonance` +2（觉醒之心是所有觉醒者底子不加分）。F 级满天赋可到 13 阶、SSS 及以上天然 13 阶、任何品质保底 6 阶（保证 136 超能都能开到领域）。
-- **突破拦截**：`BreakthroughResult` 独立为纯枚举并新增 `Fail_TalentCap`，同时把原 `Fail_AscensionLocked` 细分为 `Fail_Faith`（信仰不足）/ `Fail_Godhood`（成神条件未满足）/ `Fail_TierSlot`（名额已满）；`RealmJudge.EvaluateBreakthrough` 统一判定并把个人受限原因登记到 `RealmUnitFeedback`；普通突破（`CanBreakthrough` → `DoBreakthrough`）、年度自动突破（`AnnualTickManager.TryBreakthrough` 先查上限再允许深层觉醒回落）与深度觉醒路径（`DoEnlightenmentBreakthrough`）均拦截天赋上限，不能绕行。
-- **单位面板「境界」行悬浮提示窗**：不新增面板行（保持原行与顺序不变）；鼠标悬停「境界」行（移动端点按切换固定/收起）弹出 IMGUI 独立浮窗，跟随光标/贴行侧边并做屏幕四边避让，不占焦点、不阻塞原面板输入、关闭单位面板即消失。内容分三段卡片：① 当前境界与可突破最高境界；② 综合天赋分项（品质档/悟性/本源基因/感悟/天赋特质各 +分 + 综合分换算）；③ 当前限制与下一阶缺口（`Fail_TalentCap`、信仰不足、成神条件、名额已满、能量不足等个人门槛）、个人提示（挑战主宰失败·虚弱期）与觉醒标记（天赋异禀·觉醒之心 / 基因共鸣）。标签列固定对齐、数值列自动换行、宽度自适应并设上限（320~480×缩放）、字号/行距随缩放联动；数据由纯逻辑 `Code/Realm/RealmTalentHint.cs`（`RealmHintModel`：标题 + 段落 + 标签/数值行）生成，`Code/UI/UnitRealmHintOverlay.cs` 只负责渲染与上报 `InputBlocker.ReportWindowRect`；布局避让纯函数 `Code/UI/UnitHintLayout.cs`。
-- **个人提示降级，世界级播报保留**：`ExileChallenger` 挑战主宰失败/进入虚弱期不再 `DSNotificationManager.NotifyMajor`，改为写入日志 + 单位面板「状态」行（`judge_challenge_failed_title`）+ 境界悬浮提示个人提示；`DemoteActor` 阶位回退由全局 `NotifyInfo` 降为日志；新纪元开启、主宰更替/陨落、真神/超神降世等世界级 `NotifyMajor` 保留。
-- **领域维持品质取值修复**：`AbilitySystemManager.InitDomainSustain` 不再只读 `AbilityCodexIdentity.GetQuality`（普通超能为 null 导致品质档恒 0）；改走 `AbilityCodexIdentity.Get(caster)` 身份条目 + `AbilityCodexDb.ByChain` + `AbilityQuality.GradeOf(entry, chain, stored)`（与面板/天赋上限同口径），由纯函数 `RealmTalentLimit.ResolveQualityGrade` 收口。
-- **纪元主宰特质接线（同批确认）**：`ds_era_dominator_trait` 注册 + 攻防/速度加成生效口径、年度补位与死亡清理链路保持；个人失败提示已按上条移除全局播报。
-- **本地化**：新增 49 个 key（`breakthrough_fail_*` 17 个 + `unit_realm_hint_*` 32 个）；按口径只补齐核心三语言 **cz（简中）/ ch（繁中）/ en（英文）**，de/es/fr/ja/ko/ru 本轮不新增 key（`UILocalization.Get` 懒加载 `Locales/en.json` 做英文回落），旧文案未改动。
-- **测试**：新增 `tests/Realm/RealmTalentLimitTests.cs` 24 Fact（品质档/各维阈值/保底 6/F 满天赋 13/SSS+ 13/上限夹取/品质解析/受限原因登记与面板优先级/失败 key 唯一性/提示模型三段与各行/布局四边避让与宽度夹取/源码守卫：ExileChallenger 无全局播报、不新增天赋上限行、InitDomainSustain 品质取值、两条突破路径均拦上限、三语言 key 齐备）。主工程 build 0 error；`dotnet test` 全量 607/607 通过。
-
-### v1.5.24（2026-12-24）— 全 136 超能领域（17 真域技 + 119 合成领域）；领域技改战斗主动释放；DomainSustain 运行时收域不固定时长；超神纪元主宰链路
-
-- **34 条重审**：`TechniqueDomainScope` 硬条件（Kind=Field / Pattern=Field / 六阶 / Duration>0）+ 10 条 AoE 语义剔除表；裁定真领域 17 / 大范围 AoE 10 / Hex 控制阵 7；16 条被剔除的六阶行回落为一次性 `px-tech-*` 特效（`PxTechTianfen` 重写为一次性 `IPxEffect`，其余 15 条从 HEAD 还原）。
-- **全 136 超能领域**：`AbilityDomainRegistry`（136 条纯数据：条目 / 编号 / 领域中英文名 / 技 id / fx id / 门槛 / FromRoster / 色族 / Rim / Motif / Weather / GroundStyle / Emblem / 图标 / 语义）+ `AbilityDomainDefs.BuildSyntheticDefs()`（119 条 `dm_sprite_XXX` 合成 TechniqueDef，仅入 `TechniqueDb._byId`，`All` 仍 450）+ 119 个 `PxDomainSpriteXXX : PxTechDomainField` 薄类（384×288、4.2s 名义、Seed=200+3·num、PeakGlow、SkyClip=14）；14 色族 A…N 全用到、同族 `(Rim,Motif,Weather,Ground,Emblem)` 组合唯一；全部 136 域离线渲染 `empty_frames=[]`、`edge_frames=[]`。
-- **领域技 = 战斗释放**：删除 `TechniqueDomainAuto` 及 `CastMode.AutoDomain`；`TechniqueDomainRule` 重写为纯规则（`ResolveSpec` 自身条目优先，`CanCastDomain` 要求存活 / 门槛 / 冷却 / 无同域在场 / 敌距 2~7）；新增 `TechniqueDomainCast`（0.4s 扫描 + `CombatBrain.Tick` 挂接，NPC 接敌择机释放）；玩家技巧栏不再剔除域技，技巧库 F / 回车施放；`PxTechniqueFx.Show` 域技前置走 `PxDomainFieldFx.BeginCast`（`Held` 常驻层，`lifeOverride=0`）；`ds_domain` 仅域场在场期间 `true`。
-- **运行时收域 `DomainSustain`**：集中纯逻辑枚举 10 种收域原因 + 优先级（死亡 > 失能 > 驱散 > 覆盖 > 压制 > 离场 > 战场结束 > 维持耗尽 > 脱战）；维持预算 `InitialBudgetSeconds` = clamp(10×(1+0.18·(境界-6))×(1+0.08·(门槛-6))×(1+0.05·品质)×(0.60+0.55·能量比), 4.5, 60)，战斗 / 脱战消耗 1.15 / 0.85 每秒、灵力见底 ×1.8，域场每秒扣 2 灵力；`AbilitySystemManager` 走 `StepDomainSustain`，域场不扣 `Remaining` 不走 `OnExpire`；任一条件成立 → `PxDomainFieldFx.Close` 播 0.65s 收域 → PxStage 摘层 → 同步 `ds_domain=false`；`AddField` 处理同施法者覆盖（旧层静默移除）与更强压制（旧域播收域动画）；新增 `DispelDomains` / `HasAnyDomainField`。
-- **超神纪元主宰**：`Code/Realm/EraDominatorCore.cs` 纯决策层（首任选最强 / 夺权 / 失败虚弱 / 年度 3 次独立额度）+ `RealmJudge.Era` 链路（`HandleOvergodBirth` 触发 + 年度 `EnsureInauguralDominator` 兜底；`OnDominatorDeath` 摘 trait + status；`ResetEras` 同步）；`TraitManager.RegisterStatusTrait` 补 `ERA_DOMINATOR_TRAIT` 分支（`multiplier_damage=0.20`、`multiplier_speed=0.10` 原版倍率通道），防御 +20% 由 `EraDominatorCombatPatch` 在 `Actor.getHit` Prefix 承伤 ×0.80；`tests/Realm/EraDominatorTests.cs` 11 Fact。
-- **预览**：`verification/domain_field/` 重出全部 136 域的 板图（4×4 抽帧）/ 单程 GIF（4.2s 名义）/ 静帧（f75）/ 逐帧统计，另有 `全136域总览.png`（8×17）、`全136域总览_九律.png`（3×3）与 4 张分族拼板（`全136域总览_001-036.png` 等）。
-- **测试**：`TechniqueDomainRuleTests`（新增 11 Fact：裁定 / 136 注册表 / ResolveSpec / CanCastDomain / 预算非固定 / 收域各路径 / 单次触发 / 覆盖压制优先级 / 模拟帧数 A<B、C<A、D<C）；`PixelFxDomainFieldTests` 扩到 136 域（Held 6/11.5/23/61s 仍显示、不自动收）；`TechniqueDbRosterTests` 改严格 17 条口径；`PixelFxTechExtraTests` 纳检 385 行；`EraDominatorTests`（新增 11 Fact）。主工程 build 0 error；`dotnet test` 全量 583/583 通过。
-
-### v1.5.23（2026-12-24）— 六阶纯领域场铺满全部 34 条域技；自动开域规则泛化到 26 个超能；清理古字形点阵
-
-- **纯领域场（WorldBox 像素画风）**：九律 9 条之外，其余 **25 条域技**（17 个条目：轮焰·环内转 / 尽燃·燃身火柱·一怒成灰 / 炉鸣·断力 / 炉倾·泻釜 / 天炉降世·扣界·封路 / 火凤临·封柱 / 天炽·热涡 / 龙怒·封锋 / 炎龙降·天柱·锁穹 / 劫灰·飘灰·叠场·裂网 / 劫焰·环火 / 劫炎临世·三环·天炉 / 焚界·火界·封界 / 炎皇·万火俯首 / 万炎·归雨 / 终炎·尽路·火尽 / 焚世·劫余焦土）逐条做主题化领域场：盘沿风格（焰舌 / 凤羽 / 斜切 / 骨脊 / 火浪 / 莲瓣 / 星芒 / 灰堆 / 金芒 / 钟纹 / 轮齿 / 三重环 / 厚火环 / 方墙 / 八柱 / 裂网）、环带阵纹（回纹 / 骨阵 / 星阵 / 莲阵 / 鳞阵 / 羽阵 / 涡阵 / 金轮 / 灰丘 / 火符 / 炉穹 / 柱门 / 王座 / 归墟等 22 种）、盘内气象（余烬 / 追逐亮弧 / 向心 / 斜风 / 熔脉 / 火浪 / 心灯 / 天火 / 灰落 / 伏火 / 火柱 / 顶闪 / 声波 / 轮转 / 倾泻 / 凤羽 / 热涡 / 四柱 / 八柱 / 光雨 / 弯弧），主色分 A 橙红 / B 深红 / C 金白 / D 灰烬 / E 炉铁 / F 焦土灰 / H 象牙白七族；留温样板保持逐像素不变。所有 34 域共用 `PxTechDomainField` 基类（最近邻 4×、满幅领域圈 ≥90%、展开 1.05s → 存续 2.5s → 收域 0.65s 共 4.2s 30fps），`IPxPersistentEffect` 常驻、`DiskRadiusPx=174` 对齐判定半径，接入 `PxTechniqueTable` / `PxEffects` / `PxDomainFieldFx` 自动开域常驻层。
-- **自动开域规则泛化**：`TechniqueDomainRule` 删除九律硬编码 `LawEntries`——名册里所有 `IsDomain` 行（34 条 / 26 个超能）全部成为自动开域域技；多域技条目（7 个：037/045/122/123/125/131/134，共 15 行）按名册顺序取首条为主域（7 条），其余 8 条保留为手动技巧；主超能 `sprite_136` 涵盖下位身份，6 阶起解析到 `tq_liuwen`；域技门槛为各自 `RequireRealmTier`（6~9），门槛以下不开域；一单位同时只开一域。
-- **清理古字形点阵**：删除旧字形点阵实现与其测试/生成脚本、旧单文件域盘实现、旧域阵编排，以及 `domain_motto` / `domain_open_*` 产物；`CombatFxArt` 只保留卢恩点阵（公有领域古文字）；文案/文档中相关表述统一改为「符文 / 概念字」口径，全仓已无残留。
-- **预览与文档**：`verification/domain_field/` 重出 34 域的 板图（4×4 抽帧）/ GIF（4.2s 单程循环）/ 静帧 / 逐帧统计，另有 `全34域总览.png`（6×6）与 `全34域总览_九律.png`（3×3）；设计文档改写为 `全超能领域场设计.md`（含 34 域矩阵）。
-- **测试**：`PixelFxDomainFieldTests` 13 条遍历全部 34 个 fx id；`TechniqueDomainAutoTests` 42 条（34 行预期表、多域技首条主域、下位身份、主超能、门槛以下不开、非域身份不开）；`PixelFxTech37Tests` 追加 25 个新域薄类自检；`PixelFxTechExtraTests` 跳过六阶域技改查 369 行；`dotnet test` 全量 600/600 通过；离线渲染 34 域 ×126 帧 `empty_frames=[]`、`edge_frames=[]`。
-
-### v1.5.22（2026-12-23）— 450 条技巧特效全部为各自专属自绘像素特效；35 条旧图元技巧恢复并重做；UI 字号适配补完与告警加固
-
-- **技巧特效体系**：450 条技巧（九律 56 条 + 扩展 394 条）每条对应自己的 `PxTech*.cs` 自绘像素特效（小画幅、暖橙暗红同系整阶跳变、透明底无黑底、无蓝像素，遮住名字看板可辨语义）；下线实验性的混合帧书管线（`PxTechMixed`/`PxMixedTable` 与 `base_*`/`kf_*` 帧书已清），保留手写旗舰与索引帧书（炎龙降·龙口、火凤临·凤翼、炎龙降·天柱、熔骨·横扫、召魂）及旧图元库。
-- **35 条旧图元技巧恢复 + 重做**：此前随旧图元清理下线、误从名册移除的 35 条技巧全部恢复（名册 415 → 450）——炽蟒、火蛇、龙鳞、龙怒、龙息、龙吟、蟒吞、炎蟒 8 族 28 条，加初炎·快矢、炭爆·踩裂、熔滴·弹灼、焰翅·驰掠、养火环、炎龙降·锁穹、狱火·压气 7 条；逐条重做为实心像素焰笔触（去棋盘 dither 网点、矢量细线环与白色尖角星爆），首尾空帧、蓝像素、峰值/色彩/帧间差硬性自检全部通过。
-- **UI 与交互**：`Code/UI` 字号与行高适配补完（统一走 `UiFontScale`，去除双重缩放与写死字号）；超能树右上角徽记改为超能专属图标；技能栏 / 技能库 / 修为条等自建 IMGUI 浮层补上 `InputBlocker.ReportWindowRect` 鼠标穿透拦截。
-- **告警与稳定性**：`Safe` 异常节流日志补累计计数与熔断到期自恢复；资源/帧书/图标缺失改为一次性 Warning（带路径与字节数）；`PxFrameBook` 按需加载 + LRU 9MB 预算 + 并发锁。
-- **性能**：`PxPainter` 增加空底/全覆盖快路径与扫描线 `BlendSpan`；重做 35 条整段均值 0.35–3.38ms（60fps 预算占比 ≤20.3%），九律代表 0.08–0.51ms。
-- **旧条收尾**：旧 450 条全量复核 `--bg none` 全绿——首尾空帧（连续空帧 <3）450 条全达标（基线 70 条 lzr≥3 全部清零）、中位覆盖密度 ≥0.012 全部达标（基线 20 条 <0.012 已抬升，最低 0.0124）、蓝像素 0、内部空洞 0、色阶 ≥4、帧数与画幅未变；另修 4 条小瑕疵（蟒吞·张口 / 炽蟒·扎裂 / 龙吟·唤音 / 龙鳞·鳞扑），3 条时长与 `tech_roster` 对齐（引燃 1.6s / 焚风刃 1.0s / 熔骨横扫 1.2s）。
-- **测试**：`dotnet test` 477/477 通过（含 `UiInputBlockerGuardTests` 源码守卫：`Code/UI` 下所有 `OnGUI` 浮层必须调用 `InputBlocker.ReportWindowRect`）；450 条反射逐条解析到专属 `PxTech*`（无 fallback / 无 Mixed）；`GameResources/fx` 合计 5.60MB（预算 10MB）。
-
-### v1.5.21（2026-12-19）— 火系扩充至 135 条：品质按「超能潜力上限」分布成 F 最多→九律最少递减金字塔
-
-- **品质口径**：品质=超能潜力上限——非九律条目按 `GradeOfTier(ChainId 链顶阶位)` 派生（上限 1→F … 上限 9→SSS）；链内 Tier 连续，允许不从 Tier1 起步（如 {3,4,5}→B）。九律 9 条保持独立单条目链（`fire_law_01`..`fire_law_09`）并显式 `Potential="九律"`。UI 单字段「品质：X」。
-- **金字塔分布（135 条）**：F=18、E=17、D=16、C=15、B=14、A=13、S=12、SS=11、SSS=10、九律=9（严格递减；共 50 条传承链 + 9 条九律单链 = 59 链）。
-- **新增 90 条（sprite_046~135）**：F 17 条 {1} 单链（灶火/烛泪/炭星/火镰/松明/纸烬/灯花/暖炉/火折/香头/炉渣/火绒/薪屑/烟煤/焦痕/星火/热灰）；E 7 条 {1,2}+{2}；D 4 条 {1,2,3}+{3}；C 2 条 {1..4}+{2,3,4}；B {1..5}+{3,4,5}+{5}；A {1..6}+{6}；S {3..7}；SS {6,7,8}；SSS {1..9}+{9}。每条全字段（图元/状态合法、数值随阶位成长）、评语古雅且 135 条互不重复、`SourceEssence` 全部映射 `gene_ess_fire_1..6`。
-- **数据拆分**：新增品质拆分的 partial 文件 `AbilityCodexData.Element.{F,E,D,CB,ASSS}.cs` 控制单文件行数；`_expectedEntryCount` 45→135。
-- **口径约束**：全部新条目按「图鉴超能」口径书写（能力本质/被动显化，不写成招式技能，不接技巧/招式系统）。
-- **测试**：`AbilityQualityTests` 增加各链链顶→品质派生、非 1 起链品质、59 链不串链、分布严格递减 18..9；`FireSourceChapterTests` 覆盖 135 条编号连续 001~135、链内 Tier 连续、图元/状态/数值合法、全字段与 135 条评语唯一。
-
-### v1.5.20（2026-12-19）— 品质单轴阶梯 F→九律 + 九律九条独立皆九律 + 补齐 A/S/SS 三条链（火系 45 条）
-
-- **品质阶梯扩为 10 档**：`1=F、2=E、3=D、4=C、5=B、6=A、7=S、8=SS、9=SSS、10=九律`；「九律」是 SSS 之上的最高品质档，专属于九律 9 条超能。显示统一「品质：X」单字段（去掉「品级」字样与链名/字母两层），图鉴详情与超能树详情同步。
-- **九律 9 条各自独立**：`fire_nine_laws` 拆为 `fire_law_01`..`fire_law_09` 9 条互不相通的单条目链，`NextInChain`/`GetEvolveTarget`/`TryEvolve` 对九律条目无后继（互不进化），各自当前 Tier 1~9 保持当前强度；全部显式 `Potential="九律"`，品质显示「品质：九律」。其余链仍按「链顶→品质」派生。
-- **新增三条高品质火系链（21 条，sprite_025~045）**：`fire_blaze` 炽焰（Tier1~6：豆焰/游焰/叠焰/旋焰/炽幕/炽焰冠 → A）、`fire_pyre` 焚轮（Tier1~7：火种/燃点/回燃/焰轮/焚圈/轮焰/尽燃 → S）、`fire_crucible` 天炉（Tier1~8：炉星/炉壁/炉喉/炉潮/炉心/炉鸣/炉倾/天炉降世 → SS）；全字段填写、评语古雅且全火系 45 条唯一、`SourceEssence` 映射 `gene_ess_fire_1..6`（含新增 fire_5/fire_6）。
-- **稀有度/成长**：九律最稀有（权重 0.003，低于 SSS 的 0.005），F 最常见 1；`GrowthFactor` 九律=1.55 最高，进化成功率加成/门槛减免按品质档位生效。
-- **品质分布**（火系 45 条）：九律 9、SSS 0（档位保留给未来 Tier9 链顶）、SS 8、S 7、A 6、B 5、C 4、D 3、E 2、F 1。
-- **本地化**：9 语言新增 `proto_quality_10`（九律 / Ninefold Laws / Neunfache Gesetze / Neuf Lois / Nueve Leyes / 구율 / Девять Законов 等），`proto_tier_1..9` 继续承载 F~SSS。
-- 测试：`AbilityQualityTests` 10 档映射/九律独立单链/八链链顶/分布严格金字塔/稀有度反序/成长单调/旧链回落/无「品级」字样；`FireSourceChapterTests` 45 条编号连续、阶位连续、图元/状态合法性、全字段与评语唯一。
-
-### v1.5.19（2026-12-19）— 新增火系四条传承链（残烬 / 燧火 / 熔流 / 炎狱）补齐低~中潜力档
-
-- **残烬 `fire_ash`**（Tier1 单条，潜力 F）：sprite_012 残烬（余温/灼痕）。
-- **燧火 `fire_flint`**（Tier1~3，潜力 D）：sprite_013 燧石、sprite_014 引薪、sprite_015 燎薪（引燃/火花）。
-- **熔流 `fire_molten`**（Tier1~4，潜力 C）：sprite_016 熔滴、sprite_017 流火、sprite_018 熔河、sprite_019 销骨熔流（灼烧/穿甲）。
-- **炎狱 `fire_hell`**（Tier1~5，潜力 B）：sprite_020 狱火、sprite_021 枷焰、sprite_022 炎牢、sprite_023 狱门、sprite_024 炎狱降临（爆发/压制）。
-- 全 13 条全字段填写、评语古雅且全火系 24 条唯一；`SourceEssence` 逐个登记到 `gene_ess_fire_1..6`；`ChainDisplayName` 新增四链名（不含「火」前缀）；`_expectedEntryCount` 24；图鉴/超能树按链条目正常显示。
-
-### v1.5.18（2026-12-19）— 传承链展示名去前缀
-
-- `AbilityQuality.ChainDisplayName`：`fire_nine_laws` → 「九律」（原「火·九律」），`fire_lampwick` → 「灯芯」（原「火·灯芯」）；未知链回落逻辑不变（`legacy_<Series>` → 「系别·通用」，其余回落 ChainId 本身）。系别已由图鉴/超能树的 Series 单独展示，链名不再重复系别前缀。
-- 图鉴详情、超能树详情随该函数自动生效；单测断言链名等于「九律」「灯芯」且不含「火」，并保留未知链回落断言。
-
-### v1.5.17（2026-12-19）— 超能传承链 ChainId 多链支持 + 新增火系第二链「火·灯芯」
-
-- **数据模型**：`AbilityCodexEntry` 新增 `ChainId`（构造参数可选，留空回退 `legacy_<Series>` 兼容老数据）；火之九律 9 条显式标 `fire_nine_laws`；`AbilityCodexDb` 新增 `ByChain(chainId)` 索引。
-- **逻辑改按链维度**：`AbilityCodexEvolution.GetEvolveTarget` / `TryEvolve`、`AbilityQuality.CeilingTier` / `GradeOf` / `RemainingSteps` / `IsPotentialRealized`、`AbilityCodexAffinity` 稀有度全部改按 `ChainId`（Series 只作系别展示/觉醒分类）；新增纯逻辑 `AbilityQuality.NextInChain(entry, chain)` 让进化查找可单测。防环、断链、单条目回落保持。
-- **新增火系第二传承链 `fire_lampwick`（火·灯芯）**：低上限短链 2 条——`sprite_010 灯芯`（Tier1，E 级）与 `sprite_011 长明`（Tier2，E 级、潜力已兑现），全字段填写（Art 用已登记 `HandRuneGlow/HandEmber/HandEmbersFloat`），评语古雅判词且与九律 9 条不重复；本源基因映射 `gene_ess_fire_1/fire_2`。整链潜力 E 级与九律 SSS 形成潜力分化，验证多链并行不串链、不串潜力。
-- **展示**：图鉴/超能树详情显示「系别 · 传承链名（如 火·九律）· 阶位 · 潜力品质」，列表标题按当前链名标注；编号兼容 `sprite_010+`（`NumberOf` 取 `sprite_` 后三位）；图鉴顶部计数改为按实际登记条目数显示。
-- **结算不变**：`AbilityKit.DamageOf` 与 `SuperpowerPact.GetQualityMultiplier` 仍按当前 `Tier`。
-- **测试**：`AbilityQualityTests` 新增两链不串链、链顶 9 vs 2 与 SSS vs E、旧链回退与显式链不互通、链名等 3 条；`FireSourceChapterTests` 适配 11 条并新增灯芯链全字段自检；tests 389 全绿。
-- **文档**：docs/代码地图「超能口径」新增传承链说明与扩展指南（新增超能先定链、同链 Tier 连续、链顶决定潜力品质）。
-
-### v1.5.16（2026-12-19）— 超能品质系统重构：当前阶位与潜力品质两轴分离 + 每律评语
-
-- **潜力品质纯逻辑 `Code/Realm/AbilityCodex/AbilityQuality.cs`**（无 UnityEngine，可单测）：`GradeOfTier` 1→F、2→E、3→D、4→C、5→B、6→A、7→S、8→SS、9→SSS；`CeilingTier` 沿同 Series 的 Tier+1 链找最高可达阶位（visited 防环，无后继则=自身 Tier）；`GradeOf` 优先显式 `Potential` 覆写否则按链顶派生；`RemainingSteps`、`GrowthFactor`（F=.85→SSS=1.45）、`EvolutionChanceBonus`（每级 +6%）、`GateDiscountFactor`（每级 -4%，下限 50%）。
-- **火之九律口径**：整条链顶到涅槃(Tier9)，9 条潜力均为 SSS；图鉴/超能树展示「当前阶位 · 潜力品质」，如引火=「1阶 · 潜力 SSS」、涅槃=「9阶 · 潜力 SSS（潜力已兑现）」。`AbilityCodexEvolution.TierName` 改为复用 `AbilityQuality.QualityName`；`QualityNameOf` 经 `proto_tier_1..9` 本地化键取名（9 语言已有译文，代码现真正引用）。
-- **功能联动**：① 觉醒/定相 `AbilityCodexAffinity.RarityWeight` 改按潜力品质反向加权（F=1 最常见 → SSS=0.005 最稀有）；② 进化 `TryEvolve` 不可越过链顶，成功率 × `EvolutionChanceMul`、门槛 × `GateDiscountFactor`；③ 当前强度仍严格按当前 `Tier` 结算（`AbilityKit.DamageOf` 72+Tier×34，`SuperpowerPact.GetQualityMultiplier` = Clamp(Tier)），潜力只影响成长斜率与进化，不再与当前强度等价。
-- **每律评语 `Appraisal`**：新增字段（构造参数可选、空则回落不显示）；火之九律 9 条各配一句古雅简练的潜力判词（约 20~45 字，各不相同、不重复机制说明），图鉴详情与超能树以「评语：—— 「……」」斜体引文样式展示。
-- 扩展指南同步口径：新增超能条目时评语按潜力品质写。
-- 新增 `tests/AbilityQualityTests.cs` 10 条：映射、全链链顶、断链、单条目、防环、覆写、权重反序、成长/进化单调、本地化键、九律评语齐全且唯一；tests 385 全绿。
-
-### v1.5.15（2026-12-19）— 全模组 UI 字号缩放统一 + 手机端自动大字号
-
-- **唯一字号真源**：全部 `fontSize` 硬编码改为走 `GeneCultivationConfig.ScaleFont` / `DSGUIStylePool`（基准字号 `<12` 自动抬到 12，再乘 `UiFontScale`，上限 `MaxFontScale=2.0`）。覆盖 技能栏 TechniqueBar、天赋树 AbilityTreeWindow（含样式按缩放变化重建）、维度领域 DimensionRealmWindow（CosmosTheme/FlowUI）、契约图鉴 PactCodexWindow、能量条 AbilityEnergyBarRegistry 等，消灭绕过缩放的字号写法。
-- **缓存按系数失效**：`DSGUIStylePool` 记录当前字号系数，`UiFontScale` 变化时只清空一次 `Label/Button/Box` 缓存并重建；`SuppressFontScale` 切换同步失效。保留 v1.5.11 的 GUIStyle 缓存/预取策略，不每帧刷新。TechniqueBar 改用 `LabelExact` 避免「屏幕比例 × UiFontScale」二次缩放。
-- **布局随字号缩放**：行高、按钮高、标题行等改用 `DSGUIStylePool.LineH/BtnHeight`、`UIScale.Px/RowH` 或按字号测量取 `Max`，不再写死像素。
-- **手机自动默认字号**（`Code/UI/UiFontAutoScale.cs`，纯逻辑+单测）：PC 保持 1.0；移动端按屏幕短边与 DPI 推导——短边 ≥1080 或 DPI ≥400 → 1.35；短边 ≥720 或 DPI ≥300 → 1.25；其余移动端 1.15；未知 1.25。启动时 `ApplyStartupConfig` 的 E 段把默认值写回 `UiFontScale`；用户在配置里手动调过（`PlayerPrefs gc_ui_font_manual`）则永不覆盖。
-- **回调恢复**：补回 v1.5.14 打包时被误删的 `UiFontScaleCallBack`（同时写入手动标记）。
-- 新增单测 5 条（`tests/Core/UiFontAutoScaleTests.cs`）：设备推导、手动不覆盖、缩放取整与下限、手机/PC 行与块拟合、行高下限。
-
-### v1.5.14（2026-12-19）— 配置项精简与组合联动：53 项 → 36 项（功能不减）
-
-- **世界节奏档位 `GameplayPreset`**（TEXT，默认 2；0=关闭 / 1=悠闲 / 2=标准 / 3=浩劫 / 4=自定义）：一项替 9 项，一键联动 自动修炼、自动觉醒、自动突破、兽类觉醒、灾难系统、虚空裂隙、境界事件、难度系数 `DifficultyScale`、觉醒人口上限 `MaxAwakenedRatio`。
-  - 0 关闭：上述自动/事件全关，难度 0.5、觉醒上限 1%；1 悠闲：自动修炼/觉醒/兽类觉醒/境界事件开，自动突破与灾难/裂隙关，难度 0.75、上限 6%；2 标准（默认）：全开，难度 1.0、上限 10%；3 浩劫：全开，难度 1.5、上限 25%。
-  - 4 自定义：不再查表，沿用旧配置里的细项键（没有旧键则保持标准档组合）。
-- **自动收藏最低境界 `AutoFavoriteMinTier`**（TEXT，默认 10；0=关，8~13=达到该境界及以上自动收藏）：一项替 6 项 `AutoFavoriteTier8..13`（旧默认 10~13 开 → 阈值 10）。
-- **调试模式总开关 `EnableDebugTools`**（默认关）：一项替 5 项 `EnableVerboseLog / EnablePerfProbe / ShowPerfPanel / StrictExceptionLog / EnableGeneEditorDebug`；关闭时子项一律不生效（保留子项意向，重开恢复），子项改在调试面板「调试工具」页签内逐项开关。
-- **删除死配置** `MagicCircleStrength`（全库零读取方，已下线；字段保留仅为旧文件反序列化兼容）。
-- **旧键兼容迁移**（`DSConfigManager.ApplyStartupConfig`，启动时自动运行）：旧文件的 9 项节奏开关按组合表精确匹配映射到 0~3 档；组合不在表内则落到 4=自定义并原样保留旧值；`AutoFavoriteTier8..13` 取最低为 true 的境界，全 false 映射 0=关；任一调试子项为 true 则打开总开关并恢复对应子项意向；迁移结果写回新键，旧键不再影响行为。
-- 保留全部玩法平衡开关（`EnableXxx`、信仰六档、`UiFontScale`、`CultivationRateMultiplier`、`MortalAwakenChance`、`TurbulenceDecayRate` 等）；`EnableTechniqueDemo` 作为面向玩家的演武按钮独立保留，未并入调试总开关。
-- 9 语言文案同步：新增 3 个条目文案，清理 21 个已合并/删除旧 Id 的配置文案键。
-
-### v1.5.13（2026-12-19）— 异常处理规范化：静默吞错改为可见、可限流
-
-- 全仓约 1255 处 catch 统一走现有安全边界 `Code.Core.Safe.Report(tag, e)`（按 tag 限流 + 5 秒 200 次熔断）：320 处空 catch / 只 return 的静默 catch 不再吞错，保留原返回值语义；单行 `catch { DSDebug.Warning(...) }` 样板批量收拢为 `Safe.Run(tag, () => ...)`（241 处）或 `Safe.Report`，其余带恢复逻辑的 catch 保留原逻辑、仅把日志换成 `Safe.Report`。日志 tag 按模块名（AnnualTick / CombatFx / GeneReg / 各文件名模块）。
-- 基础设施与纯逻辑层有意保留原样：`Safe.cs`、`DSDebug.cs`、`BootTrace.cs`（日志自身递归保护）、`GenomeCodec.cs`（存档解码容错边界）、`PxEffect.cs`（测试链接的纯逻辑反射兜底）；`GeneRegulationCore.cs` 等纯逻辑类保持零 try/catch，异常直接冒泡给单测。
-- 新增配置开关 `StrictExceptionLog`（严格异常日志，默认关）：开启后 `Safe.Report` 会把 tag + 异常类型/消息 + 首帧堆栈即时写入 `GeneCultivation/breadcrumb.txt`（复用 DSDebug 面包屑环形缓冲与落盘封装）；9 语言文案同步。
-- 新增 4 条 Safe 单元测试（吞错上报、泛型回退、严格日志面包屑、按 tag 计数）。
-
-### v1.5.12（2026-12-19）— B 级·调控者：第 5 阶起真实改写基因组（基因调控）
-
-- 新增「基因调控」系统（`Code/Realm/Genome/GeneRegulationCore.cs` 纯逻辑 + `GeneRegulationSystem.cs` 宿主接线）：入道且达第 5 阶（调控者）解锁。
-- 突破瞬间一次成型：已解锁但未入位的基因挂入标准位点（跳过虚空/扩增位）、站错位点的基因归位到规范位点、全基因组表达层级保底抬到高表达(3)（6 阶起为过表达(4)）、本命基因等阶 +1（如 火Ⅰ→火Ⅱ），随后再推进一格。
-- 6 阶及以上每次突破再推进一格；每年修炼另按年度掌控度产出累积调控进度（约 2.5 年一格，境界越高越快，与基因填点同基准），满一格自动推进：本命基因优先 → 表达层级低者优先 → 位点序。表达 +1 直到突变(5)，满 5 后基因等阶 +1（Ⅰ→Ⅵ）。
-- 每次改写同步写回染色体位点与旧表达键、把已解锁列表里的旧基因替换成新等阶基因，并即刻重算基因效果/连锁/年度属性。
-- 调试面板单位页新增「GeneReg」状态行与「基因调控 推一格」「调控进度 蓄满1格」按钮；先「觉醒」再「强制突破」到 5 阶即可实机验证一次成型。
-- 新增 9 语言通知 `notify_gene_regulation`；「全解锁基因」可从调试面板直接给测试单位备好基因组。
-
-### v1.5.11（2026-12-19）— 技巧栏只在操控单位时显示；手机闪退加固
-
-- 技巧栏改为只在「操控单位」（原版附身/操控模式 `ControllableUnit`）时于屏幕底部出现；普通点选单位打开的单位窗口不再显示技巧栏。
-- 移除「技巧栏跟在单位窗口内」配置项与单位窗口定位补丁（`UnitWindowAnchor`，不再挂钩 `UnitWindow.showStatsRows`），打开单位面板不再触发模组额外逻辑。
-- 手机端闪退加固：GUIStyle 改为按用途缓存（原先 OnGUI 每帧新建约 20 个 GUIStyle，持有原生资源，移动端持续制造原生垃圾）；槽位图元改为在 Update 刷新时预取，OnGUI 不再刷新/碰资源接口。
-
-### v1.5.10（2026-12-19）— 闪退止血：移动端像素层压力回收与取证
-
-- 舞台预算收回 24 层（1.5.9 抬到 48 会翻倍贴图/每帧上传量，手机端按 OOM 口径收回）；技巧主演出仍可挤掉被动层。
-- 被动常驻层并发封顶 8 层（4 条常驻途径），混战不再让几十个单位同时挂常驻贴图。
-- 起点坐标/缩放非有限值直接丢弃；breadcrumb 的 frame 行追加 `px/pk/ev/dr`（在册/峰值/挤占/丢弃）便于闪退后定位。
-
-### v1.5.9（2026-12-18）— 像素层复核：时钟/预算/锚点三处纠正
-
-- 动画推进不再另行封顶 0.05s：与寿命共用同一时钟按全量 dt 细分推进，修复高速档/掉帧下动画比寿命慢数倍、演到一半被拆层的"残缺"。
-- 像素舞台满员时，技巧主演出层（34/30/8）可挤掉最早的被动常驻/命中反馈层，不再出现技巧只起一部分层的残缺；预算 24→48。
-- 自身向/场域技巧的落点中心本来就是施法者脚下，不再误扣 0.35 格（此前整盘沉降约 11px）。
-
-### v1.5.8（2026-12-18）— 像素层改 alpha 混合，与预览口径一致
-
-- 像素特效贴图改用 Sprite 默认材质（alpha 混合），不再用加色材质：Composite 出的直通 RGBA 里炭黑焦土、轮廓、暗部都是不透明暗色，加色会把它们整块吞掉只剩亮芯，看着就是"残缺"，也与预览 GIF 的 alpha 叠加口径对不上。
-- 新增对照板 verification/assets/tech56_gauge/blend_fix_proof.png：同一帧贴到地面底上，加色 vs alpha 混合观感对比。
-
-### v1.5.7（2026-12-17）— 特效纹理正立 + 地面线钉在脚下
-
-- 像素特效纹理上传按行翻正：帧缓冲自顶向下、Texture2D 像素索引自下而上，此前整层图元在游戏里上下镜像，域技地面盘因此看着浮在单位头顶。
-- 地面类图元支点改为 1 - Oy/H：画布地面线（meta.Oy 行）钉在施法者或落点的脚下，不再以图元中心对齐。
-- 技巧锚点统一给脚下地面点，手上层保留手部位置；天空类特效仍按中心对齐。
-- 新增对照板 verification/assets/tech56_gauge/pivot_fix_proof.png：同一帧在 v1.5.4 / v1.5.6 / v1.5.7 三个口径下的实机观感对比。
-
-### v1.5.6（2026-12-17）— 九域域技字形点阵（v1.5.7 已撤）+ 预览实机口径对齐
-
-- 九域技环带 18 字位曾接真字形点阵：按椭圆弧长等分为 18 字位，整段绕盘走一圈，近侧亮、远侧暗（v1.5.7 已随纯领域场改 WorldBox 像素画风整体撤除，环带改 12 个粗颗粒像素图腾）
-- 盘内两句 4 字箴言（共 8 字）曾悬空游移：起始角错开、轨道三档、升空错层，近大远小并带柔光（同上已撤除）
-- 字形字表、点阵数据、生成脚本与字表单测均已随点阵文件一并删除，公开仓不再含任何字形点阵资源
-- 预览合集页加「实机口径」开关：32px=1 格网格 + 1 格高单位剪影 + 地面基线 + 锚点十字 + 格数/order 标注，56 条各出一张对照帧
-- 预览口径写进页面与报告：32px=1 格、WorldTilesOf、贴地 pivot (0.5, Oy/H)、锚点口径、order 34/30/8、zoom 观感
-- 九域 GIF、对照板与合集页重渲；`verification/tech37/REPORT_ALL56.md` 增补第九节
-
-### v1.5.5（2026-12-17）— 特效落地对齐 + 锚点收口
-
-- 像素特效贴地对齐：地面类图元改用底面支点（画布地面线 meta.Oy 对齐锚点），不再以图元中心贴锚点，整片特效不再浮到单位头顶。
-- 技巧锚点统一给「脚下地面点」：自施/落点/铺场扣掉结算中心那 0.35 格抬升，手上层保留手部位置。
-- 舞台上「贴地/居中」口径改为按特效自带背景判定，未显式指定的调用方（战斗、被动光效）行为不变。
-
-### v1.5.4（2026-12-17）— 技巧栏移进单位窗口
-
-- 技巧栏改画在点单位弹出的单位窗口里：窗口移动它跟着走，窗口关闭它就消失，不再常驻屏幕底部压住战场
-- 栏宽按窗口宽度自动收缩（最小 55%），窄屏也放得下 9 格，右侧「库」按钮一并跟随
-- 窗口太矮（不足栏高约三倍）时，栏贴到窗口下沿外侧，避免压住属性行
-- 新增配置项「技巧栏跟在单位窗口内」：关闭后回到原先的屏幕底部常驻浮栏，供不适应窗口内摆放时切回
-
-### v1.5.3（2026-12-17）— 演武按钮挪到左上角与独立开关
-
-- 「演武」按钮从屏幕底部居中挪到左上角，不再压住战场中心；位置固定，不随技巧栏出现与消失跳动
-- 新增配置项「演武按钮」：关闭后左上角按钮隐藏、F8 不响应，施放与演武已开的一次演示会当场收场，正常技巧不受影响
-- 演武按钮与技巧栏开关互相独立：关掉技巧栏仍保留左上角演武按钮，关掉演武仍保留技巧栏
-
-### v1.5.2（2026-12-17）— 手机与触屏可点入口
-
-**演武按钮**
-- 底部新增「演武」按钮：点按等同 F8，选中任意存活单位即可开演，不必入修行；演武进行中按钮显示「停止」
-- 技巧栏显示时，「演武」按钮与「库」按钮挪到栏的右侧；未选到可上栏单位时只留底部中央的「演武」
-
-**技巧库**
-- 技巧栏右侧新增「库」按钮，触屏没有 R 键也能打开技巧库
-- 技巧库右上角新增「×」关闭按钮
-- 技巧库底部新增 1~9 槽位按钮：点选一条技巧后再点槽位即完成绑定，等同按数字键
-- 技巧库打开时技巧栏暂时收起，避免误点施放
-
-### v1.5.1（2026-12-17）— 招式动作层与演武测试
-
-**招式动作层**
-- 近战六条（燎刃、熔骨穿、熔骨横扫、心焰、压薪、拨灰）出手带本体动作：回拉蓄力、前探出手、顿住、收步归位；横扫类前探 0.50 格，爆发类 0.36 格
-- 位移三条（退火、灰步、逆风）落位后带闪身步：位移成功朝挪动方向窜 0.42 格再回位，未挪动则朝目标反方向后撤半步
-- 技巧命中挂受击姿态：轻颤、后仰、击飞按伤害占比与境界差判定，仅技巧结算窗口内生效，不影响其他范围伤害
-- 修正受击姿态方向反了的问题（原先受害者被拉向攻击者），并改为增量叠加写法，与出手动作、击退冲量互不覆盖
-
-**演武测试**
-- 选中任意存活单位按 F8 开始演武：依次演示 9 条近战与身法招式动作，不校验境界、途径、冷却与代价，不结算伤害；再按 F8 或 9 招演完自动结束
-- 附近 4.5 格内没有其他单位时，自动在身旁生成一个人类木桩；生成的木桩演武结束后保留
-- 演武进行时顶部通知逐条报出招名与受击档位（轻颤、后仰、击飞、身法）
-
-### v1.5.0（2026-12-17）— 火律五十六技巧与开域演出
-
-**技巧名册**
-- 技巧从 8 条扩至 56 条，九律分布 9/7/8/6/6/6/5/5/4
-- 新增 8 条六阶域技：留温、续薪、焦风、熔窟、原火、心炉、不熄、归位（焚天沿用天焚），九律各有一条开域入口（六阶开域：`TechniqueCaster.FieldRealmGate = 6`，六阶 = A 级/灵域境 `ds_tier_06_domain`）
-- 新增中途技：火种、温养、压薪、抽薪、风引、逆风、淬骨、铁水、播火、烧荒、心焰、焚念、日灼、云焚、埋灰、拨灰、灰生、焚身、添薪、守薪、风口、风裂、销骨、延烧、野火、血沸、平心、拾烬
-- 名册拆成九律行表，值域与状态全部收在既有枚举与白名单内
-
-**技巧栏**
-- 技巧栏实机挂载：选中已入修行的单位，底部出现 9 格招式槽，按 1~9 释放
-- 新增技巧库：按 R 打开该律全部技巧，点选一条再按 1~9 绑定槽位
-- 六阶域技不占栏（`TechniqueRow.IsDomain` 剔除），仅在技巧库可查；六阶起留场开域（九域 2.5~4.0 秒），五阶以下只作落点。**六阶自动开域已接通**：`TechniqueDomainAuto` 挂 `AbilitySystemManager.Tick` 每拍驱动，境界 ≥ 6 且持火之九律身份（`sprite_001…009`）自动开对应域（`TechniqueCaster.CastAutoDomain` 走完整开域领域场/首跳/留场管线，仅跳过 30s 冷却与气血代价，场域到期仍合格即续开，常驻）；已有同域不叠开；死亡/失去身份/降到六阶以下即收域；开/收域同步 `CultivationData.IsDomainActive`（`ds_domain` 状态位）。开域视觉为脚下「纯领域场」常驻层（384×288 贴地领域场，WorldBox 原版像素画风：96×72 逻辑像素格 ×4px 块、14 色同系硬边平涂；`PxDomainFieldFx` 挂 `PxStage`，`PxTechDomainField` 按「展开 → 存续呼吸循环 → 收域」走），领域状态维持期间一直在场，随收域一起散尽。另在技巧库高亮域技按 F/回车可手动开域一次（`TechniqueCaster.Cast`，校验境界/前置途径/冷却/代价）
-- 平心补净化结算：Utility 型先解削弱、减速，再补自愈
-
-**技巧特效**
-- 56 条技巧全部配自绘像素特效，一条技巧一条主层表，按类型与形态落点
-- 新增火律专用画笔：阵风、熔渣、血焰、灰烬、野火
-- 九域开域演出：俯视焦土盘、边界符环与外圈追逐亮弧
-
-**口径**
-- 归位维持自愈与免伤壳，不另做死亡复活；真复活仍由余烬不熄与涅槃被动承担
-
-### v1.4.0（2026-12-12）— 火本源论篇章与火之九律落地
-
-**新篇章**
-- 新增《火本源论篇章》：本源非元素、承用与代价、火之三性、火之九律、境界与显化门槛、血脉与定相
-- 超能体系改按本源分篇重建，元素系先落火之九律，一阶一律，构成一条完整承用链
-- 九律依次为引火、薪火、焚风、熔骨、燎原、心火、焚天、余烬不熄、涅槃
-
-**机制**
-- 引火在命中处留余温，余温未散时再点直接复燃爆开
-- 薪火以自身体温为薪，在脚下铺定点火场持续灼烧，人走火不灭
-- 焚风推出灼热气浪，附加点燃与破力，并把人推开
-- 熔骨以极窄一线打出高穿伤害，贯入处破防
-- 燎原铺大范围火场，落地留焦土，收尾回卷一次
-- 心火以寿数换增益，期间每次出手附带点燃
-- 焚天自上而下全域灼落，落地成焦土并击退
-- 余烬不熄受致命一击时折灰，一次性免死并收回部分气血
-- 涅槃以寿数换全场灼烧与自身复原
-
-**亲和与定相**
-- 九律显式绑定火系本源基因，按阶位逐级加深，不再走旧编号错位映射
-- 有火基因只提高被火本源挑中的概率，不等于必然觉醒火律；当前在册只有火之九律，其余本源篇章待补
-
-**演出**
-- 新增超能演出层：按条目 Pattern 分派五类形态（爆发、一线、场域、气浪、加持），全部由现役程序化图元拼装，不引入外部帧书
-- 爆发：外焰放大淡出、白热芯、错位火花；范围五格以上补地环与三道自上而下的火柱
-- 一线：沿施法者到落点每格六点密铺，中段夹白热点，落点补白热
-- 场域：双层地环、中心引燃、余烬上浮（薪火铺在施法者脚下，燎原铺在落点）
-- 气浪：快速扩开的扁环与中心尘点
-- 加持：双层符环随行、心口三层白热、六点余烬上浮
-- 演出在释放结算前触发，受屏幕裁剪、粒子预算与高速档丢弃约束，图元缺失时静默跳过
-
-**演出时长**
-- 五类形态整体拉长，单次施法不再一瞬即收：爆发主焰约一点二秒、尾焰至一点四秒，一线光带零点四到零点八秒且越近落点越晚灭，场域地环一点八到二点九秒，气浪约一秒，加持随行环二点二到三点八秒
-- 淡出曲线改为前四成驻留再衰退，不再一出现就在灭；火柱下落速度略收，砸下的过程看得清
-- 地环与心口三层补低频脉动，持久段不呆板
-
-**普通攻击命中**
-- 平A 命中在接触点出极短火花：白点、星芒、两点溅射；只对已绑定图鉴身份的修炼者生效，同一单位四分之一秒内只出一次，避免混战满屏闪与高速档爆量
-- 抽出 FxScale 与 TierTint 两个共用件，平A 与超能不再各抄一份尺寸换算与配色
-
-**旧招式编排下线**
-- 旧通用动作编排四十九条整层下线：招式注册表、编排导演、打击图元分派、浮空倒地擒拿连段、招式姿态位移、威胁挑招与 AI 选招链路一并摘除
-- 配套摘除连段伤害加成、格挡反弹、普攻接招钩子与相关静态字典清理；保留施法节奏调度、受击顿挫、走位环绕、格挡反击与仇恨站位底座
-- 单位战斗回退原版普攻，成型招式待技巧层定型后重建，旧编排已归档私有仓留作重建参考
-
-**旧程序化图元下线**
-- 旧程序化图元死层整层下线：几何人形原型、帧序列类型与九种帧书、原子光体积、三段 Shift 环、星座与心跳环序列共五个分片归档私有仓，公开仓移除
-- 图元路由表只保留现役九律命中项与兜底符环，摘除无命中键与已死帧序列门面方法
-- 启动烘焙清单收窄到现役图元，未被演出命中的命中形状、字形与私有辅助函数一并摘除，不再白占加载烘焙与内存
-- 图集分页打包、像素着色、噪声与线段距离等共享底座保留，供后续元素系重建复用
-
-**超能定位订正与主动施放层下线**
-- 超能是修炼途径，不是可施放技能：觉醒后决定血脉倾向与被动特质，本身不主动出手、不占技能栏、不按招式扣代价
-- 下线超能快捷栏整层：九槽位、数字键释放、绑定面板与图元图标一并摘除
-- 下线招式壳包装：把超能条目包成可施放动作的中间层移除，施放出口改为直接吃图鉴条目
-- 下线怒气满自动放超能：怒气只作蓄势值累积与封顶，不再触发施放
-- 下线外部模组技能注入：把超能塞进第三方魔法面板当技能的桥接与面板检测一并摘除
-- 图鉴面板仍可查看途径条目，不再提供施放；怒气条保留显示，消费方待招式层
-- 领域场域推进与命中、受击被动钩子保留；结算底座、演出层与蓄力调度保留，供招式层接入
-- 上述下线源码归档私有仓留作重建参考，公开仓整层移除
-
-**途经被动化（九律）**
-- 九律由主动施放改为途径被动：只在承用者命中与受击两个口子上显化，不占技能栏
-- 引火命中点燃并留余温，八秒内再命中同一目标复燃爆开，是全篇唯一无冷却被动
-- 薪火命中在脚下铺三秒火场持续灼烧，每次显化自扣百分之二气血
-- 焚风命中掀起一格半气浪，点燃、削弱并推开半步
-- 熔骨命中在贯入处留熔痕，破防三秒，自扣百分之一气血
-- 燎原命中在目标脚下留焦土并铺四秒火场
-- 心火每次出手带火，按年折算为每次百分之一点五气血
-- 焚天命中落下二格半天火，焦土、点燃并推开一格半，自扣百分之二气血
-- 余烬不熄受致命一击折灰免死，回四分之一气血，四十五秒一次
-- 涅槃受致命一击回到完整，自身五格内全场灼烧，一百二十秒一次
-- 被动伤害只取原主动的一至四成并带冷却，避免每次普攻炸一片；场域推进与到期回卷保留
-- 失律、烬期与被动专属演出尚未接入，见 docs 火之九律途径被动表
-
-**招式层（技巧）**
-- 招式与超能分离：超能是修炼途径，招式是以途径为前置、可主动施放的成型手段
-- 新增招式数据层，每条招式记前置途径、境界门槛、类型、代价、冷却与演出形态
-- 火源一篇先落四条样板：燎刃、流矢、灼环、灰步
-- 燎刃为近战，前置引火，一阶可用，刃上带火并点燃
-- 流矢为远程，前置引火，二阶可用，一道窄火线
-- 灼环为场域，前置薪火，三阶可用，以体温为代价在脚下铺环
-- 灰步为身法，前置焚风，四阶可用，移位并在落脚处留灼痕
-- 招式施放不复制第二套结算：折成一次性目录条目复用既有演出与结算管线，先演出后结算
-- 新增技能栏：九槽位、数字键与点按释放、右键清除绑定、冷却遮罩与境界不足灰显
-- 技能栏只列招式，不列超能；未持途径的单位不显示技能栏
-- 途径被动、结算底座与演出层保持不变，招式只作接入方
-
-**招式演出**
-- 招式走专属演出编排，按类型分派近战、远程、场域、身法、加持、召唤、咒缚、卜算八型，不再直接套用途径的五类通用形态
-- 每招固定四拍：起手聚气、释放主形态、命中定帧、余韵留残痕
-- 起手用收拢式聚气，把光点从四周压向手部，出手前先有蓄势
-- 近战为刀弧扫过加定向拖影，命中处炸开并留地面刮痕
-- 远程为三层光带叠出厚度，白芯最细、外焰最宽，落点爆开并上浮余烬
-- 场域为双层地环加四向低火柱，环上四点余烬标出范围边界
-- 身法为起点灰环、移位残影、落点扬尘与燃痕
-- 命中定帧按招式阶位分档：定格、慢放与暗角聚焦同源，阶位越高压得越实，但有上限
-- 新增一次性暗角脉冲接口，亮起驻留后自动退回，避免压暗残留
-- 演出基元抽成共用件，途径演出与招式演出不再各写一份
-
-**技能栏画法**
-- 栏体改为与其余面板同一套绘制：投影、外发光、深底、内亮描边四层叠出浮起感
-- 槽位底色与描边取主题色，悬停转亮、按下转暖，境界不足转灰并标所需阶位
-- 冷却自下而上退去，中心显示剩余整秒
-- 悬停提示改为浮层，显示招式名、类型、代价、冷却与未达条件
-
-**超能树右栏**
-- 右栏顶部新增承用状态条，四行气血与三类代价，与 HUD 同一份取数与画法
-- 未入修行的单位不显示，右栏只留菜单与在册系
-- 菜单撤掉与路径视图完全重复的聚焦当前按钮，收为路径视图、全图视图、重置视图三项
-- 系列列表只列在册系，未成篇的系不占位
-- 全图视图的条目改网格排布：圆点带下方居中标签，列距按标签宽给足
-- 同时只展开一个系，两组网格不会叠在一起
-- 枝杈连线改贝塞尔弧线：条目枝朝所在侧外鼓，根系枝左右交替长短不一，不再是硬直直线
-- 十二系不再等分圆周，枝长与角度各带确定性偏移，条目隔行错半列并带轻微抖动，不再像表格
-
-**场域是地面状态层**
-- 场域做四件事：铺地点火、进场冲击、场内续伤续火、离开不灭火
-- 持续来自地面本身（原版火系统接管），不靠每帧发伤害数字
-- 占用分开计：进场只算一次，之后按 0.5 秒节拍续
-- 五阶以下只有落点，环推出去就散；六阶起才铺场域
-- 门槛写在施放器，低阶招式填了时长也只当落点打
-- 环径对齐判定半径，视觉略小于判定
-
-**承用状态条**
-- 技能栏上方新增承用状态条，四行：气血、体温、血肉、心神
-- 气血按血量分三档变色，低于三成转红
-- 体温、血肉、心神取代价账本的债务快照，按档位压缩量程：浅伤占前四成五，深伤二成八，反噬一成七，封顶段一成
-- 债务条上标三道刻度，越线即跨档并触发对应反噬；数值保留两位小数
-- 债务快照按当前时刻推算衰减，只读不写回，界面刷新不影响机制
-- 状态条与技能栏共用同一套布局常量，缩放与居中对齐不会错位
-- 未入修行的单位不显示状态条
-
-**验收**
-- 新增九律数据自检用例：编号连续、阶位唯一、基因归属、状态 id 合法、字段完整
-- 主工程 0 warning / 0 error，测试 97 绿
+- 主工程完整 Rebuild **0 Warning / 0 Error**；全量单测 **668/668 通过**（覆盖 450 条技巧结算与 AI 选招、9 条地形专项、136 领域场、语义图层、技能栏 / 技巧库多分辨率布局、天赋境界上限、纪元主宰、异常处理与 UI 穿透守卫等）。
+- 领域场 136 域离线静帧 / 板图 / 统计自检全绿；渲染管线三样例预览与实机逐像素 diff = 0。
 
 ### v1.3.2（2026-12-11）— 终极演出时长舒展与境界档位称谓订正
 
