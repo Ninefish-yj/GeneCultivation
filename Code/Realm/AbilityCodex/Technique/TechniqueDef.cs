@@ -1,11 +1,11 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>
     /// 单条招式（技巧）。与超能分离：超能是修炼途径，招式是以途径为前置、可主动施放的成型手段。
     /// 结算与演出复用既有管线——<see cref="ToEntry"/> 生成一次性目录条目，交给
-    /// <see cref="AbilityKit"/> 与 <see cref="Code.Combat.Fx.AbilityCodexShow"/>，不复制第二套。
+    /// <see cref="AbilityKit"/> 结算与 <see cref="Code.Combat.Fx.PxTechniqueFx"/> 像素演出，不复制第二套。
     /// </summary>
     public sealed class TechniqueDef
     {
@@ -36,6 +36,8 @@ namespace Code.Realm.AbilityCodex
         public readonly float Cooldown;
         /// <summary>承载伤害曲线用的阶位（影响 DamageOf 的基数）。</summary>
         public readonly int Tier;
+        /// <summary>所属超能系列：按 RequireEntryId 指向的超能条目解析（不再硬编码 Element），决定地形/状态派生元素。</summary>
+        public readonly AbilitySeries Series;
 
         public TechniqueDef(
             string pId, string pNameZh, string pNameEn, string pDescZh,
@@ -67,6 +69,7 @@ namespace Code.Realm.AbilityCodex
             StatusDuration = pStatusDuration;
             Cooldown = pCooldown;
             Tier = pTier;
+            Series = AbilityResolutionPlan.ResolveSeries(pRequireEntryId);
         }
 
         internal string CostText
@@ -91,7 +94,7 @@ namespace Code.Realm.AbilityCodex
         internal AbilityCodexEntry ToEntry()
         {
             return new AbilityCodexEntry(
-                Id, NameZh, NameEn, AbilitySeries.Element, Tier,
+                Id, NameZh, NameEn, Series, Tier,
                 CostKind, CostValue, EffectKind, Pattern,
                 Art, SecondaryArt, Rgb,
                 Power, Radius, Duration, StatusId, StatusDuration, false,

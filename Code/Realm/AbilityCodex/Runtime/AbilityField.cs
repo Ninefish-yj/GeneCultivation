@@ -9,7 +9,6 @@ namespace Code.Realm.AbilityCodex
         internal readonly AbilityCastContext Ctx;
         internal readonly float Radius;
         internal readonly float TickEvery;
-        internal readonly bool DomainVisual;
 
         /// <summary>锚点模式：跟随施法者或锁定展开快照点（#443）。</summary>
         internal readonly AbilityAnchorMode AnchorMode;
@@ -25,6 +24,18 @@ namespace Code.Realm.AbilityCodex
 
         internal float Remaining;
         internal float SinceTick;
+
+        // ---- 全 136 超能领域 · 运行时收域状态（见 DomainSustain / AbilitySystemManager；非领域场域不用）----
+        /// <summary>域维持预算剩余（秒，不固定；由 DomainSustain 按境界/门槛/品质/灵力初始化并逐拍消耗）。</summary>
+        internal float DomainSustainLeft;
+        /// <summary>已连续无敌人时长（秒，用于脱战宽限判收域）。</summary>
+        internal float DomainNoEnemySeconds;
+        /// <summary>是否已初始化域维持状态。</summary>
+        internal bool DomainInitialized;
+        /// <summary>最近一次敌人采样结果（0.25s 节拍）。</summary>
+        internal bool DomainHasNearbyEnemy;
+        /// <summary>敌人采样倒计时（秒）。</summary>
+        internal float DomainEnemyClock;
 
         // 场内占用：进、留、离三件事的分界靠这份表，而不是靠每跳扫一遍全场。
         private readonly Dictionary<long, Actor> _inside = new Dictionary<long, Actor>(16);
@@ -54,13 +65,12 @@ namespace Code.Realm.AbilityCodex
             return false;
         }
 
-        internal AbilityField(AbilityCastContext pCtx, float pRadius, float pDuration, float pTickEvery, bool pDomainVisual = false)
+        internal AbilityField(AbilityCastContext pCtx, float pRadius, float pDuration, float pTickEvery)
         {
             Ctx = pCtx;
             Radius = pRadius;
             Remaining = pDuration;
             TickEvery = pTickEvery > 0.05f ? pTickEvery : 0.05f;
-            DomainVisual = pDomainVisual;
             AnchorMode = pCtx != null ? AbilityAnchor.ResolveMode(pCtx.Entry) : AbilityAnchorMode.FixedPoint;
             AnchorPos = pCtx != null ? pCtx.Center : Vector2.zero;
             Element = null;

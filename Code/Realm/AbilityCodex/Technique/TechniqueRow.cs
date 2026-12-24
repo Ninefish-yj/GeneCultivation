@@ -71,12 +71,14 @@ namespace Code.Realm.AbilityCodex
         }
 
         /// <summary>
-        /// 六阶场域技：不开域只算落点，开了就是域的入口。
-        /// 它不占技巧栏（每域自动开、常驻），只在技能库里带「域」标可查。
+        /// 六阶「域技」严格认定（2026-12-24 口径纠正后）：必须是持续留场的一片领域——
+        /// Kind = Field（排除 Hex 控制阵/困阵等，与 TechniqueCaster.isField 同口径）+ Pattern = Field + RequireRealmTier ≥ 6 + Duration &gt; 0，
+        /// 再过语义剔除表（天降打击 / 一次性爆发不算领域，见 <see cref="TechniqueDomainScope.NonFieldSemanticIds"/>）。
+        /// 它不占技巧栏（TechniqueBar 按此剔除）；只在技巧库里可查，施放走 TechniqueCaster（六阶起留场开域）。
         /// </summary>
         public bool IsDomain
         {
-            get { return RequireRealmTier >= 6 && Pattern == AbilityFxPattern.Field; }
+            get { return TechniqueDomainScope.IsDomain(Id, Kind, Pattern, RequireRealmTier, Duration); }
         }
     }
 }

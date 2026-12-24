@@ -178,7 +178,6 @@ namespace Code.Combat.Fx.PixelFx
             uint cHi = PxColor.Mix(C_Hi, C_Amber, 0.45f * conv);
 
             // 2a. 湍流外焰边：半径随角度起伏的暗红外缘（逐像素 Shade，一次成型）
-            int seed = 231;
             float rmax = R + 7.5f;
             p.Shade(CX - rmax, CY - rmax, CX + rmax, CY + rmax, (x, y, o) =>
             {

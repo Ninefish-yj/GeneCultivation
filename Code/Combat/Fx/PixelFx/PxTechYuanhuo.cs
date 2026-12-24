@@ -3,55 +3,56 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 原火·Prairie Flame（px-tech-yuanhuo）：六阶域技·Damage 域。
-    /// 现象：一圈火从脚下推成整盘，火墙沿边立起，火头一浪接一浪往外压，整片同时烧。
-    /// 共用开域骨架见 <see cref="PxTechDomain"/> 内的 DomainField；本类只持 Meta、色板与火态参数。
-    /// 画布 288×190、原点 (144,160)、4.0s、30fps；环带 18 字位小篆绕盘走 + 盘内两句箴言悬空游移（点阵见 PxSealGlyphs，真字形非造字）。
+    /// 原火·Prairie Flame（px-tech-yuanhuo）：六阶域技·纯领域场（WorldBox 像素画风，384×288，96×72 逻辑格 ×4px）。
+    /// 主题：原火：盘沿连波火浪，环带锯齿波纹 + 三道波浪环，火浪一圈圈向外推；盘心三道叠浪连焰。
+    /// 共用骨架见 <see cref="PxTechDomainField"/>（三段生命 / 常驻语义 / 盘面底纹 / 盘沿 / 徽记 / 追逐亮弧）。
     /// </summary>
-    public sealed class PxTechYuanhuo : IPxEffect
+    public sealed class PxTechYuanhuo : PxTechDomainField
     {
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
-            "px-tech-yuanhuo", "原火·Prairie Flame", 288, 190, 144, 160, 4.0f, 30, "ground");
+            "px-tech-yuanhuo", "原火·Prairie Flame", CanvasW, CanvasH, CenterX, CenterY, NominalDuration, Fps, "ground");
 
-        private readonly DomainField.DomainFx _fx;
-
-        public PxTechYuanhuo(uint[] palette = null, int seed = 7)
+        private static readonly uint[] Pal14 =
         {
-            var pal = palette ?? new[]
-            {
-PxColor.Hex("#FFF6D0"),
-PxColor.Hex("#FFDE96"),
-PxColor.Hex("#FFAE4E"),
-PxColor.Hex("#FF7A22"),
-PxColor.Hex("#C93C0C"),
-PxColor.Hex("#8A2808"),
-PxColor.Hex("#341007")
-            };
-            _fx = DomainField.Build(new DomainField.Spec
-            {
-                Hot = PxColor.Fit(pal, 7),
-                Spark = new[]
-                {
-PxColor.Hex("#FFF8C8"),
-PxColor.Hex("#FFDC7E"),
-PxColor.Hex("#FFA040"),
-PxColor.Hex("#E2560F")
-                },
-                Duration = 4.0f,
-                Rx = 90f, Ry = 25f,
-                RingRx = 98f, RingRy = 30f,
-                Mode = DomainField.InnerMode.OutWave,
-                EmberDensity = 1.0f, EmberRise = 26f,
-                FlameH = 13f, CoreHeat = 0.9f,
-                Wind = 0f, ChaseSpeed = 1.0f,
-                BreathRate = 0.4f, HeartRate = 0.0f,
-                Seed = seed + 53,
-                SealText = PxSealGlyphs.DomainTexts[4], SealLag = 0.12f
-            });
-        }
+            PxColor.Hex("#140806"),
+            PxColor.Hex("#2B0F08"),
+            PxColor.Hex("#45170B"),
+            PxColor.Hex("#632010"),
+            PxColor.Hex("#872B10"),
+            PxColor.Hex("#B53A0E"),
+            PxColor.Hex("#DE4E12"),
+            PxColor.Hex("#FA6A16"),
+            PxColor.Hex("#FF8A20"),
+            PxColor.Hex("#FFAE2A"),
+            PxColor.Hex("#FFC840"),
+            PxColor.Hex("#FFE472"),
+            PxColor.Hex("#FFF3B0"),
+            PxColor.Hex("#FFFDF0")
+        };
 
-        public void Update(float dt) { _fx.Update(dt); }
-        public void DrawBack(PxPainter p) { _fx.DrawBack(p); }
-        public void Draw(PxPainter p) { _fx.Draw(p); }
+        protected override uint[] Pal { get { return Pal14; } }
+        protected override int Seed { get { return 37; } }
+        protected override bool PeakGlow { get { return true; } }
+        protected override int SkyClip { get { return 14; } }
+        protected override PxRimStyle Rim { get { return PxRimStyle.Wave; } }
+        protected override PxMotifStyle Motif { get { return PxMotifStyle.Wave; } }
+        protected override PxWeather Weather { get { return PxWeather.Embers | PxWeather.Tide | PxWeather.ChaseArcs; } }
+        protected override PxGroundStyle GroundStyle { get { return PxGroundStyle.Soil; } }
+        protected override string[] Emblem { get { return EmblemRows; } }
+
+        private static readonly string[] EmblemRows =
+        {
+            ".77..77..",
+            "78A778A7.",
+            "7ABCA9A7.",
+            "5678A9A7.",
+            ".5678A76.",
+            "..567876.",
+            ".56789A7.",
+            "5678AA87.",
+            "45678976.",
+            ".4567654.",
+            "..44444.."
+        };
     }
 }

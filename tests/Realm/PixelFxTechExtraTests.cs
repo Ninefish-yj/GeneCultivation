@@ -6,8 +6,10 @@ using Xunit;
 namespace GeneCultivation.Tests
 {
     /// <summary>
-    /// 其余 126 条超能（sprite_010~135）共 394 条技巧的像素特效冒烟：
+    /// 其余超能（sprite_010~135）共 394 条技巧的像素特效冒烟：
     /// 每条技巧都有一层自绘 px-tech；抽 6 个代表帧确认有像素、整帧无偏蓝（B≤R+8）。
+    /// 其中严格裁定的 17 条真域技（IsDomain，纯领域场）画幅 384×288 / 时长 4.2s，契约由 PixelFxDomainFieldTests 全套守着，这里跳过；
+    /// 被剔除的非领域六阶行（10 条大范围 AoE + 7 条 Hex 控制阵）均回落为一次性 px-tech 特效，其中落入本测筛选范围的有 16 条，照常纳检。
     /// 全帧扫描/密度/触边判据在 verification/scripts 批量渲染脚本里跑。
     /// </summary>
     public class PixelFxTechExtraTests
@@ -51,6 +53,7 @@ namespace GeneCultivation.Tests
                 TechniqueRow row = TechniqueRoster.All[i];
                 if (!row.Id.StartsWith("tq_") || row.RequireEntryId == null) continue;
                 if (row.RequireEntryId.StartsWith("sprite_00")) continue;
+                if (row.IsDomain) continue;   // 真域技（17 条）→ 纯领域场（384×288 / 4.2s），另由 PixelFxDomainFieldTests 全量守约
                 checkedRows++;
 
                 PxLayerSpec[] layers;
@@ -86,7 +89,7 @@ namespace GeneCultivation.Tests
                     Assert.True(bl == 0, fxId + " 第 " + tailSamples[s] + " 帧有偏蓝像素 " + bl);
                 }
             }
-            Assert.Equal(394, checkedRows);
+            Assert.Equal(385, checkedRows);
         }
     }
 }

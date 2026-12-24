@@ -22,6 +22,7 @@ namespace UnityEngine
 
         public static float Max(float a, float b) => a > b ? a : b;
         public static float Min(float a, float b) => a < b ? a : b;
+        public static int RoundToInt(float value) => (int)System.Math.Round(value, System.MidpointRounding.ToEven);
     }
 }
 #endif

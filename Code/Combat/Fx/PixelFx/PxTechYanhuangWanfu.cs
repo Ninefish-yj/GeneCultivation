@@ -3,26 +3,55 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 炎皇·万火俯首（tq_yanhuang_wanfu）：sprite_132「炎皇」的终结技。
-    /// 母题 Corona#1；皇气铺开成一片御火之场，万火俯首，自身火气一时臻于极盛，场中再无火焰敢与之争高。
+    /// 炎皇·万火俯首（px-tech-yanhuang_wanfu）：六阶域技·纯领域场（WorldBox 像素画风，384×288，96×72 逻辑格 ×4px）。
+    /// 主题：炎皇·万火俯首：金尘底上盘沿金芒 + 金珠，环带 12 小冠符 + 三道云浪环 + 8 道俯火，内场 8 撮小火朝盘心仰伏；盘心皇冠。
+    /// 共用骨架见 <see cref="PxTechDomainField"/>（三段生命 / 常驻语义 / 盘面底纹 / 盘沿 / 徽记 / 追逐亮弧）。
     /// </summary>
-    public sealed class PxTechYanhuangWanfu : IPxEffect
+    public sealed class PxTechYanhuangWanfu : PxTechDomainField
     {
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
-            "px-tech-yanhuang_wanfu", "炎皇·万火俯首", 252, 166, 126, 138, 3f, 30, "ground");
+            "px-tech-yanhuang_wanfu", "炎皇·万火俯首", CanvasW, CanvasH, CenterX, CenterY, NominalDuration, Fps, "ground");
 
-        private readonly PxSkillRecipe _fx = new PxSkillRecipe(
-            PxMotif.Corona, 1, 2518,
-            252f, 166f, 126f, 138f, 3f,
-            0.42f, 57.018f, 1f, 0f, 12,
-            new uint[] { PxColor.Hex("#FFFAEA"), PxColor.Hex("#FFF2D3"), PxColor.Hex("#FFF6D8"), PxColor.Hex("#D0B093"), PxColor.Hex("#92705B"), PxColor.Hex("#533E33"), PxColor.Hex("#35251E"), PxColor.Hex("#100402") },
-            new uint[] { PxColor.Hex("#FFFAEA"), PxColor.Hex("#FFEB9C"), PxColor.Hex("#FFF6D8"), PxColor.Hex("#DA9473") },
-            3, false);
+        private static readonly uint[] Pal14 =
+        {
+            PxColor.Hex("#1A1206"),
+            PxColor.Hex("#33240B"),
+            PxColor.Hex("#4F3810"),
+            PxColor.Hex("#6E5117"),
+            PxColor.Hex("#8F6A1E"),
+            PxColor.Hex("#B88A26"),
+            PxColor.Hex("#D9A62E"),
+            PxColor.Hex("#F0C13A"),
+            PxColor.Hex("#FFD44A"),
+            PxColor.Hex("#FFE06A"),
+            PxColor.Hex("#FFEB8E"),
+            PxColor.Hex("#FFF4B8"),
+            PxColor.Hex("#FFFCE0"),
+            PxColor.Hex("#FFFFFF")
+        };
 
-        public void Update(float dt) { _fx.Update(dt); }
+        protected override uint[] Pal { get { return Pal14; } }
+        protected override int Seed { get { return 157; } }
+        protected override bool PeakGlow { get { return true; } }
+        protected override int SkyClip { get { return 14; } }
+        protected override PxRimStyle Rim { get { return PxRimStyle.GoldRay; } }
+        protected override PxMotifStyle Motif { get { return PxMotifStyle.Throne; } }
+        protected override PxWeather Weather { get { return PxWeather.ChaseArcs | PxWeather.Bow; } }
+        protected override PxGroundStyle GroundStyle { get { return PxGroundStyle.GoldDust; } }
+        protected override string[] Emblem { get { return EmblemRows; } }
 
-        public void DrawBack(PxPainter p) { _fx.DrawBack(p); }
-
-        public void Draw(PxPainter p) { _fx.Draw(p); }
+        private static readonly string[] EmblemRows =
+        {
+            "A.A.A.A.A",
+            "AAA9A9AAA",
+            "AB9ABA9BA",
+            "69ABCBA96",
+            ".6789A76.",
+            "5678A8765",
+            "56789A765",
+            ".4567654.",
+            "..45654..",
+            "..44444.."
+        };
     }
 }

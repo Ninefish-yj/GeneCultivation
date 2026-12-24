@@ -3,55 +3,55 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 续薪·Sustain the Hearth（px-tech-xuxin）：六阶域技·Damage 域。
-    /// 现象：脚下焦土盘铺开，盘面火苗一簇簇往上抬，外圈火被往里续，站在里面的火势越来越旺。
-    /// 共用开域骨架见 <see cref="PxTechDomain"/> 内的 DomainField；本类只持 Meta、色板与火态参数。
-    /// 画布 288×190、原点 (144,160)、4.0s、30fps；环带 18 字位小篆绕盘走 + 盘内两句箴言悬空游移（点阵见 PxSealGlyphs，真字形非造字）。
+    /// 续薪·Sustain the Hearth（px-tech-xuxin）：六阶域技·纯领域场（WorldBox 像素画风，384×288，96×72 逻辑格 ×4px）。
+    /// 主题：续薪：焦土盘面上 8 位回纹阵纹 + 8 支向心续火箭矢，余烬与向心亮块把外圈火往里续；盘心房前柴堆再燃新焰。
+    /// 共用骨架见 <see cref="PxTechDomainField"/>（三段生命 / 常驻语义 / 盘面底纹 / 盘沿 / 徽记 / 追逐亮弧）。
     /// </summary>
-    public sealed class PxTechXuxin : IPxEffect
+    public sealed class PxTechXuxin : PxTechDomainField
     {
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
-            "px-tech-xuxin", "续薪·Sustain the Hearth", 288, 190, 144, 160, 4.0f, 30, "ground");
+            "px-tech-xuxin", "续薪·Sustain the Hearth", CanvasW, CanvasH, CenterX, CenterY, NominalDuration, Fps, "ground");
 
-        private readonly DomainField.DomainFx _fx;
-
-        public PxTechXuxin(uint[] palette = null, int seed = 7)
+        private static readonly uint[] Pal14 =
         {
-            var pal = palette ?? new[]
-            {
-PxColor.Hex("#FFF8E2"),
-PxColor.Hex("#FFE7A8"),
-PxColor.Hex("#FFC258"),
-PxColor.Hex("#FF9128"),
-PxColor.Hex("#D05711"),
-PxColor.Hex("#7E300B"),
-PxColor.Hex("#33110A")
-            };
-            _fx = DomainField.Build(new DomainField.Spec
-            {
-                Hot = PxColor.Fit(pal, 7),
-                Spark = new[]
-                {
-PxColor.Hex("#FFFBCC"),
-PxColor.Hex("#FFE07A"),
-PxColor.Hex("#FFA032"),
-PxColor.Hex("#E8601A")
-                },
-                Duration = 4.0f,
-                Rx = 84f, Ry = 23f,
-                RingRx = 92f, RingRy = 28f,
-                Mode = DomainField.InnerMode.InwardFeed,
-                EmberDensity = 0.7f, EmberRise = 20f,
-                FlameH = 10f, CoreHeat = 0.8f,
-                Wind = 0f, ChaseSpeed = 0.9f,
-                BreathRate = 0.4f, HeartRate = 0.0f,
-                Seed = seed + 23,
-                SealText = PxSealGlyphs.DomainTexts[1]
-            });
-        }
+            PxColor.Hex("#140806"),
+            PxColor.Hex("#2B0F08"),
+            PxColor.Hex("#45170B"),
+            PxColor.Hex("#632010"),
+            PxColor.Hex("#872B10"),
+            PxColor.Hex("#B53A0E"),
+            PxColor.Hex("#DE4E12"),
+            PxColor.Hex("#FA6A16"),
+            PxColor.Hex("#FF8A20"),
+            PxColor.Hex("#FFAE2A"),
+            PxColor.Hex("#FFC840"),
+            PxColor.Hex("#FFE472"),
+            PxColor.Hex("#FFF3B0"),
+            PxColor.Hex("#FFFDF0")
+        };
 
-        public void Update(float dt) { _fx.Update(dt); }
-        public void DrawBack(PxPainter p) { _fx.DrawBack(p); }
-        public void Draw(PxPainter p) { _fx.Draw(p); }
+        protected override uint[] Pal { get { return Pal14; } }
+        protected override int Seed { get { return 23; } }
+        protected override bool PeakGlow { get { return true; } }
+        protected override int SkyClip { get { return 14; } }
+        protected override PxRimStyle Rim { get { return PxRimStyle.Flame; } }
+        protected override PxMotifStyle Motif { get { return PxMotifStyle.Meander; } }
+        protected override PxWeather Weather { get { return PxWeather.Embers | PxWeather.ChaseArcs | PxWeather.Inward; } }
+        protected override PxGroundStyle GroundStyle { get { return PxGroundStyle.Soil; } }
+        protected override string[] Emblem { get { return EmblemRows; } }
+
+        private static readonly string[] EmblemRows =
+        {
+            "...77....",
+            "..7887...",
+            ".78AA87..",
+            "..7BC7...",
+            "56798A65.",
+            "56666665.",
+            "55666655.",
+            ".45677654",
+            "..456654.",
+            "..444444."
+        };
     }
 }

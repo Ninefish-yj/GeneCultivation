@@ -180,7 +180,6 @@ namespace Code.Combat.Fx.PixelFx
                 for (int i = 0; i <= 64; i++)
                 {
                     float x = -36f + 72f * i / 64f;
-                    float v = 1f;
                     float xx = x;       // 下摆处随摆动偏移
                     float hw = HalfW(1f) + (1.6f + 1.4f * pulse) * 1f;
                     if (Math.Abs(xx) > hw) { has = false; continue; }

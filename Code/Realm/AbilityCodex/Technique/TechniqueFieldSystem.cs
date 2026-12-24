@@ -19,7 +19,6 @@ namespace Code.Realm.AbilityCodex
         private readonly float _radius;
         private readonly string _statusId;
         private readonly float _statusDuration;
-        private readonly string _element;
 
         internal TechniqueFieldSystem(AbilityCodexEntry pEntry, TechniqueDef pDef, float pRadius)
             : base(pEntry)
@@ -27,7 +26,6 @@ namespace Code.Realm.AbilityCodex
             _radius = Mathf.Max(1.2f, pRadius);
             _statusId = pDef != null ? pDef.StatusId : null;
             _statusDuration = pDef != null ? Mathf.Clamp(pDef.StatusDuration, 1f, 4f) : 1.5f;
-            _element = pDef != null && pDef.Kind == TechniqueId.Field ? "fire" : null;
         }
 
         /// <summary>首跳全额交给 <see cref="AbilityKit.ExecuteDefault"/>，这里不重复。</summary>
@@ -39,8 +37,7 @@ namespace Code.Realm.AbilityCodex
             if (pCtx == null || pCtx.Caster == null || World.world == null) return;
             Vector2 center = AbilityKit.AnchorOf(pCtx);
             IgniteGround(center, _radius, IgnitePerTick);
-            // 符文按节拍续生：覆盖整场存续，不在中段空掉（纯演出钩子，不改结算）。
-            TechniqueShow.FieldRuneTick(pCtx.Entry, center, _radius);
+            // 旧图元符文节拍已摘除：纯领域场常驻像素层自带符环，不再叠旧程序化符文。
         }
 
         /// <summary>踏进来：一次冲击，再点上火。之后靠"仍在场内"续着。</summary>

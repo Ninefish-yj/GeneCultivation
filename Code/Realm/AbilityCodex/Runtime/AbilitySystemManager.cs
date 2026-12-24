@@ -31,23 +31,213 @@ namespace Code.Realm.AbilityCodex
         internal static void AddField(AbilityField pField)
         {
             if (pField == null) return;
+            if (IsDomainField(pField))
+            {
+                // 领域覆盖 / 压制：同施法者重施 → 旧域 Overwritten；与更强者领域重叠（距离 ≤ 半径和 且新主境界更高）→ 旧域 SuppressedByStronger。
+                // 同施法者重施时，新领域场像素层已在 PxTechniqueFx.Show → PxDomainFieldFx.BeginCast 替换旧层，这里不再发 Close 以免误收新层。
+                Actor caster = pField.Ctx.Caster;
+                int newTier = CultivationData.GetRealmTier(caster);
+                Vector2 newAnchor = pField.CurrentAnchor();
+                for (int i = Fields.Count - 1; i >= 0; i--)
+                {
+                    AbilityField old = Fields[i];
+                    if (old == null || old.Ctx == null || !IsDomainField(old)) continue;
+                    bool same = ReferenceEquals(old.Ctx.Caster, caster);
+                    bool overlap = Vector2.Distance(old.CurrentAnchor(), newAnchor) <= old.Radius + pField.Radius;
+                    int oldTier = CultivationData.GetRealmTier(old.Ctx.Caster);
+                    DomainCloseReason reason = DomainSustain.SupersedeReason(same, overlap, newTier, oldTier);
+                    if (reason == DomainCloseReason.None) continue;
+                    OnDomainFieldRemoved(old, !same);
+                    Fields.RemoveAt(i);
+                }
+                InitDomainSustain(pField);
+                Fields.Add(pField);
+                if (caster != null) CultivationData.SetDomainActive(caster, true);
+                return;
+            }
             Fields.Add(pField);
+        }
+
+        /// <summary>领域维持状态初始化（施放瞬间）：按施法者境界 / 技巧门槛 / 超能品质 / 当前灵力比例算一份不固定的维持预算。</summary>
+        private static void InitDomainSustain(AbilityField pField)
+        {
+            Actor caster = pField.Ctx.Caster;
+            string techId = pField.Ctx.Entry != null ? pField.Ctx.Entry.Id : null;
+            AbilityDomainSpec spec = AbilityDomainRegistry.ByTechniqueId(techId);
+            int gate = spec != null ? spec.Gate : 6;
+            int realm = caster != null ? CultivationData.GetRealmTier(caster) : 6;
+            int quality = ResolveQualityGradeIndex(caster);
+            float energy = caster != null ? CultivationData.GetEnergy(caster) : 0f;
+            float ratio = DomainSustain.EnergyRatio(energy, realm);
+            pField.DomainSustainLeft = DomainSustain.InitialBudgetSeconds(realm, gate, quality, ratio);
+            pField.DomainNoEnemySeconds = 0f;
+            pField.DomainEnemyClock = 0f;
+            pField.DomainHasNearbyEnemy = true;   // 首次采样前按「在战斗中」保守处理，避免刚施放即触发脱战宽限
+            pField.DomainInitialized = true;
+        }
+
+        /// <summary>
+        /// 施法者品质档位（1~11）：主超能用持久化品质，普通超能按身份条目走链顶派生品质；
+        /// 与单位面板 / 天赋上限同一口径（AbilityQuality.GradeOf(entry, chain, stored)），无身份时按 F 档位 1。
+        /// </summary>
+        private static int ResolveQualityGradeIndex(Actor caster)
+        {
+            if (caster == null) return 1;
+            AbilityCodexEntry entry = AbilityCodexIdentity.Get(caster);
+            if (entry == null) return 1;
+            string stored = AbilityCodexIdentity.GetQuality(caster);
+            IReadOnlyList<AbilityCodexEntry> chain = AbilityCodexDb.ByChain(entry.ChainKey);
+            string grade = RealmTalentLimit.ResolveQualityGrade(entry, chain, stored);
+            int index = AbilityQuality.GradeIndexOf(grade);
+            return index > 0 ? index : 1;
+        }
+
+        /// <summary>
+        /// 领域运行时收域的每拍推进（DomainSustain 集中口径）：采样敌人（0.25s 节拍）→ 扣灵力 → 扣维持预算 → 汇总条件判定。
+        /// 返回 None 表示继续存续；返回非 None 表示应立刻收域。
+        /// </summary>
+        private static DomainCloseReason StepDomainSustain(AbilityField pField, float pDt)
+        {
+            Actor caster = pField.Ctx.Caster;
+            if (!pField.DomainInitialized) InitDomainSustain(pField);
+            pField.DomainEnemyClock -= pDt;
+            if (pField.DomainEnemyClock <= 0f)
+            {
+                float dist;
+                Actor enemy = TechniqueDomainCast.NearestEnemy(caster, out dist);
+                pField.DomainHasNearbyEnemy = enemy != null && dist <= DomainSustain.CombatLeashDistance;
+                pField.DomainEnemyClock = 0.25f;
+            }
+            bool inCombat = pField.DomainHasNearbyEnemy;
+            pField.DomainNoEnemySeconds = inCombat ? 0f : pField.DomainNoEnemySeconds + pDt;
+
+            float energy = CultivationData.GetEnergy(caster);
+            bool energyEmpty = energy <= 0f;
+            if (!energyEmpty)
+                CultivationData.SetEnergy(caster, Mathf.Max(0f, energy - DomainSustain.EnergyDrainPerSecond * pDt));
+            pField.DomainSustainLeft = DomainSustain.AdvanceSustain(pField.DomainSustainLeft, pDt, inCombat, energyEmpty);
+
+            Vector2 casterFoot = FxAnchors.Of(caster, caster.current_position);
+            bool touching = Vector2.Distance(casterFoot, pField.CurrentAnchor()) <= pField.Radius + DomainSustain.FieldLeashExtra;
+            bool incapacitated = caster.hasStatus("stunned") || caster.hasStatus("frozen");
+            return DomainSustain.Evaluate(caster.isAlive(), incapacitated, touching, inCombat,
+                pField.DomainNoEnemySeconds, pField.DomainSustainLeft, false, false, false, false);
+        }
+
+        /// <summary>驱散：立即收掉该施法者全部领域场（走正常收域动画与 ds_domain 同步），返回摘掉条数。</summary>
+        internal static int DispelDomains(Actor pCaster)
+        {
+            return RemoveFieldsOf(pCaster);
+        }
+
+        /// <summary>该场域是否属于全 136 超能领域（真域技行 tq_* 或合成领域 dm_sprite_XXX）。</summary>
+        private static bool IsDomainField(AbilityField pField)
+        {
+            return pField != null && pField.Ctx != null && pField.Ctx.Entry != null
+                && TechniqueDomainRule.IsDomainTechniqueId(pField.Ctx.Entry.Id);
+        }
+
+        /// <summary>该施法者当前是否有任意领域场在场（ds_domain 同步口径）。</summary>
+        internal static bool HasAnyDomainField(Actor pCaster)
+        {
+            if (pCaster == null) return false;
+            for (int i = 0; i < Fields.Count; i++)
+            {
+                AbilityField field = Fields[i];
+                if (field != null && field.Ctx != null && ReferenceEquals(field.Ctx.Caster, pCaster) && IsDomainField(field))
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>域场结束/摘除：通知像素常驻层收域（演完收域散尽再摘），并在该施法者已无领域场在场时把 ds_domain 归零。pCloseFx=false 用于同施法者重施（新层已替换旧层）。</summary>
+        private static void OnDomainFieldRemoved(AbilityField pField, bool pCloseFx = true)
+        {
+            if (!IsDomainField(pField)) return;
+            Actor caster = pField.Ctx.Caster;
+            string id = pField.Ctx.Entry.Id;
+            if (pCloseFx)
+            {
+                try { PxDomainFieldFx.Close(caster, id); }
+                catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
+            }
+            if (caster != null && !HasAnyDomainField(caster)) CultivationData.SetDomainActive(caster, false);
+        }
+
+        /// <summary>该施法者当前是否有指定技巧的在场场域（AI 防叠开同域 / 玩家重复施放判断用）。</summary>
+        internal static bool HasFieldOf(Actor pCaster, string pEntryId)
+        {
+            if (pCaster == null) return false;
+            for (int i = 0; i < Fields.Count; i++)
+            {
+                AbilityField field = Fields[i];
+                if (field == null || field.Ctx == null || !ReferenceEquals(field.Ctx.Caster, pCaster)) continue;
+                if (field.Ctx.Entry != null && field.Ctx.Entry.Id == pEntryId) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 收域 / 驱散：把该施法者的在场场域摘出列表（pEntryId 为空 = 该施法者全部场域），返回摘掉的条数。
+        /// 主动收域（死亡 / 驱散 / 失能）不走 OnExpire、不再补一跳结算，只摘在场登记；领域场同时通知像素层播收域动画并同步 ds_domain。
+        /// </summary>
+        internal static int RemoveFieldsOf(Actor pCaster, string pEntryId = null)
+        {
+            if (pCaster == null) return 0;
+            int removed = 0;
+            bool anyDomain = false;
+            for (int i = Fields.Count - 1; i >= 0; i--)
+            {
+                AbilityField field = Fields[i];
+                if (field == null || field.Ctx == null || !ReferenceEquals(field.Ctx.Caster, pCaster)) continue;
+                if (!string.IsNullOrEmpty(pEntryId)
+                    && (field.Ctx.Entry == null || field.Ctx.Entry.Id != pEntryId)) continue;
+                Fields.RemoveAt(i);
+                removed++;
+                if (IsDomainField(field))
+                {
+                    string id = field.Ctx.Entry.Id;
+                    try { PxDomainFieldFx.Close(pCaster, id); }
+                    catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
+                    anyDomain = true;
+                }
+            }
+            if (anyDomain && !HasAnyDomainField(pCaster)) CultivationData.SetDomainActive(pCaster, false);
+            return removed;
         }
 
         public static void Tick(float pDt)
         {
             EnsureWorldBound();
-            if (pDt <= 0f || Fields.Count == 0) return;
+            if (pDt <= 0f) return;
+            // 领域技是战斗释放招式（见 TechniqueCaster / TechniqueDomainCast）：这里只推进在场场域的存续与到期，
+            // 不再自动扫描开域；ds_domain 由 AddField / 到期或摘除时的 OnDomainFieldRemoved 同步。
+            if (Fields.Count == 0) return;
             for (int i = Fields.Count - 1; i >= 0; i--)
             {
                 AbilityField field = Fields[i];
                 if (field == null || field.Ctx == null || field.Ctx.System == null
                     || field.Ctx.Caster == null || !field.Ctx.Caster.isAlive())
                 {
+                    OnDomainFieldRemoved(field);
                     Fields.RemoveAt(i);
                     continue;
                 }
-                field.Remaining -= pDt;
+                if (IsDomainField(field))
+                {
+                    // 领域存续不由固定名义时长/招式 Duration 截断：按 DomainSustain 的运行时条件收域（预算/灵力、离场、脱战、失能、被压制等）。
+                    DomainCloseReason reason = StepDomainSustain(field, pDt);
+                    if (DomainSustain.ShouldClose(reason))
+                    {
+                        OnDomainFieldRemoved(field);
+                        Fields.RemoveAt(i);
+                        continue;
+                    }
+                }
+                else
+                {
+                    field.Remaining -= pDt;
+                }
                 field.SinceTick += pDt;
                 if (field.SinceTick >= field.TickEvery)
                 {
@@ -55,7 +245,7 @@ namespace Code.Realm.AbilityCodex
                     field.SinceTick = 0f;
                     PulseyField(field, step);
                 }
-                if (field.Remaining <= 0f)
+                if (!IsDomainField(field) && field.Remaining <= 0f)
                 {
                     try { field.Ctx.System.OnExpire(field.Ctx); }
                     catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
@@ -225,10 +415,7 @@ namespace Code.Realm.AbilityCodex
         {
             Actor caster = pCtx != null ? pCtx.Caster : null;
 
-            // 演出先行：按条目 Pattern 铺程序化图元，结算紧跟其后（旧招式演出层已下线，此处是重建的第一层）。
-            try { AbilityCodexShow.Play(pCtx); }
-            catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
-
+            // 超能自身不单独出施放特效：只走结算（OnRelease / Move / state），演出由领域场与 450 条技巧像素特效承担。
             try
             {
                 if (pSystem != null) pSystem.OnRelease(pCtx);

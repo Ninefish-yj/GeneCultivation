@@ -144,7 +144,6 @@ namespace Code.Combat.Fx.PixelFx
                 float ang = (PxMath.Rand(_s, i, 95) - 0.5f) * 0.7f;
                 float flip = 0.45f + PxMath.Rand(_s, i, 96) * 0.25f;
                 int shape = (int)Math.Floor(PxMath.Rand(_s, i, 97) * 3f);
-                bool back = false;
                 float fs = 0.35f + 0.65f * Math.Abs(flip);
                 float cc = (float)Math.Cos(ang), ss = (float)Math.Sin(ang);
                 float L = size, wd = size * 0.9f, ext = L + 1.5f;

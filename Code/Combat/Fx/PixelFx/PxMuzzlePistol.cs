@@ -25,7 +25,6 @@ namespace Code.Combat.Fx.PixelFx
         private readonly PxMath.Rng _r;
         private readonly PxParticles _ps;
         private readonly PxProjectileLib.Smoke _smoke;
-        private readonly List<PxProjectileLib.Lobe> _lobes;
         private readonly float _tilt;
         private readonly int _shapeSeed;
         private readonly float _shellVx, _shellVy, _shellVa, _shellA0;

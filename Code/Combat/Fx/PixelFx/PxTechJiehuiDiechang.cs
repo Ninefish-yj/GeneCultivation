@@ -3,45 +3,56 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 劫灰·叠场（tq_jiehui_diechang）：sprite_123「劫灰」的特征技。
-    /// 母题 Field#4；热意摊成三层叠场，灰薄一层压一层，地上的人像过了许多年，旧皮旧甲一同崩离。
+    /// 劫灰·叠场（px-tech-jiehui_diechang）：六阶域技·纯领域场（WorldBox 像素画风，384×288，96×72 逻辑格 ×4px）。
+    /// 主题：劫灰·叠场：盘沿三重层环，环带 12 叠层短弧 + 两圈层环 + 8 灰丘，灰片飘落、冲击环波叠次扩散、伏火明灭；盘心叠层灰台。
+    /// 共用骨架见 <see cref="PxTechDomainField"/>（三段生命 / 常驻语义 / 盘面底纹 / 盘沿 / 徽记 / 追逐亮弧）。
     /// </summary>
-    public sealed class PxTechJiehuiDiechang : IPxEffect
+    public sealed class PxTechJiehuiDiechang : PxTechDomainField
     {
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
-            "px-tech-jiehui_diechang", "劫灰·叠场", 252, 166, 126, 138, 2.8f, 30, "ground");
+            "px-tech-jiehui_diechang", "劫灰·叠场", CanvasW, CanvasH, CenterX, CenterY, NominalDuration, Fps, "ground");
 
-        private readonly PxSkillRecipe _fx = new PxSkillRecipe(
-            PxMotif.Field, 4, 1175,
-            252f, 166f, 126f, 138f, 2.8f,
-            0.38f, 56f, 0.6f, 0f, 8,
-            new uint[] { PxColor.Hex("#F7EDDC"), PxColor.Hex("#EACDAD"), PxColor.Hex("#C08A6A"), PxColor.Hex("#A6694A"), PxColor.Hex("#79442F"), PxColor.Hex("#45261B"), PxColor.Hex("#2E1811"), PxColor.Hex("#100402") },
-            new uint[] { PxColor.Hex("#F7EDDC"), PxColor.Hex("#E0B565"), PxColor.Hex("#C08A6A"), PxColor.Hex("#BA5E3C") },
-            1, false);
-
-        public void Update(float dt) { _fx.Update(dt); }
-
-        public void DrawBack(PxPainter p) { _fx.DrawBack(p); }
-
-        public void Draw(PxPainter p)
+        private static readonly uint[] Pal14 =
         {
-            _fx.Draw(p);
-            DrawTailResidue(p);
-        }
+            PxColor.Hex("#14100E"),
+            PxColor.Hex("#2A2320"),
+            PxColor.Hex("#423A34"),
+            PxColor.Hex("#5A5048"),
+            PxColor.Hex("#766A60"),
+            PxColor.Hex("#8E3A22"),
+            PxColor.Hex("#B44E2A"),
+            PxColor.Hex("#D8703C"),
+            PxColor.Hex("#EF9250"),
+            PxColor.Hex("#FFAE64"),
+            PxColor.Hex("#FFC87E"),
+            PxColor.Hex("#FFDCA0"),
+            PxColor.Hex("#FFF0C8"),
+            PxColor.Hex("#FFFCEC")
+        };
 
-        /// <summary>收尾余烬：主母题淡出后，贴地留几点暖色残火，避免末段连续空帧。</summary>
-        private void DrawTailResidue(PxPainter p)
+        protected override uint[] Pal { get { return Pal14; } }
+        protected override int Seed { get { return 113; } }
+        protected override bool PeakGlow { get { return true; } }
+        protected override int SkyClip { get { return 14; } }
+        protected override PxRimStyle Rim { get { return PxRimStyle.Triple; } }
+        protected override PxMotifStyle Motif { get { return PxMotifStyle.Strata; } }
+        protected override PxWeather Weather { get { return PxWeather.AshFall | PxWeather.Ripples | PxWeather.Hidden; } }
+        protected override PxGroundStyle GroundStyle { get { return PxGroundStyle.Ash; } }
+        protected override string[] Emblem { get { return EmblemRows; } }
+
+        private static readonly string[] EmblemRows =
         {
-            float t = _fx.T;
-            if (t < _fx.Dur - 0.16f) return;
-            float R = _fx.Radius;
-            p.Ellipse(0f, 0.6f, R * 0.28f, R * 0.15f, _fx.Pal[5], 0.85f);
-            for (int i = 0; i < 4; i++)
-            {
-                float x = PxStick.HS(_fx.Seed, i, 61) * R * 0.30f;
-                float y = -1f - 2f * PxStick.H(_fx.Seed, i, 62);
-                p.Dot(x, y, i % 2 == 0 ? _fx.Spark[3] : _fx.Pal[5], 1f);
-            }
-        }
+            ".7777777.",
+            "7AAAAAAA7",
+            ".6666666.",
+            "6789A9876",
+            ".5555555.",
+            "67ACBCA76",
+            ".6666666.",
+            "6789A9876",
+            ".5555555.",
+            "..44444..",
+            "...444..."
+        };
     }
 }

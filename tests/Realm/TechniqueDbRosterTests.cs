@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using Code.Realm.AbilityCodex;
 using Xunit;
 
@@ -157,12 +159,17 @@ namespace GeneCultivation.Tests
             Assert.Equal(9, nineLawDomains);
             Assert.Equal(9, nineLawHit.Count);
             Assert.True(allDomains >= 9);
-            // IsDomain 口径：六阶及以上场域自动开域，不进技巧栏
+            // IsDomain 严格口径：Kind=Field + Pattern=Field + 门槛≥6 + Duration>0 + 语义剔除表（大范围 AoE / Hex 控制阵不算）
+            int strictDomains = 0;
             for (int i = 0; i < TechniqueRoster.All.Length; i++)
             {
                 TechniqueRow r = TechniqueRoster.All[i];
-                Assert.Equal(r.RequireRealmTier >= 6 && r.Pattern == AbilityFxPattern.Field, r.IsDomain);
+                bool expect = r.Kind == TechniqueId.Field && r.Pattern == AbilityFxPattern.Field
+                    && r.RequireRealmTier >= 6 && r.Duration > 0f && !TechniqueDomainScope.NonFieldSemanticIds.Contains(r.Id);
+                Assert.Equal(expect, r.IsDomain);
+                if (r.IsDomain) strictDomains++;
             }
+            Assert.Equal(17, strictDomains);   // 34 条六阶 Pattern=Field 行里：真领域 17（Hex 7 + AoE 10 已剔除）
         }
 
         [Fact]
@@ -177,20 +184,24 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
-        public void Domain_Techniques_Never_Fill_The_Bar()
+        public void All_Techniques_Including_Domains_Fit_The_Bar()
         {
-            // 六阶域技一律不进技巧栏（自动开域），所以每条途径「可上栏」条数必须落在 9 格内。
+            // 战斗释放口径：领域技与普通技巧一样可绑上技巧栏（不再剔除 IsDomain）。
+            // 每条途径名册条数 + 该条目可能新增的 1 条合成领域（dm_sprite_XXX，仅 FromRoster=false 条目）必须 ≤ 9 格。
             var slotted = new Dictionary<string, int>();
             for (int i = 0; i < TechniqueRoster.All.Length; i++)
             {
                 TechniqueRow r = TechniqueRoster.All[i];
-                if (r.IsDomain) continue;
                 int n;
                 slotted.TryGetValue(r.RequireEntryId, out n);
                 slotted[r.RequireEntryId] = n + 1;
             }
             foreach (KeyValuePair<string, int> kv in slotted)
-                Assert.True(kv.Value <= 9, kv.Key + " 可上栏 " + kv.Value + " 条，超过 9 格");
+            {
+                AbilityDomainSpec spec = AbilityDomainRegistry.Get(kv.Key);
+                int extra = spec != null && !spec.FromRoster ? 1 : 0;
+                Assert.True(kv.Value + extra <= 9, kv.Key + " 可上栏 " + (kv.Value + extra) + " 条，超过 9 格");
+            }
         }
 
         [Fact]

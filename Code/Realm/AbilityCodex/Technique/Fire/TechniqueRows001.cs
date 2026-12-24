@@ -95,10 +95,10 @@ namespace Code.Realm.AbilityCodex
                 0.60f, 6.00f, 3.00f,
                 "shield", 3.0f, 12.0f),
 
-            // 留温：脚下铺开一圈焦土，边沿火舌贴地起步，环上篆字绕着盘走，那一片被人一直站在
+            // 留温：脚下铺开一圈焦土，边沿火舌贴地起步，环上符文绕着盘走，那一片被人一直站在
             new TechniqueRow(
                 "tq_liuwen", "留温", "Held Warmth",
-                "脚下铺开一圈焦土，边沿火舌贴地起步，环上篆字绕着盘走，那一片被人一直站在火边烘着，退不出去。",
+                "脚下铺开一圈焦土，边沿火舌贴地起步，环上符文绕着盘走，那一片被人一直站在火边烘着，退不出去。",
                 TechniqueId.Field, "sprite_001", 6, 6,
                 AbilityCostKind.None, 0.00f,
                 AbilityEffectKind.Damage, AbilityFxPattern.Field,

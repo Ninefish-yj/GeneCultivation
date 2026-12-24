@@ -1,4 +1,4 @@
-﻿using Code.Combat.Fx;
+using Code.Combat.Fx;
 using Code.Combat.Moves;
 using Code.Data;
 using UnityEngine;
@@ -7,32 +7,36 @@ namespace Code.Realm.AbilityCodex
 {
     /// <summary>
     /// 招式施放：校验前置途径、境界与冷却，付代价，然后走既有演出与结算管线。
-    /// 不复制第二套结算——把招式折成一次性目录条目，交给 <see cref="AbilityCodexShow"/> 与 <see cref="AbilityKit"/>。
+    /// 不复制第二套结算——把招式折成一次性目录条目，交给 <see cref="AbilityKit"/> 结算，演出统一由
+    /// <see cref="Code.Combat.Fx.PxTechniqueFx"/> 像素层承担（450 条全在 PxTechniqueTable，领域走 PxDomainFieldFx）。
     /// 动作层：施放当下按招式 id 起「真实单位姿态轨」（见 ActorPosture / PostureTracks：前倾/后仰、挤压拉伸、前探/侧移/腾空），
     /// 位移类在落位后按真实挪动方向起轨；姿态表里没有该招式时才回退旧的 ActorMotion 近战补间/闪身回位；
     /// 结算期间置 <see cref="ResolvingTechnique"/>，命中回调据此对受击者施加受击姿态（见 CombatImpactPose）。
     /// </summary>
     public static class TechniqueCaster
     {
-        /// <summary>留场的最低境界：六阶起才有场域雏形，五阶以下只有落点。</summary>
+        /// <summary>开域门槛（六阶 = A 级/灵域境）：六阶起施放场域类技巧才留场开域，五阶以下只算落点。</summary>
         internal const int FieldRealmGate = 6;
 
         /// <summary>技巧结算中（含范围伤害回调的同步窗口）；只有这段时间里的命中才套受击姿态。</summary>
         internal static bool ResolvingTechnique;
 
+        private enum CastMode { Normal, Demo }
+
         public static bool Cast(Actor pCaster, TechniqueDef pDef, Actor pTarget, out string pReason)
         {
-            return Core(pCaster, pDef, pTarget, false, out pReason);
+            return Core(pCaster, pDef, pTarget, CastMode.Normal, out pReason);
         }
 
         /// <summary>演武演示专用：跳过途径/境界/冷却/代价校验，只播演出与动作，不结算伤害。</summary>
         internal static bool CastDemo(Actor pCaster, TechniqueDef pDef, Actor pTarget, out string pReason)
         {
-            return Core(pCaster, pDef, pTarget, true, out pReason);
+            return Core(pCaster, pDef, pTarget, CastMode.Demo, out pReason);
         }
 
-        private static bool Core(Actor pCaster, TechniqueDef pDef, Actor pTarget, bool pDemo, out string pReason)
+        private static bool Core(Actor pCaster, TechniqueDef pDef, Actor pTarget, CastMode pMode, out string pReason)
         {
+            bool pDemo = pMode == CastMode.Demo;
             pReason = null;
             if (pCaster == null || !pCaster.isAlive()) { pReason = "单位无效"; return false; }
             if (pDef == null) { pReason = "招式无效"; return false; }
@@ -82,8 +86,8 @@ namespace Code.Realm.AbilityCodex
             catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
 
             // 场域类不是一次性炸开：环撑开的这几秒里要持续续伤续火，否则环还在、人走进来没事。
-            // 但"留场"是六阶起才有的事——《火本源论篇章》五：五阶以下只有落点，烧过就没了。
-            // 门槛写死在这里，低阶哪怕填了 Duration 也只当落点打，不留持续域。
+            // 但"留场"是六阶起才有的事（六阶开域）——《火本源论篇章》五：五阶以下只有落点，烧过就没了。
+            // 门槛写死在这里（FieldRealmGate），低阶哪怕填了 Duration 也只当落点打，不留持续域。
             float fieldRadius = Mathf.Max(pDef.Radius, 1.4f);
             bool isField = !pDemo && pDef.Kind == TechniqueId.Field && pDef.Duration > 0f
                 && pDef.RequireRealmTier >= FieldRealmGate;
@@ -127,18 +131,11 @@ namespace Code.Realm.AbilityCodex
             if (!pDemo) AbilityCostEngine.Pay(pCaster, entry);
 
             // 演出先行，结算紧随：与途径释放保持同一顺序。
-            // 像素层优先（56 条技巧都在表里，见 PxTechniqueTable）；表里没有或未起层则回退既有四拍图元。
+            // 450 条技巧全在 PxTechniqueTable（一条一独立像素 fx），领域技术走 PxDomainFieldFx；
+            // 不再回落任何旧程序化图元或超能自身施放特效（超能自身不单独出施放画面）。
             bool pxShown = false;
             try { pxShown = Code.Combat.Fx.PxTechniqueFx.Show(ctx, pDef); }
             catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
-            if (!pxShown)
-            {
-                try
-                {
-                    if (!TechniqueShow.Play(ctx, pDef)) AbilityCodexShow.Play(ctx);
-                }
-                catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
-            }
 
             // 定向飞行类（一斩成龙等）：命中帧延迟；伤害/受击反馈延后到飞行体撞上目标那一刻结算，
             // 期间锁定目标单位并在命中瞬间按目标当时位置重算落点；排不进调度（暂停/高速/队满）则回退即时结算。
@@ -190,7 +187,7 @@ namespace Code.Realm.AbilityCodex
                                 try
                                 {
                                     AbilityField field2 = AbilityKit.SpawnField(impactCtx, fieldRadius, pDef.Duration, 0.5f);
-                                    if (field2 != null) field2.Element = "fire";
+                                    if (field2 != null) field2.Element = AbilityResolutionPlan.ElementOf(entry.Series);
                                 }
                                 catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
                             }
@@ -213,7 +210,7 @@ namespace Code.Realm.AbilityCodex
                         try
                         {
                             AbilityField field = AbilityKit.SpawnField(ctx, fieldRadius, pDef.Duration, 0.5f);
-                            if (field != null) field.Element = "fire";   // 场域主元素快照，供后续判定与演出读
+                            if (field != null) field.Element = AbilityResolutionPlan.ElementOf(entry.Series);   // 场域主元素按技巧所属超能系列解析
                         }
                         catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
                     }

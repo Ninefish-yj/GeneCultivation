@@ -6,17 +6,19 @@ namespace Code.Combat.Fx
     {
         public static void ApplyTerrain(Vector2 pPos, int pTier, string pElement, Actor pCaster, float pScale = 1f)
         {
+            int t = Mathf.Clamp(pTier, 1, 13);
+            float radius = CombatBalance.Of(t).TerrainRadius * Mathf.Max(0.5f, pScale) * 1.5f;
+            ApplyTerrainAt(pPos, radius, pTier, pElement, pCaster);
+        }
+
+        /// <summary>按技巧自身半径直接破坏地形（不再借用境界半径 × 固定 scale 稀释）；火系元素 → FireLava，其余 → Generic。</summary>
+        public static void ApplyTerrainAt(Vector2 pPos, float pRadius, int pTier, string pElement, Actor pCaster)
+        {
             if (Code.Core.AnnualTickManager.IsHighSpeed) return;
             try
             {
                 int t = Mathf.Clamp(pTier, 1, 13);
-                int cellKey = Mathf.RoundToInt(pPos.x) * 73856093 ^ Mathf.RoundToInt(pPos.y) * 19349663;
-                float nowT = Time.realtimeSinceStartup;
-                float lastT;
-                if (DSTerrainDestruction.TerrainCooldown.TryGetValue(cellKey, out lastT) && nowT - lastT < 0.6f) return;
-                if (UnityEngine.Random.value < 0.1f) return;
-                DSTerrainDestruction.TerrainCooldown[cellKey] = nowT;
-                float radius = CombatBalance.Of(t).TerrainRadius * Mathf.Max(0.5f, pScale) * 1.5f;
+                float radius = Mathf.Max(0.5f, pRadius);
                 float chance = 0.50f + t * 0.04f;
                 var destroyType = pElement == "fire" ? TerrainDestructionType.FireLava : TerrainDestructionType.Generic;
                 DSTerrainDestruction.DestroyTerrain(pPos, radius, chance, destroyType, pCaster);

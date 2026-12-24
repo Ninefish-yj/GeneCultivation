@@ -592,7 +592,7 @@ namespace Code.Combat.Fx.PixelFx
                         p.Line(xx, 0f, xx + wob, -h, i % 2 == 0 ? r.Pal[2] : r.Pal[3], 0.42f * k * pulse);
                     }
                     break;
-                case 4: // 篆环托升
+                case 4: // 符环托升
                     PxStick.Ring(p, 0f, 0f, R * 0.75f, R * 0.28f, 2.4f, r.Pal[1], 0.8f * k, 0.14f, t * 1.1f, 0);
                     PxStick.Rays(p, 0f, -R * 0.2f, R * 0.2f, R * 0.85f, 10, (float)(-Math.PI), 0f, r.Seed + 11, r.Pal[3], 0.4f * k, 1f, 0.3f);
                     break;

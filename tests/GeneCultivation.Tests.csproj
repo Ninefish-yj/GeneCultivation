@@ -32,6 +32,7 @@
     <Compile Include="../Code/Core/Persistence/SaveSchema.cs" Link="Source/SaveSchema.cs" />
     <Compile Include="../Code/Combat/CombatPowerCalculator.Core.cs" Link="Source/CombatPowerCalculator.Core.cs" />
     <Compile Include="../Code/Combat/CombatBalance.Tiers.cs" Link="Source/CombatBalance.Tiers.cs" />
+    <Compile Include="../Code/Combat/TerrainDestructionCore.cs" Link="Source/TerrainDestructionCore.cs" />
     <Compile Include="../Code/Combat/Moves/MotionCurve.cs" Link="Source/MotionCurve.cs" />
     <Compile Include="../Code/Combat/Moves/PostureTrack.cs" Link="Source/PostureTrack.cs" />
     <Compile Include="../Code/Combat/Moves/PostureRuntime.cs" Link="Source/PostureRuntime.cs" />
@@ -51,7 +52,16 @@
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniqueTypes.cs" Link="Source/AbilityCodexTechniqueTypes.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/CodexTechnique.cs" Link="Source/CodexTechnique.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Technique/TechniqueRow.cs" Link="Source/TechniqueRow.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/TechniqueDef.cs" Link="Source/TechniqueDef.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/TechniqueCombatRule.cs" Link="Source/TechniqueCombatRule.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Runtime/AbilityResolutionPlan.cs" Link="Source/AbilityResolutionPlan.cs" />
+    <Compile Include="../Code/UI/TechniqueUiLayout.cs" Link="Source/TechniqueUiLayout.cs" />
+    <Compile Include="../Code/UI/TechniqueLibraryLayout.cs" Link="Source/TechniqueLibraryLayout.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Technique/TechniqueRoster.cs" Link="Source/TechniqueRoster.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/TechniqueDomainScope.cs" Link="Source/TechniqueDomainScope.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/AbilityDomainRegistry.cs" Link="Source/AbilityDomainRegistry.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/TechniqueDomainRule.cs" Link="Source/TechniqueDomainRule.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/DomainSustain.cs" Link="Source/DomainSustain.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Technique/Fire/TechniqueRows*.cs" Link="Source/TechniqueRows.%(Filename).cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Element.cs" Link="Source/AbilityCodexVariantData.Element.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Beast.cs" Link="Source/AbilityCodexVariantData.Beast.cs" />
@@ -71,6 +81,12 @@
     <Compile Include="../Code/Realm/AbilityCodex/Variants/VariantResolver.cs" Link="Source/VariantResolver.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Runtime/RootedStatusResolver.cs" Link="Source/RootedStatusResolver.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Runtime/AbilityAnchor.cs" Link="Source/AbilityAnchor.cs" />
+    <Compile Include="../Code/Realm/BreakthroughResult.cs" Link="Source/BreakthroughResult.cs" />
+    <Compile Include="../Code/Realm/RealmTalentLimit.cs" Link="Source/RealmTalentLimit.cs" />
+    <Compile Include="../Code/Realm/RealmUnitFeedback.cs" Link="Source/RealmUnitFeedback.cs" />
+    <Compile Include="../Code/Realm/RealmTalentHint.cs" Link="Source/RealmTalentHint.cs" />
+    <Compile Include="../Code/UI/UnitHintLayout.cs" Link="Source/UnitHintLayout.cs" />
+    <Compile Include="../Code/Realm/EraDominatorCore.cs" Link="Source/EraDominatorCore.cs" />
   </ItemGroup>
 
 </Project>

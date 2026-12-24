@@ -192,5 +192,133 @@ namespace GeneCultivation.Tests
         protected override string TechId => "px-tech-guiwei";
     }
 
+
+    // ---- 其余 25 条六阶域技纯领域场（非九律超能）：同样只挂 TechId，判据全在 TechFxSelfTests 基类 ----
+
+    public class PixelFxLunyanHuanneizhuanTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-lunyan_huanneizhuan";
+    }
+
+    public class PixelFxJinranRanshenhuozhuTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-jinran_ranshenhuozhu";
+    }
+
+    public class PixelFxJinranYunuchenghuiTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-jinran_yunuchenghui";
+    }
+
+    public class PixelFxLumingDuanliTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-luming_duanli";
+    }
+
+    public class PixelFxLuqingXiefuTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-luqing_xiefu";
+    }
+
+    public class PixelFxTianlujiangshiKoujieTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-tianlujiangshi_koujie";
+    }
+
+    public class PixelFxTianlujiangshiFengluTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-tianlujiangshi_fenglu";
+    }
+
+    public class PixelFxHuofenglinFengzhuTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-huofenglin_fengzhu";
+    }
+
+    public class PixelFxTianchiRewoTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-tianchi_rewo";
+    }
+
+    public class PixelFxLongnuFengfengTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-longnu_fengfeng";
+    }
+
+    public class PixelFxYanlongjiangTianzhuTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-yanlongjiang_tianzhu";
+    }
+
+    public class PixelFxYanlongjiangSuoqiongTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-yanlongjiang_suoqiong";
+    }
+
+    public class PixelFxJiehuiPiaohuiTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-jiehui_piaohui";
+    }
+
+    public class PixelFxJiehuiDiechangTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-jiehui_diechang";
+    }
+
+    public class PixelFxJiehuiLiewangTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-jiehui_liewang";
+    }
+
+    public class PixelFxJieyanHuohuoTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-jieyan_huohuo";
+    }
+
+    public class PixelFxJieyanlinshiSanhuanTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-jieyanlinshi_sanhuan";
+    }
+
+    public class PixelFxJieyanlinshiTianluTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-jieyanlinshi_tianlu";
+    }
+
+    public class PixelFxFenjieHuojieTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-fenjie_huojie";
+    }
+
+    public class PixelFxFenjieFengjieTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-fenjie_fengjie";
+    }
+
+    public class PixelFxYanhuangWanfuTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-yanhuang_wanfu";
+    }
+
+    public class PixelFxWanyanGuiyuTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-wanyan_guiyu";
+    }
+
+    public class PixelFxZhongyanJinluTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-zhongyan_jinlu";
+    }
+
+    public class PixelFxZhongyanHuojinTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-zhongyan_huojin";
+    }
+
+    public class PixelFxFenshiJiaotuTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-fenshi_jiaotu";
+    }
+
 }
 #endif

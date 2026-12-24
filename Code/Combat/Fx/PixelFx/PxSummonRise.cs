@@ -28,7 +28,6 @@ namespace Code.Combat.Fx.PixelFx
         private const int W = 46, H = 46, N = W * H;
 
         private sealed class Rune { public float A; public List<List<float[]>> G; }
-        private sealed class Rock { public int Dusted; }
 
         private readonly uint[] _C;
         private readonly uint[] _SH, _HR, _ST, _RUB;

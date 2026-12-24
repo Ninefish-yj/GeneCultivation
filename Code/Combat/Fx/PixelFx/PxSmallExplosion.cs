@@ -32,7 +32,7 @@ namespace Code.Combat.Fx.PixelFx
 
         private struct Ring
         {
-            public float X, Y, R0, R1, Life, Max, Thick;
+            public float R0, R1, Life, Max, Thick;
             public uint C;
         }
 

@@ -3,38 +3,56 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 焚世·劫余焦土（tq_fenshi_jiaotu）：sprite_135「焚世」的特征技。
-    /// 母题 Field#5；把余温按进地面，焦土裂开一圈火口，踩上去的都要替这轮火世再烧一遍。
+    /// 焚世·劫余焦土（px-tech-fenshi_jiaotu）：六阶域技·纯领域场（WorldBox 像素画风，384×288，96×72 逻辑格 ×4px）。
+    /// 主题：焚世·劫余焦土：焦土底上盘沿一圈裂口火口，环带 10 火口符 + 8 内场火口 + 8 道短裂纹，余烬 + 伏火 + 冲击环波；盘心余烬火口。
+    /// 共用骨架见 <see cref="PxTechDomainField"/>（三段生命 / 常驻语义 / 盘面底纹 / 盘沿 / 徽记 / 追逐亮弧）。
     /// </summary>
-    public sealed class PxTechFenshiJiaotu : IPxEffect
+    public sealed class PxTechFenshiJiaotu : PxTechDomainField
     {
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
-            "px-tech-fenshi_jiaotu", "焚世·劫余焦土", 252, 166, 126, 138, 2.6f, 30, "ground");
+            "px-tech-fenshi_jiaotu", "焚世·劫余焦土", CanvasW, CanvasH, CenterX, CenterY, NominalDuration, Fps, "ground");
 
-        private readonly PxSkillRecipe _fx = new PxSkillRecipe(
-            PxMotif.Field, 5, 2808,
-            252f, 166f, 126f, 138f, 2.6f,
-            0.34f, 62f, 0.5f, 0f, 8,
-            new uint[] { PxColor.Hex("#FFF2DC"), PxColor.Hex("#FFDDAD"), PxColor.Hex("#FFB868"), PxColor.Hex("#D08749"), PxColor.Hex("#92572E"), PxColor.Hex("#53301B"), PxColor.Hex("#351E11"), PxColor.Hex("#100402") },
-            new uint[] { PxColor.Hex("#FFF2DC"), PxColor.Hex("#FFCC64"), PxColor.Hex("#FFB868"), PxColor.Hex("#DA753B") },
-            2, false);
-
-        private float _t;
-
-        public void Update(float dt) { _t += dt; _fx.Update(dt); }
-
-        public void DrawBack(PxPainter p) { _fx.DrawBack(p); }
-
-        public void Draw(PxPainter p)
+        private static readonly uint[] Pal14 =
         {
-            _fx.Draw(p);
-            // 收尾贴地残火：母题尾段淡出后，末段补一层暗阶余烬，避免尾帧全空
-            if (_t < Meta.Duration - 0.28f) return;
-            p.Ellipse(0f, 1.6f, 10f, 2.2f, _fx.Pal[5], 1f);
-            p.Ellipse(-3f, 1.2f, 4.5f, 1.4f, _fx.Pal[6], 1f);
-            p.Ellipse(4f, 1.4f, 4f, 1.3f, _fx.Pal[6], 1f);
-            p.Dot(-6f, -1.6f, _fx.Spark[2], 1f);
-            p.Dot(6f, -2.2f, _fx.Spark[2], 1f);
-        }
+            PxColor.Hex("#141210"),
+            PxColor.Hex("#262220"),
+            PxColor.Hex("#3E3834"),
+            PxColor.Hex("#58504A"),
+            PxColor.Hex("#7A716A"),
+            PxColor.Hex("#6E3A1E"),
+            PxColor.Hex("#9C5228"),
+            PxColor.Hex("#C46E34"),
+            PxColor.Hex("#E08A44"),
+            PxColor.Hex("#F2A658"),
+            PxColor.Hex("#FFC070"),
+            PxColor.Hex("#FFDA98"),
+            PxColor.Hex("#FFF0C4"),
+            PxColor.Hex("#FFFDF0")
+        };
+
+        protected override uint[] Pal { get { return Pal14; } }
+        protected override int Seed { get { return 179; } }
+        protected override bool PeakGlow { get { return true; } }
+        protected override int SkyClip { get { return 14; } }
+        protected override PxRimStyle Rim { get { return PxRimStyle.Crack; } }
+        protected override PxMotifStyle Motif { get { return PxMotifStyle.Crater; } }
+        protected override PxWeather Weather { get { return PxWeather.Embers | PxWeather.Hidden | PxWeather.Ripples; } }
+        protected override PxGroundStyle GroundStyle { get { return PxGroundStyle.Scorch; } }
+        protected override string[] Emblem { get { return EmblemRows; } }
+
+        private static readonly string[] EmblemRows =
+        {
+            "..44444..",
+            ".4567654.",
+            "456878654",
+            "4589A9854",
+            "458AB9854",
+            "4589C9854",
+            "4568A8654",
+            ".4567654.",
+            "..45654..",
+            "..4...4..",
+            "..4...4.."
+        };
     }
 }

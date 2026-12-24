@@ -3,45 +3,56 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 劫焰·环火（tq_jieyan_huohuo）：sprite_124「劫焰」的特征技。
-    /// 母题 Field#0；劫焰摊成外环火舌，不分昼夜地烧着，焰里的人和物都在褪色，火不见旺，柴却在尽。
+    /// 劫焰·环火（px-tech-jieyan_huohuo）：六阶域技·纯领域场（WorldBox 像素画风，384×288，96×72 逻辑格 ×4px）。
+    /// 主题：劫焰·环火：盘沿焰舌，环带两道净环（ρ0.77 / 0.545），追逐亮弧沿外环奔跑；盘心双环火核。
+    /// 共用骨架见 <see cref="PxTechDomainField"/>（三段生命 / 常驻语义 / 盘面底纹 / 盘沿 / 徽记 / 追逐亮弧）。
     /// </summary>
-    public sealed class PxTechJieyanHuohuo : IPxEffect
+    public sealed class PxTechJieyanHuohuo : PxTechDomainField
     {
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
-            "px-tech-jieyan_huohuo", "劫焰·环火", 252, 166, 126, 138, 2.6f, 30, "ground");
+            "px-tech-jieyan_huohuo", "劫焰·环火", CanvasW, CanvasH, CenterX, CenterY, NominalDuration, Fps, "ground");
 
-        private readonly PxSkillRecipe _fx = new PxSkillRecipe(
-            PxMotif.Field, 0, 1323,
-            252f, 166f, 126f, 138f, 2.6f,
-            0.38f, 56f, 0.6f, 0f, 8,
-            new uint[] { PxColor.Hex("#FBE9D5"), PxColor.Hex("#F4C298"), PxColor.Hex("#E06A2A"), PxColor.Hex("#BB5420"), PxColor.Hex("#863816"), PxColor.Hex("#4C1F0D"), PxColor.Hex("#321509"), PxColor.Hex("#100402") },
-            new uint[] { PxColor.Hex("#FBE9D5"), PxColor.Hex("#F0A545"), PxColor.Hex("#E06A2A"), PxColor.Hex("#CA4E1C") },
-            3, false);
-
-        public void Update(float dt) { _fx.Update(dt); }
-
-        public void DrawBack(PxPainter p) { _fx.DrawBack(p); }
-
-        public void Draw(PxPainter p)
+        private static readonly uint[] Pal14 =
         {
-            _fx.Draw(p);
-            DrawTailResidue(p);
-        }
+            PxColor.Hex("#140806"),
+            PxColor.Hex("#2B0F08"),
+            PxColor.Hex("#45170B"),
+            PxColor.Hex("#632010"),
+            PxColor.Hex("#872B10"),
+            PxColor.Hex("#B53A0E"),
+            PxColor.Hex("#DE4E12"),
+            PxColor.Hex("#FA6A16"),
+            PxColor.Hex("#FF8A20"),
+            PxColor.Hex("#FFAE2A"),
+            PxColor.Hex("#FFC840"),
+            PxColor.Hex("#FFE472"),
+            PxColor.Hex("#FFF3B0"),
+            PxColor.Hex("#FFFDF0")
+        };
 
-        /// <summary>收尾余烬：主母题淡出后，贴地留几点暖色残火，避免末段连续空帧。</summary>
-        private void DrawTailResidue(PxPainter p)
+        protected override uint[] Pal { get { return Pal14; } }
+        protected override int Seed { get { return 131; } }
+        protected override bool PeakGlow { get { return true; } }
+        protected override int SkyClip { get { return 14; } }
+        protected override PxRimStyle Rim { get { return PxRimStyle.Flame; } }
+        protected override PxMotifStyle Motif { get { return PxMotifStyle.Rings; } }
+        protected override PxWeather Weather { get { return PxWeather.ChaseArcs | PxWeather.Embers; } }
+        protected override PxGroundStyle GroundStyle { get { return PxGroundStyle.Soil; } }
+        protected override string[] Emblem { get { return EmblemRows; } }
+
+        private static readonly string[] EmblemRows =
         {
-            float t = _fx.T;
-            if (t < _fx.Dur - 0.16f) return;
-            float R = _fx.Radius;
-            p.Ellipse(0f, 0.6f, R * 0.28f, R * 0.15f, _fx.Pal[5], 0.85f);
-            for (int i = 0; i < 4; i++)
-            {
-                float x = PxStick.HS(_fx.Seed, i, 61) * R * 0.30f;
-                float y = -1f - 2f * PxStick.H(_fx.Seed, i, 62);
-                p.Dot(x, y, i % 2 == 0 ? _fx.Spark[3] : _fx.Pal[5], 1f);
-            }
-        }
+            "..67776..",
+            ".67A9A76.",
+            "67B...B76",
+            "68A.5.A86",
+            "69C.5.C96",
+            "68A.5.A86",
+            "67B...B76",
+            ".67A9A76.",
+            "..67776..",
+            ".4567654.",
+            "..44444.."
+        };
     }
 }

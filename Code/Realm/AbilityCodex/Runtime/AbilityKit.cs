@@ -32,52 +32,51 @@ namespace Code.Realm.AbilityCodex
             Actor pTarget = pCtx.Target;
             Vector2 pCenter = pCtx.Center;
             AbilityCodexEntry pEntry = pCtx.Entry;
+            if (pEntry == null) return;
 
-            float radius = Mathf.Clamp(pEntry.Radius, 1.2f, 7f);
-            float damage = DamageOf(pCaster, pEntry);
-            string status = RootedStatusResolver.Derive(pEntry, SafeStatus(pEntry.StatusId));
-            float statusDuration = Mathf.Clamp(pEntry.StatusDuration, 0.5f, 12f);
-            if (statusDuration <= 0f) statusDuration = Mathf.Clamp(pEntry.Duration, 1f, 12f);
+            AbilityResolutionPlan plan = AbilityResolutionPlan.Build(pEntry, CasterDamageBonus(pCaster));
+            if (plan == null) return;
+            float radius = plan.Radius;
 
-            switch (pEntry.EffectKind)
+            switch (plan.Kind)
             {
                 case AbilityEffectKind.Damage:
-                    AreaDamage(pCaster, pCenter, radius, damage);
-                    AreaStatus(pCaster, pCenter, radius, status, statusDuration);
+                    AreaDamage(pCaster, pCenter, radius, plan.Damage);
+                    AreaStatus(pCaster, pCenter, radius, plan.StatusId, plan.StatusDuration);
                     break;
 
                 case AbilityEffectKind.Dot:
-                    AreaDamage(pCaster, pCenter, radius, damage * 0.35f);
-                    AreaStatus(pCaster, pCenter, radius, status, statusDuration);
+                    AreaDamage(pCaster, pCenter, radius, plan.Damage);
+                    AreaStatus(pCaster, pCenter, radius, plan.StatusId, plan.StatusDuration);
                     break;
 
                 case AbilityEffectKind.Heal:
-                    try { DSAoEDamageManager.ApplyAreaHeal(pCaster, pCenter, radius, damage * 0.8f); }
+                    try { DSAoEDamageManager.ApplyAreaHeal(pCaster, pCenter, radius, plan.Heal); }
                     catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
-                    if (status == "shield" || status == "rage" || status == "dodge") SelfStatus(pCaster, status, statusDuration);
+                    if (plan.StatusIsSelf) SelfStatus(pCaster, plan.StatusId, plan.StatusDuration);
                     break;
 
                 case AbilityEffectKind.Shield:
-                    SelfStatus(pCaster, status ?? "shield", Mathf.Max(2f, pEntry.Duration));
+                    SelfStatus(pCaster, plan.StatusId ?? "shield", plan.StatusDuration);
                     break;
 
                 case AbilityEffectKind.Buff:
-                    SelfStatus(pCaster, status ?? "rage", Mathf.Max(2f, statusDuration));
+                    SelfStatus(pCaster, plan.StatusId ?? "rage", plan.StatusDuration);
                     break;
 
                 case AbilityEffectKind.Debuff:
-                    AreaStatus(pCaster, pCenter, radius, status ?? "weakened", statusDuration);
-                    AreaDamage(pCaster, pCenter, radius, damage * 0.25f);
+                    AreaStatus(pCaster, pCenter, radius, plan.StatusId ?? "weakened", plan.StatusDuration);
+                    AreaDamage(pCaster, pCenter, radius, plan.Damage);
                     break;
 
                 case AbilityEffectKind.Control:
-                    AreaStatus(pCaster, pCenter, radius, status ?? "stunned", statusDuration);
-                    AreaDamage(pCaster, pCenter, radius, damage * 0.2f);
+                    AreaStatus(pCaster, pCenter, radius, plan.StatusId ?? "stunned", plan.StatusDuration);
+                    AreaDamage(pCaster, pCenter, radius, plan.Damage);
                     break;
 
                 case AbilityEffectKind.Summon:
-                    AreaDamage(pCaster, pCenter, radius, damage * 0.6f);
-                    AreaStatus(pCaster, pCenter, radius, status, statusDuration);
+                    AreaDamage(pCaster, pCenter, radius, plan.Damage);
+                    AreaStatus(pCaster, pCenter, radius, plan.StatusId, plan.StatusDuration);
                     try
                     {
                         if (pTarget != null)
@@ -92,8 +91,8 @@ namespace Code.Realm.AbilityCodex
                     try { shifted = AbilityShift.ShiftForAbility(pCaster, pTarget, pCenter, pEntry); }
                     catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
                     Vector2 moveCenter = shifted && pCaster != null ? pCaster.current_position : pCenter;
-                    AreaStatus(pCaster, moveCenter, radius, status ?? "slowness", statusDuration);
-                    AreaDamage(pCaster, moveCenter, radius, damage * 0.2f);
+                    AreaStatus(pCaster, moveCenter, radius, plan.StatusId ?? "slowness", plan.StatusDuration);
+                    AreaDamage(pCaster, moveCenter, radius, plan.Damage);
                     break;
                 }
 
@@ -101,20 +100,19 @@ namespace Code.Realm.AbilityCodex
                     try
                     {
                         int realmTier = Code.Data.CultivationData.GetRealmTier(pCaster);
-                        Code.Combat.Fx.CombatFx.ApplyTerrain(pCenter, realmTier > 0 ? realmTier : 1,
-                            ElementOf(pEntry.Series), pCaster, 0.6f);
+                        Code.Combat.Fx.CombatFx.ApplyTerrainAt(pCenter, plan.TerrainRadius,
+                            realmTier > 0 ? realmTier : 1, plan.TerrainElement, pCaster);
                     }
                     catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
-                    AreaDamage(pCaster, pCenter, radius, damage * 0.4f);
-                    AreaStatus(pCaster, pCenter, radius, status, statusDuration);
+                    AreaDamage(pCaster, pCenter, radius, plan.Damage);
+                    AreaStatus(pCaster, pCenter, radius, plan.StatusId, plan.StatusDuration);
                     break;
 
                 case AbilityEffectKind.Utility:
                     // 自身净化（平心这类）：先解掉身上的削韧与减速，再补一点自愈。
-                    // 不取新状态 id，只用既有白名单里的减益。
                     try
                     {
-                        if (pCaster != null)
+                        if (plan.Cleanse && pCaster != null)
                         {
                             for (int i = 0; i < CleanseList.Length; i++)
                                 if (pCaster.hasStatus(CleanseList[i]))
@@ -122,17 +120,17 @@ namespace Code.Realm.AbilityCodex
                         }
                     }
                     catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
-                    try { DSAoEDamageManager.ApplyAreaHeal(pCaster, pCenter, radius, damage * 0.4f); }
+                    try { DSAoEDamageManager.ApplyAreaHeal(pCaster, pCenter, radius, plan.Heal); }
                     catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
                     break;
 
                 default:
-                    if (!string.IsNullOrEmpty(status))
+                    if (!string.IsNullOrEmpty(plan.StatusId))
                     {
-                        if (status == "shield" || status == "rage" || status == "dodge") SelfStatus(pCaster, status, statusDuration);
-                        else AreaStatus(pCaster, pCenter, radius, status, statusDuration);
+                        if (plan.StatusIsSelf) SelfStatus(pCaster, plan.StatusId, plan.StatusDuration);
+                        else AreaStatus(pCaster, pCenter, radius, plan.StatusId, plan.StatusDuration);
                     }
-                    try { DSAoEDamageManager.ApplyAreaHeal(pCaster, pCenter, radius, damage * 0.4f); }
+                    try { DSAoEDamageManager.ApplyAreaHeal(pCaster, pCenter, radius, plan.Heal); }
                     catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
                     break;
             }
@@ -153,15 +151,18 @@ namespace Code.Realm.AbilityCodex
 
         internal static float DamageOf(Actor pCaster, AbilityCodexEntry pEntry)
         {
-            // 当前强度只按当前阶位 Tier 结算（与潜力品质解耦）：潜力 SSS 的新觉醒者 1 阶仍是 1 阶伤害。
-            float damage = (72f + pEntry.Tier * 34f) * Mathf.Max(0.2f, pEntry.Power);
+            return AbilityResolutionPlan.DamageOf(pEntry, CasterDamageBonus(pCaster));
+        }
+
+        internal static float CasterDamageBonus(Actor pCaster)
+        {
             try
             {
                 if (pCaster != null && pCaster.stats != null)
-                    damage += pCaster.stats["damage"] * 0.9f * Mathf.Max(0.2f, pEntry.Power);
+                    return pCaster.stats["damage"];
             }
             catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
-            return Mathf.Max(1f, damage);
+            return 0f;
         }
 
         internal static void AreaDamage(Actor pCaster, Vector2 pCenter, float pRadius, float pDamage)
@@ -193,13 +194,13 @@ namespace Code.Realm.AbilityCodex
         }
 
         /// <summary>
-        /// 铺一个持续场域（普通场域，不含领域展开判定；领域链已下线待新口径重建）。
+        /// 铺一个持续场域（六阶开域：`TechniqueCaster` 判定 isField 后由六阶域技调用，留场结算走 `TechniqueFieldSystem`）。
         /// 半径/时长完全按调用方传入值使用。
         /// </summary>
         internal static AbilityField SpawnField(AbilityCastContext pCtx, float pRadius, float pDuration, float pTickEvery)
         {
             if (pCtx == null) return null;
-            AbilityField field = new AbilityField(pCtx, pRadius, pDuration, pTickEvery, false);
+            AbilityField field = new AbilityField(pCtx, pRadius, pDuration, pTickEvery);
             AbilitySystemManager.AddField(field);
             return field;
         }
@@ -238,59 +239,28 @@ namespace Code.Realm.AbilityCodex
         }
 
         /// <summary>
-        /// 改写地形。396 条里有 7 条 EffectKind 是 Terrain，但此前没有一条调用
-        /// ApplyTerrain，地形语义完全丢失，只剩一圈范围伤害。
+        /// 改写地形（直接半径口径）：按技巧自身 Radius 破坏地面，元素按所属超能系列解析（火系 → FireLava）。
         /// </summary>
-        internal static void Terrain(Actor pCaster, Vector2 pCenter, string pElement, float pScale = 0.8f)
+        internal static void Terrain(Actor pCaster, Vector2 pCenter, string pElement, float pRadius)
         {
             if (pCaster == null || World.world == null) return;
             try
             {
-                Code.Combat.Fx.CombatFx.ApplyTerrain(pCenter, Code.Data.CultivationData.GetRealmTier(pCaster),
-                    pElement, pCaster, pScale);
+                int realmTier = Code.Data.CultivationData.GetRealmTier(pCaster);
+                Code.Combat.Fx.CombatFx.ApplyTerrainAt(pCenter, pRadius, realmTier > 0 ? realmTier : 1,
+                    pElement, pCaster);
             }
             catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
         }
 
         internal static string SafeStatus(string pStatusId)
         {
-            if (string.IsNullOrEmpty(pStatusId)) return null;
-            switch (pStatusId)
-            {
-                case "burning":
-                case "poisoned":
-                case "frozen":
-                case "stunned":
-                case "slowness":
-                case "shield":
-                case "rage":
-                case "dodge":
-                case "weakened":
-                case "slow":
-                case "ds_rooted":
-                    return pStatusId;
-                default:
-                    return null;
-            }
+            return AbilityResolutionPlan.SafeStatus(pStatusId);
         }
 
         internal static string ElementOf(AbilitySeries pSeries)
         {
-            switch (pSeries)
-            {
-                case AbilitySeries.Element: return "fire";
-                case AbilitySeries.Beast: return "wood";
-                case AbilitySeries.Body: return "metal";
-                case AbilitySeries.Perception: return "spirit";
-                case AbilitySeries.Mind: return "spirit";
-                case AbilitySeries.Space: return "space";
-                case AbilitySeries.Time: return "space";
-                case AbilitySeries.Life: return "wood";
-                case AbilitySeries.Death: return "blood";
-                case AbilitySeries.Fate: return "light";
-                case AbilitySeries.Machine: return "machine";
-                default: return "spirit";
-            }
+            return AbilityResolutionPlan.ElementOf(pSeries);
         }
     }
 }

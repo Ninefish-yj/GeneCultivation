@@ -1,12 +1,14 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Code.Data;
 
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>
     /// 招式表。当前只落火源一篇：每条招式以某条火律为前置途径，境界达标才可用。
-    /// 数据在 <see cref="TechniqueRoster"/>（纯行表，56 条），本类只负责映射成可施放的 <see cref="TechniqueDef"/>
+    /// 数据在 <see cref="TechniqueRoster"/>（纯行表，450 条名册），本类只负责映射成可施放的 <see cref="TechniqueDef"/>
     /// 并提供按途径检索与资格判定；结算与演出复用既有管线，不复制第二套。
+    /// 另：119 条无真域技行的超能由 <see cref="AbilityDomainRegistry"/> 合成领域技法 dm_sprite_XXX，只进 Get 索引（不进 All 名册），
+    /// 随 <see cref="CollectForEntry"/> 列给对应持有者，走 TechniqueCaster.Cast 战斗释放。
     /// </summary>
     public static class TechniqueDb
     {
@@ -39,6 +41,11 @@ namespace Code.Realm.AbilityCodex
         {
             for (int i = 0; i < _all.Length; i++)
                 if (_all[i] != null && !string.IsNullOrEmpty(_all[i].Id)) _byId[_all[i].Id] = _all[i];
+            // 全 136 超能领域：119 条没有真域技行的条目由 AbilityDomainRegistry 合成 dm_sprite_XXX 领域招式，
+            // 只进 Get 索引（不进名册 All，不占技巧栏、不改 450 条名册与 56 条 UI 口径），供玩家技巧栏/技巧库与 AI 战斗释放领域技（TechniqueCaster.Cast → 场域留场结算）。
+            TechniqueDef[] synthetic = AbilityDomainDefs.BuildSyntheticDefs();
+            for (int i = 0; i < synthetic.Length; i++)
+                if (synthetic[i] != null && !string.IsNullOrEmpty(synthetic[i].Id)) _byId[synthetic[i].Id] = synthetic[i];
         }
 
         public static TechniqueDef Get(string pId)
@@ -46,6 +53,12 @@ namespace Code.Realm.AbilityCodex
             if (string.IsNullOrEmpty(pId)) return null;
             TechniqueDef def;
             return _byId.TryGetValue(pId, out def) ? def : null;
+        }
+
+        /// <summary>域技认定（六阶开域）：与 <see cref="TechniqueRow.IsDomain"/> 同口径，统一走 <see cref="TechniqueDomainScope.IsDomain"/>（Kind=Field + Pattern=Field + 门槛 ≥ 6 + Duration&gt;0 + 语义剔除表）。</summary>
+        public static bool IsDomain(TechniqueDef pDef)
+        {
+            return pDef != null && TechniqueDomainScope.IsDomain(pDef.Id, pDef.Kind, pDef.Pattern, pDef.RequireRealmTier, pDef.Duration);
         }
 
         /// <summary>该单位可列出的招式：前置途径须与当前持有途径一致；主超能则列出其全体下位超能的招式。境界不够的仍列出但不可用。</summary>
@@ -69,6 +82,13 @@ namespace Code.Realm.AbilityCodex
                 if (def == null) continue;
                 if (!EntryAllowsTechnique(pEntry, def.RequireEntryId)) continue;
                 pOut.Add(def);
+            }
+            // 全 136 超能领域：没有真域技行的条目补上自己的合成领域技法（dm_sprite_XXX），玩家技巧栏/技巧库与 AI 才能战斗释放。
+            AbilityDomainSpec own = AbilityDomainRegistry.Get(pEntry.Id);
+            if (own != null && !own.FromRoster)
+            {
+                TechniqueDef ownDef = Get(own.TechniqueId);
+                if (ownDef != null) pOut.Add(ownDef);
             }
         }
 

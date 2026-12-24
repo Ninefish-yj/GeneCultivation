@@ -32,7 +32,7 @@ namespace Code.Combat.Fx.PixelFx
         private sealed class Piece
         {
             public int Id;
-            public float X, Y, Vx, Vy, A, Va, R, Life, Max, Born;
+            public float X, Y, Vx, Vy, A, Va, R, Life, Max;
             public bool Rest;
             public int N;
             public Dictionary<string, uint> Map;
