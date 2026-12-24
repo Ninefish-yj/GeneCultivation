@@ -1,12 +1,14 @@
 # 火律 56 条技巧特效 · 总装验收报告
 
+> **口径更新（2026-12-24 · v1.5.24）**：本报告是 v1.5.x 九律 56 条一次性特效分片验收的冻结记录。当日后续复核把名册 34 条「六阶 Pattern=Field」重审为真领域 17 / 大范围 AoE 10 / Hex 控制阵 7，并铺开全 136 超能领域（17 真域技行 + 119 合成领域）；原 34 个域薄类现为 17 个 `PxTech<术>` + 119 个 `PxDomainSpriteXXX`，领域技改战斗主动释放、`DomainSustain` 运行时收域（不按名义 4.2s 定时截断）。现行口径见 `verification/domain_field/全超能领域场设计.md`；下文数字（34 / 25 / 26 等）均为当时历史快照。
+
 > 一句话：九条火律 × 56 条技巧，全部改为「一条技巧 = 一条自绘像素特效」；19 条前期已验收，本轮补齐剩余 37 条，并按逐条盲读做了两轮返修。判据只有一条——**遮住名字看片子，也要读出发生了什么**。
 
 ## 一、交付件
 
 | 项 | 位置 |
 |---|---|
-| 特效实现 | `Code/Combat/Fx/PixelFx/PxTech*.cs`（37 条新条目 + 9 条域技共用绘制器 `PxTechDomain.cs`） |
+| 特效实现 | `Code/Combat/Fx/PixelFx/PxTech*.cs`（37 条新条目 + 六阶域技（现行为 17 个 `PxTech<术>` 薄类 + 119 个 `PxDomainSpriteXXX`，详见顶部口径更新），共用绘制器 `PxTechDomainField.cs` 及其 `.Rim/.Motif/.Weather` 分册；v1.5.7 已撤旧单文件域盘实现） |
 | 本律专用画笔 | `PxBrushGust / PxBrushSlag / PxBrushBlood / PxBrushAsh / PxBrushWildfire` |
 | 演出表（接线） | `Code/Combat/Fx/PixelFx/PxTechniqueTable.cs`（56 条 × 单层主层，锚点按 kind/pattern 定） |
 | 单测 | `tests/PixelFxTechniqueTableTests.cs`（56 条单层/主层/fx id/Meta 全在）、`tests/PixelFxTech37Tests.cs`（37 个自检薄类） |
@@ -31,7 +33,7 @@
 4. **密度地板**：`dens_med ≥ 0.012`（较第一版 0.004 抬高），否则实机偏淡等于没做。`tq_xinyan` 0.0136、`tq_tieshui` 0.0201 等短促/低占比条目已在返修中达标。
 5. **`tq_zhuohuan`（召魂，19 条已验收）**：中位覆盖率 0.2116 超过本轮 0.12 建议上限，但它本来就是一整圈铺满地面的魂火，本轮 0.12 上限只约束新条目，**不改它**，在此登记为已知例外。
 6. **添薪 id 口径**：`tq_tianxin` = 添薪（薪火律）；`tq_yanghuo` 是 19 条里的「养火」旧条目，两者不是同一条，勿混。
-7. **篆字/箴言**：19 条验收时 59 字未烘焙，域技环带字位与盘内悬空箴言当时一律不画；**v1.5.6 已闭环**——59 字真字形（崇羲篆體底本）烘焙成二值点阵接入 `PxSealGlyphs`，九域环带 18 字位绕盘走 + 盘内两句 4 字悬空游移（详见第九节）。grep 全名册只有 `tq_liuwen` 一条现象句提到篆字（本身属九域技），其余 47 条无篆字现象句，不另加字。
+7. **字形浮字/箴言（已撤）**：v1.5.6 曾把九域域技的环带字位与盘内悬空箴言接入真字形点阵（59 字）；v1.5.7 起六阶纯领域场改 WorldBox 像素画风，字形点阵、环带字位与悬空箴言整体删除（详见第九节）。
 
 ## 四、两轮盲读返修（第二轮由总装触发，全部已闭环）
 
@@ -65,7 +67,7 @@
 
 ## 六、最高相似度对（口径见第三节，全部达标）
 
-> v1.5.6 接入小篆后重算（域技各带自己的 12 字，族内相似度进一步下降），以下为当前值：
+> v1.5.6 接入字形点阵后重算的历史值（该版已随 v1.5.7 改画风撤除）：
 
 - 0.753 `tq_liuwen` ↔ `tq_buxi`
 - 0.742 `tq_liuwen` ↔ `tq_tianfen`
@@ -102,7 +104,7 @@ python3 verification/scripts/build_tech56.py        # 出合集页 + 每律对�
 | `tq_yuwen` | 余温护体 | 体表往外顶起一层贴身的暖壳，壳面火纹明灭，挨打时壳面凹陷、碎屑剥落。 | 0.0722 | 0.09 | 72 | 88x84 | 已验收 |
 | `tq_huozhong` | 火种 | 一点火种离手划一道短弧落地，落地处先亮一下，再腾起一小簇火 | 0.0183 | 0.0372 | 36 | 176x88 | 本轮 |
 | `tq_wenyang` | 温养 | 胸口那点余温往下走，伤口边缘被烘得收住，体表浮起一层薄薄热气 | 0.02 | 0.0213 | 60 | 112x100 | 本轮 |
-| `tq_liuwen` | 留温 | 脚下铺开一圈焦土，边沿火舌贴地起步，环上篆字绕着盘走，那一片被人一直站在火边烘着，退不出去。 | 0.0899 | 0.1202 | 114 | 288x190 | 本轮 |
+| `tq_liuwen` | 留温 | 脚下铺开一圈焦土，边沿火舌贴地起步，环上符文绕着盘走，那一片被人一直站在火边烘着，退不出去。 | 0.0899 | 0.1202 | 114 | 288x190 | 本轮 |
 
 ### 02 薪火（7 条）
 
@@ -191,35 +193,12 @@ python3 verification/scripts/build_tech56.py        # 出合集页 + 每律对�
 | `tq_fenshen` | 焚身 | 全身火一涨，皮肤被烧得发亮，动作明显变快，走过的地面留浅焦印 | 0.0584 | 0.0623 | 78 | 128x104 | 本轮 |
 | `tq_guiwei` | 归位 | 一圈金白的火从脚下摊开成盘，盘面亮而不烫，立于其中的人被一层薄壳护住。 | 0.1079 | 0.132 | 114 | 288x190 | 本轮 |
 
-## 九、v1.5.6 增补：九域小篆真字形接入 + 预览实机口径对齐
+## 九、v1.5.6 增补：九域域技字形点阵（v1.5.7 已撤）+ 预览实机口径对齐
 
-### 9.1 九域小篆点阵（真字形，不造字）
+### 9.1 九域域技字形点阵（已撤除）
 
-- **底本与合规**：崇羲篆體（中央研究院 Academia Sinica；王心怡、謝清俊、莊德明、季旭昇），CC-BY-ND-3.0-TW（<https://creativecommons.org/licenses/by-nd/3.0/tw/>）——须署名、不改字形；公开仓只放二值点阵，不放字体本体/轮廓曲线。口径同 `Code/Combat/Fx/CombatFxArt.Runes.cs`；署名见 `README.md`「第三方资源与署名」与 `LICENSE` 第三部分。
-- **字源**：归档字库 `worldbox-decompiled/09_离线生成器_旧超能规格/AbilitySystemDesign/inscription/seal_atlas/glyphs/*.png`（1333 个 64×64 RGBA 单字小篆）；九域 9×12 字（域称 4 + 上句 4 + 下句 4）去重共 **59 字**，全部命中、无缺字。箴言用字与 `verification/domain_motto/domain_motto_disc.py` 的 `DOMAINS` 表逐字一致。
-- **生成**：`verification/scripts/gen_seal_glyphs.py` → 读 DOMAINS 表 + 归档 PNG → 裁 alpha 包围盒 → **等比**缩放（不拉扁宽字）→ alpha 阈值 0.40×255 二值 → 每行 4bit 十六进制（MSB 在左）→ `Code/Combat/Fx/PixelFx/PxSealGlyphs.Data.cs`（59 字 × 小/大两档；勿手改，改字表/尺寸重跑脚本）。
-- **点阵两档**：小 **12×14**（环带 18 字位 + 盘内远侧）、大 **15×18**（盘内近侧）；解码、取字、绘制在 `Code/Combat/Fx/PixelFx/PxSealGlyphs.cs`（无 UnityEngine 依赖，测试工程直接编）。
-- **绘制（共用绘制器 `PxTechDomain.cs`）**：
-  - 环带 18 字位：按**椭圆弧长等分**（不是角度等分，扁椭圆两侧不挤）整段一圈绕盘走；appear 0.56D→0.74D、vanish 0.92D→D，近侧取本域 `Hot[1]`、远侧 `Hot[2]`，按深度远→近叠压，压在火舌之上才读得清。
-  - 盘内箴言：两句各 4 字共 8 字悬空游移（错层：起始角 45° 一档、轨道半径三档、升空 24–56px 避免在盘顶叠成一坨）；appear 0.46D→0.66D、vanish 0.92D→D；近侧大档 `Hot[0]` + 柔光、远侧小档 `Hot[1]` + 柔光；近大远小按轨道深度排序。
-  - 颜色只取本域 `Spec` 色板（`Hot[0..2]`），**不加新色**、不造假字。原火盘面本已最密，设 `SealLag = 0.12`（字整体晚一点浮出）把 dens_med 压回 0.12 上限内。
-- **接入条目**：九域技 `tq_liuwen / xuxin / jiaofeng / rongku / yuanhuo / xinlu / tianfen / buxi / guiwei`（薄类各加 `SealText = PxSealGlyphs.DomainTexts[i]`）。全名册 grep `篆` 只命中 `tq_liuwen`（属九域技，已在其中）；其余 47 条无篆字现象句，不另加字。
-- **自检（`--bg none` / `_plain`，阈值同第二节）**：九条全部 `ok=true`、`interior_gaps=[]`、`blue_px=0`。
-
-| 条目 | 接入前 dens_med | 接入后 dens_med | dens_max |
-|---|---|---|---|
-| `tq_liuwen` 留温 | 0.0747 | 0.0899 | 0.1202 |
-| `tq_xuxin` 续薪 | 0.0990 | 0.1105 | 0.1432 |
-| `tq_jiaofeng` 焦风 | 0.0775 | 0.0836 | 0.1241 |
-| `tq_rongku` 熔窟 | 0.0595 | 0.0710 | 0.1090 |
-| `tq_yuanhuo` 原火 | 0.1160 | 0.1177 | 0.1583 |
-| `tq_xinlu` 心炉 | 0.0571 | 0.0844 | 0.1012 |
-| `tq_tianfen` 天焚 | 0.0821 | 0.0894 | 0.1336 |
-| `tq_buxi` 不熄 | 0.0906 | 0.1064 | 0.1296 |
-| `tq_guiwei` 归位 | 0.0977 | 0.1079 | 0.1320 |
-
-- **单测**：`tests/PixelFxSealGlyphsTests.cs`（59 字、九域 12 字全可解、每字两档点阵非空、绘制只写颜色不走加色缓冲、越界/零透明度跳过）。
-- **重渲**：九域 `out/tech56/<suffix>` 与 `verification/tech37/domain/<suffix>/` 的 gif/board/json 已更新；`python3 verification/scripts/build_tech56.py` 重建 `verification/assets/tech56/*.gif`、`verification/assets/tech56.json`、`verification/techniques56.html`。
+- v1.5.6 曾把九域域技的环带 18 字位与盘内 8 字悬空箴言接入离线烘焙的真字形点阵（字表 59 字，大/小两档点阵，独立字形类与生成脚本）。
+- **v1.5.7 起整体撤除**：六阶纯领域场改 WorldBox 原版像素画风（96×72 逻辑格、4×4 画布像素整块、12~16 色同系硬边平涂），真字形位图（12×14/15×18）与 4px 逻辑格画风不可兼得 → 字形点阵数据、生成脚本、字表测试、环带字位与悬空箴言代码、旧预览目录（`verification/domain_motto/`、`verification/domain_open_render/`、`verification/domain_open_preview/`）与 `CombatFxArt.Runes.cs` 的字形点阵行全部删除；环带改 12 个粗颗粒像素图腾。现行设计与预览见 `verification/domain_field/`。
 
 ### 9.2 预览与实机口径对齐（所见即所得）
 

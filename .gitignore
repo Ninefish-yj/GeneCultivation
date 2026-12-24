@@ -88,3 +88,7 @@ verification/fx_samples/*/_plain/
 verification/fx_samples/*/frames/
 verification/fx_samples/*/_ref_*/
 verification/fx_samples/*/_bench/
+
+# 领域场预览 GIF 与渲染原始帧：体量大、可由 build_previews/compare.py 重生成，不入库
+verification/domain_field/GIF/
+verification/render_pipeline/raw/

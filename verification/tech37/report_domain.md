@@ -1,7 +1,9 @@
 # 37 条技巧特效 · 六阶域技（9 条）分片报告
 
+> **口径更新（2026-12-24 · v1.5.24）**：本报告是九律域技分片的冻结记录（当时 288×190 / 3.8~4.0s）。同日后续已改为全 136 超能领域纯领域场（384×288、4.2s 名义、96×72 逻辑格、14 色族每域 14 色）：`tq_tianfen` 被裁定为一次性大范围 AoE（回落一次性 `PxTechTianfen`），七律合成领域 `dm_sprite_007` 天烬垂幕承接 sprite_007 的领域；其余 8 条真域技行 + 119 条合成领域（`dm_sprite_XXX` / `px-tech-dm_sprite_XXX`）由 `PxTechDomainField` 基类派生；领域技改战斗主动释放、`DomainSustain` 运行时收域不固定时长。现行口径与 136 行矩阵见 `verification/domain_field/全超能领域场设计.md`。
+
 - 分片范围：`domain=true` 的 9 条（留温 / 续薪 / 焦风 / 熔窟 / 原火 / 心炉 / 天焚 / 不熄 / 归位）。
-- 代码：共用开域绘制器 `Code/Combat/Fx/PixelFx/PxTechDomain.cs`（`DomainField` + `DomainFx`，internal），9 个薄类 `PxTech<Cls>.cs` 各持 Meta、色板与火态参数。
+- 代码（当时）：共用纯领域场绘制器 `Code/Combat/Fx/PixelFx/PxTechDomainField.cs`（+ `.Rim.cs` / `.Motif.cs` / `.Weather.cs` 分册，WorldBox 像素画风 96×72 逻辑格 ×4px），现行 17 个 `PxTech<术>` + 119 个 `PxDomainSpriteXXX` 薄类 `PxTech<Cls>.cs` 各持 Meta、14 色同系色板与主题钩子（`Rim / Motif / Weather / GroundStyle / Emblem`）。
 - 共用骨架（九条都有）：地被烧开的贴地盘（噪声抖动边缘、余烬星点、放射裂纹）＋ 外圈追逐亮弧追上把一圈墙立起来（双环 + 16 处刻度 + 一处缺口）＋ 存续期一呼一吸。盘内火态按各自现象句分化，见第四节差异表。
 - 画布 288×190、原点 (144,160)、30fps；时长取事实源 3.8 / 4.0s。
 - 自检口径：`verification/scripts/check_tech37.py`；九条 JSON 全部 `ok:true`（gaps 空、blue=0、dens_med 0.004–0.12、dens_max ≤0.35、亮度有起伏）。
@@ -142,10 +144,7 @@
 
 ## 四、缺口清单
 
-1. **篆字/箴言未做**：字库 59 字未烘焙，环带 18 位字位与盘内悬空箴言本轮一律不画（造假字=字谜）；环带只用刻度、追逐亮弧、缺口表达"墙"。待字库步骤接入后再补字环与盘内箴言。
-2. **盘内悬空篆字的环绕/飘荡动效**未做（随缺口 1 一并留待）。
-3. 离线规格件 `verification/domain_motto/` 的 520×520 俯视盘 + 环带篆字 + 悬空篆字为参考；游戏内本轮只落地像素层可实现子集（盘 + 环墙 + 刻度 + 余烬旋升 + 呼吸），未复刻其帧书。
-4. 天焚落地"小片火面"目前用落点溅火星 + 盘边火舌表达，未单独画出多块独立火面斑块。
+1. **字形浮字/箴言（已撤）**：本轮验收时字库 59 字未烘焙，环带字位与盘内悬空箴言一律不画（环带只用刻度、追逐亮弧、缺口表达"墙"）；v1.5.6 曾接入真字形点阵，v1.5.7 起六阶纯领域场改 WorldBox 像素画风，字形点阵与悬空箴言整体撤除，环带改 12 个粗颗粒像素图腾（现行见 `verification/domain_field/`）。
 
 ## 五、存疑清单（上交主对话裁决）
 
@@ -156,7 +155,7 @@
 ## 六、产物路径
 
 - 代码（仓库根 `/home/user/Doubao/chats/38440491378911746/mod_source/GeneCultivation-git/`）：
-  - `Code/Combat/Fx/PixelFx/PxTechDomain.cs`
+  - `Code/Combat/Fx/PixelFx/PxTechDomainField.cs`（`.Rim/.Motif/.Weather.cs`）
   - `Code/Combat/Fx/PixelFx/PxTechLiuwen.cs` · `PxTechXuxin.cs` · `PxTechJiaofeng.cs` · `PxTechRongku.cs` · `PxTechYuanhuo.cs` · `PxTechXinlu.cs` · `PxTechTianfen.cs` · `PxTechBuxi.cs` · `PxTechGuiwei.cs`
 - 素材：`verification/tech37/domain/<suffix>/`（`frames/`、`_plain/`、`<id>.gif`、`<id>_board.png`、`<id>.json`），suffix ∈ liuwen / xuxin / jiaofeng / rongku / yuanhuo / xinlu / tianfen / buxi / guiwei。
 - 本报告：`verification/tech37/report_domain.md`。

@@ -41,6 +41,7 @@ def main():
     ap.add_argument("--rows", type=int, default=2)
     ap.add_argument("--scale", type=int, default=2)
     ap.add_argument("--bg", default="dark")
+    ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--gif", action="store_true")
     ap.add_argument("--no-render", action="store_true")
     a = ap.parse_args()
@@ -106,13 +107,13 @@ def main():
         r, c = divmod(k, a.cols)
         im = ims[idx].resize((cw, ch), Image.Resampling.NEAREST)
         sheet.paste(im, (c * cw, r * (ch + lab) + lab))
-        d.text((c * cw + 3, r * (ch + lab) + 2), "f%d %.2fs" % (idx, idx / 30.0), fill=(150, 230, 120))
+        d.text((c * cw + 3, r * (ch + lab) + 2), "f%d %.2fs" % (idx, idx / float(a.fps)), fill=(150, 230, 120))
     sheet.save(os.path.join(a.out, a.fx + "_board.png"))
 
     if a.gif:
         frames = [im.resize((W * 2, H * 2), Image.Resampling.NEAREST) for im in ims]
         frames[0].save(os.path.join(a.out, a.fx + ".gif"), save_all=True, append_images=frames[1:],
-                       duration=33, loop=0, optimize=False)
+                       duration=int(round(1000.0 / a.fps)), loop=0, optimize=False)
 
     print("ok %s frames=%d size=%dx%d board=%s%s" % (
         a.fx, n, W, H, os.path.join(a.out, a.fx + "_board.png"),
