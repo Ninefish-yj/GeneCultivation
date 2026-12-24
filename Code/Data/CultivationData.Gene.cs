@@ -426,6 +426,19 @@ namespace Code.Data
             d0.custom_data_bool.TryGetValue(K_DOMAIN, out bool val);
             return val;
         }
+
+        /// <summary>
+        /// 领域状态位写入（与 <see cref="IsDomainActive"/> 成对）：战斗释放领域技、场域在场期间置 true；场域到期/单位死亡/收域时置 false。
+        /// 只动该单位自己的 ds_domain 位，不波及其它单位。
+        /// </summary>
+        public static void SetDomainActive(Actor actor, bool active)
+        {
+            if (actor == null) return;
+            var d0 = ActorDataAccessor.GetData(actor);
+            if (d0 == null) return;
+            if (active) EnsureCustomDataInitialized(actor);
+            if (d0.custom_data_bool != null) d0.custom_data_bool[K_DOMAIN] = active;
+        }
         public static bool IsSanctuaryActive(Actor actor)
         {
             if (actor == null) return false;

@@ -12,6 +12,9 @@ namespace Code.Realm
 {
     public static partial class RealmJudge
     {
+        /// <summary>境界名额挑战的年度次数上限（与纪元主宰挑战额度独立计数）。</summary>
+        private const int MaxTierSlotChallengesPerYear = 3;
+
         public static int GetWorldTrueGodCount()
         {
             return GetTierCount(13);
@@ -167,9 +170,9 @@ namespace Code.Realm
                 _lastChallengeYear = currentYear;
                 _yearlyChallengeCount = 0;
             }
-            if (_yearlyChallengeCount >= MaxChallengesPerYear)
+            if (_yearlyChallengeCount >= MaxTierSlotChallengesPerYear)
             {
-                DSDebug.Verbose($"[GeneCultivation] {UILocalization.GetTierName(tier)}阶年度挑战次数已用完（{MaxChallengesPerYear}次），{excludeActor?.getName()} 今年无法挑战");
+                DSDebug.Verbose($"[GeneCultivation] {UILocalization.GetTierName(tier)}阶年度挑战次数已用完（{MaxTierSlotChallengesPerYear}次），{excludeActor?.getName()} 今年无法挑战");
                 return false;
             }
             _yearlyChallengeCount++;

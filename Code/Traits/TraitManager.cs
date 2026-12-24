@@ -3,6 +3,7 @@ using HarmonyLib;
 using System;
 using Code.Core;
 using Code.Data;
+using Code.Realm;
 using UnityEngine;
 using Code.UI;
 
@@ -246,6 +247,12 @@ namespace Code.Traits
                 var stats = new BaseStats();
                 switch (id)
                 {
+                    case ERA_DOMINATOR_TRAIT:
+                        // 主宰加成走原版原生倍率通道：攻击 +20%、速度 +10%；
+                        // 防御无原生护甲倍率通道，由 Code.Combat.EraDominatorCombatPatch 在受击入口按 20% 承伤减免结算。
+                        stats["multiplier_damage"] = EraDominatorCore.AttackBonusPercent;
+                        stats["multiplier_speed"] = EraDominatorCore.SpeedBonusPercent;
+                        break;
                     case STATUS_DEMONIC_OBSESSION:
                         stats["damage"] = 10; stats["health"] = -10; stats["speed"] = 0.3f;
                         stats["intelligence"] = -2; stats["stamina"] = -10; break;

@@ -15,92 +15,69 @@ namespace Code.Realm
 
         public static bool CanBreakthrough(Actor actor, out BreakthroughResult failReason)
         {
-            failReason = BreakthroughResult.Invalid;
-            if (actor == null || !actor.isAlive()) return false;
+            failReason = EvaluateBreakthrough(actor);
+            RecordBreakthroughOutcome(actor, failReason);
+            return failReason == BreakthroughResult.Success;
+        }
 
-            if (CultivationData.IsLifetimeBanned(actor))
-            {
-                failReason = BreakthroughResult.Fail_LifetimeBanned;
-                return false;
-            }
+        /// <summary>
+        /// 突破条件纯判定（无副作用登记）：按固定顺序返回首个未满足的个人门槛原因。
+        /// 境界上限：nextTier &gt; 品质×综合天赋上限（RealmTalentLimit）→ Fail_TalentCap。
+        /// </summary>
+        private static BreakthroughResult EvaluateBreakthrough(Actor actor)
+        {
+            if (actor == null || !actor.isAlive()) return BreakthroughResult.Invalid;
+
+            if (CultivationData.IsLifetimeBanned(actor)) return BreakthroughResult.Fail_LifetimeBanned;
 
             int currentTier = CultivationData.GetRealmTier(actor);
-            if (currentTier <= 0)
-            {
-                failReason = BreakthroughResult.Invalid;
-                return false;
-            }
+            if (currentTier <= 0) return BreakthroughResult.Invalid;
 
             int nextTier = currentTier + 1;
-            if (nextTier > 13)
-            {
-                failReason = BreakthroughResult.AlreadyMax;
-                return false;
-            }
+            if (nextTier > 13) return BreakthroughResult.AlreadyMax;
 
             if (GeneCultivationConfig.MaxBreakthroughTier > 0 && nextTier > GeneCultivationConfig.MaxBreakthroughTier)
             {
-                failReason = BreakthroughResult.Fail_TierCap;
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 受配置阶位上限（{GeneCultivationConfig.MaxBreakthroughTier}阶）限制，无法突破到 {nextTier} 阶");
-                return false;
+                return BreakthroughResult.Fail_TierCap;
+            }
+
+            TalentCapBreakdown talent = EvaluateTalentCap(actor);
+            if (nextTier > talent.Cap)
+            {
+                DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 天赋上限已至（品质 {talent.QualityGrade} +{talent.QualityTier} / 悟性 +{talent.IntelligenceBonus} / 基因 +{talent.GeneHeritageBonus} / 感悟 +{talent.EnlightenmentBonus} / 特质 +{talent.TraitBonus} → 上限 {talent.Cap} 阶），无法突破到 {nextTier} 阶");
+                return BreakthroughResult.Fail_TalentCap;
             }
 
             if (nextTier == 12 && !VanillaIntegration.HasEnoughFaithForGodhood(actor))
             {
-                failReason = BreakthroughResult.Fail_AscensionLocked;
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 信仰不足（{CultivationData.GetFaith(actor):F0}/{GeneCultivationConfig.GodhoodFaithThreshold:F0}），无法突破真神级");
-                return false;
+                return BreakthroughResult.Fail_Faith;
             }
 
             if (nextTier == 13 && !TraitManager.CanAscendToGod(actor))
             {
-                failReason = BreakthroughResult.Fail_AscensionLocked;
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 成神条件未满足（需≥12个基因、失控<50、深度觉醒经验≥500000），无法成神");
-                return false;
+                return BreakthroughResult.Fail_Godhood;
             }
 
             if (nextTier >= 10 && !EnsureTierSlot(nextTier, actor))
             {
-                failReason = BreakthroughResult.Fail_AscensionLocked;
                 DSDebug.Verbose($"[GeneCultivation] {UILocalization.GetTierName(nextTier)}名额已满且无法腾出位置，{actor.getName()} 无法突破");
-                return false;
+                return BreakthroughResult.Fail_TierSlot;
             }
 
-            if (CultivationData.GetEnergy(actor) < _qiThresholds[nextTier])
-            {
-                failReason = BreakthroughResult.Fail_Qi;
-                return false;
-            }
+            if (CultivationData.GetEnergy(actor) < _qiThresholds[nextTier]) return BreakthroughResult.Fail_Qi;
 
-            if (!CultivationData.HasCompleteMastery(actor))
-            {
-                failReason = BreakthroughResult.Fail_Mastery;
-                return false;
-            }
+            if (!CultivationData.HasCompleteMastery(actor)) return BreakthroughResult.Fail_Mastery;
 
+            if (CultivationData.GetTurbulence(actor) >= 70f) return BreakthroughResult.Fail_Turbulence;
 
-            if (CultivationData.GetTurbulence(actor) >= 70f)
-            {
-                failReason = BreakthroughResult.Fail_Turbulence;
-                return false;
-            }
+            if (nextTier >= 8 && CultivationData.GetEnlightenmentExp(actor) < 20000f) return BreakthroughResult.Fail_Enlightenment;
 
-            if (nextTier >= 8 && CultivationData.GetEnlightenmentExp(actor) < 20000f)
-            {
-                failReason = BreakthroughResult.Fail_Enlightenment;
-                return false;
-            }
+            if (nextTier >= 10 && CultivationData.GetEnlightenmentExp(actor) < 80000f) return BreakthroughResult.Fail_Enlightenment;
 
-            if (nextTier >= 10 && CultivationData.GetEnlightenmentExp(actor) < 80000f)
-            {
-                failReason = BreakthroughResult.Fail_Enlightenment;
-                return false;
-            }
-            if (nextTier >= 12 && CultivationData.GetEnlightenmentExp(actor) < 300000f)
-            {
-                failReason = BreakthroughResult.Fail_Enlightenment;
-                return false;
-            }
+            if (nextTier >= 12 && CultivationData.GetEnlightenmentExp(actor) < 300000f) return BreakthroughResult.Fail_Enlightenment;
 
             int essenceCount = Code.Realm.Genome.GenomeEffects.GetGroupGeneCount(actor, 0, 0);
 
@@ -113,16 +90,10 @@ namespace Code.Realm
             if (nextTier >= 12) { requiredEssence = 10; }
             if (nextTier >= 13) { requiredEssence = 15; }
 
-            if (essenceCount < requiredEssence)
-            {
-                failReason = BreakthroughResult.Fail_GeneGraph;
-                return false;
-            }
+            if (essenceCount < requiredEssence) return BreakthroughResult.Fail_GeneGraph;
 
-            failReason = BreakthroughResult.Success;
-            return true;
+            return BreakthroughResult.Success;
         }
-
 
         public static BreakthroughResult DoBreakthrough(Actor actor)
         {
@@ -335,7 +306,8 @@ namespace Code.Realm
                 {
                     string tierName = UILocalization.GetTierName(targetTier);
                     string actorName = TitleSuffixManager.ExtractBaseName(actor.getName());
-                    DSNotificationManager.NotifyInfo(string.Format(UILocalization.Get("judge_demote_notify"), actorName, targetTier, tierName));
+                    // 个人级状态提示：不走全局 NotifyInfo，记录日志并由单位面板展示当前境界。
+                    DSDebug.Verbose(string.Format(UILocalization.Get("judge_demote_notify"), actorName, targetTier, tierName));
                     DSEventManager.RecordEvent(
                         DSEventType.Warning,
                         string.Format(UILocalization.Get("judge_demote_title"), actorName, targetTier, tierName),

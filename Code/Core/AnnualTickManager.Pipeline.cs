@@ -146,6 +146,8 @@ namespace Code.Core
 
                 try { CheckDominatorAlive(); } catch (Exception e) { Code.Core.Safe.Report("AnnualTick", e); }
 
+                try { Realm.RealmJudge.EnsureInauguralDominator(); } catch (Exception e) { Code.Core.Safe.Report("AnnualTick", e); }
+
                 Events.EventHooks.OnAnnualTick();
 
                 Code.Core.Safe.Run("AnnualTick", () => { Code.Realm.ReligionRecallRite.BackfillAll(); });

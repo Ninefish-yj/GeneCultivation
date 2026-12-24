@@ -70,6 +70,13 @@ namespace Code.Core
                 }
 
                 int nextTier = CultivationData.GetRealmTier(actor) + 1;
+
+                // 品质×综合天赋上限：不能靠深度觉醒分支绕过
+                if (nextTier > RealmJudge.GetRealmTalentCap(actor))
+                {
+                    RealmUnitFeedback.RecordOutcome(actor.getID(), BreakthroughResult.Fail_TalentCap);
+                    break;
+                }
                 if (nextTier <= 13 && CultivationData.GetEnlightenmentExp(actor) >= CultivationData.EnlightenmentNeedFor(nextTier))
                 {
                     RealmJudge.DoEnlightenmentBreakthrough(actor);

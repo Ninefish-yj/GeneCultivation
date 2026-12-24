@@ -10,22 +10,6 @@ using UnityEngine;
 
 namespace Code.Realm
 {
-    public enum BreakthroughResult
-    {
-        Success,
-        Fail_Mastery,
-        Fail_GeneGraph,
-        Fail_Qi,
-        Fail_Turbulence,
-        Fail_Enlightenment,
-        Fail_Risk,
-        Fail_AscensionLocked,
-        Fail_GeneCollapse,
-        Fail_LifetimeBanned,
-        Fail_TierCap,
-        AlreadyMax,
-        Invalid
-    }
 
     public static partial class RealmJudge
     {

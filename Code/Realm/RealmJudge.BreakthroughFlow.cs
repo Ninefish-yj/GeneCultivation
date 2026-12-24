@@ -22,6 +22,13 @@ namespace Code.Realm
 
         public static BreakthroughResult DoEnlightenmentBreakthrough(Actor actor)
         {
+            BreakthroughResult result = DoEnlightenmentBreakthroughCore(actor);
+            RecordBreakthroughOutcome(actor, result);
+            return result;
+        }
+
+        private static BreakthroughResult DoEnlightenmentBreakthroughCore(Actor actor)
+        {
             if (actor == null || !actor.isAlive()) return BreakthroughResult.Invalid;
 
             if (CultivationData.IsLifetimeBanned(actor)) return BreakthroughResult.Fail_LifetimeBanned;
@@ -35,12 +42,19 @@ namespace Code.Realm
             if (GeneCultivationConfig.MaxBreakthroughTier > 0 && nextTier > GeneCultivationConfig.MaxBreakthroughTier)
                 return BreakthroughResult.Fail_TierCap;
 
+            TalentCapBreakdown talent = EvaluateTalentCap(actor);
+            if (nextTier > talent.Cap)
+            {
+                DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 天赋上限已至（上限 {talent.Cap} 阶），无法通过深度觉醒突破到 {nextTier} 阶");
+                return BreakthroughResult.Fail_TalentCap;
+            }
+
             if (nextTier >= 11) return BreakthroughResult.Fail_Enlightenment;
 
             if (nextTier == 13 && !TraitManager.CanAscendToGod(actor))
             {
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 成神条件未满足（需≥12个基因、失控<50、深度觉醒经验≥500000），无法成神");
-                return BreakthroughResult.Fail_AscensionLocked;
+                return BreakthroughResult.Fail_Godhood;
             }
 
             if (CultivationData.GetEnergy(actor) < _qiThresholds[nextTier]) return BreakthroughResult.Fail_Qi;
@@ -49,7 +63,7 @@ namespace Code.Realm
             if (nextTier >= 10 && !EnsureTierSlot(nextTier, actor))
             {
                 DSDebug.Verbose($"[GeneCultivation] {UILocalization.GetTierName(nextTier)}名额已满且无法腾出位置，{actor.getName()} 无法通过深度觉醒突破");
-                return BreakthroughResult.Fail_AscensionLocked;
+                return BreakthroughResult.Fail_TierSlot;
             }
 
 float[] successRates = { 0f, 0.70f, 0.60f, 0.50f, 0.40f, 0.32f, 0.25f, 0.20f, 0.15f, 0.10f, 0.07f, 0.05f, 0.03f, 0.02f };
