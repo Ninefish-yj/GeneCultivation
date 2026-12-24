@@ -8,12 +8,8 @@ namespace Code.Combat.Fx
 {
     internal static class PxTechniqueFx
     {
-        private const int OrderMain = 34;
-        private const int OrderAux = 30;
-        private const int OrderGround = 8;
-
         /// <summary>
-        /// 播放该技巧的像素编排。返回 true 表示已按像素层演出（调用方不再跑 TechniqueShow）；
+        /// 播放该技巧的像素编排。返回 true 表示已按像素层演出（调用方不再跑旧图元演出）；
         /// 表里没有这条技巧、或一层都没起来，返回 false 走既有图元四拍。
         /// </summary>
         internal static bool Show(AbilityCastContext pCtx, TechniqueDef pDef)
@@ -25,6 +21,16 @@ namespace Code.Combat.Fx
             string key = pCtx.Entry != null && !string.IsNullOrEmpty(pCtx.Entry.Id)
                 ? pCtx.Entry.Id
                 : pDef.Id;
+
+            // 全 136 超能领域 · 战斗释放的纯领域场：先于演出表判定（合成领域 dm_sprite_XXX 不在 PxTechniqueTable 里，
+            // 其 fx 由 AbilityDomainRegistry 给出）；施放即起脚下领域场（展开 → 存续呼吸循环 → 收域散尽，4.2s 自动收尾；
+            // 场域到期/单位死亡由 AbilitySystemManager 经 PxDomainFieldFx.Close 收域；见 PxDomainFieldFx）。同域在场不叠开。
+            Actor casterEarly = pCtx.Caster;
+            if (casterEarly != null && TechniqueDb.IsDomain(pDef))
+            {
+                if (!CombatFxCore.OnScreen(pCtx.Center, 1.8f)) return false;
+                if (PxDomainFieldFx.BeginCast(casterEarly, pDef)) return true;
+            }
 
             PxLayerSpec[] layers;
             if (!PxTechniqueTable.TryGet(key, out layers) || layers == null) return false;
@@ -61,7 +67,7 @@ namespace Code.Combat.Fx
                 string aimFxId = PxTechniqueDirection.FxOf(key) ?? layers[0].Fx;
                 bool aimed = PxStage.PlayAimed(aimFxId, caster, targetActor, dirX,
                     PxTechniqueDirection.MaxRangePxOf(key), layers[0].Scale, layers[0].Hue, layers[0].Alpha,
-                    layers[0].T, OrderMain);
+                    layers[0].T, PxRenderLayer.Main);
                 if (aimed) return true;
                 // 起层失败则回退既有通用路径（不静默无演出）。
             }
@@ -70,20 +76,20 @@ namespace Code.Combat.Fx
             {
                 PxLayerSpec s = layers[i];
                 Vector2 pos;
-                int order;
+                PxRenderLayer layer;
                 Actor follow;
                 switch (s.Anchor)
                 {
-                    case PxAnchor.Hand: pos = self + new Vector2(0.15f, 0.35f); order = s.Main ? OrderMain : OrderAux; follow = caster; break;
-                    case PxAnchor.Self: pos = self; order = s.Main ? OrderMain : OrderAux; follow = caster; break;
-                    case PxAnchor.Ground: pos = ground; order = OrderGround; follow = centerAtSelf ? caster : (targetActor ?? caster); break;
-                    default: pos = target; order = s.Main ? OrderMain : OrderAux; follow = targetActor ?? caster; break;
+                    case PxAnchor.Hand: pos = self + new Vector2(0.15f, 0.35f); layer = s.Main ? PxRenderLayer.Main : PxRenderLayer.Overlay; follow = caster; break;
+                    case PxAnchor.Self: pos = self; layer = s.Main ? PxRenderLayer.Main : PxRenderLayer.Overlay; follow = caster; break;
+                    case PxAnchor.Ground: pos = ground; layer = PxRenderLayer.UnitGround; follow = centerAtSelf ? caster : (targetActor ?? caster); break;
+                    default: pos = target; layer = s.Main ? PxRenderLayer.Main : PxRenderLayer.Overlay; follow = targetActor ?? caster; break;
                 }
                 if (follow != null && !SafeAlive(follow)) follow = null;
                 bool groundAlign = s.Anchor != PxAnchor.Hand;
                 // 朝左施放时把目标向像素层水平镜像，避免“人朝左、龙朝右”。
                 bool mirrorX = s.Anchor == PxAnchor.Target && caster != null && !caster.flip;
-                if (PxStage.Play(s.Fx, pos, s.Scale, s.Hue, s.Alpha, s.T, 0f, order, groundAlign, true, follow, mirrorX)) started++;
+                if (PxStage.Play(s.Fx, pos, s.Scale, s.Hue, s.Alpha, s.T, 0f, layer, groundAlign, true, follow, mirrorX)) started++;
             }
             return started > 0;
         }

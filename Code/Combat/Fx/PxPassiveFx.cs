@@ -18,11 +18,11 @@ namespace Code.Combat.Fx
             internal readonly float Scale;
             internal readonly float Alpha;
             internal readonly float OffsetY;
-            internal readonly int Order;
+            internal readonly PxRenderLayer Layer;
 
-            internal Spec(string pFx, float pScale, float pAlpha, float pOffsetY, int pOrder)
+            internal Spec(string pFx, float pScale, float pAlpha, float pOffsetY, PxRenderLayer pLayer)
             {
-                Fx = pFx; Scale = pScale; Alpha = pAlpha; OffsetY = pOffsetY; Order = pOrder;
+                Fx = pFx; Scale = pScale; Alpha = pAlpha; OffsetY = pOffsetY; Layer = pLayer;
             }
         }
 
@@ -35,10 +35,10 @@ namespace Code.Combat.Fx
         private static readonly Dictionary<string, Spec> Table =
             new Dictionary<string, Spec>(4, StringComparer.Ordinal)
         {
-            { "sprite_003", new Spec("fireflies", 0.35f, 0.35f, 0.15f, 6) },
-            { "sprite_004", new Spec("dissolve-burn", 0.40f, 0.50f, 0.30f, 6) },
-            { "sprite_006", new Spec("energy-core", 0.40f, 0.85f, 0.32f, 6) },
-            { "sprite_008", new Spec("divine-shield", 0.50f, 0.45f, 0.30f, 5) }
+            { "sprite_003", new Spec("fireflies", 0.35f, 0.35f, 0.15f, PxRenderLayer.Passive) },
+            { "sprite_004", new Spec("dissolve-burn", 0.40f, 0.50f, 0.30f, PxRenderLayer.Passive) },
+            { "sprite_006", new Spec("energy-core", 0.40f, 0.85f, 0.32f, PxRenderLayer.Passive) },
+            { "sprite_008", new Spec("divine-shield", 0.50f, 0.45f, 0.30f, PxRenderLayer.PassiveBack) }
         };
 
         /// <summary>同时在播的被动常驻层上限（4 条常驻途径 × 少量承用者，给技巧主演出留足舞台）。</summary>
@@ -105,7 +105,7 @@ namespace Code.Combat.Fx
 
                 PxEffectMeta meta = PxEffects.MetaOf(spec.Fx);
                 if (meta == null) continue;
-                if (PxStage.Play(spec.Fx, pos, spec.Scale, 0f, spec.Alpha, 0f, 0f, spec.Order))
+                if (PxStage.Play(spec.Fx, pos, spec.Scale, 0f, spec.Alpha, 0f, 0f, spec.Layer))
                 {
                     passiveLive++;
                     // 提前 10% 续上，避免首尾空档；同一单位同一时刻只有一层。
@@ -124,11 +124,11 @@ namespace Code.Combat.Fx
             if (!CombatFxCore.OnScreen(at, 0.8f)) return;
             if (pEntryId == "sprite_001")
             {
-                PxStage.Play("burning", at, 0.55f, 0f, 1f, 0f, 0f, 30);
+                PxStage.Play("burning", at, 0.55f, 0f, 1f, 0f, 0f, PxRenderLayer.Overlay);
             }
             else if (pEntryId == "sprite_007")
             {
-                PxStage.Play("god-rays", at, 1.0f, 0f, 0.20f, 0f, 0.6f, 30);
+                PxStage.Play("god-rays", at, 1.0f, 0f, 0.20f, 0f, 0.6f, PxRenderLayer.Overlay);
             }
         }
 
@@ -140,7 +140,7 @@ namespace Code.Combat.Fx
             if (pEntryId != "sprite_007") return;
             Vector2 at = pVictim.current_position + new Vector2(0f, 0.2f);
             if (!CombatFxCore.OnScreen(at, 0.8f)) return;
-            PxStage.Play("god-rays", at, 1.0f, 0f, 0.20f, 0f, 0.6f, 30);
+            PxStage.Play("god-rays", at, 1.0f, 0f, 0.20f, 0f, 0.6f, PxRenderLayer.Overlay);
         }
     }
 }

@@ -55,6 +55,7 @@ namespace Code.Combat.Fx
         private static Material _normal;
         private static Material _additive;
         private static int _layerGround, _layerUnits, _layerTop, _layerScreen;
+        private static bool _groundFallbackToUnits;
 
         public static int Live => _live.Count;
 
@@ -79,6 +80,12 @@ namespace Code.Combat.Fx
         internal static Material NormalMaterial { get { EnsureInit(); return _normal; } }
 
         internal static int ScreenLayerId { get { EnsureInit(); return _layerScreen; } }
+        /// <summary>地表层（世界地图层，低于 Objects 单位层）：领域场/地面落点等贴地用。</summary>
+        internal static int GroundLayerId { get { EnsureInit(); return _layerGround; } }
+        /// <summary>是否没找到低于 Objects 的排序层、地面槽退化到 Objects（需配合 PxRenderLayers.FallbackOrderOf 负 order）。</summary>
+        internal static bool GroundFallbackToUnits { get { EnsureInit(); return _groundFallbackToUnits; } }
+        /// <summary>单位层（Objects）：真实单位/单位特效所在层。</summary>
+        internal static int UnitLayerId { get { EnsureInit(); return _layerUnits; } }
 
         private static Vector2 AnchorOffset(FxAnchor pAnchor)
         {
@@ -139,51 +146,127 @@ namespace Code.Combat.Fx
             Shader additive = Shader.Find("Particles/Additive");
             if (additive == null) additive = Shader.Find("Legacy Shaders/Particles/Additive");
             _additive = additive != null ? new Material(additive) : null;
+
             int worldLayer = -1;
             try
             {
                 if (World.world != null)
                 {
                     var wr = World.world.GetComponent<SpriteRenderer>();
-                    if (wr != null) worldLayer = wr.sortingLayerID;
+                    if (wr != null) worldLayer = ValidLayerId(wr.sortingLayerID);
                 }
             }
             catch (System.Exception e) { Code.Core.Safe.Report("CombatFxCore", e); }
+
+            // 只认原版真实存在的排序层（Must exist in SortingLayer.layers）。NameToID 找不到会返回 0，
+            // 而 IsValid(0) 可能为 true，直接把层 0 当有效会导致全部特效落默认层/被地形盖住，故不复用它。
             _layerUnits = Layer("Objects");
-            if (_layerUnits < 0) _layerUnits = worldLayer;
+            if (_layerUnits < 0 && worldLayer >= 0) _layerUnits = worldLayer;
+            if (_layerUnits < 0) _layerUnits = FirstUsableLayer();
             if (_layerUnits < 0) _layerUnits = 0;
-            _layerGround = worldLayer >= 0 ? worldLayer : Layer("MapOverlay");
-            if (_layerGround < 0) _layerGround = _layerUnits;
-            _layerTop = worldLayer >= 0 ? worldLayer : Layer("EffectsTop");
+            int unitValue = LayerValue(_layerUnits);
+
+            _layerTop = Layer("EffectsTop");
+            if (_layerTop < 0) _layerTop = worldLayer;
             if (_layerTop < 0) _layerTop = _layerUnits;
+
             _layerScreen = Layer("MapOverlay");
             if (_layerScreen < 0) _layerScreen = Layer("EffectsTop");
-            if (_layerScreen < 0) _layerScreen = _layerTop;
+            if (_layerScreen < 0) _layerScreen = _layerUnits;
+
+            // 地面槽：必须严格低于 Objects（单位/树/建筑所在层）。World.world 地图层（反编译 MapLayer.create 复制该层）
+            // 就是原版真实地表层；只在其排序值 < Objects 时才用。否则在未列排序层里找低于 Objects 的最上层（优先 world/map/ground/back，
+            // 排除 ui/overlay/debug/hud）；都没有才退化到 Objects 并用负 order（见 GroundFallbackToUnits / PxRenderLayers.FallbackOrderOf）。
+            int ground = -1;
+            if (worldLayer >= 0 && worldLayer != _layerUnits && LayerValue(worldLayer) < unitValue)
+                ground = worldLayer;
+            if (ground < 0) ground = FindLayerBelow(unitValue, _layerUnits);
+            _groundFallbackToUnits = ground < 0;
+            _layerGround = _groundFallbackToUnits ? _layerUnits : ground;
+
+            if (_groundFallbackToUnits)
+                Code.Core.DSDebug.Warning("[FX层] 未找到低于 Objects 的排序层，地面槽退化到 Objects（Field -220 / UnitGround -200）");
         }
 
+        /// <summary>排序层 ID 是否真实有效（排除 0/默认层伪有效与实际不存在的层）。</summary>
+        private static int ValidLayerId(int pId)
+        {
+            if (pId == 0) return -1;
+            try { return SortingLayer.IsValid(pId) ? pId : -1; }
+            catch { return -1; }
+        }
+
+        private static int LayerValue(int pId)
+        {
+            if (pId < 0) return int.MinValue;
+            try { return SortingLayer.GetLayerValueFromID(pId); }
+            catch { return int.MinValue; }
+        }
+
+        /// <summary>按原版真实 SortingLayer.layers 列表查找：精确名（忽略大小写）→ 子串，找不到返回 -1（绝不回默认层 0）。</summary>
         private static int Layer(string name)
         {
-            int id = SortingLayer.NameToID(name);
-            if (SortingLayer.IsValid(id)) return id;
             try
             {
                 var layers = SortingLayer.layers;
-                if (layers != null && layers.Length > 0)
+                if (layers == null || layers.Length == 0) return -1;
+                for (int i = 0; i < layers.Length; i++)
                 {
-                    string want = name.ToLowerInvariant();
-                    for (int i = 0; i < layers.Length; i++)
-                    {
-                        string ln = layers[i].name.ToLowerInvariant();
-                        if (ln.Contains("object") || ln.Contains("unit") || ln.Contains(want)) return layers[i].id;
-                    }
-                    Code.Core.DSDebug.Warning("[GeneCultivation] 排序层 " + name + " 不存在，回落到 " + layers[layers.Length - 1].name);
-                    return layers[layers.Length - 1].id;
+                    if (string.Equals(layers[i].name, name, System.StringComparison.OrdinalIgnoreCase))
+                        return ValidLayerId(layers[i].id);
+                }
+                string want = (name ?? string.Empty).ToLowerInvariant();
+                for (int i = 0; i < layers.Length; i++)
+                {
+                    string ln = (layers[i].name ?? string.Empty).ToLowerInvariant();
+                    if (ln.Contains(want)) return ValidLayerId(layers[i].id);
                 }
             }
             catch (System.Exception e) { Code.Core.Safe.Report("CombatFxCore", e); }
             return -1;
         }
 
+        private static int FirstUsableLayer()
+        {
+            try
+            {
+                var layers = SortingLayer.layers;
+                if (layers == null) return -1;
+                for (int i = 0; i < layers.Length; i++)
+                {
+                    int id = ValidLayerId(layers[i].id);
+                    if (id >= 0) return id;
+                }
+            }
+            catch (System.Exception e) { Code.Core.Safe.Report("CombatFxCore", e); }
+            return -1;
+        }
+
+        /// <summary>在全部原版排序层里找一个严格低于 Objects（排序值更小）的层作为地表层；找不到返回 -1。</summary>
+        private static int FindLayerBelow(int pUnitValue, int pUnitLayerId)
+        {
+            try
+            {
+                var layers = SortingLayer.layers;
+                if (layers == null) return -1;
+                int bestId = -1, bestScore = int.MinValue;
+                for (int i = 0; i < layers.Length; i++)
+                {
+                    int id = ValidLayerId(layers[i].id);
+                    if (id < 0 || id == pUnitLayerId) continue;
+                    int val = LayerValue(id);
+                    if (val >= pUnitValue) continue;
+                    string ln = (layers[i].name ?? string.Empty).ToLowerInvariant();
+                    if (ln.Contains("overlay") || ln.Contains("ui") || ln.Contains("hud") || ln.Contains("debug")) continue;
+                    int score = val;
+                    if (ln.Contains("world") || ln.Contains("map") || ln.Contains("ground")) score += 50000;
+                    else if (ln.Contains("back")) score += 10000;
+                    if (score > bestScore) { bestScore = score; bestId = id; }
+                }
+                return bestId;
+            }
+            catch (System.Exception e) { Code.Core.Safe.Report("CombatFxCore", e); return -1; }
+        }
 
         public static CombatFxParticle Spawn(Sprite[] frames, Vector2 pos, float px, float life, FxLayer layer, int order = 0, bool ignoreBudget = false)
         {

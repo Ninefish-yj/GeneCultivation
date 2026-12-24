@@ -42,37 +42,21 @@ namespace Code.Combat.Fx.PixelFx
             if (outRgba == null || outRgba.Length < W * H * 4)
                 throw new ArgumentException("outRgba too small", "outRgba");
 
+            if (bg != PxColor.None)
+            {
+                // 与实机两层管线共用同一合成公式：dest = clamp(c*pa + bg*(1-pa) + light)。
+                PxRenderPipeline.CompositeFrameOverBackground(this, outRgba, bg, lightK);
+                return;
+            }
+
+            // 透明底直通 RGBA（旧预览导出用）：辉光并进 alpha；实机/新预览不再走此分支，改用 PxRenderPipeline。
             int n = W * H;
             for (int i = 0; i < n; i++)
             {
                 uint c = Color[i];
                 uint l = Light[i] & 0xFFFFFFu;
                 int ca = (int)(c >> 24);
-                float r, g, b, a;
-
-                if (ca == 255)
-                {
-                    r = PxColor.Red(c);
-                    g = PxColor.Green(c);
-                    b = PxColor.Blue(c);
-                    a = 255f;
-                }
-                else if (bg == PxColor.None)
-                {
-                    r = PxColor.Red(c);
-                    g = PxColor.Green(c);
-                    b = PxColor.Blue(c);
-                    a = ca;
-                }
-                else
-                {
-                    float f = ca / 255f;
-                    r = PxColor.Red(c) * f + PxColor.Red(bg) * (1f - f);
-                    g = PxColor.Green(c) * f + PxColor.Green(bg) * (1f - f);
-                    b = PxColor.Blue(c) * f + PxColor.Blue(bg) * (1f - f);
-                    a = 255f;
-                }
-
+                float r = PxColor.Red(c), g = PxColor.Green(c), b = PxColor.Blue(c), a = ca;
                 if (l != 0u)
                 {
                     float lr = PxColor.Red(l) * lightK;

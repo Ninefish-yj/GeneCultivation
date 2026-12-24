@@ -16,7 +16,7 @@ namespace Code.Combat.Fx.PixelFx
         private readonly byte[] _rgba;
         private readonly int _w, _h;
 
-        public PxSprite(PxFrame frame, float pixelsPerUnit = 1f, float pivotY = 0.5f)
+        public PxSprite(PxFrame frame, float pixelsPerUnit = 1f, float pivotY = 0.5f, float pivotX = 0.5f)
         {
             _w = frame.W;
             _h = frame.H;
@@ -27,7 +27,7 @@ namespace Code.Combat.Fx.PixelFx
             _tex.wrapMode = TextureWrapMode.Clamp;
             _tex.hideFlags = HideFlags.DontSave;
             _sprite = Sprite.Create(_tex, new Rect(0f, 0f, _w, _h),
-                new Vector2(0.5f, Mathf.Clamp01(pivotY)), Mathf.Max(0.01f, pixelsPerUnit), 0, SpriteMeshType.FullRect);
+                new Vector2(Mathf.Clamp01(pivotX), Mathf.Clamp01(pivotY)), Mathf.Max(0.01f, pixelsPerUnit), 0, SpriteMeshType.FullRect);
             _sprite.name = "pxfx_" + _w + "x" + _h;
         }
 

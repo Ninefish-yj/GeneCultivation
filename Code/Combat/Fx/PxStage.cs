@@ -15,26 +15,38 @@ namespace Code.Combat.Fx
     /// </summary>
     internal sealed class PxLayerView
     {
-        private const float SubStepHz = 120f;
-        private const int MaxSubSteps = 24;
-
         private readonly PxEffectMeta _meta;
         private readonly PxFrame _frame;
         private readonly PxPainter _painter;
         private readonly PxSprite _sprite;
+        private PxSprite _lightSprite;
+        private GameObject _lightGo;
+        private SpriteRenderer _lightSr;
+        private byte[] _lightRgba;
         private readonly IPxEffect _fx;
         private readonly byte[] _rgba;
         private readonly GameObject _go;
         private readonly SpriteRenderer _sr;
+        private readonly float _pivotX;
+        private readonly float _pivotY;
+        private readonly PxRenderLayer _layer;
+        private readonly int _order;
+        private readonly int _baseOrder;
+        private readonly bool _domainField;
         private readonly float _hue;
         private readonly float _alpha;
-        private readonly float _life;
+        private float _life;
         private readonly float _delay;
         private float _t;
+        // 常驻特效（实现 IPxPersistentEffect 的层，如六阶纯领域场）：寿命不按名义时长截断，等收域信号后演完再摘。
+        private readonly IPxPersistentEffect _persistent;
+        private bool _closeRequested;
         // 跟随单位（可空）：非空时每帧把贴图锚点重新对到该单位当前位置，偏移量按起播时的相对位移保持不变，
         // 这样施法者/目标被姿态轨推动（move_jump_offset/跳跃）时，特效跟着真单位走而不是钉死在起播点。
         private readonly Actor _follow;
         private readonly Vector2 _followOff;
+        private readonly Vector2 _followSpawnPos;
+        private readonly Vector2 _followSpawnFoot;
         private Vector2 _followLast;
         // 定向飞行（施法者→目标）绑定：锚在施法者脚下，按目标方向镜像/追踪，每帧把真实距离写回 IPxAimEffect。
         private readonly IPxAimEffect _aimFx;
@@ -47,39 +59,67 @@ namespace Code.Combat.Fx
         /// <summary>技巧主演出层：舞台满员时优先挤掉被动常驻层，自己不被挤。</summary>
         internal readonly bool HighPriority;
 
+        /// <summary>语义层（同层判定用：收域时只摘 Field 层，不误伤其它层）。</summary>
+        internal readonly PxRenderLayer Layer;
+
+        /// <summary>特效 id（同层判定用：同一单位同序号可能挂着别的地面层，收域/续层只认本律领域场那一层）。</summary>
+        internal readonly string FxId;
+
+        /// <summary>跟随的单位（可空）；收域/死亡时按此把残留层摘掉（<see cref="PxStage.StopFollowing"/>）。</summary>
+        internal Actor Follow { get { return _follow; } }
+
         internal PxLayerView(string pEffectId, Vector2 pPos, float pWorldTiles,
-            float pHue, float pAlpha, float pDelay, float pLifeOverride, int pOrder, bool pGroundAlign,
+            float pHue, float pAlpha, float pDelay, float pLifeOverride, PxRenderLayer pLayer,
             bool pHighPriority, Actor pFollow = null,
             Actor pAimCaster = null, Actor pAimTarget = null, float pAimDirX = 1f, float pAimMaxRangePx = 0f,
-            bool pMirrorX = false)
+            bool pMirrorX = false, float pFitRadiusTiles = 0f)
         {
             HighPriority = pHighPriority;
+            Layer = pLayer;
+            _layer = pLayer;
+            FxId = pEffectId;
             _meta = PxEffects.MetaOf(pEffectId);
             if (_meta == null) throw new ArgumentException("unknown px effect: " + pEffectId);
             _fx = PxEffects.Create(pEffectId);
             _frame = new PxFrame(_meta.W, _meta.H);
             _painter = new PxPainter(_frame);
-            // 贴地类：把画布地面线（meta.Oy，图片行号自顶往下数）对齐到锚点，否则图元中心对齐会让整片特效浮到人头顶上。
-            // Sprite pivot 的 y 自底往上量，所以是 1 - Oy/H；写成 Oy/H 会把图元整体沉到锚点下方约 2.5 格。
-            float pivotY = pGroundAlign && _meta.H > 0
-                ? Mathf.Clamp01(1f - (float)_meta.Oy / _meta.H)
-                : 0.5f;
-            _sprite = new PxSprite(_frame, 1f, pivotY);
+            // 锚点统一按离线预览的画家原点 (meta.Ox, meta.Oy)：Sprite pivot 的 y 自底往上量，所以是 1 - Oy/H；
+            // x 也必须是 Ox/W（过去固定 0.5 会把 Ox≠W/2 的技巧整体横移，和预览对不上）。
+            _pivotX = PxPlacement.PivotX(_meta.W, _meta.Ox);
+            _pivotY = PxPlacement.PivotY(_meta.H, _meta.Oy);
+            _sprite = new PxSprite(_frame, 1f, _pivotY, _pivotX);
             _rgba = new byte[_meta.W * _meta.H * 4];
             _hue = pHue;
             _alpha = Mathf.Clamp01(pAlpha);
             _delay = Mathf.Max(0f, pDelay);
             _life = pLifeOverride > 0f ? pLifeOverride : _meta.Duration;
+            // 常驻层（纯领域场等）：不传寿命 = 一直驻留到收域信号（Held）；传了寿命（一次性播）仍按名义时长收尾。
+            _persistent = _fx as IPxPersistentEffect;
+            if (_persistent != null && pLifeOverride <= 0f)
+            {
+                _persistent.Held = true;
+                _life = float.MaxValue;
+            }
 
             _follow = pFollow;
-            _followLast = pFollow != null ? FxAnchors.Of(pFollow, pPos) : pPos;
-            _followOff = pPos - _followLast;
+            _domainField = _fx is IPxDomainFieldEffect;
+            // 领域场：锚点只能是施法者脚底地面点（current_position），不取胸腹/飞行/跳跃，不挂目标/落点。
+            _followLast = pFollow != null
+                ? (_domainField ? FxAnchors.GroundFootOf(pFollow, pPos) : FxAnchors.Of(pFollow, pPos))
+                : pPos;
+            _followOff = _domainField ? Vector2.zero : pPos - _followLast;
+            _followSpawnPos = pPos;
+            _followSpawnFoot = _followLast;
 
             _go = new GameObject("pxfx_" + pEffectId);
             Code.Core.Safe.Run("PxStage", () => { _go.transform.SetParent(PxStage.Root, false); });
             _go.transform.position = new Vector3(pPos.x, pPos.y, 0f);
-            float ppu = Mathf.Max(1f, _sprite.Sprite.pixelsPerUnit);
-            float ls = Mathf.Max(0.0001f, pWorldTiles) * ppu / Mathf.Max(1f, _meta.W);
+            // 纯领域场：层尺度不按画幅宽换算，而是按「领域圈半径 == TechniqueFieldSystem 的判定半径（格）」贴合，
+            // 领域场可见圆面与脚下判定圈同一大小（同心），不靠固定倍数硬凑；与离线预览共用 PxPlacement。
+            var fieldFx = _fx as IPxDomainFieldEffect;
+            float diskRadiusPx = fieldFx != null ? fieldFx.DiskRadiusPx : 0f;
+            float worldTiles = PxPlacement.ResolveWorldTiles(_meta.W, pWorldTiles, pFitRadiusTiles, diskRadiusPx);
+            float ls = PxPlacement.LayerScale(_meta.W, worldTiles);
             _go.transform.localScale = new Vector3(pMirrorX ? -ls : ls, ls, 1f);
             _baseScale = ls;
             _aimFx = _fx as IPxAimEffect;
@@ -91,21 +131,48 @@ namespace Code.Combat.Fx
 
             _sr = _go.AddComponent<SpriteRenderer>();
             _sr.sprite = _sprite.Sprite;
-            // 像素层出的是直通 RGBA（Composite(bg=None) 已把辉光折进 alpha），要按 alpha 混合上屏，
-            // 与离线预览的 PxBackdrop.Blend 同口径；用加色材质会把炭黑焦土、轮廓等暗部整块吞掉，
-            // 只剩亮芯，看着就是"残缺"。
-            Material mat = CombatFxCore.NormalMaterial;
-            if (mat == null) mat = CombatFxCore.AdditiveMaterial;
-            if (mat != null) _sr.sharedMaterial = mat;
-            int layerId = CombatFxCore.ScreenLayerId;
+            // 两层合成（对齐离线预览 Composite(bg)）：底色层正常 alpha 混合，辉光层加色叠加。
+            // 不能再把辉光折进直通 RGBA 的 alpha（那会让背景被 alpha 遮蔽、实机偏暗/硬边）。
+            Material normal = CombatFxCore.NormalMaterial;
+            if (normal == null) normal = CombatFxCore.AdditiveMaterial;
+            if (normal != null) _sr.sharedMaterial = normal;
+            // 语义层统一收口：Field / UnitGround 走地表层（低于 Objects 单位/树/建筑），其余走屏幕覆盖层（单位之上）。
+            // 若运行时确实找不到低于 Objects 的排序层，CombatFxCore 会把地面槽退化到 Objects，此时改用负 order 保持"压在单位之下"。
+            int layerId = PxStage.ResolveSortingLayerId(PxRenderLayers.SlotOf(pLayer));
             _sr.sortingLayerID = layerId >= 0 ? layerId : 0;
-            _sr.sortingOrder = pOrder;
+            _baseOrder = PxRenderLayers.DefaultOrderOf(pLayer);
+            if (PxRenderLayers.SlotOf(pLayer) == PxSortingSlot.Ground && CombatFxCore.GroundFallbackToUnits)
+                _baseOrder = PxRenderLayers.FallbackOrderOf(pLayer);
+            _order = _baseOrder;
+            _sr.sortingOrder = _order;
             _sr.enabled = false;
         }
 
         internal bool Done
         {
-            get { return _t >= _delay + _life; }
+            get
+            {
+                if (_persistent != null && _closeRequested) return _persistent.CloseDone;
+                return _t >= _delay + _life;
+            }
+        }
+
+        /// <summary>已在收尾（收域演出中）：这段时间不再算「有心层」，续层/复检不会把它当新层跳过。</summary>
+        internal bool Closing { get { return _closeRequested; } }
+
+        /// <summary>是否常驻特效层（实现 IPxPersistentEffect，如六阶纯领域场）。</summary>
+        internal bool Persistent { get { return _persistent != null; } }
+
+        /// <summary>
+        /// 请求收尾：常驻特效转入自己的收域段（层留下演完再摘，返回 true）；非常驻层返回 false 由调用方直接摘掉。
+        /// </summary>
+        internal bool RequestClose()
+        {
+            if (_closeRequested) return true;
+            if (_persistent == null) return false;
+            _closeRequested = true;
+            _persistent.RequestClose();
+            return true;
         }
 
         private static bool AimAlive(Actor pActor)
@@ -141,8 +208,8 @@ namespace Code.Combat.Fx
                 float dx = targetFoot.x - casterFoot.x;
                 float dy = targetFoot.y - casterFoot.y;
                 if (Mathf.Abs(dx) >= 0.05f) dirX = dx >= 0f ? 1f : -1f;
-                distPx = Mathf.Clamp(Mathf.Abs(dx) * 32f, 32f, _aimMaxRangePx);
-                dyPx = Mathf.Clamp(dy * 32f, -48f, 48f);
+                distPx = Mathf.Clamp(Mathf.Abs(dx) * PxPlacement.PixelsPerTile, 32f, _aimMaxRangePx);
+                dyPx = Mathf.Clamp(dy * PxPlacement.PixelsPerTile, -48f, 48f);
             }
             _go.transform.position = new Vector3(casterFoot.x, casterFoot.y, 0f);
             _go.transform.localScale = new Vector3(dirX >= 0f ? _baseScale : -_baseScale, _baseScale, 1f);
@@ -156,10 +223,24 @@ namespace Code.Combat.Fx
             if (_aimFx != null) ApplyAim();
             if (_follow != null && _go != null)
             {
-                Vector2 a = FxAnchors.Of(_follow, _followLast);
+                Vector2 a = _domainField ? FxAnchors.GroundFootOf(_follow, _followLast) : FxAnchors.Of(_follow, _followLast);
                 _followLast = a;
-                _go.transform.position = new Vector3(a.x + _followOff.x, a.y + _followOff.y, 0f);
+                if (_domainField)
+                {
+                    // 领域场逐帧跟随施法者脚底地面点（纯逻辑换算与单测同码）。
+                    PxFootPoint fp = PxDomainAnchor.FollowFoot(
+                        new PxFootPoint(_followSpawnPos.x, _followSpawnPos.y),
+                        new PxFootPoint(_followSpawnFoot.x, _followSpawnFoot.y),
+                        new PxFootPoint(a.x, a.y));
+                    _go.transform.position = new Vector3(fp.X, fp.Y, 0f);
+                }
+                else
+                {
+                    _go.transform.position = new Vector3(a.x + _followOff.x, a.y + _followOff.y, 0f);
+                }
             }
+            // 常驻层（领域场）的主人死了：不等下一拍扫描，立刻转收域（演完收域散尽再摘）。
+            if (_persistent != null && !_closeRequested && _follow != null && !AimAlive(_follow)) RequestClose();
             if (_t < _delay) return;
             if (!_sr.enabled) _sr.enabled = true;
 
@@ -167,98 +248,47 @@ namespace Code.Combat.Fx
             // 不能把动画步长另行封顶：高速档 / 掉帧时一帧 dt 可到 0.2s，动画被封顶就会比寿命慢数倍，
             // 寿命先到被拆掉 → 演到一半提前收场（看起来就是"残缺、和预览对不上"）。
             float adv = Mathf.Min(dt, _t - _delay);
-            int sub = Mathf.Max(1, Mathf.CeilToInt(adv * SubStepHz - 1e-6f));
-            if (sub > MaxSubSteps) sub = MaxSubSteps;
-            float subDt = adv / sub;
-            for (int i = 0; i < sub; i++) _fx.Update(subDt);
+            PxStageClock.Advance(_fx, adv);
 
-            _frame.Clear();
-            _painter.Reset();
-            _painter.Place(_meta.Ox, _meta.Oy);
-            _fx.DrawBack(_painter);
-            _fx.Draw(_painter);
-            _frame.Composite(_rgba, PxColor.None);
-
-            if (_hue != 0f || _alpha < 1f) PxTint.Apply(_rgba, _hue, _alpha);
+            bool hasLight = PxRenderPipeline.RenderFrame(_frame, _painter, _fx, _meta, _rgba, ref _lightRgba, _hue, _alpha);
             _sprite.UploadRgba(_rgba);
+            if (hasLight)
+            {
+                EnsureLightRenderer();
+                if (_lightSr != null) _lightSr.enabled = true;
+                if (_lightSprite != null) _lightSprite.UploadRgba(_lightRgba);
+            }
+            else if (_lightSr != null)
+            {
+                _lightSr.enabled = false;
+            }
+        }
+
+        private void EnsureLightRenderer()
+        {
+            if (_lightSprite != null || _go == null) return;
+            _lightSprite = new PxSprite(_frame, 1f, _pivotY, _pivotX);
+            _lightGo = new GameObject("pxfx_light_" + _meta.Id);
+            _lightGo.transform.SetParent(_go.transform, false);
+            _lightGo.transform.localPosition = Vector3.zero;
+            _lightGo.transform.localScale = Vector3.one;
+            _lightSr = _lightGo.AddComponent<SpriteRenderer>();
+            _lightSr.sprite = _lightSprite.Sprite;
+            Material mat = CombatFxCore.AdditiveMaterial;
+            if (mat == null) mat = CombatFxCore.NormalMaterial;
+            if (mat != null) _lightSr.sharedMaterial = mat;
+            _lightSr.sortingLayerID = _sr != null ? _sr.sortingLayerID : 0;
+            // 辉光必须画在底色层之后（同层加法若先画会被底色 alpha 遮掉一部分）：恒为底色 order + 1，成对不分离（含地面兜底负 order）。
+            _lightSr.sortingOrder = PxRenderLayers.LightOrderAfter(_baseOrder);
+            _lightSr.enabled = false;
         }
 
         internal void Dispose()
         {
+            Code.Core.Safe.Run("PxStage", () => { if (_lightSprite != null) _lightSprite.Dispose(); });
+            Code.Core.Safe.Run("PxStage", () => { if (_lightGo != null) UnityEngine.Object.Destroy(_lightGo); });
             Code.Core.Safe.Run("PxStage", () => { _sprite.Dispose(); });
             Code.Core.Safe.Run("PxStage", () => { if (_go != null) UnityEngine.Object.Destroy(_go); });
-        }
-    }
-
-    /// <summary>色相旋转 + 透明度：只动 RGB 的色相与整体 A，不碰亮度结构（保留上游调色板的明暗阶）。</summary>
-    internal static class PxTint
-    {
-        internal static void Apply(byte[] pRgba, float pHueDeg, float pAlpha)
-        {
-            if (pRgba == null) return;
-            bool rotate = pHueDeg != 0f;
-            float hShift = pHueDeg / 360f;
-            for (int i = 0; i < pRgba.Length; i += 4)
-            {
-                byte a = pRgba[i + 3];
-                if (a == 0 && pRgba[i] == 0 && pRgba[i + 1] == 0 && pRgba[i + 2] == 0) continue;
-                if (rotate)
-                {
-                    float r = pRgba[i] / 255f, g = pRgba[i + 1] / 255f, b = pRgba[i + 2] / 255f;
-                    float h, s, v;
-                    RgbToHsv(r, g, b, out h, out s, out v);
-                    h += hShift;
-                    h -= (float)Math.Floor(h);
-                    HsvToRgb(h, s, v, out r, out g, out b);
-                    pRgba[i] = ToByte(r);
-                    pRgba[i + 1] = ToByte(g);
-                    pRgba[i + 2] = ToByte(b);
-                }
-                if (pAlpha < 1f) pRgba[i + 3] = ToByte(a * pAlpha / 255f);
-            }
-        }
-
-        private static byte ToByte(float p01)
-        {
-            int v = (int)Math.Round(Mathf.Clamp01(p01) * 255f);
-            if (v < 0) v = 0;
-            if (v > 255) v = 255;
-            return (byte)v;
-        }
-
-        private static void RgbToHsv(float r, float g, float b, out float h, out float s, out float v)
-        {
-            float max = Mathf.Max(r, Mathf.Max(g, b));
-            float min = Mathf.Min(r, Mathf.Min(g, b));
-            v = max;
-            float d = max - min;
-            s = max <= 0f ? 0f : d / max;
-            if (d <= 0f) { h = 0f; return; }
-            if (max == r) h = ((g - b) / d) % 6f;
-            else if (max == g) h = (b - r) / d + 2f;
-            else h = (r - g) / d + 4f;
-            h /= 6f;
-            if (h < 0f) h += 1f;
-        }
-
-        private static void HsvToRgb(float h, float s, float v, out float r, out float g, out float b)
-        {
-            if (s <= 0f) { r = g = b = v; return; }
-            float hh = (h - (float)Math.Floor(h)) * 6f;
-            int i = (int)Math.Floor(hh);
-            float f = hh - i;
-            float p = v * (1f - s);
-            float q = v * (1f - s * f);
-            float t = v * (1f - s * (1f - f));
-            switch (i % 6)
-            {
-                case 0: r = v; g = t; b = p; break;
-                case 1: r = q; g = v; b = p; break;
-                case 2: r = p; g = v; b = t; break;
-                case 3: r = p; g = q; b = v; break;
-                case 4: r = t; g = p; b = v; break;
-                default: r = v; g = p; b = q; break;
-            }
         }
     }
 
@@ -304,13 +334,13 @@ namespace Code.Combat.Fx
         internal static float WorldTilesOf(PxEffectMeta pMeta, float pScale)
         {
             if (pMeta == null) return 1f;
-            return Mathf.Max(0.4f, pMeta.W / 32f * Mathf.Max(0.05f, pScale));
+            return PxPlacement.WorldTilesOf(pMeta.W, pScale);
         }
 
         /// <summary>起一层。特效 id 未注册直接返回 false（调用方负责回退，不抛）。</summary>
         public static bool Play(string pEffectId, Vector2 pPos, float pScale, float pHue, float pAlpha,
-            float pDelay, float pLifeOverride, int pOrder, bool? pGroundAlign = null, bool pHighPriority = false,
-            Actor pFollow = null, bool pMirrorX = false)
+            float pDelay, float pLifeOverride, PxRenderLayer pLayer, bool? pGroundAlign = null, bool pHighPriority = false,
+            Actor pFollow = null, bool pMirrorX = false, float pFitRadiusTiles = 0f)
         {
             BindWorld();
             PxEffectMeta meta = PxEffects.MetaOf(pEffectId);
@@ -331,13 +361,12 @@ namespace Code.Combat.Fx
                 Live.RemoveAt(victim);
                 EvictCount++;
             }
-            // 不指定就按特效自带的背景口径：地面类贴地，天空类居中。
-            bool groundAlign = pGroundAlign ?? string.Equals(meta.Bg, "ground", StringComparison.Ordinal);
+            // 锚点统一按画布原点 (meta.Ox, meta.Oy) 对齐，pGroundAlign 仅为兼容旧调用保留。
             try
             {
                 var view = new PxLayerView(pEffectId, pPos, WorldTilesOf(meta, pScale),
-                    pHue, pAlpha, pDelay, pLifeOverride, pOrder, groundAlign, pHighPriority, pFollow,
-                    null, null, 1f, 0f, pMirrorX);
+                    pHue, pAlpha, pDelay, pLifeOverride, pLayer, pHighPriority, pFollow,
+                    null, null, 1f, 0f, pMirrorX, pFitRadiusTiles);
                 Live.Add(view);
                 if (Live.Count > PeakCount) PeakCount = Live.Count;
                 return true;
@@ -354,7 +383,7 @@ namespace Code.Combat.Fx
         /// 目标水平位置换算成画布像素（1 格=32px）交给特效，飞行/爆炸天然对齐真实目标；负缩放实现朝左镜像。
         /// </summary>
         public static bool PlayAimed(string pEffectId, Actor pCaster, Actor pTarget, float pCastDirX,
-            float pMaxRangePx, float pScale, float pHue, float pAlpha, float pDelay, int pOrder)
+            float pMaxRangePx, float pScale, float pHue, float pAlpha, float pDelay, PxRenderLayer pLayer)
         {
             BindWorld();
             PxEffectMeta meta = PxEffects.MetaOf(pEffectId);
@@ -378,7 +407,7 @@ namespace Code.Combat.Fx
             {
                 float pMaxRange = Mathf.Max(32f, pMaxRangePx);
                 var view = new PxLayerView(pEffectId, foot, WorldTilesOf(meta, pScale),
-                    pHue, pAlpha, pDelay, 0f, pOrder, true, true, null,
+                    pHue, pAlpha, pDelay, 0f, pLayer, true, null,
                     pCaster, pTarget, pCastDirX, pMaxRange);
                 Live.Add(view);
                 if (Live.Count > PeakCount) PeakCount = Live.Count;
@@ -388,6 +417,17 @@ namespace Code.Combat.Fx
             {
                 Code.Core.Safe.Report("PxStage", ex);
                 return false;
+            }
+        }
+
+        /// <summary>把语义排序槽解析成 WorldBox 实际 Unity sortingLayerID。</summary>
+        internal static int ResolveSortingLayerId(PxSortingSlot pSlot)
+        {
+            switch (pSlot)
+            {
+                case PxSortingSlot.Ground: return CombatFxCore.GroundLayerId;
+                case PxSortingSlot.Units: return CombatFxCore.UnitLayerId;
+                default: return CombatFxCore.ScreenLayerId;
             }
         }
 
@@ -432,6 +472,70 @@ namespace Code.Combat.Fx
         private static bool IsFinite(Vector2 p)
         {
             return !float.IsNaN(p.x) && !float.IsNaN(p.y) && !float.IsInfinity(p.x) && !float.IsInfinity(p.y);
+        }
+
+        /// <summary>
+        /// 停掉跟随某单位的像素层（pLayer 为空表示任意语义层；否则只停该语义层的层），返回摘掉的层数。
+        /// 立即摘层（不走收尾演出）：用于续开前硬清理等场合；温柔收域走 <see cref="CloseFollowing"/>（常驻领域场演完收域再摘）。
+        /// </summary>
+        public static int StopFollowing(Actor pActor, PxRenderLayer? pLayer = null)
+        {
+            if (pActor == null) return 0;
+            BindWorld();
+            int n = 0;
+            for (int i = Live.Count - 1; i >= 0; i--)
+            {
+                PxLayerView v = Live[i];
+                if (v == null || !ReferenceEquals(v.Follow, pActor)) continue;
+                if (pLayer.HasValue && v.Layer != pLayer.Value) continue;
+                Code.Core.Safe.Run("PxStage", () => { v.Dispose(); });
+                Live.RemoveAt(i);
+                n++;
+            }
+            return n;
+        }
+
+        /// <summary>
+        /// 收域（温柔版）：对跟随该单位、匹配语义层/特效 id 的层发收尾信号——常驻特效（纯领域场）留下演完「收域散尽」再摘；
+        /// 非常驻层直接摘掉。返回处理的层数。
+        /// </summary>
+        public static int CloseFollowing(Actor pActor, PxRenderLayer? pLayer = null, string pFxId = null, bool pPersistentOnly = false)
+        {
+            if (pActor == null) return 0;
+            BindWorld();
+            int n = 0;
+            for (int i = Live.Count - 1; i >= 0; i--)
+            {
+                PxLayerView v = Live[i];
+                if (v == null || !ReferenceEquals(v.Follow, pActor)) continue;
+                if (pLayer.HasValue && v.Layer != pLayer.Value) continue;
+                if (pFxId != null && v.FxId != pFxId) continue;
+                if (pPersistentOnly && !v.Persistent) continue;
+                if (v.RequestClose()) { n++; continue; }
+                Code.Core.Safe.Run("PxStage", () => { v.Dispose(); });
+                Live.RemoveAt(i);
+                n++;
+            }
+            return n;
+        }
+
+        /// <summary>该单位身上是否挂着一层「未在收尾」的匹配层（同语义层 + 可选特效 id）。</summary>
+        public static bool HasFollowing(Actor pActor, PxRenderLayer? pLayer = null, string pFxId = null,
+            bool pIncludeClosing = false, bool pPersistentOnly = false)
+        {
+            if (pActor == null) return false;
+            BindWorld();
+            for (int i = 0; i < Live.Count; i++)
+            {
+                PxLayerView v = Live[i];
+                if (v == null || !ReferenceEquals(v.Follow, pActor)) continue;
+                if (!pIncludeClosing && v.Closing) continue;
+                if (pLayer.HasValue && v.Layer != pLayer.Value) continue;
+                if (pFxId != null && v.FxId != pFxId) continue;
+                if (pPersistentOnly && !v.Persistent) continue;
+                return true;
+            }
+            return false;
         }
 
         public static void Clear()

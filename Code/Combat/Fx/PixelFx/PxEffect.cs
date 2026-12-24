@@ -24,6 +24,28 @@ namespace Code.Combat.Fx.PixelFx
         void SetAim(float pDistPx, float pDyPx, bool pHasTarget);
     }
 
+    /// <summary>
+    /// 可常驻的像素特效（六阶领域态的纯领域场等）：实机层寿命不按名义时长截断，
+    /// 由 <see cref="PxStage.CloseFollowing"/> 发收尾信号 → 演完收域（<see cref="CloseDone"/>）再摘层；
+    /// 离线渲染/一次性播（Held=false）仍按 meta.Duration 自动收尾，板图能出「展开+循环+收域」整段。
+    /// </summary>
+    public interface IPxPersistentEffect
+    {
+        /// <summary>触发收尾（只第一次生效）；之后特效播自己的收域段。</summary>
+        void RequestClose();
+        /// <summary>收尾段已演完（可摘层）。</summary>
+        bool CloseDone { get; }
+        /// <summary>常驻保持：为真时不在名义时长处自动收尾，只等 RequestClose（实机常驻层由 PxStage 置位）。</summary>
+        bool Held { get; set; }
+    }
+
+    /// <summary>纯领域场特效契约：贴地大领域圈，实机层按 TechniqueFieldSystem 的领域半径换算尺度（同心贴合判定圈）。</summary>
+    public interface IPxDomainFieldEffect
+    {
+        /// <summary>领域圈（边界环）在画布上的水平半径（px）：层缩放 = 领域半径（格）×32 / 本值。</summary>
+        float DiskRadiusPx { get; }
+    }
+
     /// <summary>特效的画布契约：尺寸、原点、时长、帧率与底色，与上游 meta 一一对应。</summary>
     public sealed class PxEffectMeta
     {
@@ -159,6 +181,15 @@ namespace Code.Combat.Fx.PixelFx
             Func<IPxEffect> f;
             if (!Factories.TryGetValue(id, out f)) throw new ArgumentException("unknown effect: " + id, "id");
             return f();
+        }
+
+        /// <summary>该特效是否可常驻（实现 <see cref="IPxPersistentEffect"/>）：六阶纯领域场走常驻层，其余一次性播。</summary>
+        public static bool IsPersistent(string id)
+        {
+            Func<IPxEffect> f;
+            if (!Factories.TryGetValue(id, out f)) return false;
+            IPxEffect probe = f();
+            return probe is IPxPersistentEffect;
         }
     }
 }
