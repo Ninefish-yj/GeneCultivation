@@ -1,5 +1,7 @@
 
 using System;
+using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 
 namespace Code.UI
@@ -13,6 +15,8 @@ namespace Code.UI
 
         private static string _lastError = "";
         private static float _nextLanguageCheck;
+        private static Dictionary<string, string> _englishFallback;
+        private static bool _englishFallbackTried;
 
         /// <summary>中文（简体或繁體）。</summary>
         public static bool IsChinese => CurrentLanguage == "cz" || CurrentLanguage == "ch";
@@ -69,10 +73,48 @@ namespace Code.UI
                 {
                     return result;
                 }
+                // 当前语言缺 key（例如 de/es/fr/ja/ko/ru 本轮未新增的 key）→ 回落英文 Locales/en.json
+                string english = GetEnglishFallback(key);
+                if (!string.IsNullOrEmpty(english)) return english;
                 return key;
             }
             catch (Exception e)
             { Code.Core.Safe.Report("UILocalization", e); _lastError = e.Message; return key; }
+        }
+
+        /// <summary>缺 key 时的英文回落：懒加载一次 Locales/en.json（走 ModPaths 模组根解析，安卓/PC 通用）。</summary>
+        private static string GetEnglishFallback(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
+            if (!_englishFallbackTried)
+            {
+                _englishFallbackTried = true;
+                try
+                {
+                    string dir = Code.Core.ModPaths.ResolveDir("Locales");
+                    if (!string.IsNullOrEmpty(dir))
+                    {
+                        string path = Path.Combine(dir, "en.json");
+                        if (File.Exists(path))
+                        {
+                            string raw = File.ReadAllText(path, System.Text.Encoding.UTF8).TrimStart('\uFEFF');
+                            var parsed = Code.Combat.Fx.PixelFx.MiniJson.Parse(raw) as Dictionary<string, object>;
+                            if (parsed != null)
+                            {
+                                _englishFallback = new Dictionary<string, string>(parsed.Count, StringComparer.Ordinal);
+                                foreach (var kv in parsed)
+                                {
+                                    if (kv.Value is string) _englishFallback[kv.Key] = (string)kv.Value;
+                                }
+                            }
+                        }
+                    }
+                }
+                catch (Exception e)
+                { Code.Core.Safe.Report("UILocalization", e); }
+            }
+            string value;
+            return _englishFallback != null && _englishFallback.TryGetValue(key, out value) ? value : null;
         }
 
         public static string Format(string key, params object[] args)
