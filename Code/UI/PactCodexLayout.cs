@@ -33,7 +33,8 @@ namespace Code.UI
 		{
 			if (width < 20f || height < 20f) return;
 			int wi = (int)width, hi = (int)height;
-			string lang = UILocalization.CurrentLanguage;
+			UILocalization.EnsureSynced();
+            string lang = UILocalization.CurrentLanguage;
 			if (_pagesBuilt && _pagesLang == lang && _pagesW == wi && _pagesH == hi && _pagesFont == _fontSize) return;
 
 			_pages.Clear();

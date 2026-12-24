@@ -129,10 +129,12 @@ namespace Code.UI
             if (_unit != null && _unit.isAlive() && pDef != null)
                 ok = TechniqueCaster.Cast(_unit, pDef, null, out reason);
             else
-                reason = "单位无效";
+                reason = UILocalization.Tr("单位无效", "Invalid unit");
             try
             {
-                DSNotificationManager.NotifyInfo(ok ? "开域　" + pDef.NameZh + " 已展开" : "开域　" + (reason ?? "施放失败"));
+                DSNotificationManager.NotifyInfo(ok
+                    ? UILocalization.Tr("开域　" + DisplayName(pDef) + " 已展开", "Domain  " + DisplayName(pDef) + " opened")
+                    : UILocalization.Tr("开域　" + (reason ?? "施放失败"), "Domain  " + (reason ?? "cast failed")));
             }
             catch (Exception ex) { Code.Core.Safe.Report("TechniqueLibraryPane", ex); }
         }
@@ -143,7 +145,7 @@ namespace Code.UI
             if (_cursor < 0 || _cursor >= _known.Count) return;
             TechniqueDef def = _known[_cursor];
             _bar.BindSlot(pSlot, def.Id);
-            try { DSNotificationManager.NotifyInfo("技巧　" + def.NameZh + " 已绑到槽 " + (pSlot + 1)); }
+            try { DSNotificationManager.NotifyInfo(UILocalization.Tr("技巧　" + DisplayName(def) + " 已绑到槽 " + (pSlot + 1), "Technique  " + DisplayName(def) + " bound to slot " + (pSlot + 1))); }
             catch (Exception ex) { Code.Core.Safe.Report("TechniqueLibraryPane", ex); }
             _open = false;
         }
@@ -182,8 +184,11 @@ namespace Code.UI
 
             GUI.Label(R(L.Title), TitleText(L), TitleStyle(s));
             GUI.Label(R(L.Subtitle),
-                L.Compact ? "点选按 1~9 / 槽位绑定；域技按 F；R/Esc 关闭"
-                          : "点选一条按 1~9 / 下方槽位绑定；域技按 F 开域；R/Esc 或点 × 关闭", SubStyle(s));
+                UILocalization.IsEnglishUI
+                    ? (L.Compact ? "Select then 1~9 / slot to bind; F for domains; R/Esc close"
+                                 : "Select a row then 1~9 / a slot below to bind; F opens domains; R/Esc or × closes")
+                    : (L.Compact ? "点选按 1~9 / 槽位绑定；域技按 F；R/Esc 关闭"
+                                 : "点选一条按 1~9 / 下方槽位绑定；域技按 F 开域；R/Esc 或点 × 关闭"), SubStyle(s));
 
             // 关闭按钮：触屏没有 Esc，必须有个能点掉的；矩形由响应式布局算好，始终在窗口内。
             Rect closeR = R(L.Close);
@@ -209,7 +214,7 @@ namespace Code.UI
             {
                 Rect empty = new Rect(L.ListArea.X + 6f * s, L.ListArea.Y + 8f * s,
                     Mathf.Max(10f, L.ListArea.W - 12f * s), Mathf.Max(16f * s, L.RowHeight - 10f * s));
-                GUI.Label(empty, "该单位当前没有可列出的技巧", SubStyle(s));
+                GUI.Label(empty, UILocalization.Tr("该单位当前没有可列出的技巧", "No techniques available for this unit"), SubStyle(s));
             }
 
             // 底部九个槽位按钮：矩形随可用宽度等分，始终落在窗口内（窄屏自动变窄）。
@@ -246,14 +251,14 @@ namespace Code.UI
 
         private string TitleText(TechniqueLibraryLayout pLayout)
         {
-            if (_unit == null) return "技巧";
+            if (_unit == null) return UILocalization.Tr("技巧", "Techniques");
             string entry = AbilityCodexIdentity.GetId(_unit);
-            if (string.IsNullOrEmpty(entry)) return "技巧";
+            if (string.IsNullOrEmpty(entry)) return UILocalization.Tr("技巧", "Techniques");
             int visible = pLayout != null ? pLayout.VisibleRows : VisibleRows;
-            if (_known.Count <= visible) return "技巧 · " + _known.Count + " 条";
+            if (_known.Count <= visible) return UILocalization.Tr("技巧 · " + _known.Count + " 条", "Techniques · " + _known.Count);
             int first = pLayout != null ? pLayout.FirstRow : Mathf.Clamp(_scroll, 0, MaxScroll());
             int last = Mathf.Min(_known.Count, first + visible);
-            return "技巧 · " + _known.Count + " 条（" + (first + 1) + "-" + last + "）";
+            return UILocalization.Tr("技巧 · " + _known.Count + " 条（" + (first + 1) + "-" + last + "）", "Techniques · " + _known.Count + " (" + (first + 1) + "-" + last + ")");
         }
 
         private void DrawRow(int pIndex, Rect pRect, float pScale, TechniqueLibraryLayout pLayout)
@@ -274,13 +279,15 @@ namespace Code.UI
 
             if (pLayout.NameW > 0f)
                 GUI.Label(new Rect(pRect.x + pLayout.NameX, pRect.y + 1f * pScale, pLayout.NameW, pRect.height - 2f * pScale),
-                    def.NameZh, NameStyle(pScale, usable));
-            if (pLayout.ShowEn && pLayout.EnW > 20f)
+                    DisplayName(def), NameStyle(pScale, usable));
+            if (pLayout.ShowEn && pLayout.EnW > 20f && !UILocalization.IsEnglishUI)
                 GUI.Label(new Rect(pRect.x + pLayout.EnX, pRect.y + 1f * pScale, pLayout.EnW, pRect.height - 2f * pScale),
                     def.NameEn, SubStyle(pScale));
             if (pLayout.ShowTail && pLayout.TailW > 20f)
             {
-                string tail = (TechniqueDb.IsDomain(def) ? "域技　" : "") + def.Kind + "　" + def.RequireRealmTier + "阶　冷 " + Mathf.RoundToInt(def.Cooldown) + "s";
+                string tail = UILocalization.IsEnglishUI
+                    ? (TechniqueDb.IsDomain(def) ? "Domain  " : "") + def.Kind + "  T" + def.RequireRealmTier + "  CD " + Mathf.RoundToInt(def.Cooldown) + "s"
+                    : (TechniqueDb.IsDomain(def) ? "域技　" : "") + def.Kind + "　" + def.RequireRealmTier + "阶　冷 " + Mathf.RoundToInt(def.Cooldown) + "s";
                 GUI.Label(new Rect(pRect.x + pLayout.TailX, pRect.y + 1f * pScale, pLayout.TailW, pRect.height - 2f * pScale),
                     tail, SubRightStyle(pScale));
             }
@@ -290,6 +297,13 @@ namespace Code.UI
                 _cursor = pIndex;
                 Event.current.Use();
             }
+        }
+
+        private static string DisplayName(TechniqueDef pDef)
+        {
+            if (pDef == null) return string.Empty;
+            if (UILocalization.IsEnglishUI && !string.IsNullOrEmpty(pDef.NameEn)) return pDef.NameEn;
+            return pDef.NameZh ?? string.Empty;
         }
 
         private static Rect Inner(Rect pRect, float pInset)

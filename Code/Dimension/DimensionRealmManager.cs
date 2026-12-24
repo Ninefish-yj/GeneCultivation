@@ -372,8 +372,9 @@ namespace Code.Dimension
             float surge = _realmLevel * 500f;
             _realmEnergy += surge;
             _energyStable = true;
-            DSNotificationManager.NotifyMajor("维度空间·能量潮汐",
-                string.Format("空间能量爆发，充盈 {0:F0} 点能量。居民修炼加速恢复满额。", surge));
+            DSNotificationManager.NotifyMajor(UILocalization.Tr("维度空间·能量潮汐", "Dimension · Energy Tide"),
+                UILocalization.Tr(string.Format("空间能量爆发，充盈 {0:F0} 点能量。居民修炼加速恢复满额。", surge),
+                    string.Format("Spatial energy surges, restoring {0:F0} energy. Residents' cultivation speed returns to full.", surge)));
             DSDebug.Verbose("[GeneCultivation] 维度空间能量潮汐: +" + surge.ToString("F0"));
         }
 
@@ -393,8 +394,9 @@ namespace Code.Dimension
         }
         catch (System.Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
 
-        DSNotificationManager.NotifyMajor("维度空间·空间裂缝",
-                "空间出现裂缝，能量流失20%，居民失控指数小幅上升。");
+        DSNotificationManager.NotifyMajor(UILocalization.Tr("维度空间·空间裂缝", "Dimension · Space Rift"),
+                UILocalization.Tr("空间出现裂缝，能量流失20%，居民失控指数小幅上升。",
+                    "A rift opens in space: 20% energy lost and inhabitants' instability rises slightly."));
             DSDebug.Warning("[GeneCultivation] 维度空间空间裂缝: 能量流失");
         }
 
@@ -403,8 +405,9 @@ namespace Code.Dimension
             float loss = _realmLevel * 300f;
             _realmEnergy = Mathf.Max(0f, _realmEnergy - loss);
             if (_realmEnergy < _realmLevel * ENERGY_MAINTENANCE) _energyStable = false;
-            DSNotificationManager.NotifyMajor("维度空间·入侵者",
-                string.Format("虚空生物入侵维度空间，掠夺了 {0:F0} 点能量。", loss));
+            DSNotificationManager.NotifyMajor(UILocalization.Tr("维度空间·入侵者", "Dimension · Invaders"),
+                UILocalization.Tr(string.Format("虚空生物入侵维度空间，掠夺了 {0:F0} 点能量。", loss),
+                    string.Format("Void creatures invade the dimension and plunder {0:F0} energy.", loss)));
             DSDebug.Verbose("[GeneCultivation] 维度空间入侵者: -" + loss.ToString("F0"));
         }
 
@@ -537,18 +540,19 @@ namespace Code.Dimension
             if (owner == null || target == null) return false;
             if (owner.getID() != _ownerId)
             {
-                DSNotificationManager.NotifyInfo("维度空间封禁失败：仅空间主宰可行使此权限");
+                DSNotificationManager.NotifyInfo(UILocalization.Tr("维度空间封禁失败：仅空间主宰可行使此权限", "Ban failed: only the Space Overlord can use this authority"));
                 return false;
             }
             if (target.getID() == _ownerId)
             {
-                DSNotificationManager.NotifyInfo("维度空间封禁失败：不能封禁空间主宰");
+                DSNotificationManager.NotifyInfo(UILocalization.Tr("维度空间封禁失败：不能封禁空间主宰", "Ban failed: cannot ban the Space Overlord"));
                 return false;
             }
             if (CultivationData.IsInDimensionSpace(target)) UnregisterInhabitant(target);
             _bannedIds.Add(target.getID());
-            DSNotificationManager.NotifyMajor("维度空间·封禁",
-                string.Format("{0} 已被空间主宰封禁，驱逐出维度空间。", Code.Realm.TitleSuffixManager.GetBaseName(target)));
+            DSNotificationManager.NotifyMajor(UILocalization.Tr("维度空间·封禁", "Dimension · Ban"),
+                UILocalization.Tr(string.Format("{0} 已被空间主宰封禁，驱逐出维度空间。", Code.Realm.TitleSuffixManager.GetBaseName(target)),
+                    string.Format("{0} was banned by the Space Overlord and expelled from the dimension.", Code.Realm.TitleSuffixManager.GetBaseName(target))));
             DSDebug.Warning("[GeneCultivation] 主宰封禁: " + target.getName());
             return true;
         }
@@ -557,7 +561,7 @@ namespace Code.Dimension
         {
             if (owner == null || owner.getID() != _ownerId) return false;
             _bannedIds.Remove(targetId);
-            DSNotificationManager.NotifyInfo("维度空间封禁已解除。");
+            DSNotificationManager.NotifyInfo(UILocalization.Tr("维度空间封禁已解除。", "The dimension ban has been lifted."));
             return true;
         }
 
@@ -565,8 +569,9 @@ namespace Code.Dimension
         {
             if (owner == null || owner.getID() != _ownerId) return false;
             _cultivationBonus = Mathf.Clamp(multiplier, 0.5f, 3f);
-            DSNotificationManager.NotifyMajor("维度空间·规则调整",
-                string.Format("空间主宰将修炼加速调整为 {0:F1} 倍。", _cultivationBonus));
+            DSNotificationManager.NotifyMajor(UILocalization.Tr("维度空间·规则调整", "Dimension · Rule Change"),
+                UILocalization.Tr(string.Format("空间主宰将修炼加速调整为 {0:F1} 倍。", _cultivationBonus),
+                    string.Format("The Space Overlord set cultivation acceleration to x{0:F1}.", _cultivationBonus)));
             DSDebug.Warning("[GeneCultivation] 主宰调控修炼倍率: x" + _cultivationBonus.ToString("F1"));
             return true;
         }
@@ -575,19 +580,20 @@ namespace Code.Dimension
         {
             if (targetId == _ownerId)
             {
-                DSNotificationManager.NotifyInfo("维度空间封禁失败：不能封禁空间主宰");
+                DSNotificationManager.NotifyInfo(UILocalization.Tr("维度空间封禁失败：不能封禁空间主宰", "Ban failed: cannot ban the Space Overlord"));
                 return false;
             }
             Actor target = FindActorById(targetId);
             if (target == null)
             {
-                DSNotificationManager.NotifyInfo("维度空间封禁失败：目标不存在");
+                DSNotificationManager.NotifyInfo(UILocalization.Tr("维度空间封禁失败：目标不存在", "Ban failed: target does not exist"));
                 return false;
             }
             if (CultivationData.IsInDimensionSpace(target)) UnregisterInhabitant(target);
             _bannedIds.Add(targetId);
-            DSNotificationManager.NotifyMajor("维度空间·封禁",
-                string.Format("{0} 已被空间主宰封禁，驱逐出维度空间。", Code.Realm.TitleSuffixManager.GetBaseName(target)));
+            DSNotificationManager.NotifyMajor(UILocalization.Tr("维度空间·封禁", "Dimension · Ban"),
+                UILocalization.Tr(string.Format("{0} 已被空间主宰封禁，驱逐出维度空间。", Code.Realm.TitleSuffixManager.GetBaseName(target)),
+                    string.Format("{0} was banned by the Space Overlord and expelled from the dimension.", Code.Realm.TitleSuffixManager.GetBaseName(target))));
             DSDebug.Warning("[GeneCultivation] 主宰封禁(UI): " + target.getName());
             return true;
         }
@@ -598,8 +604,9 @@ namespace Code.Dimension
             int idx = System.Array.IndexOf(steps, _cultivationBonus);
             int next = idx < 0 ? 1 : (idx + 1) % steps.Length;
             _cultivationBonus = steps[next];
-            DSNotificationManager.NotifyMajor("维度空间·规则调整",
-                string.Format("空间主宰将修炼加速调整为 {0:F1} 倍。", _cultivationBonus));
+            DSNotificationManager.NotifyMajor(UILocalization.Tr("维度空间·规则调整", "Dimension · Rule Change"),
+                UILocalization.Tr(string.Format("空间主宰将修炼加速调整为 {0:F1} 倍。", _cultivationBonus),
+                    string.Format("The Space Overlord set cultivation acceleration to x{0:F1}.", _cultivationBonus)));
             DSDebug.Warning("[GeneCultivation] 主宰调控(UI): x" + _cultivationBonus.ToString("F1"));
         }
 

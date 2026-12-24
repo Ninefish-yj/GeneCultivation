@@ -151,8 +151,9 @@ namespace Code.UI
                 if (codexEntry != null)
                 {
                     string stageName = Code.Realm.AbilityCodex.AbilityCodexStages.NameOf(actor);
+                    string codexName = UILocalization.IsEnglishUI && !string.IsNullOrEmpty(codexEntry.NameEn) ? codexEntry.NameEn : codexEntry.Name;
                     ShowStatRow(__instance, UILocalization.Get("unit_prototype"),
-                        string.IsNullOrEmpty(stageName) ? codexEntry.Name : stageName,
+                        string.IsNullOrEmpty(stageName) ? codexName : stageName,
                         null, MetaType.None, -1L, false, null, null, null, false);
                     string qualityLabel = Safe(() => AbilityQuality.QualityLabel(codexEntry,
                         AbilityCodexDb.ByChain(codexEntry.ChainKey), AbilityCodexIdentity.GetQuality(actor)));
@@ -253,7 +254,9 @@ namespace Code.UI
                     float enlightExp = Data.CultivationData.GetEnlightenmentExp(actor);
                     int msTier;
                     float enlightNeeded = Data.CultivationData.NextEnlightenmentMilestone(tier + 1, out msTier);
-                    string enlightText = string.Format("{0:F0} / {1:F0}（{2} 阶）", enlightExp, enlightNeeded, msTier);
+                    string enlightText = UILocalization.IsEnglishUI
+                        ? string.Format("{0:F0} / {1:F0} (Tier {2})", enlightExp, enlightNeeded, msTier)
+                        : string.Format("{0:F0} / {1:F0}（{2} 阶）", enlightExp, enlightNeeded, msTier);
                     ShowStatRow(__instance, UILocalization.Get("unit_enlightenment_exp"), enlightText,
                         null, MetaType.None, -1L, false, null, null, null, false);
                 }
@@ -353,11 +356,13 @@ namespace Code.UI
                 string progress = string.Format("{0}/{1}", unlockedCount, nodes.Count);
                 int totalUnlocked = Data.CultivationData.GetUnlockedGenes(actor).Count;
                 int totalGenes = Code.ElementDef.Count;
-                string totalProgress = string.Format("总基因: {0}/{1}", totalUnlocked, totalGenes);
+                string totalProgress = UILocalization.IsEnglishUI
+                    ? string.Format("Total genes: {0}/{1}", totalUnlocked, totalGenes)
+                    : string.Format("总基因: {0}/{1}", totalUnlocked, totalGenes);
                 string legend = isEnglish
                     ? "<color=#99CC99>+Low</color> <color=#66CC66>++Med</color> <color=#33CC33>+++High</color> <color=#CC9933>\u2605Over</color> <color=#E64D4D>\u25C6Mutant</color>"
                     : "<color=#99CC99>+低</color> <color=#66CC66>++中</color> <color=#33CC33>+++高</color> <color=#CC9933>\u2605过表达</color> <color=#E64D4D>\u25C6突变</color>";
-                return totalProgress + "  |  本境界: " + progress + "  " + string.Join(" ", nodeTexts.ToArray()) + "  |  " + legend;
+                return totalProgress + (isEnglish ? "  |  Current realm: " : "  |  本境界: ") + progress + "  " + string.Join(" ", nodeTexts.ToArray()) + "  |  " + legend;
             }
             catch (Exception e)
             {

@@ -40,11 +40,11 @@ namespace Code.Realm
                     TrueGodManager.TrueGodData returned = TrueGodManager.TrySummonGodByName(invokedGodName);
                     if (returned != null)
                     {
-                        DSNotificationManager.NotifyInfo("登神者 " + Code.Realm.TitleSuffixManager.GetBaseName(summoner) + " 念诵传说神名「" + displayTitle + "」，上代强者「" + returned.Name + "」应召降临！");
+                        DSNotificationManager.NotifyInfo(Code.UI.UILocalization.Tr("登神者 " + Code.Realm.TitleSuffixManager.GetBaseName(summoner) + " 念诵传说神名「" + displayTitle + "」，上代强者「" + returned.Name + "」应召降临！", "Ascender " + Code.Realm.TitleSuffixManager.GetBaseName(summoner) + " recited legendary god-name \"" + displayTitle + "\"; ancient champion \"" + returned.Name + "\" answered the call!"));
                     }
                     else if (alreadyPresent)
                     {
-                        DSNotificationManager.NotifyInfo("登神者 " + Code.Realm.TitleSuffixManager.GetBaseName(summoner) + " 念诵神名「" + displayTitle + "」，但该神已在世间，无需重复降临。");
+                        DSNotificationManager.NotifyInfo(Code.UI.UILocalization.Tr("登神者 " + Code.Realm.TitleSuffixManager.GetBaseName(summoner) + " 念诵神名「" + displayTitle + "」，但该神已在世间，无需重复降临。", "Ascender " + Code.Realm.TitleSuffixManager.GetBaseName(summoner) + " recited god-name \"" + displayTitle + "\", but that god is already in the world."));
                     }
                 }
             }

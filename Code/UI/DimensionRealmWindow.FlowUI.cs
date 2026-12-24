@@ -408,7 +408,7 @@ namespace Code.UI
                 string name = pKind == 0 ? UILocalization.Get("dim_window_upgrade")
                     : pKind == 1 ? UILocalization.Get("dim_window_charge")
                     : UILocalization.Get("dim_window_bonus_tune");
-                Notify(UILocalization.Get("dim_window_action_done") + "「" + name + "」");
+                Notify(UILocalization.Get("dim_window_action_done") + (UILocalization.IsEnglishUI ? "\"" + name + "\"" : "「" + name + "」"));
             }
             catch (Exception e)
             { Code.Core.Safe.Report("DimensionRealmWindow", e); }

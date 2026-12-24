@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Code.Core;
+using Code.UI;
 using Code.Realm.AbilityCodex;
 using UnityEngine;
 
@@ -61,14 +62,14 @@ namespace Code.Combat.Moves
         /// <summary>F8 入口：未开始时以 pUnit 为主角开演，进行中再按则收场。</summary>
         public static bool Toggle(Actor pUnit)
         {
-            if (_active) { Stop("演武结束"); return true; }
+            if (_active) { Stop(UILocalization.Tr("演武结束", "Demo ended")); return true; }
             return Start(pUnit);
         }
 
         private static bool Start(Actor pUnit)
         {
-            if (pUnit == null || !pUnit.isAlive()) { Notify("先选中一个存活单位，再按 F8"); return false; }
-            if (World.world == null || World.world.isPaused()) { Notify("世界暂停中，先恢复运行再按 F8"); return false; }
+            if (pUnit == null || !pUnit.isAlive()) { Notify(UILocalization.Tr("先选中一个存活单位，再按 F8", "Select a living unit first, then press F8")); return false; }
+            if (World.world == null || World.world.isPaused()) { Notify(UILocalization.Tr("世界暂停中，先恢复运行再按 F8", "The world is paused. Resume it before pressing F8")); return false; }
 
             _caster = pUnit;
             _index = 0;
@@ -80,8 +81,8 @@ namespace Code.Combat.Moves
             _active = true;
 
             Notify(_dummy != null
-                ? "开始演武：9 条近战/身法招式依次演示，再按 F8 停止"
-                : "开始演武：附近没能立起木桩，只演自身动作，再按 F8 停止");
+                ? UILocalization.Tr("开始演武：9 条近战/身法招式依次演示，再按 F8 停止", "Demo started: 9 melee/movement techniques play in order; press F8 to stop")
+                : UILocalization.Tr("开始演武：附近没能立起木桩，只演自身动作，再按 F8 停止", "Demo started: no dummy nearby, showing self motion only; press F8 to stop"));
             return true;
         }
 
@@ -115,8 +116,8 @@ namespace Code.Combat.Moves
         public static void Tick(float dt)
         {
             if (!_active || dt <= 0f) return;
-            if (World.world == null || _caster == null || !_caster.isAlive()) { Stop("演武结束"); return; }
-            if (_dummy != null && !_dummy.isAlive()) { Stop("木桩倒下，演武结束"); return; }
+            if (World.world == null || _caster == null || !_caster.isAlive()) { Stop(UILocalization.Tr("演武结束", "Demo ended")); return; }
+            if (_dummy != null && !_dummy.isAlive()) { Stop(UILocalization.Tr("木桩倒下，演武结束", "The dummy fell; demo ended")); return; }
 
             _clock += dt;
             for (int i = _pending.Count - 1; i >= 0; i--)
@@ -139,18 +140,18 @@ namespace Code.Combat.Moves
 
         private static void PlayNext()
         {
-            if (_index >= Plan.Length) { Stop("演武完成：9 招演示结束"); return; }
+            if (_index >= Plan.Length) { Stop(UILocalization.Tr("演武完成：9 招演示结束", "Demo complete: all 9 techniques shown")); return; }
             Step step = Plan[_index];
             _index++;
             _wait = StepGap;
 
             TechniqueDef def = TechniqueDb.Get(step.Id);
-            if (def == null) { Notify("名册缺少 " + step.Id + "，跳过"); _wait = 0.2f; return; }
+            if (def == null) { Notify(UILocalization.Tr("名册缺少 " + step.Id + "，跳过", "Missing from roster: " + step.Id + ", skipped")); _wait = 0.2f; return; }
 
             if (_dummy != null)
             {
                 float dist = Vector2.Distance(_caster.current_position, _dummy.current_position);
-                if (dist > MaxRange) { Stop("木桩离得太远，演武结束"); return; }
+                if (dist > MaxRange) { Stop(UILocalization.Tr("木桩离得太远，演武结束", "The dummy is too far away; demo ended")); return; }
             }
 
             bool ok;
@@ -162,12 +163,16 @@ namespace Code.Combat.Moves
                 ok = false;
                 reason = ex.Message;
             }
-            if (!ok) { Notify(def.NameZh + " 未演示：" + reason); _wait = 0.2f; return; }
+            if (!ok) { Notify(UILocalization.Tr(DisplayName(def) + " 未演示：" + reason, DisplayName(def) + " not shown: " + reason)); _wait = 0.2f; return; }
 
-            string tag = step.Impact == ImpactLevel.Launch ? "（击飞）"
-                : step.Impact == ImpactLevel.Stagger ? "（后仰）"
-                : step.Impact == ImpactLevel.Fluster ? "（轻颤）" : "（身法）";
-            Notify(_index + "/" + Plan.Length + " " + def.NameZh + tag);
+            string tag = UILocalization.IsEnglishUI
+                ? (step.Impact == ImpactLevel.Launch ? " (Launch)"
+                    : step.Impact == ImpactLevel.Stagger ? " (Stagger)"
+                    : step.Impact == ImpactLevel.Fluster ? " (Fluster)" : " (Mobility)")
+                : (step.Impact == ImpactLevel.Launch ? "（击飞）"
+                    : step.Impact == ImpactLevel.Stagger ? "（后仰）"
+                    : step.Impact == ImpactLevel.Fluster ? "（轻颤）" : "（身法）");
+            Notify(_index + "/" + Plan.Length + " " + DisplayName(def) + tag);
 
             if (step.Impact != ImpactLevel.None && _dummy != null && _dummy.isAlive())
             {
@@ -217,9 +222,16 @@ namespace Code.Combat.Moves
             return null;
         }
 
+        private static string DisplayName(TechniqueDef pDef)
+        {
+            if (pDef == null) return string.Empty;
+            if (UILocalization.IsEnglishUI && !string.IsNullOrEmpty(pDef.NameEn)) return pDef.NameEn;
+            return pDef.NameZh ?? string.Empty;
+        }
+
         private static void Notify(string pMessage)
         {
-            try { DSNotificationManager.NotifyInfo("演武　" + pMessage); }
+            try { DSNotificationManager.NotifyInfo(UILocalization.Tr("演武　", "Demo  ") + pMessage); }
             catch (Exception ex) { Code.Core.Safe.Report("TechniqueDemo", ex); }
         }
     }

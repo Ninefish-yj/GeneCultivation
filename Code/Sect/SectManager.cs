@@ -259,7 +259,7 @@ namespace Code.Sect
                 }
                 if (_usedSectNames.Add(name)) return name;
             }
-            return "超能" + (++_sectNameCounter) + "组织";
+            return Code.UI.UILocalization.Tr("超能" + (++_sectNameCounter) + "组织", "Superpower Order " + (++_sectNameCounter));
         }
 
         public static SectData FoundSect(Actor founder, string sectName)

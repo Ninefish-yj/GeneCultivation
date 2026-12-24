@@ -90,6 +90,25 @@ namespace Code.Realm.AbilityCodex
             }
         }
 
+        /// <summary>非中文界面使用的英文代价文案；与 <see cref="CostText"/> 数值一致。</summary>
+        internal string CostTextEn
+        {
+            get
+            {
+                switch (CostKind)
+                {
+                    case AbilityCostKind.None: return "None";
+                    case AbilityCostKind.Health:
+                    case AbilityCostKind.Blood: return "HP " + Mathf.RoundToInt(CostValue * 100f) + "%";
+                    case AbilityCostKind.BodyHeat: return "Body heat";
+                    case AbilityCostKind.Lifespan: return "Lifespan";
+                    case AbilityCostKind.Environment: return "Environment";
+                    case AbilityCostKind.Soul: return "Soul";
+                    default: return CostKind.ToString();
+                }
+            }
+        }
+
         /// <summary>生成一次性目录条目供既有结算与演出复用；不注册进 AbilityCodexDb。</summary>
         internal AbilityCodexEntry ToEntry()
         {

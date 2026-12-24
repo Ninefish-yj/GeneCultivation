@@ -111,8 +111,8 @@ namespace Code.Compat
                 var exists = mgr.GetMethod("stringExists", new[] { typeof(string) });
                 var add = mgr.GetMethod("add", new[] { typeof(string), typeof(string), typeof(bool), typeof(string), typeof(bool) });
                 if (exists == null || add == null) return;
-                AddKey(exists, add, "Zerg_Mutation_id", "虫族变异");
-                AddKey(exists, add, "Zerg_Mutation_des", "虫族基因发生变异，获得新的形态与能力。");
+                AddKey(exists, add, "Zerg_Mutation_id", Code.UI.UILocalization.Tr("虫族变异", "Zerg Mutation"));
+                AddKey(exists, add, "Zerg_Mutation_des", Code.UI.UILocalization.Tr("虫族基因发生变异，获得新的形态与能力。", "Zerg genes have mutated, granting a new form and new abilities."));
             }
             catch (System.Exception e) { Code.Core.Safe.Report("ZergCompat", e); }
         }

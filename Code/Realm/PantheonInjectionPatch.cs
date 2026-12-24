@@ -17,7 +17,7 @@ namespace Code.Realm
                 int returned = TrueGodManager.ReturnGodToWorld(INJECT_COUNT);
                 if (returned > 0)
                 {
-                    Code.Core.DSNotificationManager.NotifyInfo("神系回归：上代强者降临新世界（共" + returned + "位）");
+                    Code.Core.DSNotificationManager.NotifyInfo(Code.UI.UILocalization.Tr("神系回归：上代强者降临新世界（共" + returned + "位）", "Pantheon return: ancient champions descended into the new world (" + returned + ")"));
                 }
             }
             catch (System.Exception ex)

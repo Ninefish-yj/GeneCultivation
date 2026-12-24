@@ -87,7 +87,7 @@ namespace Code.UI
             CosmicCanvas.DrawBackdrop(new Rect(0f, 0f, w, h), 0.76f, 0.20f, 0.08f);
 
             CosmicWidgets.BrandBar(new Rect(0f, 0f, w, BrandH),
-                "RANKING · PATH OF ASCENSION", "排 行 榜",
+                "RANKING · PATH OF ASCENSION", Bi("排 行 榜", "RANKING"),
                 "RANKING // " + (_sortMode + 1).ToString("00"), "LIVE SNAPSHOT", _closeAction);
 
             int picked = CosmicWidgets.NodeChain(new Rect(UIScale.Px(96f), BrandH + UIScale.Px(6f), Mathf.Max(60f, w - UIScale.Px(136f)), ChainH), 3, _sortMode, true);
@@ -124,7 +124,7 @@ namespace Code.UI
 
             string topVal = _snapshot.Count > 0 ? FormatMetric(TopMetric()) : "—";
             CosmicWidgets.InfoFooter(new Rect(0f, h - FooterH, w, FooterH),
-                "在榜 " + _snapshot.Count + " 人 · 榜首 " + topVal, null, _refreshAction, _closeAction);
+                Bi("在榜 " + _snapshot.Count + " 人 · 榜首 " + topVal, "Entries " + _snapshot.Count + " · Top " + topVal), null, _refreshAction, _closeAction);
 
             GUI.DragWindow(new Rect(0f, 0f, w, BrandH));
         }
@@ -215,7 +215,7 @@ namespace Code.UI
                 float navRowH = Mathf.Max(UIScale.Px(48f), DSGUIStylePool.LineH(13) + DSGUIStylePool.LineH(9) + UIScale.Px(14f));
             Rect r = GUILayoutUtility.GetRect(NavW, navRowH, GUILayout.Width(NavW), GUILayout.Height(navRowH));
                 int mode = i;
-                if (CosmicWidgets.NavItem(r, new CosmicWidgets.NavEntry(cn[i], en[i]), _sortMode == i, i, null))
+                if (CosmicWidgets.NavItem(r, new CosmicWidgets.NavEntry(Bi(cn[i], en[i]), en[i]), _sortMode == i, i, null))
                     SwitchSort(mode);
                 GUILayout.Space(UIScale.Px(4f));
             }

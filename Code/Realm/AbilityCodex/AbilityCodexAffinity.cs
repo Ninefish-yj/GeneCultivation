@@ -6,7 +6,7 @@ namespace Code.Realm.AbilityCodex
 {
     public static class AbilityCodexAffinity
     {
-        private struct PeekEntry { public float At; public string Text; public int Count; }
+        private struct PeekEntry { public float At; public string Text; public int Count; public bool English; }
         private static readonly Dictionary<long, PeekEntry> _peekCache = new Dictionary<long, PeekEntry>();
 
         public static AbilityCodexEntry RollForActor(Actor pActor)
@@ -58,7 +58,8 @@ namespace Code.Realm.AbilityCodex
             long id = pActor.getID();
 
             PeekEntry cached;
-            if (_peekCache.TryGetValue(id, out cached) && cached.Count == pCount && now - cached.At < 8f)
+            bool english = Code.UI.UILocalization.IsEnglishUI;
+            if (_peekCache.TryGetValue(id, out cached) && cached.Count == pCount && cached.English == english && now - cached.At < 8f)
                 return cached.Text;
 
             var all = AbilityCodexDb.All;
@@ -77,12 +78,12 @@ namespace Code.Realm.AbilityCodex
             for (int i = 0; i < scored.Count && i < pCount; i++)
             {
                 if (i > 0) sb.Append(" / ");
-                sb.Append(scored[i].Value.Name);
+                sb.Append(english && !string.IsNullOrEmpty(scored[i].Value.NameEn) ? scored[i].Value.NameEn : scored[i].Value.Name);
             }
             string text = sb.ToString();
 
             if (_peekCache.Count > 256) PrunePeek(now);
-            _peekCache[id] = new PeekEntry { At = now, Text = text, Count = pCount };
+            _peekCache[id] = new PeekEntry { At = now, Text = text, Count = pCount, English = english };
             return text;
         }
 

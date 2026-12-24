@@ -117,19 +117,22 @@ namespace Code.Realm.AbilityCodex
             if (string.IsNullOrEmpty(pId)) return string.Empty;
             var sup = DirectSuperiors(pId);
             var sub = Subordinates(pId);
+            bool en = Code.UI.UILocalization.IsEnglishUI;
             string supText;
-            if (sup.Count == 0) supText = "无";
+            if (sup.Count == 0) supText = en ? "none" : "无";
             else
             {
                 var sb = new System.Text.StringBuilder();
                 for (int i = 0; i < sup.Count; i++)
                 {
-                    if (i > 0) sb.Append('、');
-                    sb.Append(sup[i].Name);
+                    if (i > 0) sb.Append(en ? ", " : "、");
+                    sb.Append(en && !string.IsNullOrEmpty(sup[i].NameEn) ? sup[i].NameEn : sup[i].Name);
                 }
                 supText = sb.ToString();
             }
-            return "上位：" + supText + " ｜ 下位：" + sub.Count + " 条";
+            return en
+                ? "Superior: " + supText + " | Subordinate: " + sub.Count
+                : "上位：" + supText + " ｜ 下位：" + sub.Count + " 条";
         }
 
         /// <summary>供校验：世界表是否已构建。</summary>

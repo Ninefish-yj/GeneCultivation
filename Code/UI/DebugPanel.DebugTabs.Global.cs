@@ -26,7 +26,7 @@ namespace Code.UI
                 snap.AverageTurbulence >= 50f ? Color.red : Color.green);
             DrawStatusRow(UILocalization.Get("stats_highest_tier"), snap.HighestTierReached > 0
                 ? snap.HighestTierReached + " - " + UILocalization.GetTierName(snap.HighestTierReached)
-                : "无", Color.yellow);
+                : UILocalization.Tr("无", "None"), Color.yellow);
             DrawStatusRow(UILocalization.Get("stats_total_kills"), string.Format("{0} / {1}", snap.TotalKills, snap.TotalAbilityKills), Color.white);
 
             GUILayout.Space(8f);

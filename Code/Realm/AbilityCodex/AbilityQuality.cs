@@ -252,18 +252,27 @@ namespace Code.Realm.AbilityCodex
             return f < 0.5f ? 0.5f : f;
         }
 
-        /// <summary>单轴展示：统一「品质：X」，X 为 F~SSS、「九律」或「主宰」。</summary>
+        /// <summary>单轴展示：统一「品质：X」，X 为 F~SSS、「九律」或「主宰」；非中文界面返回英文。</summary>
         public static string QualityLabel(AbilityCodexEntry pEntry, IReadOnlyList<AbilityCodexEntry> pChain)
         {
             if (pEntry == null) return string.Empty;
-            return "品质：" + GradeOf(pEntry, pChain);
+            return FormatQualityLabel(GradeOf(pEntry, pChain));
         }
 
         /// <summary>按单位展示：主超能使用该单位觉醒时随机持久化的品质。</summary>
         public static string QualityLabel(AbilityCodexEntry pEntry, IReadOnlyList<AbilityCodexEntry> pChain, string pStoredGrade)
         {
             if (pEntry == null) return string.Empty;
-            return "品质：" + GradeOf(pEntry, pChain, pStoredGrade);
+            return FormatQualityLabel(GradeOf(pEntry, pChain, pStoredGrade));
+        }
+
+        private static string FormatQualityLabel(string pGrade)
+        {
+            if (!Code.UI.UILocalization.IsEnglishUI) return "品质：" + pGrade;
+            string key = LocalizationKey(pGrade);
+            string raw = Code.UI.UILocalization.Get(key);
+            if (string.IsNullOrEmpty(raw) || raw == key || raw.StartsWith("proto_tier_")) raw = pGrade;
+            return "Quality: " + raw;
         }
 
         /// <summary>传承链展示名（纯逻辑，不带系别前缀；未知 legacy_ 链回落「系别·通用」，其余回落 ChainId 本身）。</summary>

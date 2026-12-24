@@ -85,11 +85,11 @@ namespace Code.UI
             bool canRegulate = Code.Realm.Genome.GeneRegulationSystem.CanRegulate(actor);
             DrawStatusRow("GeneReg",
                 canRegulate
-                    ? string.Format("可调控 进度 {0:F0}/{1:F0} 待调控 {2} 格",
+                    ? string.Format(UILocalization.Tr("可调控 进度 {0:F0}/{1:F0} 待调控 {2} 格", "Regulatable {0:F0}/{1:F0}, pending {2}"),
                         Code.Realm.Genome.GeneRegulationSystem.GetProgress(actor),
                         Code.Realm.Genome.GeneRegulationSystem.GetStepRequirement(actor),
                         Code.Realm.Genome.GeneRegulationSystem.GetPendingStepCount(actor))
-                    : "未解锁（需入道且达第 5 阶）",
+                    : UILocalization.Tr("未解锁（需入道且达第 5 阶）", "Locked (requires Tier 5)"),
                 canRegulate ? new Color(0.5f, 0.85f, 1f) : Color.gray);
 
             DrawStatusRow("Faith", CultivationData.GetFaith(actor).ToString("F0"), Color.yellow);
@@ -107,9 +107,9 @@ namespace Code.UI
             {
                 var believers = Code.Realm.VanillaIntegration.CountBelievers(actor, false);
                 if (believers.Total > 0)
-                    DrawStatusRow("信徒六档", $"伪{believers.False}/泛{believers.Lay}/真{believers.Sincere}/虔{believers.Devout}/狂{believers.Zealot}/圣{believers.Saint}（共{believers.Total}）", Color.yellow);
+                    DrawStatusRow(UILocalization.Tr("信徒六档", "Believer Tiers"), UILocalization.IsEnglishUI ? $"Nominal {believers.False}/Lay {believers.Lay}/True {believers.Sincere}/Devout {believers.Devout}/Zealot {believers.Zealot}/Saint {believers.Saint} (total {believers.Total})" : $"伪{believers.False}/泛{believers.Lay}/真{believers.Sincere}/虔{believers.Devout}/狂{believers.Zealot}/圣{believers.Saint}（共{believers.Total}）", Color.yellow);
                 else
-                    DrawStatusRow("信徒六档", "无信徒", Color.gray);
+                    DrawStatusRow(UILocalization.Tr("信徒六档", "Believer Tiers"), UILocalization.Tr("无信徒", "No believers"), Color.gray);
             }
 
             float rage = Code.Combat.RageSystem.Current(actor, Time.realtimeSinceStartup);
@@ -121,20 +121,20 @@ namespace Code.UI
             {
                 bool deep = ledger.TierFlesh >= 2 || ledger.TierMind >= 2 || ledger.TierSense >= 2;
                 DrawStatusRow("CostLedger",
-                    $"血 {ledger.DebtFlesh:F0}(档{ledger.TierFlesh})  心 {ledger.DebtMind:F0}(档{ledger.TierMind})  感 {ledger.DebtSense:F0}(档{ledger.TierSense})",
+                    UILocalization.Tr($"血 {ledger.DebtFlesh:F0}(档{ledger.TierFlesh})  心 {ledger.DebtMind:F0}(档{ledger.TierMind})  感 {ledger.DebtSense:F0}(档{ledger.TierSense})", $"Flesh {ledger.DebtFlesh:F0}(T{ledger.TierFlesh})  Mind {ledger.DebtMind:F0}(T{ledger.TierMind})  Sense {ledger.DebtSense:F0}(T{ledger.TierSense})"),
                     deep ? Color.red : Color.white);
             }
 
             GUILayout.Space(8f);
-            GUILayout.Label("信仰 / 怒气调试", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
+            GUILayout.Label(UILocalization.Tr("信仰 / 怒气调试", "Faith / Rage Debug"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("满虔诚", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("满虔诚", "Piety 100"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 CultivationData.SetPiety(actor, 100f);
                 SetStatus("Piety = 100");
             }
-            if (GUILayout.Button("虔诚清零", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("虔诚清零", "Piety 0"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 CultivationData.SetPiety(actor, 0f);
                 SetStatus("Piety = 0");
@@ -142,12 +142,12 @@ namespace Code.UI
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("满怒气", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("满怒气", "Rage 100"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 CultivationData.SetRage(actor, 100f, Time.realtimeSinceStartup);
                 SetStatus("Rage = 100");
             }
-            if (GUILayout.Button("怒气清零", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("怒气清零", "Rage 0"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 CultivationData.SetRage(actor, 0f, Time.realtimeSinceStartup);
                 SetStatus("Rage = 0");
@@ -155,12 +155,12 @@ namespace Code.UI
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("信仰 +1000", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("信仰 +1000", "Faith +1000"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 CultivationData.AddFaith(actor, 1000f);
                 SetStatus("Faith +1000");
             }
-            if (GUILayout.Button("信仰清零", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("信仰清零", "Faith 0"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 CultivationData.SetFaith(actor, 0f);
                 SetStatus("Faith = 0");
@@ -178,7 +178,7 @@ namespace Code.UI
             if (GUILayout.Button(UILocalization.Get("debug_actor_break"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 var result = RealmJudge.ForceBreakthrough(actor);
-                SetStatus("强制突破: " + result);
+                SetStatus(UILocalization.Tr("强制突破: ", "Forced breakthrough: ") + result);
             }
             if (GUILayout.Button(UILocalization.Get("debug_actor_enlighten"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
@@ -188,17 +188,17 @@ namespace Code.UI
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("基因调控 推一格", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("基因调控 推一格", "Gene Regulate Step"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 bool ok = Code.Realm.Genome.GeneRegulationSystem.ForceRegulateStep(actor);
                 SetStatus(ok
-                    ? string.Format("已推进一格（待调控剩 {0} 格）", Code.Realm.Genome.GeneRegulationSystem.GetPendingStepCount(actor))
-                    : "推进失败（无可用基因或已全满）");
+                    ? string.Format(UILocalization.Tr("已推进一格（待调控剩 {0} 格）", "Advanced one step ({0} pending)"), Code.Realm.Genome.GeneRegulationSystem.GetPendingStepCount(actor))
+                    : UILocalization.Tr("推进失败（无可用基因或已全满）", "Failed (no gene available or all maxed)"));
             }
-            if (GUILayout.Button("调控进度 蓄满1格", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("调控进度 蓄满1格", "Fill Regulation Progress"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 Code.Realm.Genome.GeneRegulationSystem.AddProgress(actor, Code.Realm.Genome.GeneRegulationSystem.GetStepRequirement(actor));
-                SetStatus(string.Format("调控进度 {0:F0}/{1:F0}", Code.Realm.Genome.GeneRegulationSystem.GetProgress(actor), Code.Realm.Genome.GeneRegulationSystem.GetStepRequirement(actor)));
+                SetStatus(string.Format(UILocalization.Tr("调控进度 {0:F0}/{1:F0}", "Regulation progress {0:F0}/{1:F0}"), Code.Realm.Genome.GeneRegulationSystem.GetProgress(actor), Code.Realm.Genome.GeneRegulationSystem.GetStepRequirement(actor)));
             }
             GUILayout.EndHorizontal();
 
@@ -213,7 +213,7 @@ namespace Code.UI
                     if (actual == tier)
                         SetStatus(string.Format("Tier -> {0} {1}", tier, UILocalization.GetTierName(tier)));
                     else
-                        SetStatus(string.Format("设阶未达成（名额/门禁），当前 {0} {1}", actual, UILocalization.GetTierName(actual)));
+                        SetStatus(string.Format(UILocalization.Tr("设阶未达成（名额/门禁），当前 {0} {1}", "Tier not applied (cap/gate); current {0} {1}"), actual, UILocalization.GetTierName(actual)));
                 }
                 if (t % 5 == 0 && t < 13)
                 {
@@ -279,20 +279,20 @@ namespace Code.UI
             GUILayout.EndHorizontal();
 
             GUILayout.Space(8f);
-            DrawStatusRow("维度空间", CultivationData.IsInDimensionSpace(actor) ? "在空间内" : "-", Color.cyan);
-            DrawStatusRow("圣所", CultivationData.IsSanctuaryActive(actor) ? "在圣所" : "-", Color.yellow);
-            DrawStatusRow("神域", CultivationData.IsInDivineRealm(actor) ? "在神域" : "-", Color.magenta);
+            DrawStatusRow(UILocalization.Tr("维度空间", "Dimension Realm"), CultivationData.IsInDimensionSpace(actor) ? UILocalization.Tr("在空间内", "Inside") : "-", Color.cyan);
+            DrawStatusRow(UILocalization.Tr("圣所", "Sanctuary"), CultivationData.IsSanctuaryActive(actor) ? UILocalization.Tr("在圣所", "Active") : "-", Color.yellow);
+            DrawStatusRow(UILocalization.Tr("神域", "Divine Realm"), CultivationData.IsInDivineRealm(actor) ? UILocalization.Tr("在神域", "Inside") : "-", Color.magenta);
 
             GUILayout.Space(8f);
-            GUILayout.Label("进阶 / 维度 / 教派", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
+            GUILayout.Label(UILocalization.Tr("进阶 / 维度 / 教派", "Advancement / Dimension / Sects"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("深度觉醒+100", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("深度觉醒+100", "DeepAwaken +100"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 CultivationData.SetEnlightenmentExp(actor, CultivationData.GetEnlightenmentExp(actor) + 100f);
                 SetStatus("DeepAwaken +100");
             }
-            if (GUILayout.Button("深度觉醒清零", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("深度觉醒清零", "DeepAwaken 0"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 CultivationData.SetEnlightenmentExp(actor, 0f);
                 SetStatus("DeepAwaken = 0");
@@ -300,12 +300,12 @@ namespace Code.UI
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("掌控清零", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("掌控清零", "Mastery 0"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 CultivationData.SetMastery(actor, 0f);
                 SetStatus("Mastery = 0");
             }
-            if (GUILayout.Button("失控临界99", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("失控临界99", "Turbulence 99"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 CultivationData.SetTurbulence(actor, 99f);
                 SetStatus("Turb = 99");
@@ -313,117 +313,117 @@ namespace Code.UI
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("纳入/移出维度", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("纳入/移出维度", "Toggle Dimension"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try
                 {
                     bool ok = Code.Dimension.DimensionRealmManager.ToggleDimension(actor);
-                    SetStatus(ok ? "维度空间状态已切换" : "维度操作失败");
+                    SetStatus(ok ? UILocalization.Tr("维度空间状态已切换", "Dimension state toggled") : UILocalization.Tr("维度操作失败", "Dimension operation failed"));
                 }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
-            if (GUILayout.Button("维度升级", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("维度升级", "Upgrade Dimension"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try
                 {
                     bool ok = Code.Dimension.DimensionRealmManager.UpgradeRealm(actor);
-                    SetStatus(ok ? "维度已升级" : "维度升级失败（能量不足）");
+                    SetStatus(ok ? UILocalization.Tr("维度已升级", "Dimension upgraded") : UILocalization.Tr("维度升级失败（能量不足）", "Upgrade failed (not enough energy)"));
                 }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("创立组织", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("创立组织", "Found Sect"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try
                 {
                     var sect = Code.Sect.SectManager.FoundSect(actor, Code.Sect.SectManager.GenerateRandomSectName());
-                    SetStatus(sect != null ? $"已创立组织: {sect.Name}" : "创教失败（需1阶以上且无教派）");
+                    SetStatus(sect != null ? UILocalization.Tr("已创立组织: ", "Sect founded: ") + sect.Name : UILocalization.Tr("创教失败（需1阶以上且无教派）", "Failed (requires Tier 1+ and no sect)"));
                 }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
-            if (GUILayout.Button("移出修炼者表", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("移出修炼者表", "Unregister Cultivator"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 AnnualTickManager.UnregisterCultivator(actor);
-                SetStatus("已移出活跃修炼者表");
+                SetStatus(UILocalization.Tr("已移出活跃修炼者表", "Removed from active cultivators"));
             }
             GUILayout.EndHorizontal();
 
             GUILayout.Space(8f);
-            GUILayout.Label("特质 / 状态 / 装备", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
+            GUILayout.Label(UILocalization.Tr("特质 / 状态 / 装备", "Traits / Status / Gear"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("赐不朽", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("赐不朽", "Grant Immortal"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
-                try { Code.Traits.TraitManager.GrantImmortal(actor); SetStatus("已赐原生不朽特质"); }
+                try { Code.Traits.TraitManager.GrantImmortal(actor); SetStatus(UILocalization.Tr("已赐原生不朽特质", "Native immortal trait granted")); }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
-            if (GUILayout.Button("卸下副手武器", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("卸下副手武器", "Clear Offhand"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
-                try { Code.Combat.OffhandWeaponSystem.ClearOffhand(actor); SetStatus("副手武器已卸下"); }
+                try { Code.Combat.OffhandWeaponSystem.ClearOffhand(actor); SetStatus(UILocalization.Tr("副手武器已卸下", "Offhand weapon cleared")); }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("清环境状态", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("清环境状态", "Clear Env Status"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
-                try { Code.Realm.HighTierFlight.ClearEnvironmentStatuses(actor); SetStatus("溺水/燃烧类环境状态已清"); }
+                try { Code.Realm.HighTierFlight.ClearEnvironmentStatuses(actor); SetStatus(UILocalization.Tr("溺水/燃烧类环境状态已清", "Drowning/burning statuses cleared")); }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
-            if (GUILayout.Button("挂深度觉醒", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("挂深度觉醒", "Add Deep Awakening"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
-                try { DSStatusManager.AddDeepAwakening(actor); SetStatus("已挂深度觉醒状态"); }
-                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
-            }
-            GUILayout.EndHorizontal();
-
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("挂能力失控", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
-            {
-                try { DSStatusManager.AddOutOfControl(actor); SetStatus("已挂能力失控状态"); }
-                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
-            }
-            if (GUILayout.Button("挂虚空侵蚀", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
-            {
-                try { DSStatusManager.AddVoidCorruption(actor); SetStatus("已挂虚空侵蚀状态"); }
+                try { DSStatusManager.AddDeepAwakening(actor); SetStatus(UILocalization.Tr("已挂深度觉醒状态", "Deep Awakening applied")); }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("挂根基受损", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("挂能力失控", "Add Out of Control"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
-                try { DSStatusManager.AddFoundationDamaged(actor); SetStatus("已挂根基受损状态"); }
+                try { DSStatusManager.AddOutOfControl(actor); SetStatus(UILocalization.Tr("已挂能力失控状态", "Out of Control applied")); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
+            }
+            if (GUILayout.Button(UILocalization.Tr("挂虚空侵蚀", "Add Void Corruption"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                try { DSStatusManager.AddVoidCorruption(actor); SetStatus(UILocalization.Tr("已挂虚空侵蚀状态", "Void Corruption applied")); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(UILocalization.Tr("挂根基受损", "Add Foundation Damage"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                try { DSStatusManager.AddFoundationDamaged(actor); SetStatus(UILocalization.Tr("已挂根基受损状态", "Foundation Damage applied")); }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
             GUILayout.Space(8f);
-            GUILayout.Label("临时变形", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
-            DrawStatusRow("Morph", Code.Realm.Prototype.TemporaryMorph.IsMorphed(actor) ? "变身中" : "原形",
+            GUILayout.Label(UILocalization.Tr("临时变形", "Temporary Morph"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
+            DrawStatusRow("Morph", Code.Realm.Prototype.TemporaryMorph.IsMorphed(actor) ? UILocalization.Tr("变身中", "Morphed") : UILocalization.Tr("原形", "Original"),
                 Code.Realm.Prototype.TemporaryMorph.IsMorphed(actor) ? Color.magenta : Color.gray);
 
             GUILayout.BeginHorizontal();
             var morphIdStyle = DSGUIStylePool.Label(11, FontStyle.Normal, true);
-            GUILayout.Label("单位ID", morphIdStyle, GUILayout.Width(UIScale.FitTextW(morphIdStyle, "单位ID", 56f, 12f)));
+            GUILayout.Label(UILocalization.Tr("单位ID", "Unit ID"), morphIdStyle, GUILayout.Width(UIScale.FitTextW(morphIdStyle, UILocalization.Tr("单位ID", "Unit ID"), 56f, 12f)));
             _morphAssetId = GUILayout.TextField(_morphAssetId, GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13)));
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("变身", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("变身", "Morph"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try
                 {
                     bool ok = Code.Realm.Prototype.TemporaryMorph.Morph(actor, _morphAssetId);
-                    SetStatus(ok ? $"已变形为 {_morphAssetId}" : "变形失败（单位ID不存在或已是该形态）");
+                    SetStatus(ok ? UILocalization.Tr("已变形为 ", "Morphed into ") + _morphAssetId : UILocalization.Tr("变形失败（单位ID不存在或已是该形态）", "Morph failed (invalid ID or already in that form)"));
                 }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
-            if (GUILayout.Button("还原原形", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("还原原形", "Revert"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
-                try { Code.Realm.Prototype.TemporaryMorph.Revert(actor); SetStatus("已还原原形"); }
+                try { Code.Realm.Prototype.TemporaryMorph.Revert(actor); SetStatus(UILocalization.Tr("已还原原形", "Reverted to original")); }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();

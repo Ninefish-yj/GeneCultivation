@@ -54,9 +54,11 @@ namespace Code.Realm.AbilityCodex
 
         public static string NameOf(Actor pActor, int pOrder)
         {
+            AbilityCodexEntry entry = AbilityCodexIdentity.Get(pActor);
+            if (Code.UI.UILocalization.IsEnglishUI && entry != null && !string.IsNullOrEmpty(entry.NameEn))
+                return entry.NameEn;
             CodexSkillSet set = SetOf(pActor);
             if (set != null) return set.StageAt(pOrder).Name;
-            AbilityCodexEntry entry = AbilityCodexIdentity.Get(pActor);
             return entry != null ? entry.Name : string.Empty;
         }
     }

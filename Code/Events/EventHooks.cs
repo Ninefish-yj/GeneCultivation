@@ -174,7 +174,7 @@ namespace Code.Events
                     string deadName = deadActor.getName();
                     if (Code.Realm.TrueGodManager.HasSanctuaryRecord(deadName))
                     {
-                        Code.Core.DSNotificationManager.NotifyInfo(deadName + " 陨落，魂归圣所——日后仍可再度降临");
+                        Code.Core.DSNotificationManager.NotifyInfo(Code.UI.UILocalization.Tr(deadName + " 陨落，魂归圣所——日后仍可再度降临", deadName + " has fallen; the soul returned to the sanctuary and may descend again"));
                     }
                 }
             }

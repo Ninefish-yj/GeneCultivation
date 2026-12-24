@@ -59,14 +59,16 @@ namespace Code.Patches
                 if (returned != null)
                 {
                     Code.Core.DSNotificationManager.NotifyMajor(
-                        "召回仪式",
-                        "「" + (string.IsNullOrEmpty(religionName) ? "宗教" : religionName) + "」举行召回仪式，" +
-                        "上代强者「" + returned.Name + "」自回归池应召降临！");
+                        Code.UI.UILocalization.Tr("召回仪式", "Recall Rite"),
+                        Code.UI.UILocalization.Tr("「" + (string.IsNullOrEmpty(religionName) ? "宗教" : religionName) + "」举行召回仪式，" +
+                            "上代强者「" + returned.Name + "」自回归池应召降临！",
+                            "\"" + (string.IsNullOrEmpty(religionName) ? "A religion" : religionName) + "\" held a recall rite: " +
+                            "ancient champion \"" + returned.Name + "\" answered from the Return Pool!"));
                     Code.Core.DSDebug.Warning("[ReligionDeity] 召回成功: " + returned.Name);
                 }
                 else
                 {
-                    Code.Core.DSNotificationManager.NotifyInfo("召回仪式失败：该神明不在回归池中（或已在世间）。");
+                    Code.Core.DSNotificationManager.NotifyInfo(Code.UI.UILocalization.Tr("召回仪式失败：该神明不在回归池中（或已在世间）。", "Recall failed: this god is not in the Return Pool (or is already in the world)."));
                 }
             }
             catch (Exception e)

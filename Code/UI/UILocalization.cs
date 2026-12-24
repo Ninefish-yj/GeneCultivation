@@ -19,13 +19,22 @@ namespace Code.UI
         private static bool _englishFallbackTried;
 
         /// <summary>中文（简体或繁體）。</summary>
-        public static bool IsChinese => CurrentLanguage == "cz" || CurrentLanguage == "ch";
+        public static bool IsChinese { get { TickLanguage(); return CurrentLanguage == "cz" || CurrentLanguage == "ch"; } }
 
         /// <summary>繁體中文。</summary>
         public static bool IsZhHant => CurrentLanguage == "ch";
 
         /// <summary>非中文界面：文案走英文兜底，避免德西法俄日韩玩家看到简体中文。</summary>
         public static bool IsEnglishUI => !IsChinese;
+
+        /// <summary>
+        /// 代码内双语短句：中文界面返回 pZh，其余任意语言统一返回 pEn。
+        /// 用于不依赖语言包 key 的动态拼句与紧凑面板标签，保证非中文界面不出现中文。
+        /// </summary>
+        public static string Tr(string pZh, string pEn)
+        {
+            return IsEnglishUI ? (pEn ?? string.Empty) : (pZh ?? string.Empty);
+        }
 
         /// <summary>
         /// 把当前语言状态同步到全局唯一数据源：其余模块的 CurrentLanguage 一律转发到这里。
@@ -55,11 +64,14 @@ namespace Code.UI
             return CurrentLanguage;
         }
 
+        /// <summary>供缓存键比较等直接读 CurrentLanguage 的调用方先做节流同步。</summary>
+        public static void EnsureSynced() { TickLanguage(); }
+
         private static void TickLanguage()
         {
             float now = Time.realtimeSinceStartup;
             if (now < _nextLanguageCheck) return;
-            _nextLanguageCheck = now + 1f;
+            _nextLanguageCheck = now + 0.25f;
             SyncLanguage();
         }
 

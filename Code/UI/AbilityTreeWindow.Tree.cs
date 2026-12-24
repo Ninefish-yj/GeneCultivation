@@ -32,7 +32,7 @@ namespace Code.UI
                     {
                         CodexSkillStage st = set.StageAt(k + 1);
                         var stagePos = entryPos + new Vector2((k - 1) * 170f, -150f);
-                        Add("stage:" + cur.Id + ":" + (k + 1), (k + 1) + "段 " + st.Name,
+                        Add("stage:" + cur.Id + ":" + (k + 1), UILocalization.IsEnglishUI ? (k + 1) + " · " + st.TierName : (k + 1) + "段 " + st.Name,
                             stagePos, 180f, R_STAGE, 3, (k + 1) == curStage);
                     }
                 }

@@ -47,7 +47,7 @@ namespace Code.UI
 		// 当前世界 13 阶及以上的真神
 		Rect titleActive = GUILayoutUtility.GetRect(10f, Mathf.Max(20f, DSGUIStylePool.LineH(13)),
 			GUILayout.ExpandWidth(true), GUILayout.Height(Mathf.Max(20f, DSGUIStylePool.LineH(13))));
-		CosmicWidgets.BlockTitle(titleActive, "当前世界真神级", CosmicCanvas.Gold);
+		CosmicWidgets.BlockTitle(titleActive, UILocalization.Tr("当前世界真神级", "True Gods in this World"), CosmicCanvas.Gold);
 
 		bool hasActiveGods = false;
 		var seenGodIds = new HashSet<long>();
@@ -140,14 +140,14 @@ namespace Code.UI
 					{
 						if (Code.Realm.TrueGodManager.IsGodPresentInWorld(g))
 						{
-							Code.Core.DSNotificationManager.NotifyInfo("「" + g.Name + "」已在世间行走，无需重复降临");
+							Code.Core.DSNotificationManager.NotifyInfo(UILocalization.Tr("「" + g.Name + "」已在世间行走，无需重复降临", "\"" + g.Name + "\" already walks this world; no need to descend again"));
 						}
 						else
 						{
 							Actor dsPlaced = Code.Realm.TrueGodManager.SpawnTrueGod(g, "sanctuary");
 							if (dsPlaced != null && dsPlaced.isAlive())
 							{
-								Code.Core.DSNotificationManager.NotifyInfo("「" + g.Name + "」自圣所降临世间");
+								Code.Core.DSNotificationManager.NotifyInfo(UILocalization.Tr("「" + g.Name + "」自圣所降临世间", "\"" + g.Name + "\" descended from the sanctuary"));
 							}
 							else
 							{
@@ -191,7 +191,7 @@ namespace Code.UI
 					{
 						if (Code.Realm.TrueGodManager.IsGodPresentInWorld(g))
 						{
-							Code.Core.DSNotificationManager.NotifyInfo("「" + g.Name + "」已在世间，无需再召回");
+							Code.Core.DSNotificationManager.NotifyInfo(UILocalization.Tr("「" + g.Name + "」已在世间，无需再召回", "\"" + g.Name + "\" is already in the world; no need to summon again"));
 						}
 						else
 						{

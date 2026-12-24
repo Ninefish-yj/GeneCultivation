@@ -24,7 +24,7 @@ namespace Code.UI
                 if (string.IsNullOrEmpty(assetId)) return;
 
                 string weaponName = GetWeaponDisplayName(assetId);
-                UnitOwnStatsRows.AddRow(__instance, "副手武器", weaponName);
+                UnitOwnStatsRows.AddRow(__instance, UILocalization.Tr("副手武器", "Offhand"), weaponName);
             }
             catch (Exception ex)
             { Code.Core.Safe.Report("UnitWindowOffhandRow", ex); }
@@ -32,7 +32,7 @@ namespace Code.UI
 
         private static string GetWeaponDisplayName(string assetId)
         {
-            if (assetId == OffhandWeaponSystem.OFFHAND_ENERGY_BLADE_ID) return OFFHAND_BLADE_NAME;
+            if (assetId == OffhandWeaponSystem.OFFHAND_ENERGY_BLADE_ID) return UILocalization.Tr(OFFHAND_BLADE_NAME, "Energy Blade");
             try
             {
                 var asset = AssetManager.items.get(assetId);

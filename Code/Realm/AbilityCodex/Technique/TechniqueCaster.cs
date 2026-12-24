@@ -38,15 +38,15 @@ namespace Code.Realm.AbilityCodex
         {
             bool pDemo = pMode == CastMode.Demo;
             pReason = null;
-            if (pCaster == null || !pCaster.isAlive()) { pReason = "单位无效"; return false; }
-            if (pDef == null) { pReason = "招式无效"; return false; }
-            if (World.world == null || World.world.isPaused()) { pReason = "世界暂停"; return false; }
+            if (pCaster == null || !pCaster.isAlive()) { pReason = Code.UI.UILocalization.Tr("单位无效", "Invalid unit"); return false; }
+            if (pDef == null) { pReason = Code.UI.UILocalization.Tr("招式无效", "Invalid technique"); return false; }
+            if (World.world == null || World.world.isPaused()) { pReason = Code.UI.UILocalization.Tr("世界暂停", "World paused"); return false; }
 
             if (!pDemo && !TechniqueDb.CanUse(pCaster, pDef))
             {
                 pReason = CultivationData.GetRealmTier(pCaster) < pDef.RequireRealmTier
-                    ? "境界不足"
-                    : "未持有该招式的前置途径";
+                    ? Code.UI.UILocalization.Tr("境界不足", "Realm tier too low")
+                    : Code.UI.UILocalization.Tr("未持有该招式的前置途径", "Required source path not owned");
                 return false;
             }
 
@@ -55,7 +55,7 @@ namespace Code.Realm.AbilityCodex
             if (!pDemo && state != null && pDef.Cooldown > 0f && state.LastCastAt > 0f
                 && now - state.LastCastAt < pDef.Cooldown)
             {
-                pReason = "冷却中";
+                pReason = Code.UI.UILocalization.Tr("冷却中", "On cooldown");
                 return false;
             }
 
@@ -63,7 +63,7 @@ namespace Code.Realm.AbilityCodex
             {
                 float hpRatio = AbilityKit.HealthCostRatio(pDef.ToEntry());
                 if (hpRatio > 0f && pCaster.getHealthRatio() <= hpRatio + 0.12f)
-                { pReason = "气血不足，无法支付代价"; return false; }
+                { pReason = Code.UI.UILocalization.Tr("气血不足，无法支付代价", "Not enough HP to pay the cost"); return false; }
             }
 
             // 目标解析：显式目标 → 攻击目标 → 射程内最近敌人。玩家从技能栏施放时前两者都为空，

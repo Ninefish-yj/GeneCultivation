@@ -22,6 +22,7 @@ namespace Code.Realm
         private static string _lang;
         public static EraEffect Get(int elementGroup)
         {
+            UILocalization.EnsureSynced();
             string lang = UILocalization.CurrentLanguage;
             if (_cache == null || _lang != lang)
             {

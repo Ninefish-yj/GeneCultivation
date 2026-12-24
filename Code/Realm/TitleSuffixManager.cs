@@ -287,6 +287,7 @@ namespace Code.Realm
 
         private static bool TryGetCachedDisplayName(Actor actor, out string cached)
         {
+            UILocalization.EnsureSynced();
             cached = null;
             if (!_displayCacheFresh
                 || _displayCacheLang != UILocalization.CurrentLanguage
@@ -391,12 +392,19 @@ namespace Code.Realm
             {
                 if (!HasElementTitleUnlocked(actor)) return "";
 
+                bool en = UILocalization.IsEnglishUI;
                 string titleCached;
                 if (ActorDataAccessor.GetData(actor).custom_data_string != null &&
                     ActorDataAccessor.GetData(actor).custom_data_string.TryGetValue(ELEMENT_TITLE_KEY, out titleCached) &&
                     !string.IsNullOrEmpty(titleCached))
                 {
-                    return titleCached;
+                    string titleSeed;
+                    if (ActorDataAccessor.GetData(actor).custom_data_string.TryGetValue(ELEMENT_TITLE_SEED_KEY, out titleSeed))
+                    {
+                        string rerendered = RenderTitleFromSeed(titleSeed);
+                        if (!string.IsNullOrEmpty(rerendered)) return rerendered;
+                    }
+                    if (!en) return titleCached;
                 }
                 if (!HasElementTitleUnlocked(actor)) return "";
 
@@ -428,7 +436,6 @@ namespace Code.Realm
 
                 string chosenId = pool[UnityEngine.Random.Range(0, pool.Count)];
 
-                bool en = UILocalization.IsEnglishUI;
                 var stemMap = en ? _elementStemMapEn : _elementStemMap;
                 string[] stems;
                 string stemKey = NormalizeGeneIdForStem(chosenId);

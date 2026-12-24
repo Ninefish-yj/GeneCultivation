@@ -306,21 +306,21 @@ namespace Code.Realm.AbilityCodex
         {
             EnsureWorldBound();
             pReason = null;
-            if (pCaster == null || !pCaster.isAlive()) { pReason = "单位无效"; return false; }
-            if (e == null) { pReason = "条目无效"; return false; }
-            if (World.world == null || World.world.isPaused()) { pReason = "世界暂停"; return false; }
+            if (pCaster == null || !pCaster.isAlive()) { pReason = Code.UI.UILocalization.Tr("单位无效", "Invalid unit"); return false; }
+            if (e == null) { pReason = Code.UI.UILocalization.Tr("条目无效", "Invalid entry"); return false; }
+            if (World.world == null || World.world.isPaused()) { pReason = Code.UI.UILocalization.Tr("世界暂停", "World paused"); return false; }
 
             int tier = CultivationData.GetRealmTier(pCaster);
-            if (tier <= 0) { pReason = "尚未踏入修行"; return false; }
+            if (tier <= 0) { pReason = Code.UI.UILocalization.Tr("尚未踏入修行", "Unit has not begun cultivation"); return false; }
 
             // #408 纵深兜底：施法者绑定身份必须与本条目录录一致，未绑定或绑了别的超能一律拒放。
             string boundId = AbilityCodexIdentity.GetId(pCaster);
             if (string.IsNullOrEmpty(boundId) || !string.Equals(boundId, e.Id, System.StringComparison.Ordinal))
-            { pReason = "未绑定该图鉴超能"; return false; }
+            { pReason = Code.UI.UILocalization.Tr("未绑定该图鉴超能", "This codex ability is not bound"); return false; }
 
             float hpCost = AbilityKit.HealthCostRatio(e);
             if (hpCost > 0f && pCaster.getHealthRatio() <= hpCost + 0.12f)
-            { pReason = "气血不足，无法支付代价"; return false; }
+            { pReason = Code.UI.UILocalization.Tr("气血不足，无法支付代价", "Not enough HP to pay the cost"); return false; }
 
             Actor target = pPreferredTarget;
             if (target == null || target == pCaster || !target.isAlive())
@@ -366,14 +366,14 @@ namespace Code.Realm.AbilityCodex
 
             // 每施法者至多一条待施放：蓄力中重复触发不重复扣费、不重复出图
             if (AbilityCastLifecycle.HasPending(pCaster))
-            { pReason = "蓄力中"; return false; }
+            { pReason = Code.UI.UILocalization.Tr("蓄力中", "Charging"); return false; }
 
             if (system != null)
             {
                 try
                 {
                     if (!system.OnPrepare(ctx))
-                    { pReason = "施法条件不足"; return false; }
+                    { pReason = Code.UI.UILocalization.Tr("施法条件不足", "Cast conditions not met"); return false; }
                 }
                 catch (System.Exception ex)
                 { Code.Core.Safe.Report("AbilitySystem", ex); }

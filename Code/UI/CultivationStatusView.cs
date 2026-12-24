@@ -48,6 +48,7 @@ namespace Code.UI
         private float _nextMeasure;
 
         private static readonly string[] _labels = { "气血", "体温", "血肉", "心神" };
+        private static readonly string[] _labelsEn = { "HP", "Heat", "Flesh", "Mind" };
         private static readonly CostBucket[] _buckets =
         {
             CostBucket.None, CostBucket.Sense, CostBucket.Flesh, CostBucket.Mind
@@ -111,7 +112,7 @@ namespace Code.UI
             {
                 float ry = pArea.y + i * (rowH + rowGap);
                 GUI.Label(new Rect(pArea.x, ry - 1f * pScale, labelW - 4f * pScale, rowH + 2f * pScale),
-                    _labels[i], LabelStyle(pScale, i == 0 ? 0 : _tier[i]));
+                    UILocalization.IsEnglishUI ? _labelsEn[i] : _labels[i], LabelStyle(pScale, i == 0 ? 0 : _tier[i]));
 
                 DrawBar(i, new Rect(bx, ry, bw, rowH), pScale);
 

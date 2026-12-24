@@ -78,7 +78,7 @@ namespace Code.Realm
 				{
 					try
 					{
-						Code.Core.DSNotificationManager.NotifyInfo(baseName + " 陨落，魂归圣所——日后仍可再度降临");
+						Code.Core.DSNotificationManager.NotifyInfo(Code.UI.UILocalization.Tr(baseName + " 陨落，魂归圣所——日后仍可再度降临", baseName + " has fallen; the soul returned to the sanctuary and may descend again"));
 					}
 					catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); }
 					return;

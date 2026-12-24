@@ -17,7 +17,8 @@ namespace Code.UI
             Code.Core.Safe.Run("AbilityTreeWindow", () => { tier = Code.Data.CultivationData.GetRealmTier(_actor); });
             int stage = AbilityCodexStages.StageOf(_actor);
 
-            string mark = cur != null && cur.Name.Length > 0 ? cur.Name.Substring(0, 1) : "道";
+            string curName = cur != null ? DisplayName(cur) : null;
+            string mark = !string.IsNullOrEmpty(curName) ? curName.Substring(0, 1) : UILocalization.Tr("道", "A");
             float wm = Mathf.Clamp(Screen.height * 0.34f, 170f, 280f);
             Color oldColor = GUI.color;
             GUI.color = Theme.InkWater;
@@ -79,7 +80,7 @@ namespace Code.UI
             }
             else
             {
-                string glyph = cur != null && cur.Name.Length > 0 ? cur.Name.Substring(0, 1) : "✦";
+                string glyph = !string.IsNullOrEmpty(curName) ? curName.Substring(0, 1) : "✦";
                 var glyphStyle = new GUIStyle(_titleStyle) { fontSize = Code.Core.GeneCultivationConfig.ScaleFont(24), alignment = TextAnchor.MiddleCenter };
                 GUI.Label(er, glyph, glyphStyle);
             }
@@ -483,6 +484,7 @@ namespace Code.UI
             if (_selected.StartsWith("stage:"))
             {
                 string[] parts = _selected.Split(':');
+                if (UILocalization.IsEnglishUI) { GUILayout.Label("Stage " + parts[2], _titleStyle); return; }
                 CodexSkillSet set = AbilityCodexSkills.Of(parts[1]);
                 if (set == null) return;
                 CodexSkillStage st = set.StageAt(int.Parse(parts[2]));
@@ -508,19 +510,27 @@ namespace Code.UI
             string __hier = AbilityHierarchy.SummaryLine(e2);
             if (!string.IsNullOrEmpty(__hier)) GUILayout.Label(__hier, _smallStyle);
             GUILayout.Space(4f);
-            if (!string.IsNullOrEmpty(e2.Appraisal))
+            if (!UILocalization.IsEnglishUI)
             {
-                GUIStyle __aq = new GUIStyle(_smallStyle) { fontStyle = FontStyle.Italic };
-                GUILayout.Label(Bi("评语：", "Appraisal: ") + "—— 「" + e2.Appraisal + "」", __aq);
+                if (!string.IsNullOrEmpty(e2.Appraisal))
+                {
+                    GUIStyle __aq = new GUIStyle(_smallStyle) { fontStyle = FontStyle.Italic };
+                    GUILayout.Label(Bi("评语：", "Appraisal: ") + "—— 「" + e2.Appraisal + "」", __aq);
+                }
+                if (!string.IsNullOrEmpty(e2.Mechanism)) GUILayout.Label(Bi("机制：", "Mechanism: ") + e2.Mechanism, _bodyStyle);
+                if (!string.IsNullOrEmpty(e2.Scene)) GUILayout.Label(Bi("画面：", "Scene: ") + e2.Scene, _smallStyle);
+                if (!string.IsNullOrEmpty(e2.CostText)) GUILayout.Label(Bi("代价：", "Cost: ") + e2.CostText, _smallStyle);
+                if (!string.IsNullOrEmpty(e2.Counter)) GUILayout.Label(Bi("克制：", "Counter: ") + e2.Counter, _smallStyle);
+                if (!string.IsNullOrEmpty(e2.Note)) GUILayout.Label(Bi("注：", "Note: ") + e2.Note, _smallStyle);
             }
-            if (!string.IsNullOrEmpty(e2.Mechanism)) GUILayout.Label(Bi("机制：", "Mechanism: ") + e2.Mechanism, _bodyStyle);
-            if (!string.IsNullOrEmpty(e2.Scene)) GUILayout.Label(Bi("画面：", "Scene: ") + e2.Scene, _smallStyle);
-            if (!string.IsNullOrEmpty(e2.CostText)) GUILayout.Label(Bi("代价：", "Cost: ") + e2.CostText, _smallStyle);
-            if (!string.IsNullOrEmpty(e2.Counter)) GUILayout.Label(Bi("克制：", "Counter: ") + e2.Counter, _smallStyle);
-            if (!string.IsNullOrEmpty(e2.Note)) GUILayout.Label(Bi("注：", "Note: ") + e2.Note, _smallStyle);
+            else
+            {
+                // 非中文界面：长文本仅中文源，改显英文数值摘要。
+                GUILayout.Label(AbilityCodexDisplay.EnglishSummary(e2), _bodyStyle);
+            }
 
             CodexSkillSet sk = AbilityCodexSkills.Of(e2);
-            if (sk == null) return;
+            if (sk == null || UILocalization.IsEnglishUI) return;
             GUILayout.Space(6f);
             string prevStageGate = null;
             for (int k = 0; k < 3; k++)

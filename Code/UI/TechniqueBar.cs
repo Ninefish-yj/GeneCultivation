@@ -234,7 +234,7 @@ namespace Code.UI
                 // 栏随动附按钮：触屏设备没有键盘，开技巧库在这里点（位置由停靠算法一起给出）。
                 Rect libR = new Rect(place.Library.X, place.Library.Y, place.Library.W, place.Library.H);
                 InputBlocker.ReportWindowRect(libR);
-                if (DrawAuxButton(libR, "库", scale, false))
+                if (DrawAuxButton(libR, UILocalization.Tr("库", "Skills"), scale, false))
                 {
                     try { TechniqueLibraryPanel.Toggle(this, _unit, _known); }
                     catch (Exception ex) { Code.Core.Safe.Report("TechniqueBar", ex); }
@@ -245,7 +245,7 @@ namespace Code.UI
         /// <summary>左上角的演武按钮：贴在屏幕左上，不压战场中心；演武中显示「停止」。</summary>
         private void DrawDemoCorner(float pScale)
         {
-            string label = Code.Combat.Moves.TechniqueDemo.IsActive ? "停止" : "演武";
+            string label = Code.Combat.Moves.TechniqueDemo.IsActive ? UILocalization.Tr("停止", "Stop") : UILocalization.Tr("演武", "Demo");
             // 双缩放：基准字号先乘屏幕比例 pScale，行高再按全局字号倍率走；宽走实测中文宽兜底。
             int auxBase = Mathf.RoundToInt(15f * pScale);
             GUIStyle auxStyle = Style("aux", 15, FontStyle.Bold, TextAnchor.MiddleCenter,
@@ -328,7 +328,7 @@ namespace Code.UI
                 if (!TryDrawSprite(pIndex, pRect, pScale, usable))
                 {
                     GUI.Label(new Rect(pRect.x, pRect.y + pRect.height * 0.18f, pRect.width, pRect.height * 0.5f),
-                        FirstChar(def.NameZh), Style("glyph", 20, FontStyle.Bold, TextAnchor.MiddleCenter, tint, pScale));
+                        FirstChar(DisplayName(def)), Style("glyph", 20, FontStyle.Bold, TextAnchor.MiddleCenter, tint, pScale));
                 }
             }
             else
@@ -357,7 +357,7 @@ namespace Code.UI
             // 境界不足：右下角标所需阶位。「N阶」含中文，宽走实测兜底；高跟基准字号行高走。
             if (def != null && !usable)
             {
-                string lockText = def.RequireRealmTier + "阶";
+                string lockText = def.RequireRealmTier + UILocalization.Tr("阶", "T");
                 GUIStyle lockStyle = Style("lock", 9, FontStyle.Normal, TextAnchor.MiddleRight,
                     new Color(0.78f, 0.52f, 0.34f, 0.9f), pScale);
                 int lockBase = Mathf.RoundToInt(9f * pScale);
@@ -373,7 +373,7 @@ namespace Code.UI
                 if (!string.IsNullOrEmpty(_bindings[pIndex]))
                 {
                     SaveBinding(pIndex, "");
-                    Hint("已清除槽位 " + (pIndex + 1) + " 绑定");
+                    Hint(UILocalization.Tr("已清除槽位 " + (pIndex + 1) + " 绑定", "Cleared slot " + (pIndex + 1) + " binding"));
                     Refresh();
                 }
                 Event.current.Use();
@@ -407,9 +407,10 @@ namespace Code.UI
 
         private void DrawTip(Rect pSlotRect, TechniqueDef pDef, bool pUsable, float pCd, float pScale)
         {
-            string line = pDef.NameZh + "　" + pDef.CostText;
-            if (!pUsable) line += "　（需 " + pDef.RequireRealmTier + " 阶）";
-            else if (pCd > 0f) line += "　冷却 " + Mathf.CeilToInt(pCd) + "s";
+            bool en = UILocalization.IsEnglishUI;
+            string line = DisplayName(pDef) + (en ? "  " : "　") + (en ? pDef.CostTextEn : pDef.CostText);
+            if (!pUsable) line += en ? "  (Requires tier " + pDef.RequireRealmTier + ")" : "　（需 " + pDef.RequireRealmTier + " 阶）";
+            else if (pCd > 0f) line += en ? "  Cooldown " + Mathf.CeilToInt(pCd) + "s" : "　冷却 " + Mathf.CeilToInt(pCd) + "s";
 
             GUIStyle style = Style("tip", 12, FontStyle.Normal, TextAnchor.UpperLeft, DSUITheme.BodyText, pScale);
             Vector2 size = style.CalcSize(new GUIContent(line));
@@ -429,7 +430,7 @@ namespace Code.UI
         {
             if (_unit == null || !_unit.isAlive()) return;
             TechniqueDef def = SlotDef(pIndex);
-            if (def == null) { Hint("该槽位没有招式"); return; }
+            if (def == null) { Hint(UILocalization.Tr("该槽位没有招式", "No technique in this slot")); return; }
 
             _pressedSlot = pIndex;
             _pressedUntil = Time.unscaledTime + 0.12f;
@@ -438,12 +439,12 @@ namespace Code.UI
             {
                 string reason;
                 Actor target = null;
-                if (TechniqueCaster.Cast(_unit, def, target, out reason)) Hint("已放出：" + def.NameZh);
+                if (TechniqueCaster.Cast(_unit, def, target, out reason)) Hint(UILocalization.Tr("已放出：", "Cast: ") + DisplayName(def));
                 else Hint(reason);
             }
             catch (Exception ex)
             {
-                Hint("施放异常：" + ex.Message);
+                Hint(UILocalization.Tr("施放异常：", "Cast error: ") + ex.Message);
                 Code.Core.Safe.Report("TechniqueBar", ex);
             }
         }
@@ -452,7 +453,7 @@ namespace Code.UI
         {
             if (Time.unscaledTime - _lastHintAt < HintGap) return;
             _lastHintAt = Time.unscaledTime;
-            try { DSNotificationManager.NotifyInfo("招式　" + pMessage); }
+            try { DSNotificationManager.NotifyInfo(UILocalization.Tr("招式　", "Technique  ") + pMessage); }
             catch (Exception ex) { Code.Core.Safe.Report("TechniqueBar", ex); }
         }
 
@@ -467,6 +468,13 @@ namespace Code.UI
         private static Color Tint(TechniqueDef pDef)
         {
             return new Color32((byte)(pDef.Rgb >> 16), (byte)(pDef.Rgb >> 8), (byte)pDef.Rgb, 255);
+        }
+
+        private static string DisplayName(TechniqueDef pDef)
+        {
+            if (pDef == null) return string.Empty;
+            if (UILocalization.IsEnglishUI && !string.IsNullOrEmpty(pDef.NameEn)) return pDef.NameEn;
+            return pDef.NameZh ?? string.Empty;
         }
 
         private static string FirstChar(string pText)

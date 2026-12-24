@@ -129,6 +129,8 @@ namespace Code.Realm.AbilityCodex
 
         public static string NameOf(AbilityCodexEntry pEntry, int pOrder)
         {
+            if (Code.UI.UILocalization.IsEnglishUI && pEntry != null && !string.IsNullOrEmpty(pEntry.NameEn))
+                return pEntry.NameEn;
             CodexSkillSet set = Of(pEntry);
             if (set != null) return set.StageAt(pOrder).Name;
             return pEntry != null ? pEntry.Name : string.Empty;

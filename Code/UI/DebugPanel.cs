@@ -33,6 +33,7 @@ namespace Code.UI
         private float _currentFps = 0f;
 
         private static readonly string[] TabNames = { UILocalization.Get("debug_tab_system"), UILocalization.Get("debug_tab_tools"), UILocalization.Get("debug_tab_actor"), UILocalization.Get("debug_tab_global") };
+        private static string T(string pZh, string pEn) => UILocalization.Tr(pZh, pEn);
 
         private void Update()
         {
@@ -189,9 +190,9 @@ namespace Code.UI
             DrawStatusRow(UILocalization.Get("debug_barrier"), $"{Disaster.DisasterManager.GetBarrierIntegrity():F1}%",
                 Disaster.DisasterManager.GetBarrierIntegrity() > 50 ? Color.green : Color.red);
             var dominator = RealmJudge.GetCurrentDominator();
-            DrawStatusRow("纪元", $"{RealmJudge.GetCurrentEra()} {RealmJudge.GetEraName(RealmJudge.GetCurrentEra())} · 主宰{(dominator != null ? dominator.Name : "无")}", Color.magenta);
-            DrawStatusRow("真神在册", TrueGodManager.GetTrueGodCount().ToString(), Color.yellow);
-            DrawStatusRow("维度空间", $"{(Code.Dimension.DimensionRealmManager.GetRealmEnergyStable() ? "能量稳定" : "能量不稳")} · 等级 {Code.Dimension.DimensionRealmManager.GetRealmLevel()} · 总修炼倍率 {Code.Dimension.DimensionRealmManager.GetTotalCultivationMultiplier():F2}x", Color.cyan);
+            DrawStatusRow(T("纪元", "Era"), UILocalization.IsEnglishUI ? $"{RealmJudge.GetCurrentEra()} {RealmJudge.GetEraName(RealmJudge.GetCurrentEra())} · Dominator: {(dominator != null ? dominator.Name : "None")}" : $"{RealmJudge.GetCurrentEra()} {RealmJudge.GetEraName(RealmJudge.GetCurrentEra())} · 主宰{(dominator != null ? dominator.Name : "无")}", Color.magenta);
+            DrawStatusRow(T("真神在册", "True Gods"), TrueGodManager.GetTrueGodCount().ToString(), Color.yellow);
+            DrawStatusRow(T("维度空间", "Dimension Realm"), $"{(Code.Dimension.DimensionRealmManager.GetRealmEnergyStable() ? T("能量稳定", "Stable") : T("能量不稳", "Unstable"))} · {T("等级", "Lv")} {Code.Dimension.DimensionRealmManager.GetRealmLevel()} · {T("总修炼倍率", "Cultivation")} {Code.Dimension.DimensionRealmManager.GetTotalCultivationMultiplier():F2}x", Color.cyan);
             DrawStatusRow(UILocalization.Get("debug_cult_rate"), $"{CultivationConfig.CultivationRateMultiplier:F1}x", Color.white);
             DrawStatusRow(UILocalization.Get("debug_awaken_chance"), $"{CultivationConfig.MortalAwakenChance * 100:F1}%", Color.white);
             DrawStatusRow(UILocalization.Get("debug_awaken_cap"), GeneCultivationConfig.MaxAwakenedRatio <= 0f ? UILocalization.Get("debug_off") : $"{GeneCultivationConfig.MaxAwakenedRatio * 100:F0}%", Color.cyan);
@@ -200,23 +201,23 @@ namespace Code.UI
                 DSDebug.EnableVerboseLog ? Color.yellow : Color.gray);
 
             GUILayout.Space(8f);
-            GUILayout.Label("性能归因（最近1秒 / 峰值=自上次日志以来最糟1秒）", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
-            DrawStatusRow("FPS / 帧时", $"{PerfGovernor.Fps:F0} / {PerfGovernor.FrameMs:F1}ms",
+            GUILayout.Label(T("性能归因（最近1秒 / 峰值=自上次日志以来最糟1秒）", "Perf attribution (last 1s / peak = worst 1s since last log)"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
+            DrawStatusRow(T("FPS / 帧时", "FPS / Frame"), $"{PerfGovernor.Fps:F0} / {PerfGovernor.FrameMs:F1}ms",
                 PerfGovernor.FrameMs <= 20f ? Color.green : (PerfGovernor.FrameMs <= 33f ? Color.yellow : Color.red));
-            DrawStatusRow("性能档位", $"{PerfGovernor.Current}（预算 {PerfGovernor.ProcessBudget} 单位/帧）"
-                + (PerfGovernor.IsInFreezeHold ? " · 冻结保持中" : ""),
+            DrawStatusRow(T("性能档位", "Perf Tier"), $"{PerfGovernor.Current}{(UILocalization.IsEnglishUI ? " (budget " : "（预算 ")}{PerfGovernor.ProcessBudget}{(UILocalization.IsEnglishUI ? " units/frame)" : " 单位/帧）")}"
+                + (PerfGovernor.IsInFreezeHold ? T(" · 冻结保持中", " · Freeze hold") : ""),
                 PerfGovernor.Current == PerfGovernor.Tier.Full ? Color.green : (PerfGovernor.Current == PerfGovernor.Tier.UltraLow ? Color.red : Color.yellow));
-            DrawStatusRow("结算队列", $"待办={PerfMeterSafe(() => AnnualTickManager.PendingUnitCount)} 丢弃累计={PerfMeterSafe(() => AnnualTickManager.DroppedUnitSettleCount)}",
+            DrawStatusRow(T("结算队列", "Settle Queue"), T("待办=", "Pending=") + PerfMeterSafe(() => AnnualTickManager.PendingUnitCount) + T(" 丢弃累计=", " Dropped=") + PerfMeterSafe(() => AnnualTickManager.DroppedUnitSettleCount),
                 AnnualTickManager.PendingUnitCount > 600 ? Color.yellow : Color.white);
-            DrawStatusRow("年度管线", AnnualTickManager.HasPendingAnnualSteps ? $"进行中 step={AnnualTickManager.AnnualStepIndex}/8" : "空闲",
+            DrawStatusRow(T("年度管线", "Annual Pipeline"), AnnualTickManager.HasPendingAnnualSteps ? T("进行中", "Running") + $" step={AnnualTickManager.AnnualStepIndex}/8" : T("空闲", "Idle"),
                 AnnualTickManager.HasPendingAnnualSteps ? Color.yellow : Color.white);
-            DrawStatusRow("存活粒子", PerfMeterSafe(() => Code.Combat.Fx.CombatFxCore.Live).ToString(),
+            DrawStatusRow(T("存活粒子", "Live Fx"), PerfMeterSafe(() => Code.Combat.Fx.CombatFxCore.Live).ToString(),
                 Code.Combat.Fx.CombatFxCore.Live > 400 ? Color.yellow : Color.white);
 
             GUILayout.Space(6f);
-            GUILayout.Label("子系统存活（注册表计数）", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
-            DrawStatusRow("代价账本在册", PerfMeterSafe(() => Code.Realm.AbilityCodex.AbilityCostLedger.LedgerCount).ToString(), Color.cyan);
-            DrawStatusRow("瞬移冷却在册", PerfMeterSafe(() => Code.Realm.AbilityCodex.AbilityShift.LiveCount).ToString(), Color.gray);
+            GUILayout.Label(T("子系统存活（注册表计数）", "Subsystems (registry counts)"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
+            DrawStatusRow(T("代价账本在册", "Cost Ledger"), PerfMeterSafe(() => Code.Realm.AbilityCodex.AbilityCostLedger.LedgerCount).ToString(), Color.cyan);
+            DrawStatusRow(T("瞬移冷却在册", "Shift CD"), PerfMeterSafe(() => Code.Realm.AbilityCodex.AbilityShift.LiveCount).ToString(), Color.gray);
 
             for (int i = 0; i < (int)PerfMeter.Section.Count; i++)
             {
@@ -226,7 +227,7 @@ namespace Code.UI
                 if (calls == 0 && ms <= 0.0) continue;
                 double peak = PerfMeter.GetPeakMs(s);
                 DrawStatusRow(PerfMeter.NameOf(s),
-                    $"{ms:F2}ms × {calls}  峰值{peak:F1}ms",
+                    $"{ms:F2}ms × {calls}" + T("  峰值", "  Peak ") + $"{peak:F1}ms",
                     ms >= 8.0 ? Color.red : (ms >= 3.0 ? Color.yellow : Color.green));
             }
 
@@ -291,34 +292,34 @@ namespace Code.UI
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("调试模式总开关: " + (GeneCultivationConfig.EnableDebugTools ? "开" : "关"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(T("调试模式总开关: ", "Debug Tools: ") + (GeneCultivationConfig.EnableDebugTools ? T("开", "ON") : T("关", "OFF")), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 GeneCultivationConfig.EnableDebugTools = !GeneCultivationConfig.EnableDebugTools;
                 GeneCultivationConfig.ApplyDebugToolsMaster();
-                SetStatus("调试模式 = " + (GeneCultivationConfig.EnableDebugTools ? "开" : "关"));
+                SetStatus(T("调试模式 = ", "Debug Tools = ") + (GeneCultivationConfig.EnableDebugTools ? T("开", "ON") : T("关", "OFF")));
             }
-            if (GUILayout.Button("性能探针: " + (GeneCultivationConfig.EnablePerfProbe ? "开" : "关"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(T("性能探针: ", "Perf Probe: ") + (GeneCultivationConfig.EnablePerfProbe ? T("开", "ON") : T("关", "OFF")), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 GeneCultivationConfig.DebugPerfProbeIntent = !GeneCultivationConfig.DebugPerfProbeIntent;
-                SetStatus("性能探针意向 = " + (GeneCultivationConfig.DebugPerfProbeIntent ? "开" : "关") + "（需调试模式总开关开启）");
+                SetStatus(T("性能探针意向 = ", "Perf Probe intent = ") + (GeneCultivationConfig.DebugPerfProbeIntent ? T("开", "ON") : T("关", "OFF")) + T("（需调试模式总开关开启）", " (requires Debug Tools ON)"));
             }
-            if (GUILayout.Button("性能面板: " + (GeneCultivationConfig.ShowPerfPanel ? "开" : "关"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(T("性能面板: ", "Perf Panel: ") + (GeneCultivationConfig.ShowPerfPanel ? T("开", "ON") : T("关", "OFF")), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 GeneCultivationConfig.DebugPerfPanelIntent = !GeneCultivationConfig.DebugPerfPanelIntent;
-                SetStatus("性能面板意向 = " + (GeneCultivationConfig.DebugPerfPanelIntent ? "开" : "关") + "（需调试模式总开关开启）");
+                SetStatus(T("性能面板意向 = ", "Perf Panel intent = ") + (GeneCultivationConfig.DebugPerfPanelIntent ? T("开", "ON") : T("关", "OFF")) + T("（需调试模式总开关开启）", " (requires Debug Tools ON)"));
             }
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("严格异常日志: " + (GeneCultivationConfig.StrictExceptionLog ? "开" : "关"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(T("严格异常日志: ", "Strict Logs: ") + (GeneCultivationConfig.StrictExceptionLog ? T("开", "ON") : T("关", "OFF")), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 GeneCultivationConfig.DebugStrictIntent = !GeneCultivationConfig.DebugStrictIntent;
-                SetStatus("严格异常日志意向 = " + (GeneCultivationConfig.DebugStrictIntent ? "开" : "关") + "（需调试模式总开关开启）");
+                SetStatus(T("严格异常日志意向 = ", "Strict Logs intent = ") + (GeneCultivationConfig.DebugStrictIntent ? T("开", "ON") : T("关", "OFF")) + T("（需调试模式总开关开启）", " (requires Debug Tools ON)"));
             }
-            if (GUILayout.Button("基因编辑器调试: " + (GeneCultivationConfig.EnableGeneEditorDebug ? "开" : "关"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(T("基因编辑器调试: ", "Gene Editor Debug: ") + (GeneCultivationConfig.EnableGeneEditorDebug ? T("开", "ON") : T("关", "OFF")), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 GeneCultivationConfig.DebugGeneEditorIntent = !GeneCultivationConfig.DebugGeneEditorIntent;
-                SetStatus("基因编辑器调试意向 = " + (GeneCultivationConfig.DebugGeneEditorIntent ? "开" : "关") + "（需调试模式总开关开启）");
+                SetStatus(T("基因编辑器调试意向 = ", "Gene Editor Debug intent = ") + (GeneCultivationConfig.DebugGeneEditorIntent ? T("开", "ON") : T("关", "OFF")) + T("（需调试模式总开关开启）", " (requires Debug Tools ON)"));
             }
             GUILayout.EndHorizontal();
 
@@ -349,7 +350,7 @@ namespace Code.UI
             GUILayout.EndHorizontal();
 
             GUILayout.Space(12f);
-            GUILayout.Label("强制战斗测试", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
+            GUILayout.Label(T("强制战斗测试", "Forced Combat Test"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
             GUILayout.BeginHorizontal();
             Actor selected = GetSelectedActor();
@@ -359,145 +360,145 @@ namespace Code.UI
             }
             else
             {
-                GUILayout.Label("（请先在游戏里选中一个单位）", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
+                GUILayout.Label(T("（请先在游戏里选中一个单位）", "(Select a unit in-game first)"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             }
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("强制攻击最近敌人", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(T("强制攻击最近敌人", "Attack Nearest Enemy"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 if (selected != null)
                 {
                     ForceAttackNearestEnemy(selected);
-                    SetStatus("已让 " + selected.getName() + " 强制攻击最近敌人");
+                    SetStatus(T("已让 ", "Ordered ") + selected.getName() + T(" 强制攻击最近敌人", " to attack the nearest enemy"));
                 }
             }
-            if (GUILayout.Button("全场强制战斗", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(T("全场强制战斗", "Force All to Fight"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 ForceAllUnitsFight();
-                SetStatus("已让全场单位互相战斗");
+                SetStatus(T("已让全场单位互相战斗", "All units forced to fight each other"));
             }
             GUILayout.EndHorizontal();
 
             GUILayout.Space(12f);
-            GUILayout.Label("特效与状态清理", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
+            GUILayout.Label(T("特效与状态清理", "FX & Status Cleanup"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("清空全部特效演出", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(T("清空全部特效演出", "Clear All FX"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try
                 {
                     Code.Combat.Fx.CombatFxDirector.ClearAll();
-                    SetStatus("已清空全部特效演出");
+                    SetStatus(T("已清空全部特效演出", "All FX cleared"));
                 }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("清空代价账本", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(T("清空代价账本", "Clear Cost Ledger"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
-                try { Code.Realm.AbilityCodex.AbilityCostLedger.Clear(); SetStatus("已清空代价账本"); }
+                try { Code.Realm.AbilityCodex.AbilityCostLedger.Clear(); SetStatus(T("已清空代价账本", "Cost ledger cleared")); }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("清空瞬移冷却表", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(T("清空瞬移冷却表", "Clear Shift CDs"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
-                try { Code.Realm.AbilityCodex.AbilityShift.Clear(); SetStatus("已清空瞬移冷却表"); }
+                try { Code.Realm.AbilityCodex.AbilityShift.Clear(); SetStatus(T("已清空瞬移冷却表", "Shift cooldowns cleared")); }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
             GUILayout.Space(12f);
-            GUILayout.Label("纪元 / 神殿 / 组织 / 统计", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
+            GUILayout.Label(T("纪元 / 神殿 / 组织 / 统计", "Era / Pantheon / Sects / Stats"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("复位年度管线", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(T("复位年度管线", "Reset Annual Pipeline"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
-                try { AnnualTickManager.ResetYearTracker(); SetStatus("年度管线已复位"); }
+                try { AnnualTickManager.ResetYearTracker(); SetStatus(T("年度管线已复位", "Annual pipeline reset")); }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
-            if (GUILayout.Button("重置纪元", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(T("重置纪元", "Reset Era"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
-                try { RealmJudge.ResetEras(); SetStatus("纪元历史已重置"); }
+                try { RealmJudge.ResetEras(); SetStatus(T("纪元历史已重置", "Era history reset")); }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("切换超神纪元", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(T("切换超神纪元", "Switch to Overgod Era"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
-                try { RealmJudge.SwitchToTrueGodEra(); SetStatus("已尝试切换超神纪元（无真神则锁定）"); }
+                try { RealmJudge.SwitchToTrueGodEra(); SetStatus(T("已尝试切换超神纪元（无真神则锁定）", "Tried switching to Overgod Era (locked without True Gods)")); }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
-            if (GUILayout.Button("召神下凡×1", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(T("召神下凡×1", "Recall God x1"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try
                 {
                     int n = Code.Realm.TrueGodManager.ReturnGodToWorld(1);
-                    SetStatus(n > 0 ? $"已召回 {n} 位神下凡" : "召回失败（归档池为空）");
+                    SetStatus(n > 0 ? T("已召回 ", "Recalled ") + n + T(" 位神下凡", " god(s)") : T("召回失败（归档池为空）", "Recall failed (archive empty)"));
                 }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("随机召神", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(T("随机召神", "Summon Random God"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try
                 {
                     string name = Code.Realm.TrueGodManager.TrySummonRandomGod();
-                    SetStatus(!string.IsNullOrEmpty(name) ? $"已召出: {name}" : "召神失败（归档池为空）");
+                    SetStatus(!string.IsNullOrEmpty(name) ? T("已召出: ", "Summoned: ") + name : T("召神失败（归档池为空）", "Summon failed (archive empty)"));
                 }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("重建组织列表", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(T("重建组织列表", "Rebuild Sects"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
-                try { Code.Sect.SectManager.RebuildFromActors(); SetStatus("组织列表已按单位重建"); }
+                try { Code.Sect.SectManager.RebuildFromActors(); SetStatus(T("组织列表已按单位重建", "Sects rebuilt from units")); }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
-            if (GUILayout.Button("清空运行时组织", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(T("清空运行时组织", "Clear Runtime Sects"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
-                try { Code.Sect.SectManager.ClearRuntime(); SetStatus("运行时组织已清空"); }
-                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
-            }
-            GUILayout.EndHorizontal();
-
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("重置全局统计", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
-            {
-                try { DSGlobalStats.Reset(); SetStatus("全局统计计数器已重置"); }
-                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
-            }
-            if (GUILayout.Button("复位先驱名录", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
-            {
-                try { RealmJudge.ResetPioneers(); SetStatus("先驱名录已复位"); }
+                try { Code.Sect.SectManager.ClearRuntime(); SetStatus(T("运行时组织已清空", "Runtime sects cleared")); }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("清空所有真神", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(T("重置全局统计", "Reset Global Stats"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
-                try { Code.Realm.TrueGodManager.ClearAllTrueGods(); SetStatus("所有真神已清空"); }
+                try { DSGlobalStats.Reset(); SetStatus(T("全局统计计数器已重置", "Global stats reset")); }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
-            if (GUILayout.Button("重建维度居民", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(T("复位先驱名录", "Reset Pioneers"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
-                try { Code.Dimension.DimensionRealmManager.RebuildInhabitants(); SetStatus("维度居民列表已重建"); }
+                try { RealmJudge.ResetPioneers(); SetStatus(T("先驱名录已复位", "Pioneers reset")); }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("重建阶位名额缓存", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(T("清空所有真神", "Clear All True Gods"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
-                try { RealmJudge.RebuildTierCountCache(); SetStatus("阶位名额缓存已重建"); }
+                try { Code.Realm.TrueGodManager.ClearAllTrueGods(); SetStatus(T("所有真神已清空", "All True Gods cleared")); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
+            }
+            if (GUILayout.Button(T("重建维度居民", "Rebuild Realm Dwellers"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                try { Code.Dimension.DimensionRealmManager.RebuildInhabitants(); SetStatus(T("维度居民列表已重建", "Realm dwellers rebuilt")); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(T("重建阶位名额缓存", "Rebuild Tier Cap Cache"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                try { RealmJudge.RebuildTierCountCache(); SetStatus(T("阶位名额缓存已重建", "Tier cap cache rebuilt")); }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();

@@ -170,24 +170,32 @@ namespace Code.UI
                     DSGUIHelper.ColoredLabel(__hier, DSUITheme.SecondaryText, _currentFontSize - 2);
                 GUILayout.Space(3f);
             }
-            if (!string.IsNullOrEmpty(pEntry.Appraisal))
+            if (!IsEnglishUI)
             {
-                GUIStyle __q = new GUIStyle(DSGUIStylePool.Label(_currentFontSize, FontStyle.Italic, true));
-                __q.richText = true;
-                __q.normal.textColor = CosmicCanvas.Gold;
-                GUILayout.Space(2f);
-                GUILayout.Label(Bi("评语", "Appraisal") + "：—— 「" + pEntry.Appraisal + "」", __q);
-                GUILayout.Space(4f);
+                if (!string.IsNullOrEmpty(pEntry.Appraisal))
+                {
+                    GUIStyle __q = new GUIStyle(DSGUIStylePool.Label(_currentFontSize, FontStyle.Italic, true));
+                    __q.richText = true;
+                    __q.normal.textColor = CosmicCanvas.Gold;
+                    GUILayout.Space(2f);
+                    GUILayout.Label(Bi("评语", "Appraisal") + "：—— 「" + pEntry.Appraisal + "」", __q);
+                    GUILayout.Space(4f);
+                }
+
+                DrawAbilityField(Bi("机制", "Mechanism"), pEntry.Mechanism);
+                DrawAbilityField(Bi("画面", "Scene"), pEntry.Scene);
+                DrawAbilityField(Bi("代价", "Cost"), pEntry.CostText);
+                DrawAbilityField(Bi("克制", "Counter"), pEntry.Counter);
+                DrawAbilityField(Bi("注", "Note"), pEntry.Note);
+            }
+            else
+            {
+                // 非中文界面：条目长文本仅中文源，改显英文数值摘要，避免界面漏出中文。
+                DrawAbilityField("Stats", AbilityCodexDisplay.EnglishSummary(pEntry));
             }
 
-            DrawAbilityField(Bi("机制", "Mechanism"), pEntry.Mechanism);
-            DrawAbilityField(Bi("画面", "Scene"), pEntry.Scene);
-            DrawAbilityField(Bi("代价", "Cost"), pEntry.CostText);
-            DrawAbilityField(Bi("克制", "Counter"), pEntry.Counter);
-            DrawAbilityField(Bi("注", "Note"), pEntry.Note);
-
             CodexSkillSet set = AbilityCodexSkills.Of(pEntry);
-            if (set == null) { GUILayout.EndVertical(); return; }
+            if (set == null || IsEnglishUI) { GUILayout.EndVertical(); return; }
 
             DSGUIHelper.Separator();
             string prevStageGate = null;
@@ -229,7 +237,7 @@ namespace Code.UI
         private void DrawAbilityField(string pLabel, string pValue)
         {
             if (string.IsNullOrEmpty(pValue)) return;
-            DSGUIHelper.ColoredLabel(pLabel + "：" + pValue, DSUITheme.BodyText, _currentFontSize - 2);
+            DSGUIHelper.ColoredLabel(pLabel + (IsEnglishUI ? ": " : "：") + pValue, DSUITheme.BodyText, _currentFontSize - 2);
             GUILayout.Space(2f);
         }
 
@@ -243,7 +251,7 @@ namespace Code.UI
             Rect iconRect = GUILayoutUtility.GetRect(iconSize, iconSize,
                 GUILayout.Width(iconSize), GUILayout.Height(iconSize));
             DrawFieldIcon(iconRect, pIcon);
-            DSGUIHelper.ColoredLabel(pLabel + "：" + pValue, DSUITheme.BodyText, _currentFontSize - 2,
+            DSGUIHelper.ColoredLabel(pLabel + (IsEnglishUI ? ": " : "：") + pValue, DSUITheme.BodyText, _currentFontSize - 2,
                 FontStyle.Normal, GUILayout.ExpandWidth(true));
             GUILayout.EndHorizontal();
             GUILayout.Space(2f);

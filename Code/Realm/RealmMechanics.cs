@@ -143,7 +143,7 @@ namespace Code.Realm
                 {
                     string lastElem = elements[elements.Count - 1];
                     var elemDef = ElementDef.GetById(lastElem);
-                    if (elemDef != null) return elemDef.NameZh;
+                    if (elemDef != null) return Code.UI.UILocalization.IsEnglishUI && !string.IsNullOrEmpty(elemDef.NameEn) ? elemDef.NameEn : elemDef.NameZh;
                 }
             }
             catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmMechanics", dsEx); }

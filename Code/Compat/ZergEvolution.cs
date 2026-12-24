@@ -182,8 +182,9 @@ namespace Code.Compat
                 catch (System.Exception e) { Code.Core.Safe.Report("ZergEvolution", e); }
                 try
                 {
-                    string evoName = keepName ?? "虫族";
-                    string evoMsg = "「" + evoName + "」在修行中蜕变成了新的虫族形态（" + pTier + " 阶）";
+                    string evoName = keepName ?? Code.UI.UILocalization.Tr("虫族", "Zerg");
+                    string evoMsg = Code.UI.UILocalization.Tr("「" + evoName + "」在修行中蜕变成了新的虫族形态（" + pTier + " 阶）",
+                        "\"" + evoName + "\" evolved into a new zerg form during cultivation (Tier " + pTier + ")");
 
                     if (ZergCompat.TryConsumeFirstAnnounce())
                     {
@@ -191,7 +192,7 @@ namespace Code.Compat
                         Code.Core.DSEventManager.RecordEvent(
                             Code.Core.DSEventType.Evolution,
                             evoMsg,
-                            "虫族进化：" + target.id,
+                            Code.UI.UILocalization.Tr("虫族进化：", "Zerg evolution: ") + target.id,
                             pActor.getName(), pActor.getID(), pTier, pActor, true);
                     }
                     else
