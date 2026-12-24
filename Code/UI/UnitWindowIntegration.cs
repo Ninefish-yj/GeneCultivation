@@ -17,6 +17,45 @@ namespace Code.UI
     public static class UnitWindowIntegration
     {
         private static float _lastExLog;
+        /// <summary>最近一次 showStatsRows 的 UnitWindow 实例；供技能栏取原版面板真实矩形（不可用时回退估算常量）。</summary>
+        internal static UnitWindow ActiveWindow;
+
+        /// <summary>尝试取当前原版单位面板的真实 GUI 矩形（左上原点）；拿不到（窗口未开/无 RectTransform/非 Overlay）返回 false。</summary>
+        internal static bool TryGetActivePanelRect(out UiBox pGuiRect)
+        {
+            pGuiRect = default(UiBox);
+            try
+            {
+                UnitWindow win = ActiveWindow;
+                if (win == null || !win.gameObject.activeInHierarchy) return false;
+                RectTransform rt = win.transform as RectTransform;
+                if (rt == null) return false;
+                var corners = new Vector3[4];
+                rt.GetWorldCorners(corners);
+                Vector2 min = new Vector2(float.MaxValue, float.MaxValue);
+                Vector2 max = new Vector2(float.MinValue, float.MinValue);
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector2 sp = RectTransformUtility.WorldToScreenPoint(null, corners[i]);
+                    if (sp.x < min.x) min.x = sp.x;
+                    if (sp.y < min.y) min.y = sp.y;
+                    if (sp.x > max.x) max.x = sp.x;
+                    if (sp.y > max.y) max.y = sp.y;
+                }
+                float w = max.x - min.x;
+                float h = max.y - min.y;
+                if (w < 4f || h < 4f) return false;
+                // 屏幕坐标 y 向上 → GUI 坐标 y 向下。
+                pGuiRect = new UiBox(min.x, Screen.height - max.y, w, h);
+                return true;
+            }
+            catch (System.Exception __safeEx)
+            {
+                Code.Core.Safe.Report("UnitWindowIntegratio", __safeEx);
+                return false;
+            }
+        }
+
         internal static Actor GetUnitActor(UnitWindow window)
         {
             if (window == null) return null;
@@ -61,6 +100,7 @@ namespace Code.UI
         [HarmonyPostfix]
         public static void Postfix(UnitWindow __instance)
         {
+            ActiveWindow = __instance;
             try
             {
                 Code.Core.Safe.Run("UnitWindowIntegratio", () => { UnitOwnStatsRows.ClearOwnRows(); });
@@ -84,10 +124,29 @@ namespace Code.UI
                     return;
                 }
             if (actor.asset == null) return;
+                UnitRealmHintOverlay overlay = null;
+                try
+                {
+                    overlay = UnitRealmHintOverlay.EnsureAttached(__instance);
+                    if (overlay != null) overlay.BindActor(actor);
+                }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitWindowIntegratio", __safeEx); }
+
                 int tier = Data.CultivationData.GetRealmTier(actor);
                 string realmText = Safe(() => BuildRealmText(actor, tier));
-                ShowStatRow(__instance, UILocalization.Get("unit_realm"), realmText,
+                KeyValueField realmRow = ShowStatRow(__instance, UILocalization.Get("unit_realm"), realmText,
                     null, MetaType.None, -1L, false, null, null, null, false);
+                if (realmRow != null && overlay != null)
+                {
+                    try
+                    {
+                        overlay.BindRow(realmRow.GetComponent<RectTransform>());
+                        var trigger = realmRow.gameObject.GetComponent<UnitRealmHintTrigger>();
+                        if (trigger == null) trigger = realmRow.gameObject.AddComponent<UnitRealmHintTrigger>();
+                        trigger.Bind(overlay);
+                    }
+                    catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitWindowIntegratio", __safeEx); }
+                }
                 var codexEntry = Code.Realm.AbilityCodex.AbilityCodexIdentity.Get(actor);
                 if (codexEntry != null)
                 {
@@ -252,15 +311,18 @@ namespace Code.UI
             catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitWindowIntegratio", __safeEx); return null; }
         }
 
-        private static void ShowStatRow(UnitWindow window, string label, object value, string value2, MetaType meta, long id, bool hasTooltip, string tipName, string tipDesc, TooltipDataGetter getter, bool showIfDefault)
+        private static KeyValueField ShowStatRow(UnitWindow window, string label, object value, string value2, MetaType meta, long id, bool hasTooltip, string tipName, string tipDesc, TooltipDataGetter getter, bool showIfDefault)
         {
-            if (window == null || string.IsNullOrEmpty(label)) return;
+            if (window == null || string.IsNullOrEmpty(label)) return null;
             try
             {
-                UnitOwnStatsRows.AddRow(window, label, value == null ? "" : value.ToString());
+                return UnitOwnStatsRows.AddRow(window, label, value == null ? "" : value.ToString());
             }
             catch (Exception e)
-            { Code.Core.Safe.Report("UnitWindowIntegratio", e); }
+            {
+                Code.Core.Safe.Report("UnitWindowIntegratio", e);
+                return null;
+            }
         }
         private static string BuildGeneGraphText(Actor actor, int tier)
         {
@@ -321,6 +383,10 @@ namespace Code.UI
             if (Code.Dimension.DimensionRealmManager.IsInDimension(actor))
             {
                 statuses.Add(UILocalization.Get("status_projection"));
+            }
+            if (actor.hasStatus("ds_era_weakened"))
+            {
+                statuses.Add(UILocalization.Get("judge_challenge_failed_title"));
             }
             return string.Join(" ", statuses.ToArray());
             }

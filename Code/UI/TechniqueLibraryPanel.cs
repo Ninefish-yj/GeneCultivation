@@ -9,7 +9,8 @@ namespace Code.UI
     /// <summary>
     /// 技巧库：选中单位时按 R 打开，列出该单位当前持有的火律下一整表技巧，
     /// 点一条高亮它，再按 1~9 把它绑到对应槽位（绑完自动关闭）。
-    /// 只做「看与绑」，施放仍在技能栏；这样 56 条技巧不至于只在代码里存在。
+    /// 常规技巧与领域技都可绑到技能栏（战斗释放）；领域技也可在库里高亮后按 F / 回车直接施放
+    /// （领域技为战斗释放招式，玩家主动施放，AI 侧由 TechniqueDomainCast 择机施放；不再自动常驻开域）。这样 136 超能领域与名册技巧都能在战斗中用到。
     /// </summary>
     public sealed class TechniqueLibraryPanel : MonoBehaviour
     {
@@ -74,6 +75,18 @@ namespace Code.UI
             if (Input.GetKeyDown(KeyCode.UpArrow)) { _cursor = (_cursor + _known.Count - 1) % _known.Count; ClampScroll(); return true; }
             if (Input.GetKeyDown(KeyCode.DownArrow)) { _cursor = (_cursor + 1) % _known.Count; ClampScroll(); return true; }
 
+            // 领域技（真域技行 / 合成领域 dm_sprite_XXX）在库里按 F / 回车施放：走 TechniqueCaster 正式路径（校验境界/前置途径/冷却/代价）。
+            if ((Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+                && _cursor >= 0 && _cursor < _known.Count)
+            {
+                TechniqueDef sel = _known[_cursor];
+                if (TechniqueDb.IsDomain(sel))
+                {
+                    CastDomain(sel);
+                    return true;
+                }
+            }
+
             for (int i = 0; i < TechniqueBarLayout.Slots; i++)
             {
                 bool hit = i == 9
@@ -86,19 +99,42 @@ namespace Code.UI
             return false;
         }
 
-        private int MaxScroll()
+        private TechniqueLibraryLayout CurrentLayout()
         {
-            return Mathf.Max(0, _known.Count - VisibleRows);
+            return TechniqueLibraryLayoutCore.Compute(Screen.width, Screen.height, TechniqueBarLayout.Scale,
+                _known.Count, _cursor, _scroll);
         }
 
-        /// <summary>保证光标所在行落在当前可视窗口内。</summary>
+        private int MaxScroll()
+        {
+            return Mathf.Max(0, _known.Count - CurrentLayout().VisibleRows);
+        }
+
+        /// <summary>保证光标所在行落在当前可视窗口内（可见行数随屏幕高度动态计算）。</summary>
         private void ClampScroll()
         {
-            if (_cursor < _scroll) _scroll = _cursor;
-            if (_cursor >= _scroll + VisibleRows) _scroll = _cursor - VisibleRows + 1;
-            int max = MaxScroll();
-            if (_scroll < 0) _scroll = 0;
-            if (_scroll > max) _scroll = max;
+            _scroll = CurrentLayout().FirstRow;
+        }
+
+        private static Rect R(UiBox pBox)
+        {
+            return new Rect(pBox.X, pBox.Y, pBox.W, pBox.H);
+        }
+
+        /// <summary>手动开域（六阶域技不占技巧栏，手动入口补在库里）：成败都弹一条提示，不静默。</summary>
+        private void CastDomain(TechniqueDef pDef)
+        {
+            string reason = null;
+            bool ok = false;
+            if (_unit != null && _unit.isAlive() && pDef != null)
+                ok = TechniqueCaster.Cast(_unit, pDef, null, out reason);
+            else
+                reason = "单位无效";
+            try
+            {
+                DSNotificationManager.NotifyInfo(ok ? "开域　" + pDef.NameZh + " 已展开" : "开域　" + (reason ?? "施放失败"));
+            }
+            catch (Exception ex) { Code.Core.Safe.Report("TechniqueLibraryPane", ex); }
         }
 
         private void BindCursorTo(int pSlot)
@@ -126,39 +162,31 @@ namespace Code.UI
 
         private void Draw()
         {
-            float s = TechniqueBarLayout.Scale;
-            float w = 460f * s;
-            float titleLh = Mathf.Ceil(FontPx(16, s) * 1.4f);
-            float subLh = Mathf.Ceil(FontPx(11, s) * 1.4f);
-            float rowH = Mathf.Max(34f * s, Mathf.Ceil(FontPx(13, s) * 1.55f) + 8f * s);
-            float headH = titleLh + subLh + 20f * s;
-            int shown = Mathf.Min(Mathf.Max(1, _known.Count), VisibleRows);
-            float bottomH = Mathf.Max(27f * s, Mathf.Ceil(FontPx(13, s) * 1.5f) + 8f * s);
-            float h = headH + shown * rowH + bottomH + 14f * s;
-            float x = (Screen.width - w) * 0.5f;
-            float y = Mathf.Max(24f * s, (Screen.height - h) * 0.32f);
-            Rect box = new Rect(x, y, w, h);
+            TechniqueLibraryLayout L = CurrentLayout();
+            _scroll = L.FirstRow;
+            float s = L.Scale;
+            Rect box = R(L.Window);
             InputBlocker.ReportWindowRect(box);
-            ClampScroll();
             if (Event.current.type == EventType.ScrollWheel && box.Contains(Event.current.mousePosition))
             {
                 _scroll += Event.current.delta.y > 0f ? 1 : -1;
-                int maxScroll = MaxScroll();
+                int maxScroll = Mathf.Max(0, _known.Count - L.VisibleRows);
                 if (_scroll < 0) _scroll = 0;
                 if (_scroll > maxScroll) _scroll = maxScroll;
                 Event.current.Use();
             }
 
-            DSUIRoundArt.DrawShadow(new Rect(x, y + 5f * s, w, h), new Color(0f, 0f, 0f, 0.5f), 12f * s);
+            DSUIRoundArt.DrawShadow(new Rect(box.x, box.y + 5f * s, box.width, box.height), new Color(0f, 0f, 0f, 0.5f), 12f * s);
             DSUIRoundArt.DrawRound(box, new Color(0.08f, 0.09f, 0.12f, 0.97f), 10f * s);
             DSUIRoundArt.DrawRound(Inner(box, 1f * s), new Color(0.34f, 0.30f, 0.24f, 0.6f), 9f * s);
 
-            GUI.Label(new Rect(x + 16f * s, y + 10f * s, w - 52f * s, titleLh), TitleText(), TitleStyle(s));
-            GUI.Label(new Rect(x + 16f * s, y + 10f * s + titleLh + 2f * s, w - 32f * s, subLh),
-                "点选一条，按 1~9 或点下方槽位绑定；R/Esc 或点 × 关闭", SubStyle(s));
+            GUI.Label(R(L.Title), TitleText(L), TitleStyle(s));
+            GUI.Label(R(L.Subtitle),
+                L.Compact ? "点选按 1~9 / 槽位绑定；域技按 F；R/Esc 关闭"
+                          : "点选一条按 1~9 / 下方槽位绑定；域技按 F 开域；R/Esc 或点 × 关闭", SubStyle(s));
 
-            // 关闭按钮：触屏没有 Esc，必须有个能点掉的。
-            Rect closeR = new Rect(x + w - 38f * s, y + 9f * s, Mathf.Max(28f * s, titleLh), Mathf.Max(28f * s, titleLh));
+            // 关闭按钮：触屏没有 Esc，必须有个能点掉的；矩形由响应式布局算好，始终在窗口内。
+            Rect closeR = R(L.Close);
             bool closeHover = closeR.Contains(Event.current.mousePosition);
             DSUIRoundArt.DrawRound(closeR, closeHover ? DSUITheme.HoverBg : DSUITheme.InputBg, 6f * s);
             GUI.Label(closeR, "×", CloseStyle(s));
@@ -169,25 +197,25 @@ namespace Code.UI
                 return;
             }
 
-            int firstRow = Mathf.Clamp(_scroll, 0, MaxScroll());
-            int lastRow = Mathf.Min(_known.Count, firstRow + VisibleRows);
+            int firstRow = L.FirstRow;
+            int lastRow = Mathf.Min(_known.Count, firstRow + L.VisibleRows);
             for (int i = firstRow; i < lastRow; i++)
             {
-                Rect row = new Rect(x + 10f * s, y + headH + (i - firstRow) * rowH, w - 20f * s, rowH - 4f * s);
-                DrawRow(i, row, s);
+                Rect row = R(L.RowBox(i - firstRow));
+                DrawRow(i, row, s, L);
             }
 
             if (_known.Count == 0)
-                GUI.Label(new Rect(x + 16f * s, y + headH + 8f * s, w - 32f * s, 20f * s), "该单位当前没有可列出的技巧", SubStyle(s));
+            {
+                Rect empty = new Rect(L.ListArea.X + 6f * s, L.ListArea.Y + 8f * s,
+                    Mathf.Max(10f, L.ListArea.W - 12f * s), Mathf.Max(16f * s, L.RowHeight - 10f * s));
+                GUI.Label(empty, "该单位当前没有可列出的技巧", SubStyle(s));
+            }
 
-            // 底部九个槽位按钮：手机/触屏点选行之后再点这里，等于按 1~9 绑定。
-            float rowY = y + headH + shown * rowH + 3f * s;
-            float rowH2 = bottomH;
-            float gap = 4f * s;
-            float cellW = (w - 20f * s - gap * (TechniqueBarLayout.Slots - 1)) / TechniqueBarLayout.Slots;
+            // 底部九个槽位按钮：矩形随可用宽度等分，始终落在窗口内（窄屏自动变窄）。
             for (int i = 0; i < TechniqueBarLayout.Slots; i++)
             {
-                Rect cell = new Rect(x + 10f * s + i * (cellW + gap), rowY, cellW, rowH2);
+                Rect cell = R(L.Slots[i]);
                 bool hover = cell.Contains(Event.current.mousePosition);
                 DSUIRoundArt.DrawRound(cell, hover ? DSUITheme.HoverBg : DSUITheme.InputBg, 6f * s);
                 GUI.Label(cell, (i + 1).ToString(), SlotBtnStyle(s));
@@ -216,18 +244,19 @@ namespace Code.UI
             return style;
         }
 
-        private string TitleText()
+        private string TitleText(TechniqueLibraryLayout pLayout)
         {
             if (_unit == null) return "技巧";
             string entry = AbilityCodexIdentity.GetId(_unit);
             if (string.IsNullOrEmpty(entry)) return "技巧";
-            if (_known.Count <= VisibleRows) return "技巧 · " + _known.Count + " 条";
-            int first = Mathf.Clamp(_scroll, 0, MaxScroll());
-            int last = Mathf.Min(_known.Count, first + VisibleRows);
+            int visible = pLayout != null ? pLayout.VisibleRows : VisibleRows;
+            if (_known.Count <= visible) return "技巧 · " + _known.Count + " 条";
+            int first = pLayout != null ? pLayout.FirstRow : Mathf.Clamp(_scroll, 0, MaxScroll());
+            int last = Mathf.Min(_known.Count, first + visible);
             return "技巧 · " + _known.Count + " 条（" + (first + 1) + "-" + last + "）";
         }
 
-        private void DrawRow(int pIndex, Rect pRect, float pScale)
+        private void DrawRow(int pIndex, Rect pRect, float pScale, TechniqueLibraryLayout pLayout)
         {
             TechniqueDef def = _known[pIndex];
             bool cur = pIndex == _cursor;
@@ -240,17 +269,21 @@ namespace Code.UI
             Color tint = usable
                 ? new Color32((byte)(def.Rgb >> 16), (byte)(def.Rgb >> 8), (byte)def.Rgb, 255)
                 : new Color(0.42f, 0.41f, 0.40f, 1f);
-            GUI.Label(new Rect(pRect.x + 10f * pScale, pRect.y + 2f * pScale, 26f * pScale, pRect.height - 4f * pScale),
+            GUI.Label(new Rect(pRect.x + pLayout.IndexX, pRect.y + 2f * pScale, pLayout.IndexW, pRect.height - 4f * pScale),
                 (pIndex + 1).ToString(), IndexStyle(pScale, tint));
 
-            GUI.Label(new Rect(pRect.x + 38f * pScale, pRect.y + 1f * pScale, 120f * pScale, pRect.height - 2f * pScale),
-                def.NameZh, NameStyle(pScale, usable));
-            GUI.Label(new Rect(pRect.x + 150f * pScale, pRect.y + 1f * pScale, 130f * pScale, pRect.height - 2f * pScale),
-                def.NameEn, SubStyle(pScale));
-
-            string tail = def.Kind + "　" + def.RequireRealmTier + "阶　冷 " + Mathf.RoundToInt(def.Cooldown) + "s";
-            GUI.Label(new Rect(pRect.x + pRect.width - 210f * pScale, pRect.y + 1f * pScale, 200f * pScale, pRect.height - 2f * pScale),
-                tail, SubRightStyle(pScale));
+            if (pLayout.NameW > 0f)
+                GUI.Label(new Rect(pRect.x + pLayout.NameX, pRect.y + 1f * pScale, pLayout.NameW, pRect.height - 2f * pScale),
+                    def.NameZh, NameStyle(pScale, usable));
+            if (pLayout.ShowEn && pLayout.EnW > 20f)
+                GUI.Label(new Rect(pRect.x + pLayout.EnX, pRect.y + 1f * pScale, pLayout.EnW, pRect.height - 2f * pScale),
+                    def.NameEn, SubStyle(pScale));
+            if (pLayout.ShowTail && pLayout.TailW > 20f)
+            {
+                string tail = (TechniqueDb.IsDomain(def) ? "域技　" : "") + def.Kind + "　" + def.RequireRealmTier + "阶　冷 " + Mathf.RoundToInt(def.Cooldown) + "s";
+                GUI.Label(new Rect(pRect.x + pLayout.TailX, pRect.y + 1f * pScale, pLayout.TailW, pRect.height - 2f * pScale),
+                    tail, SubRightStyle(pScale));
+            }
 
             if (GUI.Button(pRect, GUIContent.none, GUIStyle.none))
             {

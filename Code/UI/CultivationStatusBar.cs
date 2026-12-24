@@ -34,13 +34,14 @@ namespace Code.UI
             if (!_view.Visible) return;
             if (TechniqueLibraryPanel.IsOpen) return;
 
-            float s = TechniqueBarLayout.Scale;
-            float w = TechniqueBarLayout.Width(s);
+            TechniqueBarPlacement place = TechniqueBarLayout.Current;
+            float s = place.Scale;
+            float w = place.Bar.W;
             float stripH = CultivationStatusView.Height(s);
             float pad = 4f * s;
 
-            float x0 = TechniqueBarLayout.X0(s);
-            float y0 = TechniqueBarLayout.Y0(s) - stripH - 6f * s;
+            float x0 = place.Bar.X;
+            float y0 = place.Bar.Y - stripH - 6f * s;
 
             Rect plate = new Rect(x0, y0 - pad, w, stripH + pad * 2f);
             InputBlocker.ReportWindowRect(plate);

@@ -25,7 +25,7 @@ namespace Code.UI
         private const string PrefsPrefix = "ds_techbar_bind_";
 
         private readonly List<TechniqueDef> _known = new List<TechniqueDef>(MaxSlots);
-        /// <summary>可上栏的那部分（剔除六阶域技），供槽位填默认值。</summary>
+        /// <summary>可上栏的那部分（含领域技：战斗释放），供槽位填默认值。</summary>
         private readonly List<TechniqueDef> _slotted = new List<TechniqueDef>(MaxSlots);
         private readonly List<string> _slots = new List<string>(MaxSlots);
         /// <summary>槽位图元：在 Update 刷新时一次性取好，OnGUI 里不碰资源接口。</summary>
@@ -90,13 +90,9 @@ namespace Code.UI
             if (string.IsNullOrEmpty(AbilityCodexIdentity.GetId(unit))) return;
 
             TechniqueDb.CollectForActor(unit, _known);
-            // 六阶域技不占栏（到六阶自动开常驻场域），只在技能库里能查到。
-            for (int i = 0; i < _known.Count; i++)
-            {
-                TechniqueRow row = TechniqueRoster.Find(_known[i].Id);
-                if (row.Id != null && row.IsDomain) continue;
-                _slotted.Add(_known[i]);
-            }
+            // 领域技是战斗释放招式：与普通技巧一样可上栏（含 17 条真域技行与 119 条合成领域 dm_sprite_XXX），
+            // 不再剔除 IsDomain；施放走 TechniqueCaster.Cast（境界/途径/冷却/代价照常，0.5 以上冷却 30s）。
+            _slotted.AddRange(_known);
             if (_slotted.Count == 0) return;          // 没有可列招式：不占屏幕
 
             _unit = unit;
@@ -213,16 +209,17 @@ namespace Code.UI
 
             if (_unit != null)
             {
-                // 屏幕底部居中常驻（只在操控单位期间出现；不跟随、不嵌入任何窗口）。
-                float scale = s;
-                float x0 = TechniqueBarLayout.X0(scale);
-                float y0 = TechniqueBarLayout.Y0(scale);
+                // 停靠原版单位面板右侧底对齐；右侧放不下改面板上方居中；仍放不下自动缩 scale（见 TechniqueUiLayout）。
+                TechniqueBarPlacement place = TechniqueBarLayout.Current;
+                float scale = place.Scale;
+                float x0 = place.Bar.X;
+                float y0 = place.Bar.Y;
 
                 float padI = TechniqueBarLayout.Pad * scale;
                 float slot = TechniqueBarLayout.Slot * scale;
                 float gap = TechniqueBarLayout.Gap * scale;
-                float barW2 = TechniqueBarLayout.Width(scale);
-                float barH2 = TechniqueBarLayout.Height(scale);
+                float barW2 = place.Bar.W;
+                float barH2 = place.Bar.H;
 
                 Rect plate = new Rect(x0, y0, barW2, barH2);
                 // 常驻 HUD 也要上报矩形，否则点在技能栏上的鼠标事件会穿透到世界（选单位/拖地图）。
@@ -234,12 +231,8 @@ namespace Code.UI
                 for (int i = 0; i < MaxSlots; i++)
                     DrawSlot(i, new Rect(sx + i * (slot + gap), sy, slot, slot), scale);
 
-                // 栏右侧的附按钮：触屏设备没有键盘，开技巧库在这里点。
-                float bh = barH2 - padI * 2f;
-                float bx = x0 + barW2 + 8f * scale;
-                GUIStyle libStyle = Style("aux", 15, FontStyle.Bold, TextAnchor.MiddleCenter, DSUITheme.BodyText, scale);
-                float libW = UIScale.FitTextW(libStyle, "库", 44f * scale, 8f);
-                Rect libR = new Rect(bx, y0 + padI, libW, bh);
+                // 栏随动附按钮：触屏设备没有键盘，开技巧库在这里点（位置由停靠算法一起给出）。
+                Rect libR = new Rect(place.Library.X, place.Library.Y, place.Library.W, place.Library.H);
                 InputBlocker.ReportWindowRect(libR);
                 if (DrawAuxButton(libR, "库", scale, false))
                 {
