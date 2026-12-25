@@ -254,6 +254,7 @@ namespace Code.Combat.Fx.PixelFx
                 case PxGroundStyle.Scorch: return GroundScorch(gx, gy, rho);
                 case PxGroundStyle.Iron: return GroundIron(gx, gy, rho);
                 case PxGroundStyle.GoldDust: return GroundGoldDust(gx, gy, rho);
+                case PxGroundStyle.Water: return GroundWater(gx, gy, rho);
                 default: return Soil(gx, gy, rho);
             }
         }
@@ -327,6 +328,21 @@ namespace Code.Combat.Fx.PixelFx
             int ci = rho > 0.78f ? (v < 0.42f ? CiSoilD : (v < 0.86f ? CiSoil : CiSoilL))
                 : (v < 0.2f ? CiSoilD : (v < 0.56f ? CiSoil : CiSoilL));
             if (rho < 0.82f && H2(gx * 7 + 3, gy * 3 + 5) < 0.034f) ci = CiDim;
+            return ci;
+        }
+
+        /// <summary>水底：4×3 一单元的水纹拼花（横向波纹条带）+ 零星亮鳞点，靠外缘压暗一档。</summary>
+        private static int GroundWater(int gx, int gy, float rho)
+        {
+            int cx = (gx + 100) / 4, cy = (gy + 100) / 3;
+            float v = H2(cx + 13, cy + 5);
+            int band = (gy + 100) % 3;
+            int ci;
+            if (rho > 0.80f) ci = band == 0 ? CiSoilD : (band == 1 ? CiSoil : CiSoilL);
+            else if (v < 0.22f) ci = CiSoilD;
+            else if (v < 0.68f) ci = band == 1 ? CiSoil : CiSoilL;
+            else ci = CiSoilL;
+            if (rho < 0.80f && H2(gx * 5 + 1, gy * 7 + 4) < 0.028f) ci = CiDim;
             return ci;
         }
 

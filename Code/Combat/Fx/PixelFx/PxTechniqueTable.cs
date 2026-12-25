@@ -564,6 +564,16 @@ namespace Code.Combat.Fx.PixelFx
             { "tq_fenshi_canwen", new[] { new PxLayerSpec("px-tech-fenshi_canwen", 0f, 1f, 0f, 1f, PxAnchor.Self, true) } },
             { "tq_fenshi_guijin", new[] { new PxLayerSpec("px-tech-fenshi_guijin", 0f, 1f, 0f, 1f, PxAnchor.Target, true) } },
             // <<GEN_EXTRA_END>>
+            // ── 水之九律（sprite_137~145）──
+            { "tq_yinlu", new[] { new PxLayerSpec("px-tech-yinlu", 0f, 1f, 0f, 1f, PxAnchor.Target, true) } },
+            { "tq_huiliu", new[] { new PxLayerSpec("px-tech-huiliu", 0f, 1f, 0f, 1f, PxAnchor.Ground, true) } },
+            { "tq_shenshi", new[] { new PxLayerSpec("px-tech-shenshi", 0f, 1f, 0f, 1f, PxAnchor.Target, true) } },
+            { "tq_qianzhen", new[] { new PxLayerSpec("px-tech-qianzhen", 0f, 1f, 0f, 1f, PxAnchor.Target, true) } },
+            { "tq_manchao", new[] { new PxLayerSpec("px-tech-manchao", 0f, 1f, 0f, 1f, PxAnchor.Ground, true) } },
+            { "tq_chenyuan", new[] { new PxLayerSpec("px-tech-chenyuan", 0f, 1f, 0f, 1f, PxAnchor.Self, true) } },
+            { "tq_qingtian", new[] { new PxLayerSpec("px-tech-qingtian", 0f, 1f, 0f, 1f, PxAnchor.Ground, true) } },
+            { "tq_huilan", new[] { new PxLayerSpec("px-tech-huilan", 0f, 1f, 0f, 1f, PxAnchor.Self, true) } },
+            { "tq_guiyu", new[] { new PxLayerSpec("px-tech-guiyu", 0f, 1f, 0f, 1f, PxAnchor.Ground, true) } },
         };
 
         /// <summary>已接线的技巧 id（顺序稳定，供 UI/诊断列举）。</summary>

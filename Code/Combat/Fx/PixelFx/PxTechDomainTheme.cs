@@ -57,6 +57,8 @@ namespace Code.Combat.Fx.PixelFx
         Scorch = 3,
         Iron = 4,
         GoldDust = 5,
+        /// <summary>水底：横向水纹拼花 + 亮鳞点（水系九律领域场用）。</summary>
+        Water = 6,
     }
 
     /// <summary>盘内气象 / 专属动态（位标志，可并置；全部画在 96×72 逻辑格上，整格硬边）。</summary>
