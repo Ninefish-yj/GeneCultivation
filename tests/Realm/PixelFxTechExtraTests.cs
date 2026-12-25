@@ -6,7 +6,7 @@ using Xunit;
 namespace GeneCultivation.Tests
 {
     /// <summary>
-    /// 其余超能（火系 sprite_010~135 共 394 条 + 水系九律样板 sprite_137~145 共 9 条）的像素特效冒烟：
+    /// 其余超能（火系 sprite_010~135 共 394 条 + 水系九律 sprite_137~145 共 55 条）的像素特效冒烟：
     /// 每条技巧都有一层自绘 px-tech；抽 6 个代表帧确认有像素，并按分支查色相：
     /// 火系整帧无偏蓝（B≤R+8），水系整帧无偏暖（R≤B+8）且有水色像素。
     /// 其中严格裁定的 17 条真域技（IsDomain，纯领域场）画幅 384×288 / 时长 4.2s，契约由 PixelFxDomainFieldTests 全套守着，这里跳过；
@@ -99,7 +99,7 @@ namespace GeneCultivation.Tests
                     else Assert.True(bl == 0, fxId + " 第 " + tailSamples[s] + " 帧有偏蓝像素 " + bl);
                 }
             }
-            Assert.Equal(394, checkedRows); // 火系 385 + 水系九律样板 9
+            Assert.Equal(440, checkedRows); // 火系 385 + 水系九律 55
         }
     }
 }

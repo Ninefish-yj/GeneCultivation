@@ -7,7 +7,7 @@ using Xunit;
 namespace GeneCultivation.Tests
 {
     /// <summary>
-    /// 技巧名册的硬约束：火篇 450 条（九律 56 + 其余 126 条超能 394）+ 水系九律样板 9 条 = 459 条；
+    /// 技巧名册的硬约束：火篇 450 条（九律 56 + 其余 126 条超能 394）+ 水系九律 55 条（8/7/8/6/6/6/5/5/4）= 505 条；
     /// 条数与品质规则、id/名唯一、归属合法、数值落在引擎 clamp 内、状态全在白名单。
     /// 走纯数据行表（TechniqueRow），不依赖 Unity，红一条就说明名册与代码走偏了。
     /// </summary>
@@ -28,6 +28,14 @@ namespace GeneCultivation.Tests
         // 九律分布：9/7/8/6/6/6/5/5/4 = 56
         private static readonly int[] Expected = { 9, 7, 8, 6, 6, 6, 5, 5, 4 };
 
+        // 水系九律分布：8/7/8/6/6/6/5/5/4 = 55（引露比火系引火少 1 条：水系每条超能另挂 1 条合成领域 dm_sprite_XXX，吃满 9 格上栏上限）
+        private static readonly string[] WaterEntries =
+        {
+            "sprite_137", "sprite_138", "sprite_139", "sprite_140", "sprite_141",
+            "sprite_142", "sprite_143", "sprite_144", "sprite_145",
+        };
+        private static readonly int[] WaterExpected = { 8, 7, 8, 6, 6, 6, 5, 5, 4 };
+
         // 其余超能按品质配招：F/E/D=2, C/B=3, A/S=4, SS/SSS=5
         private static readonly Dictionary<string, int> ExtraRule = new Dictionary<string, int>
         {
@@ -36,9 +44,9 @@ namespace GeneCultivation.Tests
         };
 
         [Fact]
-        public void Total_Is_459()
+        public void Total_Is_505()
         {
-            Assert.Equal(459, TechniqueRoster.All.Length);
+            Assert.Equal(505, TechniqueRoster.All.Length);
         }
 
         [Fact]
@@ -74,13 +82,16 @@ namespace GeneCultivation.Tests
                 extraTotal += got;
             }
             Assert.Equal(394, extraTotal);
-            // 水系九律样板：sprite_137..145 每条 1 条技巧
-            for (int id = 137; id <= 145; id++)
+            // 水系九律：sprite_137..145 按 8/7/8/6/6/6/5/5/4 分布，与火系九律同款密度
+            int waterTotal = 0;
+            for (int i = 0; i < WaterEntries.Length; i++)
             {
                 int got;
-                count.TryGetValue("sprite_" + id.ToString("000"), out got);
-                Assert.Equal(1, got);
+                count.TryGetValue(WaterEntries[i], out got);
+                Assert.Equal(WaterExpected[i], got);
+                waterTotal += got;
             }
+            Assert.Equal(55, waterTotal);
             Assert.Equal(9 + 126 + 9, count.Count);
         }
 

@@ -1,7 +1,7 @@
 {
  "_schema": "technique-roster/1",
- "_status": "approved-450",
- "_note": "56 条九律 + 其余 126 条超能技巧（394 条，extra 段，由 techspec 生成）。",
+ "_status": "approved-450+water55",
+ "_note": "56 条九律 + 其余 126 条超能技巧（394 条，extra 段，由 techspec 生成）+ water_laws 水系九律 55 条（8/7/8/6/6/6/5/5/4）。",
  "fps": 30,
  "boundary": {
   "effectKind": [
@@ -23582,6 +23582,349 @@
       "frames": 36,
       "anchor": "Target"
      }
+    },
+    {
+     "id": "tq_ninglu",
+     "name": "凝露",
+     "nameEn": "Condense Dew",
+     "kind": "Melee",
+     "role": "近身起手",
+     "requireEntryId": "sprite_137",
+     "requireRealmTier": 1,
+     "tier": 1,
+     "cost": {
+      "kind": "None",
+      "value": 0.0,
+      "text": "无"
+     },
+     "cooldown": 3.0,
+     "effect": {
+      "effectKind": "Damage",
+      "pattern": "Slash",
+      "power": 0.95,
+      "radius": 1.5,
+      "duration": 0.6,
+      "statusId": "slowness",
+      "statusDuration": 2.0
+     },
+     "motif": "湿气在指掌凝成一层薄水，贴身按出。",
+     "palette": [
+      "#081426",
+      "#0F2642",
+      "#1B3E6B",
+      "#2C5F96",
+      "#4A86BF",
+      "#7FB8E0",
+      "#C2E6FA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#C2E6FA",
+      "#7FB8E0",
+      "#2C5F96"
+     ],
+     "phenomenon": "掌心一贴，薄水炸开几粒细珠，被打中的人肩头一沉。",
+     "fxDesign": {
+      "durationSec": 1.2,
+      "fps": 30,
+      "frames": 36,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_zhuiyu",
+     "name": "坠雨",
+     "nameEn": "Falling Drop",
+     "kind": "Ranged",
+     "role": "远程落点",
+     "requireEntryId": "sprite_137",
+     "requireRealmTier": 2,
+     "tier": 1,
+     "cost": {
+      "kind": "None",
+      "value": 0.0,
+      "text": "无"
+     },
+     "cooldown": 4.0,
+     "effect": {
+      "effectKind": "Damage",
+      "pattern": "Burst",
+      "power": 1.0,
+      "radius": 1.8,
+      "duration": 1.0,
+      "statusId": "slowness",
+      "statusDuration": 2.5
+     },
+     "motif": "水珠在半空散开，坠落到落点。",
+     "palette": [
+      "#081426",
+      "#0F2642",
+      "#1B3E6B",
+      "#2C5F96",
+      "#4A86BF",
+      "#7FB8E0",
+      "#C2E6FA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#C2E6FA",
+      "#7FB8E0",
+      "#2C5F96"
+     ],
+     "phenomenon": "几滴雨珠先后坠下，触地炸开一圈浅白水花。",
+     "fxDesign": {
+      "durationSec": 1.3,
+      "fps": 30,
+      "frames": 39,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_luyin",
+     "name": "露隐",
+     "nameEn": "Dew Veil",
+     "kind": "Mobility",
+     "role": "借雾位移",
+     "requireEntryId": "sprite_137",
+     "requireRealmTier": 2,
+     "tier": 1,
+     "cost": {
+      "kind": "BodyHeat",
+      "value": 0.01,
+      "text": "体温"
+     },
+     "cooldown": 7.0,
+     "effect": {
+      "effectKind": "Move",
+      "pattern": "Wave",
+      "power": 0.85,
+      "radius": 1.4,
+      "duration": 1.6,
+      "statusId": "dodge",
+      "statusDuration": 3.0
+     },
+     "motif": "水雾贴着脚边散开，身形借雾挪位。",
+     "palette": [
+      "#081426",
+      "#0F2642",
+      "#1B3E6B",
+      "#2C5F96",
+      "#4A86BF",
+      "#7FB8E0",
+      "#C2E6FA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#C2E6FA",
+      "#7FB8E0",
+      "#2C5F96"
+     ],
+     "phenomenon": "脚下一团白雾漫开，雾里只留下一道未干的水印。",
+     "fxDesign": {
+      "durationSec": 1.4,
+      "fps": 30,
+      "frames": 42,
+      "anchor": "Self"
+     }
+    },
+    {
+     "id": "tq_hanlu",
+     "name": "含露",
+     "nameEn": "Dew Sheath",
+     "kind": "Boon",
+     "role": "自我护体",
+     "requireEntryId": "sprite_137",
+     "requireRealmTier": 3,
+     "tier": 1,
+     "cost": {
+      "kind": "BodyHeat",
+      "value": 0.02,
+      "text": "体温"
+     },
+     "cooldown": 10.0,
+     "effect": {
+      "effectKind": "Shield",
+      "pattern": "Buff",
+      "power": 0.9,
+      "radius": 1.2,
+      "duration": 6.0,
+      "statusId": "shield",
+      "statusDuration": 6.0
+     },
+     "motif": "露水在体表结成一层薄膜。",
+     "palette": [
+      "#081426",
+      "#0F2642",
+      "#1B3E6B",
+      "#2C5F96",
+      "#4A86BF",
+      "#7FB8E0",
+      "#C2E6FA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#C2E6FA",
+      "#7FB8E0",
+      "#2C5F96"
+     ],
+     "phenomenon": "体表浮起一圈细小露珠，连成透亮的护膜。",
+     "fxDesign": {
+      "durationSec": 2.2,
+      "fps": 30,
+      "frames": 66,
+      "anchor": "Self"
+     }
+    },
+    {
+     "id": "tq_hanzhu",
+     "name": "寒珠",
+     "nameEn": "Chill Bead",
+     "kind": "Hex",
+     "role": "湿冷标记",
+     "requireEntryId": "sprite_137",
+     "requireRealmTier": 3,
+     "tier": 2,
+     "cost": {
+      "kind": "Environment",
+      "value": 0.02,
+      "text": "环境水汽"
+     },
+     "cooldown": 7.0,
+     "effect": {
+      "effectKind": "Debuff",
+      "pattern": "Attach",
+      "power": 0.9,
+      "radius": 1.4,
+      "duration": 3.0,
+      "statusId": "slow",
+      "statusDuration": 3.0
+     },
+     "motif": "寒珠粘附目标，湿冷渗入。",
+     "palette": [
+      "#081426",
+      "#0F2642",
+      "#1B3E6B",
+      "#2C5F96",
+      "#4A86BF",
+      "#7FB8E0",
+      "#C2E6FA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#C2E6FA",
+      "#7FB8E0",
+      "#2C5F96"
+     ],
+     "phenomenon": "一颗亮珠悬在目标肩头，迟迟不落，周围泛出细密水汽。",
+     "fxDesign": {
+      "durationSec": 1.8,
+      "fps": 30,
+      "frames": 54,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_lianzhu",
+     "name": "连珠",
+     "nameEn": "Bead Volley",
+     "kind": "Ranged",
+     "role": "连珠弹射",
+     "requireEntryId": "sprite_137",
+     "requireRealmTier": 4,
+     "tier": 2,
+     "cost": {
+      "kind": "Blood",
+      "value": 0.02,
+      "text": "气血"
+     },
+     "cooldown": 6.0,
+     "effect": {
+      "effectKind": "Damage",
+      "pattern": "Chain",
+      "power": 1.05,
+      "radius": 2.0,
+      "duration": 1.2,
+      "statusId": "slowness",
+      "statusDuration": 2.5
+     },
+     "motif": "数颗水珠排成一线接连打出。",
+     "palette": [
+      "#081426",
+      "#0F2642",
+      "#1B3E6B",
+      "#2C5F96",
+      "#4A86BF",
+      "#7FB8E0",
+      "#C2E6FA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#C2E6FA",
+      "#7FB8E0",
+      "#2C5F96"
+     ],
+     "phenomenon": "水珠首尾相接弹射出去，沿途溅开一串渐渐变淡的水点。",
+     "fxDesign": {
+      "durationSec": 1.4,
+      "fps": 30,
+      "frames": 42,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_manlu",
+     "name": "漫露",
+     "nameEn": "Dew Bloom",
+     "kind": "Hex",
+     "role": "低阶湿地",
+     "requireEntryId": "sprite_137",
+     "requireRealmTier": 4,
+     "tier": 2,
+     "cost": {
+      "kind": "Environment",
+      "value": 0.03,
+      "text": "环境水汽"
+     },
+     "cooldown": 9.0,
+     "effect": {
+      "effectKind": "Dot",
+      "pattern": "Field",
+      "power": 0.85,
+      "radius": 2.0,
+      "duration": 4.0,
+      "statusId": "slowness",
+      "statusDuration": 3.0
+     },
+     "motif": "露水从地面渗出，铺成一片湿地。",
+     "palette": [
+      "#081426",
+      "#0F2642",
+      "#1B3E6B",
+      "#2C5F96",
+      "#4A86BF",
+      "#7FB8E0",
+      "#C2E6FA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#C2E6FA",
+      "#7FB8E0",
+      "#2C5F96"
+     ],
+     "phenomenon": "地皮上沁出一层细密露珠，连成一大片亮晶晶的湿痕。",
+     "fxDesign": {
+      "durationSec": 1.6,
+      "fps": 30,
+      "frames": 48,
+      "anchor": "Ground"
+     }
     }
    ]
   },
@@ -23636,6 +23979,300 @@
       "fps": 30,
       "frames": 54,
       "anchor": "Ground"
+     }
+    },
+    {
+     "id": "tq_huiqu",
+     "name": "汇渠",
+     "nameEn": "Gather Channel",
+     "kind": "Ranged",
+     "role": "汇流点射",
+     "requireEntryId": "sprite_138",
+     "requireRealmTier": 2,
+     "tier": 2,
+     "cost": {
+      "kind": "None",
+      "value": 0.0,
+      "text": "无"
+     },
+     "cooldown": 4.0,
+     "effect": {
+      "effectKind": "Damage",
+      "pattern": "Projectile",
+      "power": 0.95,
+      "radius": 1.6,
+      "duration": 1.0,
+      "statusId": "slow",
+      "statusDuration": 2.0
+     },
+     "motif": "细流汇成一渠，顺指直冲。",
+     "palette": [
+      "#05131E",
+      "#0A2638",
+      "#123F5A",
+      "#1F5C82",
+      "#3683AC",
+      "#63ADD0",
+      "#A9DCEF",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#A9DCEF",
+      "#63ADD0",
+      "#1F5C82"
+     ],
+     "phenomenon": "几道细流在指前并成一股，贴着地面冲出一道笔直水线。",
+     "fxDesign": {
+      "durationSec": 1.2,
+      "fps": 30,
+      "frames": 36,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_yinqu",
+     "name": "引渠",
+     "nameEn": "Draw the Channel",
+     "kind": "Hex",
+     "role": "水路缠足",
+     "requireEntryId": "sprite_138",
+     "requireRealmTier": 3,
+     "tier": 2,
+     "cost": {
+      "kind": "Environment",
+      "value": 0.02,
+      "text": "环境水汽"
+     },
+     "cooldown": 8.0,
+     "effect": {
+      "effectKind": "Debuff",
+      "pattern": "Attach",
+      "power": 0.85,
+      "radius": 2.0,
+      "duration": 4.0,
+      "statusId": "slow",
+      "statusDuration": 3.0
+     },
+     "motif": "一道水路缠上目标脚踝，拖慢脚步。",
+     "palette": [
+      "#05131E",
+      "#0A2638",
+      "#123F5A",
+      "#1F5C82",
+      "#3683AC",
+      "#63ADD0",
+      "#A9DCEF",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#A9DCEF",
+      "#63ADD0",
+      "#1F5C82"
+     ],
+     "phenomenon": "一道浅浅的水渠凭空划出，末端缠上目标脚边。",
+     "fxDesign": {
+      "durationSec": 1.8,
+      "fps": 30,
+      "frames": 54,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_quanchong",
+     "name": "泉涌",
+     "nameEn": "Spring Surge",
+     "kind": "Field",
+     "role": "泉眼留场",
+     "requireEntryId": "sprite_138",
+     "requireRealmTier": 3,
+     "tier": 3,
+     "cost": {
+      "kind": "BodyHeat",
+      "value": 0.04,
+      "text": "体温"
+     },
+     "cooldown": 10.0,
+     "effect": {
+      "effectKind": "Dot",
+      "pattern": "Field",
+      "power": 0.9,
+      "radius": 2.6,
+      "duration": 4.0,
+      "statusId": "slowness",
+      "statusDuration": 3.0
+     },
+     "motif": "脚下涌起泉眼，水柱翻着白沫外冒。",
+     "palette": [
+      "#05131E",
+      "#0A2638",
+      "#123F5A",
+      "#1F5C82",
+      "#3683AC",
+      "#63ADD0",
+      "#A9DCEF",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#A9DCEF",
+      "#63ADD0",
+      "#1F5C82"
+     ],
+     "phenomenon": "地面鼓起一圈泉眼，水柱一涌一歇，把周围站的人都泡在浅水里。",
+     "fxDesign": {
+      "durationSec": 2.4,
+      "fps": 30,
+      "frames": 72,
+      "anchor": "Ground"
+     }
+    },
+    {
+     "id": "tq_shuixi",
+     "name": "水袖",
+     "nameEn": "Water Sleeve",
+     "kind": "Melee",
+     "role": "近身横扫",
+     "requireEntryId": "sprite_138",
+     "requireRealmTier": 4,
+     "tier": 3,
+     "cost": {
+      "kind": "BodyHeat",
+      "value": 0.02,
+      "text": "体温"
+     },
+     "cooldown": 4.0,
+     "effect": {
+      "effectKind": "Damage",
+      "pattern": "Slash",
+      "power": 1.0,
+      "radius": 1.6,
+      "duration": 0.7,
+      "statusId": "slow",
+      "statusDuration": 2.5
+     },
+     "motif": "薄水甩成长袖横抽。",
+     "palette": [
+      "#05131E",
+      "#0A2638",
+      "#123F5A",
+      "#1F5C82",
+      "#3683AC",
+      "#63ADD0",
+      "#A9DCEF",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#A9DCEF",
+      "#63ADD0",
+      "#1F5C82"
+     ],
+     "phenomenon": "一条薄水被甩成弧形，掠过后在半空断成几截水珠。",
+     "fxDesign": {
+      "durationSec": 1.2,
+      "fps": 30,
+      "frames": 36,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_chengxi",
+     "name": "澄溪",
+     "nameEn": "Clear Brook",
+     "kind": "Boon",
+     "role": "自愈澄心",
+     "requireEntryId": "sprite_138",
+     "requireRealmTier": 5,
+     "tier": 3,
+     "cost": {
+      "kind": "Lifespan",
+      "value": 0.02,
+      "text": "寿元"
+     },
+     "cooldown": 14.0,
+     "effect": {
+      "effectKind": "Heal",
+      "pattern": "Burst",
+      "power": 0.9,
+      "radius": 1.8,
+      "duration": 2.0,
+      "statusId": null,
+      "statusDuration": 0.0
+     },
+     "motif": "澄澈溪流绕身而过，洗去浊气。",
+     "palette": [
+      "#05131E",
+      "#0A2638",
+      "#123F5A",
+      "#1F5C82",
+      "#3683AC",
+      "#63ADD0",
+      "#A9DCEF",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#A9DCEF",
+      "#63ADD0",
+      "#1F5C82"
+     ],
+     "phenomenon": "一圈清水自脚边绕起，流过伤处时泛出细碎银光。",
+     "fxDesign": {
+      "durationSec": 2.0,
+      "fps": 30,
+      "frames": 60,
+      "anchor": "Self"
+     }
+    },
+    {
+     "id": "tq_zhuiliu",
+     "name": "坠流",
+     "nameEn": "Plunging Stream",
+     "kind": "Mobility",
+     "role": "顺流位移",
+     "requireEntryId": "sprite_138",
+     "requireRealmTier": 5,
+     "tier": 4,
+     "cost": {
+      "kind": "None",
+      "value": 0.0,
+      "text": "无"
+     },
+     "cooldown": 8.0,
+     "effect": {
+      "effectKind": "Move",
+      "pattern": "Wave",
+      "power": 0.85,
+      "radius": 1.8,
+      "duration": 1.4,
+      "statusId": "dodge",
+      "statusDuration": 2.5
+     },
+     "motif": "顺着一股坠流落向别处。",
+     "palette": [
+      "#05131E",
+      "#0A2638",
+      "#123F5A",
+      "#1F5C82",
+      "#3683AC",
+      "#63ADD0",
+      "#A9DCEF",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#A9DCEF",
+      "#63ADD0",
+      "#1F5C82"
+     ],
+     "phenomenon": "一线水流自上方垂下，人随水势滑落，落地铺开一圈水纹。",
+     "fxDesign": {
+      "durationSec": 1.4,
+      "fps": 30,
+      "frames": 42,
+      "anchor": "Self"
      }
     }
    ]
@@ -23692,6 +24329,349 @@
       "frames": 48,
       "anchor": "Target"
      }
+    },
+    {
+     "id": "tq_zhanshi",
+     "name": "沾蚀",
+     "nameEn": "Lingering Damp",
+     "kind": "Ranged",
+     "role": "酸雾点射",
+     "requireEntryId": "sprite_139",
+     "requireRealmTier": 3,
+     "tier": 3,
+     "cost": {
+      "kind": "None",
+      "value": 0.0,
+      "text": "无"
+     },
+     "cooldown": 5.0,
+     "effect": {
+      "effectKind": "Damage",
+      "pattern": "Projectile",
+      "power": 0.9,
+      "radius": 1.6,
+      "duration": 1.0,
+      "statusId": "weakened",
+      "statusDuration": 2.5
+     },
+     "motif": "酸意湿雾黏上目标，浸软皮肉。",
+     "palette": [
+      "#080E1B",
+      "#0F1D36",
+      "#182F55",
+      "#264878",
+      "#3A679E",
+      "#5E8DC4",
+      "#A6C8E8",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#A6C8E8",
+      "#5E8DC4",
+      "#264878"
+     ],
+     "phenomenon": "一团灰蓝湿雾贴面而来，沾上后泛起细小的白泡。",
+     "fxDesign": {
+      "durationSec": 1.2,
+      "fps": 30,
+      "frames": 36,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_jinshi",
+     "name": "浸蚀",
+     "nameEn": "Soaking Rot",
+     "kind": "Field",
+     "role": "湿地留场",
+     "requireEntryId": "sprite_139",
+     "requireRealmTier": 4,
+     "tier": 3,
+     "cost": {
+      "kind": "Environment",
+      "value": 0.03,
+      "text": "环境水汽"
+     },
+     "cooldown": 9.0,
+     "effect": {
+      "effectKind": "Dot",
+      "pattern": "Field",
+      "power": 0.8,
+      "radius": 2.4,
+      "duration": 4.0,
+      "statusId": "weakened",
+      "statusDuration": 3.0
+     },
+     "motif": "湿气贴地浸开，泡软其中的人。",
+     "palette": [
+      "#080E1B",
+      "#0F1D36",
+      "#182F55",
+      "#264878",
+      "#3A679E",
+      "#5E8DC4",
+      "#A6C8E8",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#A6C8E8",
+      "#5E8DC4",
+      "#264878"
+     ],
+     "phenomenon": "地面泛起灰白水汽，一走进就被缠住脚踝。",
+     "fxDesign": {
+      "durationSec": 2.4,
+      "fps": 30,
+      "frames": 72,
+      "anchor": "Ground"
+     }
+    },
+    {
+     "id": "tq_shiruan",
+     "name": "蚀软",
+     "nameEn": "Softening Touch",
+     "kind": "Melee",
+     "role": "近身软化",
+     "requireEntryId": "sprite_139",
+     "requireRealmTier": 4,
+     "tier": 3,
+     "cost": {
+      "kind": "Blood",
+      "value": 0.02,
+      "text": "气血"
+     },
+     "cooldown": 5.0,
+     "effect": {
+      "effectKind": "Debuff",
+      "pattern": "Slash",
+      "power": 0.95,
+      "radius": 1.4,
+      "duration": 0.8,
+      "statusId": "weakened",
+      "statusDuration": 3.5
+     },
+     "motif": "湿意顺筋络渗入，力气涣散。",
+     "palette": [
+      "#080E1B",
+      "#0F1D36",
+      "#182F55",
+      "#264878",
+      "#3A679E",
+      "#5E8DC4",
+      "#A6C8E8",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#A6C8E8",
+      "#5E8DC4",
+      "#264878"
+     ],
+     "phenomenon": "指尖点中处泛起一圈灰蓝水印，手臂像浸透的布一样垂下。",
+     "fxDesign": {
+      "durationSec": 1.2,
+      "fps": 30,
+      "frames": 36,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_fushi",
+     "name": "附蚀",
+     "nameEn": "Clinging Corrosion",
+     "kind": "Hex",
+     "role": "附身蚀痕",
+     "requireEntryId": "sprite_139",
+     "requireRealmTier": 5,
+     "tier": 4,
+     "cost": {
+      "kind": "Environment",
+      "value": 0.02,
+      "text": "环境水汽"
+     },
+     "cooldown": 9.0,
+     "effect": {
+      "effectKind": "Debuff",
+      "pattern": "Attach",
+      "power": 0.9,
+      "radius": 2.0,
+      "duration": 4.5,
+      "statusId": "weakened",
+      "statusDuration": 4.0
+     },
+     "motif": "蚀雾附背不散，湿冷渗骨。",
+     "palette": [
+      "#080E1B",
+      "#0F1D36",
+      "#182F55",
+      "#264878",
+      "#3A679E",
+      "#5E8DC4",
+      "#A6C8E8",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#A6C8E8",
+      "#5E8DC4",
+      "#264878"
+     ],
+     "phenomenon": "一团灰蓝雾气贴在目标背后，任其如何甩动都不散。",
+     "fxDesign": {
+      "durationSec": 1.8,
+      "fps": 30,
+      "frames": 54,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_shenlu",
+     "name": "渗漉",
+     "nameEn": "Seep Through",
+     "kind": "Ranged",
+     "role": "穿隙细束",
+     "requireEntryId": "sprite_139",
+     "requireRealmTier": 6,
+     "tier": 4,
+     "cost": {
+      "kind": "Blood",
+      "value": 0.02,
+      "text": "气血"
+     },
+     "cooldown": 6.0,
+     "effect": {
+      "effectKind": "Damage",
+      "pattern": "Beam",
+      "power": 1.05,
+      "radius": 1.8,
+      "duration": 1.2,
+      "statusId": "slow",
+      "statusDuration": 2.5
+     },
+     "motif": "湿线渗过缝隙，直贯目标。",
+     "palette": [
+      "#080E1B",
+      "#0F1D36",
+      "#182F55",
+      "#264878",
+      "#3A679E",
+      "#5E8DC4",
+      "#A6C8E8",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#A6C8E8",
+      "#5E8DC4",
+      "#264878"
+     ],
+     "phenomenon": "一缕细得几乎看不见的水线穿过去，目标身上才慢慢洇开一片暗色。",
+     "fxDesign": {
+      "durationSec": 1.3,
+      "fps": 30,
+      "frames": 39,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_shigu",
+     "name": "蚀骨",
+     "nameEn": "Marrow Seep",
+     "kind": "Hex",
+     "role": "连锁蚀雾",
+     "requireEntryId": "sprite_139",
+     "requireRealmTier": 6,
+     "tier": 4,
+     "cost": {
+      "kind": "Environment",
+      "value": 0.04,
+      "text": "环境水汽"
+     },
+     "cooldown": 10.0,
+     "effect": {
+      "effectKind": "Dot",
+      "pattern": "Chain",
+      "power": 0.95,
+      "radius": 2.2,
+      "duration": 3.5,
+      "statusId": "weakened",
+      "statusDuration": 3.0
+     },
+     "motif": "蚀雾分缕连锁缠上多个目标。",
+     "palette": [
+      "#080E1B",
+      "#0F1D36",
+      "#182F55",
+      "#264878",
+      "#3A679E",
+      "#5E8DC4",
+      "#A6C8E8",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#A6C8E8",
+      "#5E8DC4",
+      "#264878"
+     ],
+     "phenomenon": "灰蓝雾气像藤蔓一样从一个人身上跳到另一个人身上。",
+     "fxDesign": {
+      "durationSec": 1.6,
+      "fps": 30,
+      "frames": 48,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_pokou",
+     "name": "破口",
+     "nameEn": "Seep Breach",
+     "kind": "Mobility",
+     "role": "借蚀雾脱身",
+     "requireEntryId": "sprite_139",
+     "requireRealmTier": 7,
+     "tier": 4,
+     "cost": {
+      "kind": "Environment",
+      "value": 0.02,
+      "text": "环境水汽"
+     },
+     "cooldown": 8.0,
+     "effect": {
+      "effectKind": "Move",
+      "pattern": "Wave",
+      "power": 0.85,
+      "radius": 1.6,
+      "duration": 1.2,
+      "statusId": "dodge",
+      "statusDuration": 2.0
+     },
+     "motif": "从蚀雾豁口抽身。",
+     "palette": [
+      "#080E1B",
+      "#0F1D36",
+      "#182F55",
+      "#264878",
+      "#3A679E",
+      "#5E8DC4",
+      "#A6C8E8",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#A6C8E8",
+      "#5E8DC4",
+      "#264878"
+     ],
+     "phenomenon": "身影贴着灰雾边缘滑开，只留下一道被蚀开的湿痕。",
+     "fxDesign": {
+      "durationSec": 1.4,
+      "fps": 30,
+      "frames": 42,
+      "anchor": "Self"
+     }
     }
    ]
   },
@@ -23745,6 +24725,251 @@
       "durationSec": 1.2,
       "fps": 30,
       "frames": 36,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_shuizhen",
+     "name": "水针",
+     "nameEn": "Water Needle",
+     "kind": "Ranged",
+     "role": "细针点射",
+     "requireEntryId": "sprite_140",
+     "requireRealmTier": 4,
+     "tier": 4,
+     "cost": {
+      "kind": "None",
+      "value": 0.0,
+      "text": "无"
+     },
+     "cooldown": 4.0,
+     "effect": {
+      "effectKind": "Damage",
+      "pattern": "Projectile",
+      "power": 0.95,
+      "radius": 1.4,
+      "duration": 0.8,
+      "statusId": "slow",
+      "statusDuration": 2.0
+     },
+     "motif": "水针细如牛毛，弹向目标。",
+     "palette": [
+      "#051226",
+      "#0A2548",
+      "#123F70",
+      "#1E5F9C",
+      "#3484C4",
+      "#63ACE0",
+      "#B0DCF5",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#B0DCF5",
+      "#63ACE0",
+      "#1E5F9C"
+     ],
+     "phenomenon": "指尖一捻一弹，一枚水针贴着空气直去，细得只剩一道亮线。",
+     "fxDesign": {
+      "durationSec": 1.2,
+      "fps": 30,
+      "frames": 36,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_tiezhen",
+     "name": "贴针",
+     "nameEn": "Close Needle",
+     "kind": "Melee",
+     "role": "贴身刺针",
+     "requireEntryId": "sprite_140",
+     "requireRealmTier": 5,
+     "tier": 4,
+     "cost": {
+      "kind": "Blood",
+      "value": 0.02,
+      "text": "气血"
+     },
+     "cooldown": 4.0,
+     "effect": {
+      "effectKind": "Damage",
+      "pattern": "Slash",
+      "power": 1.0,
+      "radius": 1.4,
+      "duration": 0.6,
+      "statusId": "slow",
+      "statusDuration": 2.5
+     },
+     "motif": "贴近甲缝送入水针。",
+     "palette": [
+      "#051226",
+      "#0A2548",
+      "#123F70",
+      "#1E5F9C",
+      "#3484C4",
+      "#63ACE0",
+      "#B0DCF5",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#B0DCF5",
+      "#63ACE0",
+      "#1E5F9C"
+     ],
+     "phenomenon": "贴身一按，一枚细针没入甲缝，只溅出一星水花。",
+     "fxDesign": {
+      "durationSec": 1.2,
+      "fps": 30,
+      "frames": 36,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_chuanzhen",
+     "name": "穿线",
+     "nameEn": "Threading Line",
+     "kind": "Ranged",
+     "role": "一线串联",
+     "requireEntryId": "sprite_140",
+     "requireRealmTier": 6,
+     "tier": 5,
+     "cost": {
+      "kind": "Blood",
+      "value": 0.02,
+      "text": "气血"
+     },
+     "cooldown": 7.0,
+     "effect": {
+      "effectKind": "Damage",
+      "pattern": "Chain",
+      "power": 1.05,
+      "radius": 2.0,
+      "duration": 1.0,
+      "statusId": "slow",
+      "statusDuration": 3.0
+     },
+     "motif": "水针不断线，一线穿中数人。",
+     "palette": [
+      "#051226",
+      "#0A2548",
+      "#123F70",
+      "#1E5F9C",
+      "#3484C4",
+      "#63ACE0",
+      "#B0DCF5",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#B0DCF5",
+      "#63ACE0",
+      "#1E5F9C"
+     ],
+     "phenomenon": "一线细水穿过去，沿途的人身上各亮起一颗小水珠。",
+     "fxDesign": {
+      "durationSec": 1.4,
+      "fps": 30,
+      "frames": 42,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_niying",
+     "name": "泥影",
+     "nameEn": "Silt Shade",
+     "kind": "Mobility",
+     "role": "沉影位移",
+     "requireEntryId": "sprite_140",
+     "requireRealmTier": 6,
+     "tier": 5,
+     "cost": {
+      "kind": "BodyHeat",
+      "value": 0.02,
+      "text": "体温"
+     },
+     "cooldown": 7.0,
+     "effect": {
+      "effectKind": "Move",
+      "pattern": "Wave",
+      "power": 0.85,
+      "radius": 1.4,
+      "duration": 1.2,
+      "statusId": "dodge",
+      "statusDuration": 2.5
+     },
+     "motif": "沉入水底泥影，滑向另一侧。",
+     "palette": [
+      "#051226",
+      "#0A2548",
+      "#123F70",
+      "#1E5F9C",
+      "#3484C4",
+      "#63ACE0",
+      "#B0DCF5",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#B0DCF5",
+      "#63ACE0",
+      "#1E5F9C"
+     ],
+     "phenomenon": "脚下水面一浑，一道暗影贴地滑过去，再看时人已换了位置。",
+     "fxDesign": {
+      "durationSec": 1.4,
+      "fps": 30,
+      "frames": 42,
+      "anchor": "Self"
+     }
+    },
+    {
+     "id": "tq_qianci",
+     "name": "潜刺",
+     "nameEn": "Diving Stab",
+     "kind": "Hex",
+     "role": "水底伏针",
+     "requireEntryId": "sprite_140",
+     "requireRealmTier": 7,
+     "tier": 5,
+     "cost": {
+      "kind": "Blood",
+      "value": 0.03,
+      "text": "气血"
+     },
+     "cooldown": 9.0,
+     "effect": {
+      "effectKind": "Debuff",
+      "pattern": "Attach",
+      "power": 0.95,
+      "radius": 1.8,
+      "duration": 3.0,
+      "statusId": "slow",
+      "statusDuration": 4.0
+     },
+     "motif": "水底伏针刺出，缠住目标脚步。",
+     "palette": [
+      "#051226",
+      "#0A2548",
+      "#123F70",
+      "#1E5F9C",
+      "#3484C4",
+      "#63ACE0",
+      "#B0DCF5",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#B0DCF5",
+      "#63ACE0",
+      "#1E5F9C"
+     ],
+     "phenomenon": "目标脚下水面微微一鼓，一枚细针悄悄浮上来。",
+     "fxDesign": {
+      "durationSec": 1.8,
+      "fps": 30,
+      "frames": 54,
       "anchor": "Target"
      }
     }
@@ -23802,6 +25027,251 @@
       "frames": 66,
       "anchor": "Ground"
      }
+    },
+    {
+     "id": "tq_chaoqi",
+     "name": "潮起",
+     "nameEn": "Rising Tide",
+     "kind": "Field",
+     "role": "潮水留场",
+     "requireEntryId": "sprite_141",
+     "requireRealmTier": 5,
+     "tier": 5,
+     "cost": {
+      "kind": "Environment",
+      "value": 0.02,
+      "text": "环境水汽"
+     },
+     "cooldown": 10.0,
+     "effect": {
+      "effectKind": "Dot",
+      "pattern": "Field",
+      "power": 0.85,
+      "radius": 2.8,
+      "duration": 4.0,
+      "statusId": "slowness",
+      "statusDuration": 3.0
+     },
+     "motif": "地面渗水，水线层层上垫。",
+     "palette": [
+      "#041019",
+      "#082436",
+      "#0E3C58",
+      "#18587E",
+      "#297FA8",
+      "#4FAACD",
+      "#9ED9EC",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#9ED9EC",
+      "#4FAACD",
+      "#18587E"
+     ],
+     "phenomenon": "一层薄水先漫上地面，又一波叠着一波把水面垫高。",
+     "fxDesign": {
+      "durationSec": 2.4,
+      "fps": 30,
+      "frames": 72,
+      "anchor": "Ground"
+     }
+    },
+    {
+     "id": "tq_yonglang",
+     "name": "涌浪",
+     "nameEn": "Surging Wave",
+     "kind": "Ranged",
+     "role": "涌浪推进",
+     "requireEntryId": "sprite_141",
+     "requireRealmTier": 6,
+     "tier": 5,
+     "cost": {
+      "kind": "Environment",
+      "value": 0.03,
+      "text": "环境水汽"
+     },
+     "cooldown": 7.0,
+     "effect": {
+      "effectKind": "Damage",
+      "pattern": "Wave",
+      "power": 1.05,
+      "radius": 2.4,
+      "duration": 1.2,
+      "statusId": "slowness",
+      "statusDuration": 3.0
+     },
+     "motif": "浪头贴地前推，拍中目标。",
+     "palette": [
+      "#041019",
+      "#082436",
+      "#0E3C58",
+      "#18587E",
+      "#297FA8",
+      "#4FAACD",
+      "#9ED9EC",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#9ED9EC",
+      "#4FAACD",
+      "#18587E"
+     ],
+     "phenomenon": "一道蓝白浪墙贴着地面推过去，翻起的泡沫一路往前。",
+     "fxDesign": {
+      "durationSec": 1.5,
+      "fps": 30,
+      "frames": 45,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_paiang",
+     "name": "拍岸",
+     "nameEn": "Shore Break",
+     "kind": "Melee",
+     "role": "近身浪拍",
+     "requireEntryId": "sprite_141",
+     "requireRealmTier": 6,
+     "tier": 5,
+     "cost": {
+      "kind": "BodyHeat",
+      "value": 0.02,
+      "text": "体温"
+     },
+     "cooldown": 5.0,
+     "effect": {
+      "effectKind": "Damage",
+      "pattern": "Burst",
+      "power": 1.0,
+      "radius": 1.8,
+      "duration": 0.7,
+      "statusId": "slowness",
+      "statusDuration": 2.5
+     },
+     "motif": "潮水贴身炸开，如浪拍岸。",
+     "palette": [
+      "#041019",
+      "#082436",
+      "#0E3C58",
+      "#18587E",
+      "#297FA8",
+      "#4FAACD",
+      "#9ED9EC",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#9ED9EC",
+      "#4FAACD",
+      "#18587E"
+     ],
+     "phenomenon": "身侧水面猛然炸起，白沫溅到近处人脸上。",
+     "fxDesign": {
+      "durationSec": 1.2,
+      "fps": 30,
+      "frames": 36,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_tuichao",
+     "name": "退潮",
+     "nameEn": "Ebbing Tide",
+     "kind": "Hex",
+     "role": "退水拖曳",
+     "requireEntryId": "sprite_141",
+     "requireRealmTier": 7,
+     "tier": 5,
+     "cost": {
+      "kind": "Environment",
+      "value": 0.03,
+      "text": "环境水汽"
+     },
+     "cooldown": 10.0,
+     "effect": {
+      "effectKind": "Debuff",
+      "pattern": "Attach",
+      "power": 0.95,
+      "radius": 2.2,
+      "duration": 4.0,
+      "statusId": "slowness",
+      "statusDuration": 4.0
+     },
+     "motif": "退水拖曳目标脚步。",
+     "palette": [
+      "#041019",
+      "#082436",
+      "#0E3C58",
+      "#18587E",
+      "#297FA8",
+      "#4FAACD",
+      "#9ED9EC",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#9ED9EC",
+      "#4FAACD",
+      "#18587E"
+     ],
+     "phenomenon": "地面的水齐齐朝一处退去，被卷到的人脚步踉跄。",
+     "fxDesign": {
+      "durationSec": 1.8,
+      "fps": 30,
+      "frames": 54,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_fanchao",
+     "name": "翻潮",
+     "nameEn": "Tide Turn",
+     "kind": "Mobility",
+     "role": "借潮跃身",
+     "requireEntryId": "sprite_141",
+     "requireRealmTier": 7,
+     "tier": 6,
+     "cost": {
+      "kind": "BodyHeat",
+      "value": 0.03,
+      "text": "体温"
+     },
+     "cooldown": 9.0,
+     "effect": {
+      "effectKind": "Move",
+      "pattern": "Wave",
+      "power": 0.9,
+      "radius": 2.0,
+      "duration": 1.4,
+      "statusId": "dodge",
+      "statusDuration": 3.0
+     },
+     "motif": "借翻卷潮势跃开。",
+     "palette": [
+      "#041019",
+      "#082436",
+      "#0E3C58",
+      "#18587E",
+      "#297FA8",
+      "#4FAACD",
+      "#9ED9EC",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#9ED9EC",
+      "#4FAACD",
+      "#18587E"
+     ],
+     "phenomenon": "水面猛地翻了个向，一道白浪托着人跃出老远。",
+     "fxDesign": {
+      "durationSec": 1.4,
+      "fps": 30,
+      "frames": 42,
+      "anchor": "Self"
+     }
     }
    ]
   },
@@ -23855,6 +25325,251 @@
       "durationSec": 2.4,
       "fps": 30,
       "frames": 72,
+      "anchor": "Self"
+     }
+    },
+    {
+     "id": "tq_yuanzhuo",
+     "name": "渊浊",
+     "nameEn": "Abyssal Murk",
+     "kind": "Hex",
+     "role": "深渊重压标记",
+     "requireEntryId": "sprite_142",
+     "requireRealmTier": 6,
+     "tier": 6,
+     "cost": {
+      "kind": "Environment",
+      "value": 0.03,
+      "text": "环境水汽"
+     },
+     "cooldown": 10.0,
+     "effect": {
+      "effectKind": "Debuff",
+      "pattern": "Attach",
+      "power": 0.95,
+      "radius": 2.2,
+      "duration": 4.0,
+      "statusId": "weakened",
+      "statusDuration": 3.5
+     },
+     "motif": "墨蓝浊水附身，压沉肩背。",
+     "palette": [
+      "#050A14",
+      "#0A1528",
+      "#102340",
+      "#18365E",
+      "#244E84",
+      "#3B72AC",
+      "#86B4DA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#86B4DA",
+      "#3B72AC",
+      "#18365E"
+     ],
+     "phenomenon": "一团墨蓝浊水贴在目标背后，压得人脊背都弯了下去。",
+     "fxDesign": {
+      "durationSec": 1.8,
+      "fps": 30,
+      "frames": 54,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_zhuiyuan",
+     "name": "坠渊",
+     "nameEn": "Drop into the Deep",
+     "kind": "Ranged",
+     "role": "坠渊重击",
+     "requireEntryId": "sprite_142",
+     "requireRealmTier": 6,
+     "tier": 6,
+     "cost": {
+      "kind": "Blood",
+      "value": 0.02,
+      "text": "气血"
+     },
+     "cooldown": 8.0,
+     "effect": {
+      "effectKind": "Damage",
+      "pattern": "Burst",
+      "power": 1.1,
+      "radius": 2.0,
+      "duration": 1.2,
+      "statusId": "slow",
+      "statusDuration": 3.0
+     },
+     "motif": "头顶一暗，如坠深水。",
+     "palette": [
+      "#050A14",
+      "#0A1528",
+      "#102340",
+      "#18365E",
+      "#244E84",
+      "#3B72AC",
+      "#86B4DA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#86B4DA",
+      "#3B72AC",
+      "#18365E"
+     ],
+     "phenomenon": "落点上方聚起一团深蓝水影，沉沉砸下，水花压得很低。",
+     "fxDesign": {
+      "durationSec": 1.3,
+      "fps": 30,
+      "frames": 39,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_yuanwo",
+     "name": "渊涡",
+     "nameEn": "Abyssal Maelstrom",
+     "kind": "Field",
+     "role": "渊涡留场",
+     "requireEntryId": "sprite_142",
+     "requireRealmTier": 7,
+     "tier": 6,
+     "cost": {
+      "kind": "BodyHeat",
+      "value": 0.04,
+      "text": "体温"
+     },
+     "cooldown": 12.0,
+     "effect": {
+      "effectKind": "Dot",
+      "pattern": "Wave",
+      "power": 0.95,
+      "radius": 3.0,
+      "duration": 3.5,
+      "statusId": "slowness",
+      "statusDuration": 3.0
+     },
+     "motif": "深色水涡接力，把人往下拽。",
+     "palette": [
+      "#050A14",
+      "#0A1528",
+      "#102340",
+      "#18365E",
+      "#244E84",
+      "#3B72AC",
+      "#86B4DA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#86B4DA",
+      "#3B72AC",
+      "#18365E"
+     ],
+     "phenomenon": "地面旋开一圈墨蓝水涡，越转越急，把周围的水汽都吸了进去。",
+     "fxDesign": {
+      "durationSec": 2.4,
+      "fps": 30,
+      "frames": 72,
+      "anchor": "Ground"
+     }
+    },
+    {
+     "id": "tq_yuanlan",
+     "name": "渊澜",
+     "nameEn": "Abyssal Surge",
+     "kind": "Ranged",
+     "role": "深渊浪击",
+     "requireEntryId": "sprite_142",
+     "requireRealmTier": 8,
+     "tier": 6,
+     "cost": {
+      "kind": "Soul",
+      "value": 0.02,
+      "text": "神魂"
+     },
+     "cooldown": 10.0,
+     "effect": {
+      "effectKind": "Damage",
+      "pattern": "Wave",
+      "power": 1.15,
+      "radius": 2.6,
+      "duration": 1.4,
+      "statusId": "slowness",
+      "statusDuration": 3.0
+     },
+     "motif": "暗蓝浪头无声卷来。",
+     "palette": [
+      "#050A14",
+      "#0A1528",
+      "#102340",
+      "#18365E",
+      "#244E84",
+      "#3B72AC",
+      "#86B4DA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#86B4DA",
+      "#3B72AC",
+      "#18365E"
+     ],
+     "phenomenon": "一道几乎发黑的水浪贴着地皮压过，留下深深的水痕。",
+     "fxDesign": {
+      "durationSec": 1.5,
+      "fps": 30,
+      "frames": 45,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_chenjian",
+     "name": "沉肩",
+     "nameEn": "Sunken Guard",
+     "kind": "Boon",
+     "role": "重水护体",
+     "requireEntryId": "sprite_142",
+     "requireRealmTier": 8,
+     "tier": 6,
+     "cost": {
+      "kind": "Lifespan",
+      "value": 0.02,
+      "text": "寿元"
+     },
+     "cooldown": 16.0,
+     "effect": {
+      "effectKind": "Shield",
+      "pattern": "Buff",
+      "power": 0.95,
+      "radius": 1.6,
+      "duration": 8.0,
+      "statusId": "shield",
+      "statusDuration": 8.0
+     },
+     "motif": "重水凝成厚障，吞下冲击。",
+     "palette": [
+      "#050A14",
+      "#0A1528",
+      "#102340",
+      "#18365E",
+      "#244E84",
+      "#3B72AC",
+      "#86B4DA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#86B4DA",
+      "#3B72AC",
+      "#18365E"
+     ],
+     "phenomenon": "身前浮起一圈墨蓝水幕，沉甸甸地压低了地面。",
+     "fxDesign": {
+      "durationSec": 2.2,
+      "fps": 30,
+      "frames": 66,
       "anchor": "Self"
      }
     }
@@ -23912,6 +25627,202 @@
       "frames": 66,
       "anchor": "Ground"
      }
+    },
+    {
+     "id": "tq_pangtuo",
+     "name": "滂沱",
+     "nameEn": "Downpour",
+     "kind": "Field",
+     "role": "大雨留场",
+     "requireEntryId": "sprite_143",
+     "requireRealmTier": 7,
+     "tier": 6,
+     "cost": {
+      "kind": "Environment",
+      "value": 0.04,
+      "text": "环境水汽"
+     },
+     "cooldown": 12.0,
+     "effect": {
+      "effectKind": "Dot",
+      "pattern": "Wave",
+      "power": 0.95,
+      "radius": 3.0,
+      "duration": 3.5,
+      "statusId": "slowness",
+      "statusDuration": 3.5
+     },
+     "motif": "雨幕倾下，连成水层。",
+     "palette": [
+      "#04101C",
+      "#0A2238",
+      "#123A5A",
+      "#1C5680",
+      "#2A76A8",
+      "#4C9ECB",
+      "#9AD3EC",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#9AD3EC",
+      "#4C9ECB",
+      "#1C5680"
+     ],
+     "phenomenon": "雨线密密麻麻砸下来，落点很快积起一滩翻着白沫的浅水。",
+     "fxDesign": {
+      "durationSec": 2.4,
+      "fps": 30,
+      "frames": 72,
+      "anchor": "Ground"
+     }
+    },
+    {
+     "id": "tq_yumu",
+     "name": "雨幕",
+     "nameEn": "Rain Curtain",
+     "kind": "Hex",
+     "role": "雨帘困步",
+     "requireEntryId": "sprite_143",
+     "requireRealmTier": 7,
+     "tier": 6,
+     "cost": {
+      "kind": "Environment",
+      "value": 0.03,
+      "text": "环境水汽"
+     },
+     "cooldown": 11.0,
+     "effect": {
+      "effectKind": "Debuff",
+      "pattern": "Attach",
+      "power": 0.95,
+      "radius": 2.8,
+      "duration": 4.0,
+      "statusId": "slowness",
+      "statusDuration": 3.0
+     },
+     "motif": "雨帘垂落，缠住目标脚步。",
+     "palette": [
+      "#04101C",
+      "#0A2238",
+      "#123A5A",
+      "#1C5680",
+      "#2A76A8",
+      "#4C9ECB",
+      "#9AD3EC",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#9AD3EC",
+      "#4C9ECB",
+      "#1C5680"
+     ],
+     "phenomenon": "目标四周垂下密密雨丝，织成一圈走不出去的帘子。",
+     "fxDesign": {
+      "durationSec": 1.8,
+      "fps": 30,
+      "frames": 54,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_tianxie",
+     "name": "天泻",
+     "nameEn": "Sky Pour",
+     "kind": "Ranged",
+     "role": "天降细瀑",
+     "requireEntryId": "sprite_143",
+     "requireRealmTier": 8,
+     "tier": 6,
+     "cost": {
+      "kind": "Health",
+      "value": 0.03,
+      "text": "气血"
+     },
+     "cooldown": 9.0,
+     "effect": {
+      "effectKind": "Damage",
+      "pattern": "Beam",
+      "power": 1.15,
+      "radius": 2.2,
+      "duration": 1.2,
+      "statusId": "slow",
+      "statusDuration": 3.0
+     },
+     "motif": "头顶开隙，大水直泻。",
+     "palette": [
+      "#04101C",
+      "#0A2238",
+      "#123A5A",
+      "#1C5680",
+      "#2A76A8",
+      "#4C9ECB",
+      "#9AD3EC",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#9AD3EC",
+      "#4C9ECB",
+      "#1C5680"
+     ],
+     "phenomenon": "一道亮白水线从半空直落下来，砸在落点炸开一圈水雾。",
+     "fxDesign": {
+      "durationSec": 1.3,
+      "fps": 30,
+      "frames": 39,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_yushou",
+     "name": "雨收",
+     "nameEn": "Rain Ceases",
+     "kind": "Boon",
+     "role": "雨歇自愈",
+     "requireEntryId": "sprite_143",
+     "requireRealmTier": 9,
+     "tier": 6,
+     "cost": {
+      "kind": "Lifespan",
+      "value": 0.03,
+      "text": "寿元"
+     },
+     "cooldown": 18.0,
+     "effect": {
+      "effectKind": "Heal",
+      "pattern": "Buff",
+      "power": 0.9,
+      "radius": 2.0,
+      "duration": 2.0,
+      "statusId": null,
+      "statusDuration": 0.0
+     },
+     "motif": "雨声一歇，湿壳裹身愈合。",
+     "palette": [
+      "#04101C",
+      "#0A2238",
+      "#123A5A",
+      "#1C5680",
+      "#2A76A8",
+      "#4C9ECB",
+      "#9AD3EC",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#9AD3EC",
+      "#4C9ECB",
+      "#1C5680"
+     ],
+     "phenomenon": "密雨倏然停住，最后一圈水纹在脚边缓缓散开。",
+     "fxDesign": {
+      "durationSec": 2.0,
+      "fps": 30,
+      "frames": 60,
+      "anchor": "Self"
+     }
     }
    ]
   },
@@ -23965,6 +25876,202 @@
       "durationSec": 2.4,
       "fps": 30,
       "frames": 72,
+      "anchor": "Self"
+     }
+    },
+    {
+     "id": "tq_huilang",
+     "name": "回浪",
+     "nameEn": "Turned Wave",
+     "kind": "Melee",
+     "role": "近身回卷",
+     "requireEntryId": "sprite_144",
+     "requireRealmTier": 8,
+     "tier": 6,
+     "cost": {
+      "kind": "Blood",
+      "value": 0.02,
+      "text": "气血"
+     },
+     "cooldown": 6.0,
+     "effect": {
+      "effectKind": "Damage",
+      "pattern": "Slash",
+      "power": 1.05,
+      "radius": 1.8,
+      "duration": 0.8,
+      "statusId": "slowness",
+      "statusDuration": 3.0
+     },
+     "motif": "浪头拍出又回卷，擦过贴身之人。",
+     "palette": [
+      "#061420",
+      "#0C2A3C",
+      "#14455C",
+      "#206380",
+      "#3387AA",
+      "#5DB0CF",
+      "#A8DDEC",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#A8DDEC",
+      "#5DB0CF",
+      "#206380"
+     ],
+     "phenomenon": "一道水浪贴着身侧倒卷回来，沿路甩出一串弧形水珠。",
+     "fxDesign": {
+      "durationSec": 1.2,
+      "fps": 30,
+      "frames": 36,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_fanlan",
+     "name": "返澜",
+     "nameEn": "Counter Ripple",
+     "kind": "Ranged",
+     "role": "反震水波",
+     "requireEntryId": "sprite_144",
+     "requireRealmTier": 8,
+     "tier": 6,
+     "cost": {
+      "kind": "BodyHeat",
+      "value": 0.02,
+      "text": "体温"
+     },
+     "cooldown": 7.0,
+     "effect": {
+      "effectKind": "Damage",
+      "pattern": "Wave",
+      "power": 0.95,
+      "radius": 2.2,
+      "duration": 1.0,
+      "statusId": "slow",
+      "statusDuration": 2.5
+     },
+     "motif": "水纹内收再反震推回。",
+     "palette": [
+      "#061420",
+      "#0C2A3C",
+      "#14455C",
+      "#206380",
+      "#3387AA",
+      "#5DB0CF",
+      "#A8DDEC",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#A8DDEC",
+      "#5DB0CF",
+      "#206380"
+     ],
+     "phenomenon": "身前的波纹齐齐一缩，又猛地朝前荡开一圈。",
+     "fxDesign": {
+      "durationSec": 1.5,
+      "fps": 30,
+      "frames": 45,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_tuilan",
+     "name": "推澜",
+     "nameEn": "Push the Wave",
+     "kind": "Mobility",
+     "role": "推澜滑步",
+     "requireEntryId": "sprite_144",
+     "requireRealmTier": 9,
+     "tier": 6,
+     "cost": {
+      "kind": "BodyHeat",
+      "value": 0.02,
+      "text": "体温"
+     },
+     "cooldown": 8.0,
+     "effect": {
+      "effectKind": "Move",
+      "pattern": "Wave",
+      "power": 0.85,
+      "radius": 1.8,
+      "duration": 1.4,
+      "statusId": "dodge",
+      "statusDuration": 3.0
+     },
+     "motif": "水澜推开，借力滑出。",
+     "palette": [
+      "#061420",
+      "#0C2A3C",
+      "#14455C",
+      "#206380",
+      "#3387AA",
+      "#5DB0CF",
+      "#A8DDEC",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#A8DDEC",
+      "#5DB0CF",
+      "#206380"
+     ],
+     "phenomenon": "脚下水纹向两侧荡开，一道身影顺着水势滑到远处。",
+     "fxDesign": {
+      "durationSec": 1.4,
+      "fps": 30,
+      "frames": 42,
+      "anchor": "Self"
+     }
+    },
+    {
+     "id": "tq_chenglan",
+     "name": "澄澜",
+     "nameEn": "Still Water",
+     "kind": "Boon",
+     "role": "静水护壁",
+     "requireEntryId": "sprite_144",
+     "requireRealmTier": 9,
+     "tier": 6,
+     "cost": {
+      "kind": "Soul",
+      "value": 0.03,
+      "text": "神魂"
+     },
+     "cooldown": 20.0,
+     "effect": {
+      "effectKind": "Shield",
+      "pattern": "Buff",
+      "power": 1.0,
+      "radius": 1.8,
+      "duration": 8.0,
+      "statusId": "shield",
+      "statusDuration": 10.0
+     },
+     "motif": "水势静下，凝成薄韧护壁。",
+     "palette": [
+      "#061420",
+      "#0C2A3C",
+      "#14455C",
+      "#206380",
+      "#3387AA",
+      "#5DB0CF",
+      "#A8DDEC",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#A8DDEC",
+      "#5DB0CF",
+      "#206380"
+     ],
+     "phenomenon": "周围翻卷的波纹忽然静住，贴身处浮起一圈透明而沉的水壁。",
+     "fxDesign": {
+      "durationSec": 2.2,
+      "fps": 30,
+      "frames": 66,
       "anchor": "Self"
      }
     }
@@ -24021,6 +26128,153 @@
       "fps": 30,
       "frames": 78,
       "anchor": "Ground"
+     }
+    },
+    {
+     "id": "tq_guichao",
+     "name": "归潮",
+     "nameEn": "Tide Returns",
+     "kind": "Field",
+     "role": "归潮收拢留场",
+     "requireEntryId": "sprite_145",
+     "requireRealmTier": 9,
+     "tier": 6,
+     "cost": {
+      "kind": "Lifespan",
+      "value": 0.03,
+      "text": "寿元"
+     },
+     "cooldown": 14.0,
+     "effect": {
+      "effectKind": "Dot",
+      "pattern": "Wave",
+      "power": 1.05,
+      "radius": 3.2,
+      "duration": 3.5,
+      "statusId": "slowness",
+      "statusDuration": 3.5
+     },
+     "motif": "四水向心收拢，裹住其中的人。",
+     "palette": [
+      "#0A1020",
+      "#142446",
+      "#20406E",
+      "#2F5F9C",
+      "#4A84BE",
+      "#7AB3DC",
+      "#BEE2F6",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#BEE2F6",
+      "#7AB3DC",
+      "#2F5F9C"
+     ],
+     "phenomenon": "四周的水纹一圈圈朝中心靠拢，把中间的空地越缩越小。",
+     "fxDesign": {
+      "durationSec": 2.4,
+      "fps": 30,
+      "frames": 72,
+      "anchor": "Ground"
+     }
+    },
+    {
+     "id": "tq_xuyuan",
+     "name": "墟渊",
+     "nameEn": "Void Abyss",
+     "kind": "Hex",
+     "role": "墟渊消力",
+     "requireEntryId": "sprite_145",
+     "requireRealmTier": 10,
+     "tier": 6,
+     "cost": {
+      "kind": "Soul",
+      "value": 0.03,
+      "text": "神魂"
+     },
+     "cooldown": 14.0,
+     "effect": {
+      "effectKind": "Debuff",
+      "pattern": "Wave",
+      "power": 1.0,
+      "radius": 3.0,
+      "duration": 4.0,
+      "statusId": "weakened",
+      "statusDuration": 4.0
+     },
+     "motif": "渊心抽走力气，水线四散。",
+     "palette": [
+      "#0A1020",
+      "#142446",
+      "#20406E",
+      "#2F5F9C",
+      "#4A84BE",
+      "#7AB3DC",
+      "#BEE2F6",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#BEE2F6",
+      "#7AB3DC",
+      "#2F5F9C"
+     ],
+     "phenomenon": "地面浮起一圈发白的深渊，边缘的水线向四面八方溃散。",
+     "fxDesign": {
+      "durationSec": 2.0,
+      "fps": 30,
+      "frames": 60,
+      "anchor": "Target"
+     }
+    },
+    {
+     "id": "tq_guiyuan",
+     "name": "归元",
+     "nameEn": "Return to Source",
+     "kind": "Boon",
+     "role": "归元自愈",
+     "requireEntryId": "sprite_145",
+     "requireRealmTier": 10,
+     "tier": 6,
+     "cost": {
+      "kind": "Lifespan",
+      "value": 0.04,
+      "text": "寿元"
+     },
+     "cooldown": 24.0,
+     "effect": {
+      "effectKind": "Heal",
+      "pattern": "Buff",
+      "power": 0.95,
+      "radius": 2.0,
+      "duration": 2.5,
+      "statusId": null,
+      "statusDuration": 0.0
+     },
+     "motif": "散出的水力回流，补回损耗。",
+     "palette": [
+      "#0A1020",
+      "#142446",
+      "#20406E",
+      "#2F5F9C",
+      "#4A84BE",
+      "#7AB3DC",
+      "#BEE2F6",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#BEE2F6",
+      "#7AB3DC",
+      "#2F5F9C"
+     ],
+     "phenomenon": "身周散开的水光像被什么吸着，一道一道回到体内。",
+     "fxDesign": {
+      "durationSec": 2.0,
+      "fps": 30,
+      "frames": 60,
+      "anchor": "Self"
      }
     }
    ]

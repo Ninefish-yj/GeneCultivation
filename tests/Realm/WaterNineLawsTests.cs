@@ -9,7 +9,7 @@ namespace GeneCultivation.Tests.Realm
     /// <summary>
     /// 元素系第二支「水系」样板自检：水之九律 9 条（sprite_137..145 / water_law_01..09）。
     /// 覆盖：分支登记与归口、数据完整性与原创性、上下位（暂无水主 → 无上位）、本源基因映射、
-    /// 亲和度/觉醒可抽、元素按分支解析（water）、9 条技巧行与特效表、9 条领域规格与色族。
+    /// 亲和度/觉醒可抽、元素按分支解析（water）、55 条技巧行与特效表（8/7/8/6/6/6/5/5/4）、9 条领域规格与色族。
     /// </summary>
     public class WaterNineLawsTests
     {
@@ -122,33 +122,53 @@ namespace GeneCultivation.Tests.Realm
         }
 
         [Fact]
-        public void Techniques_NineRows_OnePerLaw_WithWaterFxAndDomainSpec()
+        public void Techniques_FiftyFiveRows_MatchFireDensity_WithKindsAndRealmLayers()
         {
+            // 水系九律技巧密度对齐火系九律（9/7/8/6/6/6/5/5/4=56）：水系因每律另挂 1 条合成领域占格，引露取 8 条 → 8/7/8/6/6/6/5/5/4=55。
+            int[] expected = { 8, 7, 8, 6, 6, 6, 5, 5, 4 };
             string[] tqIds =
             {
                 "tq_yinlu", "tq_huiliu", "tq_shenshi", "tq_qianzhen", "tq_manchao",
                 "tq_chenyuan", "tq_qingtian", "tq_huilan", "tq_guiyu"
             };
-            string[] fxIds =
-            {
-                "px-tech-yinlu", "px-tech-huiliu", "px-tech-shenshi", "px-tech-qianzhen", "px-tech-manchao",
-                "px-tech-chenyuan", "px-tech-qingtian", "px-tech-huilan", "px-tech-guiyu"
-            };
             string[] paletteKeys = { "O", "P", "Q", "R", "S", "T", "U", "V", "W" };
+            int total = 0;
             for (int i = 0; i < 9; i++)
             {
                 string entryId = "sprite_" + (137 + i).ToString("000");
-                TechniqueRow row = TechniqueRoster.Find(tqIds[i]);
-                Assert.True(!string.IsNullOrEmpty(row.Id), "缺技巧行 " + tqIds[i]);
-                Assert.Equal(entryId, row.RequireEntryId);
-                Assert.False(row.IsDomain, "水系样板技巧不应占用真域技行");
+                var rows = new List<TechniqueRow>();
+                var kinds = new HashSet<TechniqueId>();
+                var realms = new HashSet<int>();
+                foreach (TechniqueRow r in TechniqueRoster.All)
+                {
+                    if (r.RequireEntryId != entryId) continue;
+                    rows.Add(r);
+                    kinds.Add(r.Kind);
+                    realms.Add(r.RequireRealmTier);
+                    Assert.False(r.IsDomain, r.Id + " 水系技巧不应占用真域技行");
+                    Assert.NotEqual(AbilityEffectKind.Terrain, r.EffectKind);
+                }
+                total += rows.Count;
+                Assert.Equal(expected[i], rows.Count);
+                Assert.True(kinds.Count >= 3, entryId + " 类型不足 3 种：" + kinds.Count);
+                Assert.True(realms.Count >= 2, entryId + " 缺 requireRealmTier 分层");
 
-                PxLayerSpec[] layers;
-                Assert.True(PxTechniqueTable.TryGet(tqIds[i], out layers), tqIds[i] + " 不在技巧演出表");
-                Assert.Single(layers);
-                Assert.Equal(fxIds[i], layers[0].Fx);
-                PxEffectMeta meta = PxEffects.MetaOf(fxIds[i]);
-                Assert.NotNull(meta);
+                // 每律首条为定名技巧，其余同律技巧 id 全表唯一（由 TechniqueRosterTests 守）
+                TechniqueRow head = TechniqueRoster.Find(tqIds[i]);
+                Assert.True(!string.IsNullOrEmpty(head.Id), "缺技巧行 " + tqIds[i]);
+                Assert.Equal(entryId, head.RequireEntryId);
+                Assert.Contains(head, rows);
+
+                foreach (TechniqueRow r in rows)
+                {
+                    string fxId = "px-tech-" + r.Id.Substring(3);
+                    PxLayerSpec[] layers;
+                    Assert.True(PxTechniqueTable.TryGet(r.Id, out layers), r.Id + " 不在技巧演出表");
+                    Assert.Single(layers);
+                    Assert.Equal(fxId, layers[0].Fx);
+                    Assert.NotNull(PxEffects.MetaOf(fxId));
+                    Assert.Equal("water", AbilityResolutionPlan.ForRow(r).Element);
+                }
 
                 AbilityDomainSpec spec = AbilityDomainRegistry.Get(entryId);
                 Assert.NotNull(spec);
@@ -160,6 +180,7 @@ namespace GeneCultivation.Tests.Realm
                 Assert.NotNull(TechniqueDomainRule.ResolveSpec(entryId, 6));
                 Assert.NotNull(PxEffects.MetaOf(spec.FxId));
             }
+            Assert.Equal(55, total);
         }
 
         [Fact]

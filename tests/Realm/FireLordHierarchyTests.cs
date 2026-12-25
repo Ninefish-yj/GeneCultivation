@@ -8,7 +8,7 @@ namespace GeneCultivation.Tests.Realm
     /// <summary>
     /// 主超能「火主」(sprite_136) 与通用上下位模型自检：
     /// 品质第 11 档「主宰」、主超能觉醒品质随机（F..SSS/九律/主宰）、上下位（火主为火系分支最高上位，不跨支挂到水系九律）、
-    /// 技能库走上下位（火主=全部 450 条火系技巧，普通条目只列自身；水系 9 条技巧不归火主）。
+    /// 技能库走上下位（火主=全部 450 条火系技巧，普通条目只列自身；水系 55 条技巧不归火主）。
     /// </summary>
     public class FireLordHierarchyTests
     {
@@ -345,7 +345,7 @@ namespace GeneCultivation.Tests.Realm
             var list = new List<TechniqueRow>();
             TechniqueLibrary.FilterRows(lord, TechniqueRoster.All, list);
             Assert.Equal(450, list.Count);
-            Assert.Equal(459, TechniqueRoster.All.Length); // 450 火系 + 水系九律 9 条样板
+            Assert.Equal(505, TechniqueRoster.All.Length); // 450 火系 + 水系九律 55 条
             var ids = new HashSet<string>();
             var entries = new HashSet<string>();
             foreach (TechniqueRow d in list)
