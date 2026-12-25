@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using Code.Data;
 using Code.Realm;
+using Code.Sect;
 using UnityEngine;
 using Code.Traits;
 
@@ -199,6 +200,10 @@ namespace Code.Core
                 if (actor.hasTrait(Code.Traits.TraitManager.SECT_HERITAGE)) boost += 0.05f;
                 if (actor.hasTrait(Code.Traits.TraitManager.SECT_GUARDIAN)) boost += 0.03f;
                 if (actor.hasTrait(Code.Traits.TraitManager.SECT_GUEST)) boost += 0.03f;
+
+                // 组织等级给全员叠加的超能能量获取加成
+                var sect = SectManager.GetSect(CultivationData.GetSectId(actor));
+                if (sect != null) boost += SectLevel.GetEnergyBonus(SectManager.GetSectLevel(sect));
             }
             catch (System.Exception ex) { Code.Core.Safe.Report("EnergyTurbulenceCalc", ex); }
             return boost;

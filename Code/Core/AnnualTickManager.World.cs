@@ -69,6 +69,9 @@ namespace Code.Core
                 {
                     DSDebug.Verbose($"自动创立组织: {foundedCount}个");
                 }
+
+                // 组织世界层年度节拍：同门互助 / 招徒考核 / 争锋 / AI 首领补任
+                Sect.SectManager.RunAnnualWorldTick();
             }
             catch (Exception e)
             { Code.Core.Safe.Report("AnnualTick", e); }

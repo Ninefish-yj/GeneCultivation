@@ -4,6 +4,7 @@ using Code.Core;
 using System.Collections.Generic;
 using System.Text;
 using Code.Data;
+using Code.Realm;
 using Code.UI;
 using UnityEngine;
 using Code.Events;
@@ -35,6 +36,8 @@ namespace Code.Sect
         public int FoundingYear;
         public List<long> MemberIds = new List<long>();
         public float TotalContribution;
+        /// <summary>组织库藏（记在首领 actor 身上持久化；此处为运行时缓存）</summary>
+        public float Treasury;
         public int HeritageGen;
         public string AncestorName;
         public int AncestorTier;
@@ -158,6 +161,7 @@ namespace Code.Sect
                     sect.FoundingYear = CultivationData.GetSectFoundedYear(actor);
                     sect.AncestorName = CultivationData.GetSectAncestorName(actor);
                     sect.TotalContribution = CultivationData.GetSectContribution(actor);
+                    sect.Treasury = CultivationData.GetSectTreasury(actor);
                     sect.HeritageGen = CultivationData.GetHeritageGen(actor);
                     sect.Breaks = CultivationData.GetSectBreaks(actor);
                     sect.BreakYear = CultivationData.GetSectBreakYear(actor);
@@ -222,6 +226,7 @@ namespace Code.Sect
                 }
                 CultivationData.SetSectBreaks(heir, sect.Breaks);
                 CultivationData.SetSectBreakYear(heir, sect.BreakYear);
+                CultivationData.SetSectTreasury(heir, sect.Treasury);
                 DSDebug.Verbose($"组织 {sect.Name} 首领缺失，推举 {heir.getName()} 为临时首领（传承断裂第{sect.Breaks}次）");
             }
         }
@@ -324,6 +329,8 @@ namespace Code.Sect
             CultivationData.SetMasterId(founder, "");
             CultivationData.SetSectName(founder, sectName);
             CultivationData.SetSectFoundedYear(founder, sect.FoundingYear);
+            CultivationData.SetSectJoinYear(founder, sect.FoundingYear);
+            CultivationData.SetSectTreasury(founder, 0f);
             CultivationData.SetSectAncestorName(founder, founder.getName());
             Code.Traits.TraitManager.ApplySectTrait(founder, (int)SectRank.Leader, true);
 
@@ -332,6 +339,15 @@ namespace Code.Sect
 
             DSDebug.Verbose(string.Format("[GeneCultivation] {0} 创立组织 [{1}]（{2}人），超能体系={3}",
                 founder.getName(), sectName, sect.MemberIds.Count, ""));
+
+            if (revive != null)
+            {
+                DSEventManager.RecordEvent(DSEventType.Faction,
+                    string.Format(UILocalization.Get("sect_revive_title"), sectName),
+                    string.Format(UILocalization.Get("sect_revive_desc"),
+                        TitleSuffixManager.GetBaseName(founder), sectName, sect.Breaks),
+                    TitleSuffixManager.GetBaseName(founder), founder.getID(), tier, founder);
+            }
             return sect;
         }
 
@@ -349,6 +365,7 @@ namespace Code.Sect
 
             CultivationData.SetSectId(actor, sectId);
             CultivationData.SetSectRank(actor, (int)rank);
+            CultivationData.SetSectJoinYear(actor, GetCurrentYear());
             Code.Traits.TraitManager.ApplySectTrait(actor, (int)rank, false);
             CultivationData.SetSectName(actor, sect.Name);
             if (!string.IsNullOrEmpty(sect.AncestorName))
@@ -408,6 +425,28 @@ namespace Code.Sect
             { Code.Core.Safe.Report("Sect", e); }
         }
 
+        /// <summary>按职级 → 境界 → 传承代数 评分挑选继任者；exclude 为需排除的首领本人。</summary>
+        public static Actor PickSuccessor(SectData sect, Actor exclude)
+        {
+            if (sect == null) return null;
+            Actor heir = null;
+            int heirScore = -1;
+            long excludeId = exclude != null ? exclude.getID() : 0;
+            foreach (long mid in sect.MemberIds)
+            {
+                if (mid == excludeId) continue;
+                Actor m = FindActorById(mid);
+                if (m == null || !m.isAlive()) continue;
+                int rank = CultivationData.GetSectRank(m);
+                int tier = CultivationData.GetRealmTier(m);
+                int score = 0;
+                if ((int)SectRank.Captain <= rank && rank <= (int)SectRank.DeputyLeader) score += 10000;
+                score += rank * 100 + tier * 10 + CultivationData.GetHeritageGen(m);
+                if (score > heirScore) { heirScore = score; heir = m; }
+            }
+            return heir;
+        }
+
         public static void OnLeaderDied(Actor deadLeader)
         {
             if (!Enabled) return;
@@ -419,24 +458,18 @@ namespace Code.Sect
                 SectData sect = _sects[sectId];
                 if (sect.MasterId != deadLeader.getID()) return;
 
-                Actor heir = null;
-                int heirScore = -1;
-                foreach (long mid in sect.MemberIds)
-                {
-                    if (mid == deadLeader.getID()) continue;
-                    Actor m = FindActorById(mid);
-                    if (m == null || !m.isAlive()) continue;
-                    int rank = CultivationData.GetSectRank(m);
-                    int tier = CultivationData.GetRealmTier(m);
-                    int score = 0;
-                    if ((int)SectRank.Captain <= rank && rank <= (int)SectRank.DeputyLeader) score += 10000;
-                    score += rank * 100 + tier * 10 + CultivationData.GetHeritageGen(m);
-                    if (score > heirScore) { heirScore = score; heir = m; }
-                }
+                Actor heir = PickSuccessor(sect, deadLeader);
                 if (heir == null)
                 {
                     RecordSectArchive(sect);
                     _sects.Remove(sectId);
+                    DSDebug.Verbose($"[GeneCultivation] 组织 [{sect.Name}] 首领 {deadLeader.getName()} 陨落且无继任者，组织灭门归档");
+                    DSEventManager.RecordEvent(DSEventType.Faction,
+                        string.Format(UILocalization.Get("sect_ruin_title"), sect.Name),
+                        string.Format(UILocalization.Get("sect_ruin_desc"),
+                            TitleSuffixManager.GetBaseName(deadLeader), sect.Name),
+                        TitleSuffixManager.GetBaseName(deadLeader), deadLeader.getID(),
+                        CultivationData.GetRealmTier(deadLeader), deadLeader);
                     return;
                 }
 
@@ -446,6 +479,8 @@ namespace Code.Sect
                 CultivationData.SetSectAncestorName(heir, sect.AncestorName);
                 CultivationData.SetSectBreaks(heir, sect.Breaks);
                 CultivationData.SetSectBreakYear(heir, sect.BreakYear);
+                // 库藏随传承移交新首领
+                CultivationData.SetSectTreasury(heir, sect.Treasury);
                 CultivationData.SetHeritageGen(heir, newGen);
                 CultivationData.SetSectRank(heir, (int)SectRank.Leader);
                 CultivationData.SetMasterId(heir, "");
@@ -453,6 +488,11 @@ namespace Code.Sect
                 sect.MasterId = heir.getID();
                 sect.HeritageGen = newGen;
                 DSDebug.Verbose($"[GeneCultivation] 首领 {deadLeader.getName()} 陨落，{heir.getName()} 继任组织 [{sect.Name}] 第{newGen}任首领");
+                DSEventManager.RecordEvent(DSEventType.Faction,
+                    string.Format(UILocalization.Get("sect_succession_title"), sect.Name),
+                    string.Format(UILocalization.Get("sect_succession_desc"),
+                        TitleSuffixManager.GetBaseName(deadLeader), TitleSuffixManager.GetBaseName(heir), sect.Name, newGen),
+                    TitleSuffixManager.GetBaseName(heir), heir.getID(), CultivationData.GetRealmTier(heir), heir);
             }
             catch (Exception e) { Code.Core.Safe.Report("Sect", e); }
         }
@@ -466,6 +506,96 @@ namespace Code.Sect
         {
             if (string.IsNullOrEmpty(sectId)) return null;
             return _sects.ContainsKey(sectId) ? _sects[sectId] : null;
+        }
+
+        /// <summary>按 id 取存活 actor（供事件、晋升、UI 复用）。</summary>
+        public static Actor FindActor(long id)
+        {
+            if (id <= 0) return null;
+            return FindActorById(id);
+        }
+
+        /// <summary>统计组织内持有指定职位的存活成员数。</summary>
+        public static int CountHolders(SectData sect, SectRank rank)
+        {
+            if (sect == null) return 0;
+            int count = 0;
+            foreach (long mid in sect.MemberIds)
+            {
+                Actor m = FindActorById(mid);
+                if (m == null || !m.isAlive()) continue;
+                if ((SectRank)CultivationData.GetSectRank(m) == rank) count++;
+            }
+            return count;
+        }
+
+        /// <summary>成员个人贡献之和（不含库藏）。</summary>
+        public static float GetMemberContributionSum(SectData sect)
+        {
+            if (sect == null) return 0f;
+            float sum = 0f;
+            foreach (long mid in sect.MemberIds)
+            {
+                Actor m = FindActorById(mid);
+                if (m == null || !m.isAlive()) continue;
+                sum += CultivationData.GetSectContribution(m);
+            }
+            return sum;
+        }
+
+        /// <summary>组织实力 = 库藏 + 成员个人贡献之和（组织等级评定依据）。</summary>
+        public static float GetPower(SectData sect)
+        {
+            if (sect == null) return 0f;
+            return sect.Treasury + GetMemberContributionSum(sect);
+        }
+
+        /// <summary>组织等级（1~5）。</summary>
+        public static int GetSectLevel(SectData sect) => SectLevel.GetLevel(GetPower(sect));
+
+        /// <summary>
+        /// 逐出组织：清空个人组织数据并移出成员列表（首领不可由该接口逐出）。
+        /// 返回是否成功。
+        /// </summary>
+        public static bool RemoveMember(Actor actor)
+        {
+            if (!Enabled || actor == null) return false;
+            string sectId = CultivationData.GetSectId(actor);
+            if (string.IsNullOrEmpty(sectId)) return false;
+            SectData sect = GetSect(sectId);
+            if (sect == null) return false;
+            if (sect.MasterId == actor.getID()) return false;
+
+            sect.MemberIds.Remove(actor.getID());
+            CultivationData.SetSectId(actor, "");
+            CultivationData.SetSectRank(actor, 0);
+            CultivationData.SetSectName(actor, null);
+            CultivationData.SetSectJoinYear(actor, 0);
+            foreach (string traitId in Code.Traits.TraitManager.GetSectTraitIds())
+            {
+                if (actor.hasTrait(traitId)) actor.removeTrait(traitId);
+            }
+            DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 被逐出组织 [{sect.Name}]");
+            DSEventManager.RecordEvent(DSEventType.Faction,
+                string.Format(UILocalization.Get("sect_expel_title"), sect.Name),
+                string.Format(UILocalization.Get("sect_expel_desc"), TitleSuffixManager.GetBaseName(actor), sect.Name),
+                TitleSuffixManager.GetBaseName(actor), actor.getID(), CultivationData.GetRealmTier(actor), actor);
+            return true;
+        }
+
+        /// <summary>年度世界层组织节拍：世界事件（互助/招徒/争锋）+ AI 首领补任。</summary>
+        public static void RunAnnualWorldTick()
+        {
+            if (!Enabled) return;
+            try
+            {
+                SectEvents.OnAnnualTick();
+                foreach (var sect in _sects.Values)
+                {
+                    SectPromotion.AppointVacancies(sect);
+                }
+            }
+            catch (Exception e) { Code.Core.Safe.Report("Sect", e); }
         }
 
         public static string GetRankName(int rank)

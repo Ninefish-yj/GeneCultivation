@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Code.Core;
 using Code.Data;
+using Code.Sect;
 using Code.Traits;
 using Code.UI;
 using UnityEngine;
@@ -113,6 +114,10 @@ namespace Code.Realm
                 riskChance -= 0.05f;
             }
 
+            // 组织等级全员风险减免；贡献兑换护道（不兑换则不影响原有概率数值）
+            riskChance -= SectPromotion.GetLevelBreakthroughReduction(actor);
+            float riskSpent;
+            riskChance = SectPromotion.ApplyRiskSupport(actor, riskChance, out riskSpent);
             riskChance = Mathf.Clamp(riskChance, 0.03f, 0.95f);
 
             if (UnityEngine.Random.value < riskChance)
@@ -176,6 +181,7 @@ namespace Code.Realm
             RealmFeatures.ApplyAllRealmFeaturesUpTo(actor, nextTier);
 
             Code.Core.Safe.Run("RealmJudge", () => { if (CultivationData.GetSectRank(actor) > 0) CultivationData.AddSectContribution(actor, 100f); });
+            Code.Core.Safe.Run("RealmJudge", () => { SectPromotion.OnBreakthroughSuccess(actor); });
 
             RealmEvents.OnBreakthrough(actor, nextTier);
 
@@ -266,6 +272,7 @@ namespace Code.Realm
                 TraitManager.SetRealmTrait(actor, nextTier);
                 RealmFeatures.ApplyAllRealmFeaturesUpTo(actor, nextTier);
                 Code.Core.Safe.Run("RealmJudge", () => { if (CultivationData.GetSectRank(actor) > 0) CultivationData.AddSectContribution(actor, 100f); });
+                Code.Core.Safe.Run("RealmJudge", () => { SectPromotion.OnBreakthroughSuccess(actor); });
                 RealmEvents.OnBreakthrough(actor, nextTier);
                 Code.Core.Safe.Run("RealmJudge", () => { Code.Core.GeneMutationSystem.MutateOnBreakthrough(actor, nextTier); });
                 Code.Core.Safe.Run("RealmJudge", () => { Code.Realm.Genome.GeneRegulationSystem.OnBreakthrough(actor, nextTier); });

@@ -423,11 +423,18 @@ namespace Code.Traits
             if (actor.hasTrait(TIER_GENE_RESONANCE)) actor.removeTrait(TIER_GENE_RESONANCE);
         }
 
+        /// <summary>暴露组织特质 id 列表（逐出/清理等场景遍历用）。</summary>
+        public static string[] GetSectTraitIds() => _sectTraits;
+
         public static void ApplySectTrait(Actor actor, int rank, bool isFounder)
         {
             if (actor == null) return;
+            // 创始人(Founder)为荣誉身份：职位变动时保留其特质，与在任 Leader 等活跃特质并存区分；
+            // 其余组织特质先清掉再按新职级挂载。
+            bool keepFounder = actor.hasTrait(SECT_FOUNDER) && (Code.Sect.SectRank)rank != Code.Sect.SectRank.Founder;
             foreach (string traitId in _sectTraits)
             {
+                if (keepFounder && traitId == SECT_FOUNDER) continue;
                 if (actor.hasTrait(traitId)) actor.removeTrait(traitId);
             }
 

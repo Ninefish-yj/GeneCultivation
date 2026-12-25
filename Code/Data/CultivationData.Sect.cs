@@ -20,6 +20,9 @@ namespace Code.Data
         private const string K_SECT_ANCESTOR = "ds_sect_ancestor";
         private const string K_SECT_BREAKS = "ds_sect_breaks";
         private const string K_SECT_BREAK_YEAR = "ds_sect_break_year";
+        // 入会年份（用于年资评定）；组织库藏（记在首领 actor 身上，随存档持久化）
+        private const string K_SECT_JOIN_YEAR = "ds_sect_join_year";
+        private const string K_SECT_TREASURY = "ds_sect_treasury";
 
         public static string GetSectId(Actor actor)
         {
@@ -179,6 +182,43 @@ namespace Code.Data
             if (d0 == null) return;
             EnsureCustomDataInitialized(actor);
             d0.custom_data_int[K_SECT_BREAK_YEAR] = v;
+        }
+        public static int GetSectJoinYear(Actor actor)
+        {
+            if (actor == null) return 0;
+            var d0 = ActorDataAccessor.GetData(actor);
+            if (d0 == null) return 0;
+            d0.custom_data_int.TryGetValue(K_SECT_JOIN_YEAR, out int val);
+            return val;
+        }
+        public static void SetSectJoinYear(Actor actor, int v)
+        {
+            if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            var d0 = ActorDataAccessor.GetData(actor);
+            if (d0 == null) return;
+            EnsureCustomDataInitialized(actor);
+            d0.custom_data_int[K_SECT_JOIN_YEAR] = v;
+        }
+        public static float GetSectTreasury(Actor actor)
+        {
+            if (actor == null) return 0f;
+            var d0 = ActorDataAccessor.GetData(actor);
+            if (d0 == null) return 0f;
+            d0.custom_data_float.TryGetValue(K_SECT_TREASURY, out float val);
+            return val;
+        }
+        public static void SetSectTreasury(Actor actor, float v)
+        {
+            if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            var d0 = ActorDataAccessor.GetData(actor);
+            if (d0 == null) return;
+            EnsureCustomDataInitialized(actor);
+            d0.custom_data_float[K_SECT_TREASURY] = Mathf.Max(0f, v);
+        }
+        public static void AddSectTreasury(Actor actor, float amount)
+        {
+            if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            SetSectTreasury(actor, GetSectTreasury(actor) + amount);
         }
 
     }

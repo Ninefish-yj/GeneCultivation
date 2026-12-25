@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Code.Core;
 using Code.Data;
+using Code.Sect;
 using Code.Traits;
 using Code.UI;
 using UnityEngine;
@@ -102,6 +103,11 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                 catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
             }
 
+            // 组织等级全员突破加成；贡献兑换觉醒成功率（不兑换则不影响原有概率数值）
+            successRate += SectPromotion.GetLevelBreakthroughReduction(actor);
+            float successSpent;
+            successRate = SectPromotion.ApplySuccessSupport(actor, successRate, out successSpent);
+
             successRate = Mathf.Clamp(successRate, 0.01f, 0.90f);
 
             if (UnityEngine.Random.value <= successRate)
@@ -114,6 +120,7 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                 CultivationData.SetEnlightenmentDuration(actor, 10f);
                 Code.Core.Safe.Run("RealmJudge", () => { Code.Realm.Genome.GeneRegulationSystem.OnBreakthrough(actor, nextTier); });
                 Code.Core.Safe.Run("RealmJudge", () => { if (CultivationData.GetSectRank(actor) > 0) CultivationData.AddSectContribution(actor, 100f); });
+                Code.Core.Safe.Run("RealmJudge", () => { SectPromotion.OnBreakthroughSuccess(actor); });
 
                 try
                 {

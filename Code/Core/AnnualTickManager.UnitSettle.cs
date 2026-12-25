@@ -204,7 +204,13 @@ namespace Code.Core
                 if (sectRank > 0)
                 {
                     float contrib = Code.Sect.SectManager.GetAnnualContribution(sectRank);
-                    if (contrib > 0f) CultivationData.AddSectContribution(actor, contrib);
+                    if (contrib > 0f)
+                    {
+                        CultivationData.AddSectContribution(actor, contrib);
+                        // 年度贡献按 20% 回流组织库藏，并做自动晋升评定
+                        Code.Sect.SectPromotion.FlowAnnualTreasury(actor, contrib);
+                        Code.Sect.SectPromotion.EvaluateAnnual(actor);
+                    }
                 }
             }
             catch (System.Exception dsEx) { Code.Core.Safe.Report("AnnualTick", dsEx); }
