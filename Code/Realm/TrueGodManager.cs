@@ -47,6 +47,12 @@ namespace Code.Realm
 			public List<string> SummonedWorlds;
 
 			public string ActorUid;
+
+			/// <summary>
+			/// 各世界上次成功降临的年份（世界名 → 年份）。用于同一神在同一世界的念诵冷却。
+			/// 新增字段：旧存档缺失时为 null，按“无冷却记录”处理，保持旧档兼容。
+			/// </summary>
+			public Dictionary<string, long> LastSummonYearByWorld;
 		}
 
 		[Serializable]

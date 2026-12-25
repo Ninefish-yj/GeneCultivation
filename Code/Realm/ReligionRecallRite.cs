@@ -107,7 +107,7 @@ namespace Code.Realm
                     {
                         ours = Code.Data.CultivationData.GetRealmTier(creator) >= 11;
                     }
-                    if (!ours) ours = FindPoolGod(rel) != null;
+                    if (!ours) ours = ResolvePoolGod(rel) != null;
                     if (ours) AttachTo(rel);
                 }
             }
@@ -121,7 +121,9 @@ namespace Code.Realm
                 if (actor == null || actor.religion == null) return false;
                 if (actor.kingdom == null) return false;
                 if (!actor.religion.hasTrait(TraitId)) return false;
-                return FindPoolGod(actor.religion) != null;
+                var god = ResolvePoolGod(actor.religion);
+                if (god == null) return false;
+                return PantheonRitual.Evaluate(actor.religion, god).AllConditionsMet;
             }
             catch (System.Exception __safeEx)
             { Code.Core.Safe.Report("ReligionRecallRite", __safeEx); return false; }
@@ -132,20 +134,12 @@ namespace Code.Realm
             try
             {
                 if (actor == null || actor.religion == null) return false;
-                var god = FindPoolGod(actor.religion);
+                var god = ResolvePoolGod(actor.religion);
                 if (god == null) return false;
 
-                string key = !string.IsNullOrEmpty(god.DivineName) ? god.DivineName : god.Name;
-                var returned = TrueGodManager.TrySummonGodByName(key);
-                if (returned == null) return false;
-
-                DSNotificationManager.NotifyMajor(
-                    Code.UI.UILocalization.Tr("神明降临仪式", "Divine Descent Rite"),
-                    Code.UI.UILocalization.Tr("「" + actor.getName() + "」在「" + actor.religion.name + "」举行神明降临仪式，" +
-                        "上代神明「" + (!string.IsNullOrEmpty(returned.DivineName) ? returned.DivineName : returned.Name) + "」自回归池应召降临！",
-                        "\"" + actor.getName() + "\" held a divine descent rite in \"" + actor.religion.name + "\": " +
-                        "ancient deity \"" + (!string.IsNullOrEmpty(returned.DivineName) ? returned.DivineName : returned.Name) + "\" answered from the Return Pool!"));
-                return true;
+                // 走统一仪式服务：预检、扣除献祭超能能量、降临与反馈均由其负责。
+                var outcome = PantheonRiteService.AttemptRite(actor.religion, god);
+                return outcome == PantheonRiteService.RiteOutcome.Success;
             }
             catch (Exception e)
             {
@@ -154,18 +148,10 @@ namespace Code.Realm
             }
         }
 
-        private static TrueGodManager.TrueGodData FindPoolGod(Religion religion)
+        /// <summary>解析宗教对应的回归池真神记录（稳定键匹配）。</summary>
+        private static TrueGodManager.TrueGodData ResolvePoolGod(Religion religion)
         {
-            string creatorName = religion.data.creator_name;
-            if (string.IsNullOrEmpty(creatorName)) return null;
-            var pool = TrueGodManager.GetReincarnations();
-            if (pool == null) return null;
-            for (int i = 0; i < pool.Count; i++)
-            {
-                var god = pool[i];
-                if (god != null && string.Equals(god.Name, creatorName, StringComparison.Ordinal)) return god;
-            }
-            return null;
+            return ReligionDeityResolver.ResolveDeity(religion, out _);
         }
 
         private static string PickPlotIcon()
