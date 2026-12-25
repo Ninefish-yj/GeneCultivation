@@ -7,8 +7,8 @@ namespace GeneCultivation.Tests.Realm
 {
     /// <summary>
     /// 主超能「火主」(sprite_136) 与通用上下位模型自检：
-    /// 品质第 11 档「主宰」、主超能觉醒品质随机（F..SSS/九律/主宰）、上下位（火主为全体火系最高上位）、
-    /// 技能库走上下位（火主=全部 450 条火系技巧，普通条目只列自身）。
+    /// 品质第 11 档「主宰」、主超能觉醒品质随机（F..SSS/九律/主宰）、上下位（火主为火系分支最高上位，不跨支挂到水系九律）、
+    /// 技能库走上下位（火主=全部 450 条火系技巧，普通条目只列自身；水系 9 条技巧不归火主）。
     /// </summary>
     public class FireLordHierarchyTests
     {
@@ -168,18 +168,30 @@ namespace GeneCultivation.Tests.Realm
             foreach (AbilityCodexEntry s in subs) set.Add(s.Id);
             foreach (AbilityCodexEntry e in AbilityCodexDb.BySeries(AbilitySeries.Element))
             {
+                bool fire = AbilityCodexBranches.BranchIdOf(e) == "fire";
+                if (!fire)
+                {
+                    // 水系九律为无主超能的独立分支：不归火主统辖、自身无上位。
+                    Assert.DoesNotContain(e.Id, set);
+                    Assert.False(AbilityHierarchy.IsSubordinate(LordId, e.Id), e.Id);
+                    Assert.Empty(AbilityHierarchy.Superiors(e.Id));
+                    Assert.Empty(AbilityHierarchy.DirectSuperiors(e.Id));
+                    continue;
+                }
                 if (e.Id == LordId) { Assert.DoesNotContain(LordId, set); continue; }
                 Assert.Contains(e.Id, set);
                 Assert.True(AbilityHierarchy.IsSubordinate(LordId, e.Id), e.Id);
                 Assert.False(AbilityHierarchy.IsSubordinate(e.Id, LordId));
                 Assert.False(AbilityHierarchy.IsDirectSubordinate(e.Id, LordId));
-                // 所有 136 条都有归属：非主超能均以火主为传递上位。
+                // 火系 136 条都有归属：非主超能均以火主为传递上位。
                 Assert.Contains(AbilityHierarchy.Superiors(e.Id), s => s.Id == LordId);
             }
             for (int i = 1; i <= 9; i++)
                 Assert.Contains("sprite_" + i.ToString("000"), set);
-            Assert.Equal(136, AbilityHierarchy.EntryCount);
-            Assert.Equal(136, AbilityCodexDb.All.Count);
+            Assert.Null(AbilityHierarchy.RootOf(AbilitySeries.Element, "water"));
+            Assert.Equal(LordId, AbilityHierarchy.RootOf(AbilitySeries.Element, "fire").Id);
+            Assert.Equal(145, AbilityHierarchy.EntryCount);
+            Assert.Equal(145, AbilityCodexDb.All.Count);
         }
 
         [Fact]
@@ -188,6 +200,7 @@ namespace GeneCultivation.Tests.Realm
             foreach (AbilityCodexEntry e in AbilityCodexDb.BySeries(AbilitySeries.Element))
             {
                 if (AbilityHierarchy.IsLordEntry(e)) continue;
+                if (AbilityCodexBranches.BranchIdOf(e) == "water") continue; // 水系九律暂无主超能，单链无上位，另在下方专项覆盖
                 var chain = AbilityCodexDb.ByChain(e.ChainKey);
                 int maxTier = 0;
                 foreach (AbilityCodexEntry x in chain) if (x.Tier > maxTier) maxTier = x.Tier;
@@ -291,6 +304,15 @@ namespace GeneCultivation.Tests.Realm
             Assert.Contains("上位：无", AbilityHierarchy.SummaryLine(LordId));
             Assert.Contains("下位：135 条", AbilityHierarchy.SummaryLine(LordId));
             Assert.Contains("上位：火主", AbilityHierarchy.SummaryLine("sprite_135"));
+            // 水系九律（sprite_137..145）：单链、无同链下位、无上位（水主尚未加入）。
+            for (int i = 137; i <= 145; i++)
+            {
+                string wId = "sprite_" + i.ToString("000");
+                Assert.Empty(AbilityHierarchy.DirectSuperiors(wId));
+                Assert.Empty(AbilityHierarchy.Superiors(wId));
+                Assert.Empty(AbilityHierarchy.Subordinates(wId));
+                Assert.Contains("上位：无", AbilityHierarchy.SummaryLine(wId));
+            }
         }
 
         [Fact]
@@ -323,7 +345,7 @@ namespace GeneCultivation.Tests.Realm
             var list = new List<TechniqueRow>();
             TechniqueLibrary.FilterRows(lord, TechniqueRoster.All, list);
             Assert.Equal(450, list.Count);
-            Assert.Equal(TechniqueRoster.All.Length, list.Count);
+            Assert.Equal(459, TechniqueRoster.All.Length); // 450 火系 + 水系九律 9 条样板
             var ids = new HashSet<string>();
             var entries = new HashSet<string>();
             foreach (TechniqueRow d in list)
@@ -358,6 +380,7 @@ namespace GeneCultivation.Tests.Realm
             Assert.True(TechniqueLibrary.EntryAllowsTechnique(lord, "sprite_001"));
             Assert.True(TechniqueLibrary.EntryAllowsTechnique(lord, "sprite_135"));
             Assert.True(TechniqueLibrary.EntryAllowsTechnique(lord, LordId));
+            Assert.False(TechniqueLibrary.EntryAllowsTechnique(lord, "sprite_137")); // 水系不归火主
             Assert.False(TechniqueLibrary.EntryAllowsTechnique(fenshi, "sprite_001"));
             Assert.True(TechniqueLibrary.EntryAllowsTechnique(fenshi, "sprite_135"));
             TechniqueLibrary.FilterRows(null, null, null); // 空参不抛

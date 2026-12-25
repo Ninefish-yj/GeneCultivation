@@ -7,7 +7,7 @@ using Xunit;
 namespace GeneCultivation.Tests
 {
     /// <summary>
-    /// 火篇技巧名册的硬约束：九律 56 条 + 其余 126 条超能 394 条 = 450 条；
+    /// 技巧名册的硬约束：火篇 450 条（九律 56 + 其余 126 条超能 394）+ 水系九律样板 9 条 = 459 条；
     /// 条数与品质规则、id/名唯一、归属合法、数值落在引擎 clamp 内、状态全在白名单。
     /// 走纯数据行表（TechniqueRow），不依赖 Unity，红一条就说明名册与代码走偏了。
     /// </summary>
@@ -36,9 +36,9 @@ namespace GeneCultivation.Tests
         };
 
         [Fact]
-        public void Total_Is_450()
+        public void Total_Is_459()
         {
-            Assert.Equal(450, TechniqueRoster.All.Length);
+            Assert.Equal(459, TechniqueRoster.All.Length);
         }
 
         [Fact]
@@ -74,7 +74,14 @@ namespace GeneCultivation.Tests
                 extraTotal += got;
             }
             Assert.Equal(394, extraTotal);
-            Assert.Equal(9 + 126, count.Count);
+            // 水系九律样板：sprite_137..145 每条 1 条技巧
+            for (int id = 137; id <= 145; id++)
+            {
+                int got;
+                count.TryGetValue("sprite_" + id.ToString("000"), out got);
+                Assert.Equal(1, got);
+            }
+            Assert.Equal(9 + 126 + 9, count.Count);
         }
 
         [Fact]

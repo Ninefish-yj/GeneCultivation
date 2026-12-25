@@ -6,7 +6,8 @@ using Xunit;
 namespace GeneCultivation.Tests.Realm
 {
     /// <summary>
-    /// 《火本源论篇章》数据自检：136 条 = 九律 9（独立单链皆九律）+ 50 条传承链 126 条（F~SSS 金字塔）+ 主超能火主 1 条。
+    /// 元素系本源论篇章数据自检：火系 136 条（九律 9 + 50 条传承链 126 + 火主 1）
+    /// + 水系样板 9 条（水之九律 water_law_01..09，独立单链皆九律）= 145 条。
     /// </summary>
     public class FireSourceChapterTests
     {
@@ -20,20 +21,31 @@ namespace GeneCultivation.Tests.Realm
             "RuneRing", "HandDivineCircle", "HandRuneGlow", "HandAsh", "HandEmber",
             "HandScorch", "HandEmbersFloat", "DetailedFireVortex", "AtomBeam"
         };
-
-        [Fact]
-        public void Element_Has136Entries_60Chains()
+        private static readonly HashSet<string> LegalWaterArt = new HashSet<string>
         {
-            Assert.Equal(136, AbilityCodexDb.BySeries(AbilitySeries.Element).Count);
-            var chains = new HashSet<string>();
-            foreach (var e in AbilityCodexDb.BySeries(AbilitySeries.Element)) chains.Add(e.ChainId);
-            Assert.Equal(60, chains.Count);
-            Assert.Single(AbilityCodexDb.ByChain("fire_lord_01"));
-            for (int i = 1; i <= 9; i++) Assert.Single(AbilityCodexDb.ByChain("fire_law_" + i.ToString("00")));
+            "WaterDew", "WaterRipple", "WaterStream", "WaterMist", "WaterCurrent",
+            "WaterNeedle", "WaterTide", "WaterAbyss", "WaterDeluge", "WaterUndertow", "WaterVoidsea"
+        };
+
+        private static bool IsWater(AbilityCodexEntry e)
+        {
+            return AbilityCodexBranches.BranchIdOf(e) == "water";
         }
 
         [Fact]
-        public void Ids_AreSequentialFromSprite001To136()
+        public void Element_Has145Entries_69Chains()
+        {
+            Assert.Equal(145, AbilityCodexDb.BySeries(AbilitySeries.Element).Count);
+            var chains = new HashSet<string>();
+            foreach (var e in AbilityCodexDb.BySeries(AbilitySeries.Element)) chains.Add(e.ChainId);
+            Assert.Equal(69, chains.Count);
+            Assert.Single(AbilityCodexDb.ByChain("fire_lord_01"));
+            for (int i = 1; i <= 9; i++) Assert.Single(AbilityCodexDb.ByChain("fire_law_" + i.ToString("00")));
+            for (int i = 1; i <= 9; i++) Assert.Single(AbilityCodexDb.ByChain("water_law_" + i.ToString("00")));
+        }
+
+        [Fact]
+        public void Ids_AreSequentialFromSprite001To145()
         {
             var list = AbilityCodexDb.BySeries(AbilitySeries.Element);
             for (int i = 0; i < list.Count; i++)
@@ -54,21 +66,26 @@ namespace GeneCultivation.Tests.Realm
                     Assert.Equal(start + i, list[i].Tier);
                     Assert.Equal(e.ChainId, list[i].ChainId);
                 }
-                if (e.ChainId.StartsWith("fire_law_")) { Assert.Single(list); Assert.Equal("九律", list[0].Potential); }
+                if (e.ChainId.StartsWith("fire_law_") || e.ChainId.StartsWith("water_law_"))
+                {
+                    Assert.Single(list);
+                    Assert.Equal("九律", list[0].Potential);
+                }
                 else if (AbilityHierarchy.IsLordEntry(e)) { Assert.Single(list); Assert.Equal("主宰", list[0].Potential); } // 主超能专属最高档
                 else Assert.Equal(string.Empty, list[0].Potential); // 非九律/主超能按链顶派生，不显式覆写
             }
         }
 
         [Fact]
-        public void EveryEntry_MapsToFireEssenceGene1To6()
+        public void EveryEntry_MapsToOwnBranchEssenceGene1To6()
         {
             foreach (AbilityCodexEntry e in AbilityCodexDb.BySeries(AbilitySeries.Element))
             {
                 string gene = AbilityCodexGenes.EssenceGeneOf(e);
-                Assert.StartsWith("gene_ess_fire_", gene);
+                string prefix = IsWater(e) ? "gene_ess_water_" : "gene_ess_fire_";
+                Assert.True(gene.StartsWith(prefix), e.Id + " 期望前缀 " + prefix + " 实际 " + gene);
                 int num;
-                Assert.True(int.TryParse(gene.Substring("gene_ess_fire_".Length), out num) && num >= 1 && num <= 6, e.Id + " " + gene);
+                Assert.True(int.TryParse(gene.Substring(prefix.Length), out num) && num >= 1 && num <= 6, e.Id + " " + gene);
             }
         }
 
@@ -78,8 +95,9 @@ namespace GeneCultivation.Tests.Realm
             foreach (AbilityCodexEntry e in AbilityCodexDb.BySeries(AbilitySeries.Element))
             {
                 Assert.True(LegalStatus.Contains(e.StatusId), "非法状态：" + e.Id + " " + e.StatusId);
-                Assert.True(LegalArt.Contains(e.Art), "非法图元：" + e.Id + " " + e.Art);
-                Assert.True(LegalArt.Contains(e.SecondaryArt), "非法副图元：" + e.Id + " " + e.SecondaryArt);
+                HashSet<string> arts = IsWater(e) ? LegalWaterArt : LegalArt;
+                Assert.True(arts.Contains(e.Art), "非法图元：" + e.Id + " " + e.Art);
+                Assert.True(arts.Contains(e.SecondaryArt), "非法副图元：" + e.Id + " " + e.SecondaryArt);
                 Assert.True(e.Power > 0f);
                 Assert.InRange(e.Radius, 1.2f, 7f);
                 Assert.True(e.Duration > 0f);
@@ -104,19 +122,21 @@ namespace GeneCultivation.Tests.Realm
                 Assert.InRange(e.Appraisal.Length, 15, 45);
                 Assert.True(seen.Add(e.Appraisal), "评语重复：" + e.Appraisal);
             }
-            Assert.Equal(136, seen.Count);
+            Assert.Equal(145, seen.Count);
         }
 
         [Fact]
         public void Db_TotalCountMatchesRegisteredEntries()
         {
-            Assert.Equal(136, AbilityCodexDb.Count);
+            Assert.Equal(145, AbilityCodexDb.Count);
             Assert.NotNull(AbilityCodexDb.Get("sprite_001"));
             Assert.NotNull(AbilityCodexDb.Get("sprite_045"));
             Assert.NotNull(AbilityCodexDb.Get("sprite_046"));
             Assert.NotNull(AbilityCodexDb.Get("sprite_135"));
             Assert.NotNull(AbilityCodexDb.Get("sprite_136"));
-            Assert.Null(AbilityCodexDb.Get("sprite_137"));
+            Assert.NotNull(AbilityCodexDb.Get("sprite_137"));
+            Assert.NotNull(AbilityCodexDb.Get("sprite_145"));
+            Assert.Null(AbilityCodexDb.Get("sprite_146"));
         }
     }
 }

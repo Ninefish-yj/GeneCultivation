@@ -10,10 +10,9 @@ using Xunit;
 namespace GeneCultivation.Tests.Realm
 {
     /// <summary>
-    /// 超能纹章图标库（512×512、透明底、单色深红 #9B1C16、136 枚；已从 RGBA 重打包为 8bit 索引色+tRNS，
-    /// 两者解码后同为「深红 + 16 级 alpha」，见 tools/ability_icons/repack_icons.py）：
-    /// 136 条图鉴 id 全覆盖 → GetPath 格式 → PNG 文件存在 → 头/尺寸 512×512 RGBA-8 或索引色-8 非隔行 →
-    /// 四边透明边距 → 图像非空 + 覆盖率宽松区间 → 暖色为主（R≥G≥B 且饱和）→ 文件字节两两不同。
+    /// 超能纹章图标库（512×512、透明底、单色纹样，145 枚：火系 136 枚深红 #9B1C16 + 水系九律样板 9 枚水蓝 #1B3E9B）：
+    /// 145 条图鉴 id 全覆盖 → GetPath 格式 → PNG 文件存在 → 头/尺寸 512×512 RGBA-8 或索引色-8 非隔行 →
+    /// 四边透明边距 → 图像非空 + 覆盖率宽松区间 → 按分支单色（火系暖色为主 / 水系冷色为主且饱和）→ 文件字节两两不同。
     /// 说明：AI 生成图标不按程序化口径做形状签名唯一 / 窄覆盖率硬断言，轮廓区分度由人工目检保证。
     /// </summary>
     public class AbilityIconTests
@@ -24,6 +23,8 @@ namespace GeneCultivation.Tests.Realm
         private const double MaxCov = 0.45;
         // 单色深红 #9B1C16 口径（sRGB 155,28,22）
         private const int MonoR = 155, MonoG = 28, MonoB = 22, MonoTol = 4;
+        // 水系单色水蓝 #1B3E9B 口径（sRGB 27,62,155）
+        private const int WaterR = 27, WaterG = 62, WaterB = 155;
         private const double MonoMin = 0.995;              // 实心像素命中单色深红的占比下限
         private const double OrangeMax = 0.005;            // 橙/黄高光像素占比上限
         private const double SatMin = 90.0;                // R-G / R-B 饱和下限
@@ -159,11 +160,13 @@ namespace GeneCultivation.Tests.Realm
         public void AllCodexEntries_HaveValidPngIcon()
         {
             var all = AbilityCodexDb.All;
-            Assert.Equal(136, all.Count);
+            Assert.Equal(145, all.Count);
             string root = RepoRoot();
             Assert.False(string.IsNullOrEmpty(root), "找不到仓库根目录（需要 GameResources/ 与 Code/）");
             foreach (var e in all)
             {
+                bool water = AbilityCodexBranches.BranchIdOf(e) == "water";
+                int expR = water ? WaterR : MonoR, expG = water ? WaterG : MonoG, expB = water ? WaterB : MonoB;
                 string rel = AbilityIconDb.GetPath(e.Id);
                 Assert.Equal(AbilityIconDb.RelDir + e.Id, rel);
                 string file = PngFile(rel);
@@ -194,7 +197,7 @@ namespace GeneCultivation.Tests.Realm
                             sumR += r;
                             sumG += g;
                             sumB += bl;
-                            if (Math.Abs(r - MonoR) <= MonoTol && Math.Abs(g - MonoG) <= MonoTol && Math.Abs(bl - MonoB) <= MonoTol) mono++;
+                            if (Math.Abs(r - expR) <= MonoTol && Math.Abs(g - expG) <= MonoTol && Math.Abs(bl - expB) <= MonoTol) mono++;
                             if (g > 80 || r > 210) orange++;
                         }
                     }
@@ -202,18 +205,19 @@ namespace GeneCultivation.Tests.Realm
                 double cov = opaque / (double)(p.W * p.H);
                 Assert.InRange(cov, MinCov, MaxCov);
                 Assert.True(solid > 4000, e.Id + " 实心像素过少: " + solid);
-                // 单色平涂深红纹样：实心像素必须是 #9B1C16（色相收紧、无渐变/无高光），不得有橙黄多色
-                Assert.True(mono >= solid * MonoMin, e.Id + " 非单色深红 #9B1C16（命中 " + mono + "/" + solid
-                    + "，均值 RGB=" + (sumR / solid) + "," + (sumG / solid) + "," + (sumB / solid) + "）");
+                // 单色平涂纹样：实心像素必须是本分支唯一色（火系 #9B1C16，水系 #1B3E9B），无渐变/无多色
+                Assert.True(mono >= solid * MonoMin, e.Id + " 非单色平涂（期望 RGB=" + expR + "," + expG + "," + expB
+                    + "，命中 " + mono + "/" + solid + "，均值 RGB=" + (sumR / solid) + "," + (sumG / solid) + "," + (sumB / solid) + "）");
                 Assert.True(orange <= solid * OrangeMax, e.Id + " 存在橙/黄多色高光像素 orange=" + orange + "/" + solid);
-                Assert.True((sumR - sumG) > SatMin * solid && (sumR - sumB) > SatMin * solid, e.Id + " 色彩饱和不足或发灰");
+                if (water) Assert.True((sumB - sumR) > SatMin * solid && (sumB - sumG) > SatMin * solid, e.Id + " 水色饱和不足或发灰");
+                else Assert.True((sumR - sumG) > SatMin * solid && (sumR - sumB) > SatMin * solid, e.Id + " 火色饱和不足或发灰");
             }
         }
 
         [Fact]
         public void Icons_AreDistinctFiles_NoAccidentalCopies()
         {
-            // AI 生图口径：不要求 8 变换形状签名唯一，但 136 个 PNG 文件字节不得完全相同（防误复制/漏替换）
+            // 不要求 8 变换形状签名唯一，但 145 个 PNG 文件字节不得完全相同（防误复制/漏替换）
             var all = AbilityCodexDb.All;
             var seen = new Dictionary<string, string>();
             using (var sha = SHA256.Create())
@@ -227,7 +231,7 @@ namespace GeneCultivation.Tests.Realm
                     seen[hex] = e.Id;
                 }
             }
-            Assert.Equal(136, seen.Count);
+            Assert.Equal(145, seen.Count);
         }
 
         [Fact]
@@ -238,13 +242,16 @@ namespace GeneCultivation.Tests.Realm
             Assert.Equal(string.Empty, AbilityIconDb.GetPath(null));
             Assert.True(AbilityIconDb.Has("sprite_001"));
             Assert.True(AbilityIconDb.Has("sprite_136"));
+            Assert.True(AbilityIconDb.Has("sprite_145"));
+            Assert.False(AbilityIconDb.Has("sprite_146"));
             Assert.False(AbilityIconDb.Has("sprite_999"));
             Assert.False(AbilityIconDb.Has(null));
-            Assert.Equal(136, AbilityIconDb.Count);
+            Assert.Equal(145, AbilityIconDb.Count);
             Assert.Equal("ui/ability_icons/sprite_136", AbilityIconDb.GetPath("sprite_136"));
+            Assert.Equal("ui/ability_icons/sprite_145", AbilityIconDb.GetPath("sprite_145"));
             Assert.Equal(512, AbilityIconDb.IconSize);
 
-            // 磁盘上 sprite_*.png 与图鉴 136 条一一对应（无缺、无多）
+            // 磁盘上 sprite_*.png 与图鉴 145 条一一对应（无缺、无多）
             string dir = Path.Combine(RepoRoot(), "GameResources", "ui", "ability_icons");
             var files = new HashSet<string>();
             foreach (string f in Directory.GetFiles(dir, "sprite_*.png"))

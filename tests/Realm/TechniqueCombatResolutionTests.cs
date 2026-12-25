@@ -8,16 +8,16 @@ using Xunit;
 namespace GeneCultivation.Tests
 {
     /// <summary>
-    /// 450 条火篇技巧的结算/地形/系列/AI 选招接线审计（纯逻辑无头）：
-    /// 每条技巧必须产出非空结算计划（伤害/恢复/状态/地形/净化至少一项），系列按 RequireEntryId 带入，
-    /// 9 条 Terrain 真的带火系元素与自身半径，AI 选招与领域额度合起来覆盖全部 450 条。
+    /// 459 条技巧（火篇 450 + 水系九律样板 9）的结算/地形/系列/AI 选招接线审计（纯逻辑无头）：
+    /// 每条技巧必须产出非空结算计划（伤害/恢复/状态/地形/净化至少一项），系列/元素按 RequireEntryId 所属分支带入（火→fire，水→water），
+    /// 9 条火系 Terrain 真的带火元素与自身半径，AI 选招与领域额度合起来覆盖全部 459 条。
     /// </summary>
     public class TechniqueCombatResolutionTests
     {
         [Fact]
-        public void All450_ProduceNonEmptyResolutionPayload()
+        public void All459_ProduceNonEmptyResolutionPayload()
         {
-            Assert.Equal(450, TechniqueRoster.All.Length);
+            Assert.Equal(459, TechniqueRoster.All.Length);
             int damage = 0, heal = 0, status = 0, terrain = 0, cleanse = 0;
             foreach (TechniqueRow row in TechniqueRoster.All)
             {
@@ -42,7 +42,7 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
-        public void All450_SeriesResolvedFromRequireEntry_NotHardcoded()
+        public void All459_SeriesResolvedFromRequireEntry_NotHardcoded()
         {
             var seenSeries = new HashSet<AbilitySeries>();
             foreach (TechniqueRow row in TechniqueRoster.All)
@@ -59,11 +59,19 @@ namespace GeneCultivation.Tests
                 Assert.Equal(entry.Series, def.ToEntry().Series);
                 seenSeries.Add(def.Series);
             }
-            // 当前 450 条全为火系（元素篇），火系 → fire；锁定未回退成非火系。
+            // 火系 450 条 → fire；水系九律 9 条 → water（同属元素系，按分支归口）。
             Assert.Contains(AbilitySeries.Element, seenSeries);
             Assert.Equal("fire", AbilityResolutionPlan.ElementOf(AbilitySeries.Element));
+            Assert.Equal("fire", AbilityResolutionPlan.ElementOf(AbilityCodexDb.Get("sprite_001")));
+            Assert.Equal("water", AbilityResolutionPlan.ElementOf(AbilityCodexDb.Get("sprite_137")));
+            int waterRows = 0;
             foreach (TechniqueRow row in TechniqueRoster.All)
-                Assert.Equal("fire", AbilityResolutionPlan.ForRow(row).Element);
+            {
+                bool water = AbilityCodexBranches.BranchIdOf(AbilityCodexDb.Get(row.RequireEntryId)) == "water";
+                Assert.Equal(water ? "water" : "fire", AbilityResolutionPlan.ForRow(row).Element);
+                if (water) waterRows++;
+            }
+            Assert.Equal(9, waterRows);
         }
 
         [Fact]
@@ -118,7 +126,7 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
-        public void AiSelection_GeneralAndDomainTogetherCoverAll450()
+        public void AiSelection_GeneralAndDomainTogetherCoverAll459()
         {
             var all = new List<string>();
             var general = new List<TechniqueRow>();
@@ -138,14 +146,18 @@ namespace GeneCultivation.Tests
                     all.Add(row.Id);
                 }
             }
-            Assert.Equal(433, general.Count);
+            Assert.Equal(442, general.Count);
             Assert.Equal(17, domains.Count);
-            Assert.Equal(450, new HashSet<string>(all).Count);
-            // 火主（sprite_136）持有全部 450 条前置条目：AI 的 CollectForActor 能拿到全部候选。
+            Assert.Equal(459, new HashSet<string>(all).Count);
+            // 火主（sprite_136）持有全部 450 条火系前置条目；水系 9 条不归火主（另有水系条目自身持有）。
             AbilityCodexEntry fireLord = AbilityCodexDb.Get("sprite_136");
             Assert.NotNull(fireLord);
             foreach (TechniqueRow row in TechniqueRoster.All)
-                Assert.True(TechniqueLibrary.EntryAllowsTechnique(fireLord, row.RequireEntryId), "火主缺前置 " + row.Id);
+            {
+                bool water = AbilityCodexBranches.BranchIdOf(AbilityCodexDb.Get(row.RequireEntryId)) == "water";
+                Assert.True(!water == TechniqueLibrary.EntryAllowsTechnique(fireLord, row.RequireEntryId), "火主对 " + row.Id);
+                if (water) Assert.True(TechniqueLibrary.EntryAllowsTechnique(AbilityCodexDb.Get(row.RequireEntryId), row.RequireEntryId), row.Id);
+            }
 
             // 每条一般候选在境界/冷却/气血/敌距都满足时都能被 AI 单选命中。
             foreach (TechniqueRow row in general)
@@ -155,7 +167,7 @@ namespace GeneCultivation.Tests
                 int idx = TechniqueCombatRule.SelectIndex(new[] { row }, 13, _ => true, _ => true, true, 1f, 0);
                 Assert.Equal(0, idx);
             }
-            // 全量轮转覆盖 433 条一般技巧（不重复）。
+            // 全量轮转覆盖 442 条一般技巧（不重复）。
             var picked = new HashSet<string>();
             for (int i = 0; i < general.Count; i++)
             {
@@ -163,7 +175,7 @@ namespace GeneCultivation.Tests
                 Assert.InRange(idx, 0, general.Count - 1);
                 picked.Add(general[idx].Id);
             }
-            Assert.Equal(433, picked.Count);
+            Assert.Equal(442, picked.Count);
             // 边界：境界不足 / 冷却中 / 气血不足 / 无敌人（对目标技）都拒绝。
             TechniqueRow sample = TechniqueRoster.Find("tq_liaoren");
             Assert.False(TechniqueCombatRule.CanCast(sample, true, sample.RequireRealmTier - 1, true, true, true, 1f));

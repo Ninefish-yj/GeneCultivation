@@ -62,7 +62,7 @@ namespace GeneCultivation.Tests
             var seenChains = new HashSet<string>();
             foreach (var e in all)
             {
-                if (e.ChainId.StartsWith("fire_law_")) continue;
+                if (e.ChainId.StartsWith("fire_law_") || e.ChainId.StartsWith("water_law_")) continue;
                 if (AbilityHierarchy.IsLordEntry(e)) continue; // 主超能（火主）品质按单位随机覆写，不走链顶派生
                 if (!seenChains.Add(e.ChainId)) continue;
                 var list = AbilityCodexDb.ByChain(e.ChainId);
@@ -106,11 +106,12 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
-        public void FireSeries_DistributionIsStrictPyramid_18To9()
+        public void FireSeries_DistributionIsStrictPyramid_18To9_AndWaterLawsAreNinefold()
         {
             var counts = new Dictionary<string, int>();
             foreach (var e in AbilityCodexDb.BySeries(AbilitySeries.Element))
             {
+                if (AbilityCodexBranches.BranchIdOf(e) == "water") continue; // 水系九律样板另计（9 条皆九律）
                 string g = AbilityQuality.GradeOf(e, AbilityCodexDb.ByChain(e.ChainKey));
                 counts[g] = (counts.TryGetValue(g, out int n) ? n : 0) + 1;
             }
@@ -122,7 +123,15 @@ namespace GeneCultivation.Tests
                 Assert.Equal(expect[i], actual);
                 if (i > 0) Assert.True(expect[i] < expect[i - 1], "分布应严格递减");
             }
-            Assert.Equal(136, AbilityCodexDb.BySeries(AbilitySeries.Element).Count);
+            // 水系九律样板 9 条：单链九律档，逐条品质=九律
+            for (int i = 1; i <= 9; i++)
+            {
+                var chain = AbilityCodexDb.ByChain("water_law_" + i.ToString("00"));
+                Assert.Single(chain);
+                Assert.Equal("九律", AbilityQuality.GradeOf(chain[0], chain));
+                Assert.Equal("九律", AbilityQuality.ChainDisplayName(chain[0].ChainId));
+            }
+            Assert.Equal(145, AbilityCodexDb.BySeries(AbilitySeries.Element).Count);
         }
 
         [Fact]

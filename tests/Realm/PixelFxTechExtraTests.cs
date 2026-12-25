@@ -6,15 +6,16 @@ using Xunit;
 namespace GeneCultivation.Tests
 {
     /// <summary>
-    /// 其余超能（sprite_010~135）共 394 条技巧的像素特效冒烟：
-    /// 每条技巧都有一层自绘 px-tech；抽 6 个代表帧确认有像素、整帧无偏蓝（B≤R+8）。
+    /// 其余超能（火系 sprite_010~135 共 394 条 + 水系九律样板 sprite_137~145 共 9 条）的像素特效冒烟：
+    /// 每条技巧都有一层自绘 px-tech；抽 6 个代表帧确认有像素，并按分支查色相：
+    /// 火系整帧无偏蓝（B≤R+8），水系整帧无偏暖（R≤B+8）且有水色像素。
     /// 其中严格裁定的 17 条真域技（IsDomain，纯领域场）画幅 384×288 / 时长 4.2s，契约由 PixelFxDomainFieldTests 全套守着，这里跳过；
     /// 被剔除的非领域六阶行（10 条大范围 AoE + 7 条 Hex 控制阵）均回落为一次性 px-tech 特效，其中落入本测筛选范围的有 16 条，照常纳检。
     /// 全帧扫描/密度/触边判据在 verification/scripts 批量渲染脚本里跑。
     /// </summary>
     public class PixelFxTechExtraTests
     {
-        private static void StepSample(string fxId, int frame, out int nonZero, out int blue)
+        private static void StepSample(string fxId, int frame, out int nonZero, out int blue, out int warm)
         {
             PxEffectMeta meta = PxEffects.MetaOf(fxId);
             IPxEffect fx = PxEffects.Create(fxId);
@@ -31,7 +32,7 @@ namespace GeneCultivation.Tests
                 fx.DrawBack(painter);
                 fx.Draw(painter);
             }
-            int nz = 0, bl = 0;
+            int nz = 0, bl = 0, wm = 0;
             for (int i = 0; i < buf.Color.Length; i++)
             {
                 uint c = buf.Color[i];
@@ -39,9 +40,11 @@ namespace GeneCultivation.Tests
                 nz++;
                 int r = (int)(c & 255u), b = (int)((c >> 16) & 255u);
                 if (b > r + 8) bl++;
+                if (r > b + 8) wm++;
             }
             nonZero = nz;
             blue = bl;
+            warm = wm;
         }
 
         [Fact]
@@ -71,25 +74,32 @@ namespace GeneCultivation.Tests
                 Assert.True(meta.Duration >= 1.2f && meta.Duration <= 3.6f, fxId + " 时长=" + meta.Duration);
                 Assert.True(meta.Ox > 0 && meta.Ox < meta.W && meta.Oy > 0 && meta.Oy < meta.H, fxId + " 锚点越界");
 
+                bool water = AbilityCodexBranches.BranchIdOf(AbilityCodexDb.Get(row.RequireEntryId)) == "water";
                 int frames = Math.Max(2, (int)Math.Round(meta.Duration * meta.Fps));
                 // 前 4 个代表帧必须实有像素；收尾两帧只查配色（母题可按 Dur*0.72 提前收束，空帧属正常淡出）。
                 int[] liveSamples = { 0, frames / 4, frames / 2, (int)(frames * 0.62f) };
                 for (int s = 0; s < liveSamples.Length; s++)
                 {
-                    int nz, bl;
-                    StepSample(fxId, Math.Max(0, Math.Min(frames - 1, liveSamples[s])), out nz, out bl);
+                    int nz, bl, wm;
+                    StepSample(fxId, Math.Max(0, Math.Min(frames - 1, liveSamples[s])), out nz, out bl, out wm);
                     Assert.True(nz > 0, fxId + " 第 " + liveSamples[s] + " 帧无像素");
-                    Assert.True(bl == 0, fxId + " 第 " + liveSamples[s] + " 帧有偏蓝像素 " + bl);
+                    if (water)
+                    {
+                        Assert.True(wm == 0, fxId + " 第 " + liveSamples[s] + " 帧有偏暖像素 " + wm);
+                        Assert.True(bl > 0, fxId + " 第 " + liveSamples[s] + " 帧缺水色像素");
+                    }
+                    else Assert.True(bl == 0, fxId + " 第 " + liveSamples[s] + " 帧有偏蓝像素 " + bl);
                 }
                 int[] tailSamples = { frames - 3, frames - 2 };
                 for (int s = 0; s < tailSamples.Length; s++)
                 {
-                    int nz, bl;
-                    StepSample(fxId, Math.Max(0, Math.Min(frames - 1, tailSamples[s])), out nz, out bl);
-                    Assert.True(bl == 0, fxId + " 第 " + tailSamples[s] + " 帧有偏蓝像素 " + bl);
+                    int nz, bl, wm;
+                    StepSample(fxId, Math.Max(0, Math.Min(frames - 1, tailSamples[s])), out nz, out bl, out wm);
+                    if (water) Assert.True(wm == 0, fxId + " 第 " + tailSamples[s] + " 帧有偏暖像素 " + wm);
+                    else Assert.True(bl == 0, fxId + " 第 " + tailSamples[s] + " 帧有偏蓝像素 " + bl);
                 }
             }
-            Assert.Equal(385, checkedRows);
+            Assert.Equal(394, checkedRows); // 火系 385 + 水系九律样板 9
         }
     }
 }

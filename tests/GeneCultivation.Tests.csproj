@@ -38,6 +38,7 @@
     <Compile Include="../Code/Combat/Moves/PostureRuntime.cs" Link="Source/PostureRuntime.cs" />
     <Compile Include="../Code/Combat/Moves/PostureTracks*.cs" Link="Source/PostureTracks.%(Filename).cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTypes.cs" Link="Source/AbilityCodexTypes.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexBranches.cs" Link="Source/AbilityCodexBranches.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityQuality.cs" Link="Source/AbilityQuality.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityHierarchy.cs" Link="Source/AbilityHierarchy.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityAffinityRules.cs" Link="Source/AbilityAffinityRules.cs" />
@@ -63,6 +64,7 @@
     <Compile Include="../Code/Realm/AbilityCodex/Technique/TechniqueDomainRule.cs" Link="Source/TechniqueDomainRule.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Technique/DomainSustain.cs" Link="Source/DomainSustain.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Technique/Fire/TechniqueRows*.cs" Link="Source/TechniqueRows.%(Filename).cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/Water/TechniqueRows*.cs" Link="Source/TechniqueRowsWater.%(Filename).cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Element.cs" Link="Source/AbilityCodexVariantData.Element.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Beast.cs" Link="Source/AbilityCodexVariantData.Beast.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Body.cs" Link="Source/AbilityCodexVariantData.Body.cs" />

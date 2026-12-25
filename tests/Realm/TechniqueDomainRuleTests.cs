@@ -6,9 +6,9 @@ using Xunit;
 namespace GeneCultivation.Tests
 {
     /// <summary>
-    /// 全 136 超能领域 · 严格认定 / 注册表 / 战斗释放 / 运行时收域（DomainSustain）纯逻辑测试。
-    /// 口径（2026-12-24）：真领域 = Kind=Field && Pattern=Field && tier≥6 && Duration>0 && 非语义剔除表；
-    /// 136 超能每条一个专属领域（17 条真域技行 + 119 条合成领域 dm_sprite_XXX）；领域技是战斗释放招式（不再自动开域），
+    /// 全 145 超能领域 · 严格认定 / 注册表 / 战斗释放 / 运行时收域（DomainSustain）纯逻辑测试。
+    /// 口径（2026-12-24；2026-12-25 追加水系九律样板 9 条）：真领域 = Kind=Field && Pattern=Field && tier≥6 && Duration>0 && 非语义剔除表；
+    /// 145 超能每条一个专属领域（17 条真域技行 + 128 条合成领域 dm_sprite_XXX）；领域技是战斗释放招式（不再自动开域），
     /// 存续时长不固定、由 DomainSustain 运行时条件驱动收域。
     /// </summary>
     public class TechniqueDomainRuleTests
@@ -54,10 +54,10 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
-        public void Registry_CoversAll136Entries_WithDistinctDomainIdentity()
+        public void Registry_CoversAll145Entries_WithDistinctDomainIdentity()
         {
-            Assert.Equal(136, AbilityDomainRegistry.Count);
-            Assert.Equal(136, AbilityDomainRegistry.All.Length);
+            Assert.Equal(145, AbilityDomainRegistry.Count);
+            Assert.Equal(145, AbilityDomainRegistry.All.Length);
             var entries = new HashSet<string>();
             var names = new HashSet<string>();
             var fxs = new HashSet<string>();
@@ -102,8 +102,9 @@ namespace GeneCultivation.Tests
                 Assert.True(AbilityDomainRegistry.IsDomainFx(s.FxId));
             }
             Assert.Equal(17, fromRoster);
-            Assert.Equal(136 - 17, 136 - fromRoster);
-            Assert.Equal(14, palettes.Count);   // 14 套同系色族全部用到
+            Assert.Equal(145 - 17, 145 - fromRoster);
+            // 23 套同系色族全部用到：火系暖色族 A~N（14）+ 水系冷色族 O~W（9）
+            Assert.Equal(23, palettes.Count);
         }
 
         [Fact]
@@ -156,16 +157,16 @@ namespace GeneCultivation.Tests
             Assert.Equal(17, TechniqueDomainRule.AllDomains.Count);
             for (int i = 0; i < TechniqueDomainRule.AllDomains.Count; i++)
                 Assert.True(TechniqueDomainRule.AllDomains[i].IsDomain);
-            Assert.Equal(136, TechniqueDomainRule.AllSpecs.Count);
+            Assert.Equal(145, TechniqueDomainRule.AllSpecs.Count);
         }
 
         [Fact]
-        public void IsDomainTechniqueId_Covers136_AndRejectsAoeHexAndOrdinary()
+        public void IsDomainTechniqueId_Covers145_AndRejectsAoeHexAndOrdinary()
         {
             int n = 0;
             for (int i = 0; i < AbilityDomainRegistry.All.Length; i++)
                 if (TechniqueDomainRule.IsDomainTechniqueId(AbilityDomainRegistry.All[i].TechniqueId)) n++;
-            Assert.Equal(136, n);
+            Assert.Equal(145, n);
             // 被剔除的 AoE / Hex 不算领域
             Assert.False(TechniqueDomainRule.IsDomainTechniqueId("tq_tianfen"));
             Assert.False(TechniqueDomainRule.IsDomainTechniqueId("tq_jinran_ranshenhuozhu"));
