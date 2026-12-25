@@ -34,6 +34,8 @@
     <Compile Include="../Code/Combat/CombatBalance.Tiers.cs" Link="Source/CombatBalance.Tiers.cs" />
     <Compile Include="../Code/Combat/TerrainDestructionCore.cs" Link="Source/TerrainDestructionCore.cs" />
     <Compile Include="../Code/Dimension/DimensionRealmRules.cs" Link="Source/DimensionRealmRules.cs" />
+    <Compile Include="../Code/Dimension/DimensionSpaceModels.cs" Link="Source/DimensionSpaceModels.cs" />
+    <Compile Include="../Code/Dimension/DimensionIconDb.cs" Link="Source/DimensionIconDb.cs" />
     <Compile Include="../Code/Combat/Moves/MotionCurve.cs" Link="Source/MotionCurve.cs" />
     <Compile Include="../Code/Combat/Moves/PostureTrack.cs" Link="Source/PostureTrack.cs" />
     <Compile Include="../Code/Combat/Moves/PostureRuntime.cs" Link="Source/PostureRuntime.cs" />
