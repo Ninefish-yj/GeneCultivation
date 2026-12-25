@@ -178,34 +178,23 @@ namespace Code.UI
 		CosmicWidgets.BlockTitle(titleRein, string.Format(UILocalization.Get("pantheon_reincarnation_fmt"), reinList?.Count ?? 0), CosmicCanvas.Gold);
 		if (reinList != null && reinList.Count > 0)
 		{
+			// 面板无选定宗教：解析一个具备主持登神者的宗教用于逐项评估；点击仍走统一仪式服务。
+			Religion eligibleReligion = Code.Realm.PantheonRitual.FindEligibleReligion();
 			GUILayout.BeginVertical(CosmicWidgets.PanelStyle(), GUILayout.ExpandWidth(true));
 			foreach (Code.Realm.TrueGodManager.TrueGodData g in reinList)
 			{
+				var assessment = Code.Realm.PantheonRitual.Evaluate(eligibleReligion, g);
+				string godLabel = Code.Realm.TrueGodManager.GetGodDisplayName(g) + BuildReinStateSuffix(assessment);
 				GUILayout.BeginHorizontal(GUILayout.Height((float)rowH));
-				GUILayout.Label(string.Format("{0}  |  {1}", g.Name, UILocalization.GetTierName(g.RealmTier)),
+				GUILayout.Label(string.Format("{0}  |  {1}", godLabel, UILocalization.GetTierName(g.RealmTier)),
 					DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true),
 					GUILayout.MinWidth(UIScale.Px(200f)), GUILayout.ExpandWidth(true));
 				if (PillBtn(UILocalization.Get("codex_spawn"), _currentFontSize - 2, true, 48f))
 				{
 					try
 					{
-						if (Code.Realm.TrueGodManager.IsGodPresentInWorld(g))
-						{
-							Code.Core.DSNotificationManager.NotifyInfo(UILocalization.Tr("「" + g.Name + "」已在世间，无需再召回", "\"" + g.Name + "\" is already in the world; no need to summon again"));
-						}
-						else
-						{
-							Actor reinSpawned = Code.Realm.TrueGodManager.SpawnTrueGod(g);
-							if (reinSpawned != null && reinSpawned.isAlive())
-							{
-								Code.Realm.TrueGodManager.DeleteReincarnation(g.Name, g.OriginWorld);
-								Code.Core.DSNotificationManager.NotifyInfo(Code.UI.UILocalization.Get("codex_spawn_ok"));
-							}
-							else
-							{
-								Code.Core.DSNotificationManager.NotifyInfo(Code.UI.UILocalization.Get("codex_spawn_fail"));
-							}
-						}
+						// 走仪式服务：检查主持者/信徒/能量/冷却/名额/在世，成功扣费降临，失败给可读反馈。
+						Code.Realm.PantheonRiteService.AttemptRite(g);
 					}
 					catch (System.Exception reinEx)
 					{ Code.Core.Safe.Report("AbilityCodexPanel", reinEx); }
@@ -224,6 +213,24 @@ namespace Code.UI
 		}
 
 		Code.UI.DSUIScroll.End();
+	}
+
+	/// <summary>回归池条目状态后缀：可念诵 / 已在世 / 沉寂 N 年 / 条件不足。</summary>
+	private static string BuildReinStateSuffix(Code.Realm.PantheonRitual.RiteAssessment assessment)
+	{
+		if (assessment == null || assessment.God == null) return "";
+		switch (assessment.BlockReason)
+		{
+			case Code.Realm.PantheonRitual.RiteBlockReason.PresentInWorld:
+				return "  " + UILocalization.Get("pantheon_row_present");
+			case Code.Realm.PantheonRitual.RiteBlockReason.OnCooldown:
+				return "  " + UILocalization.Format("pantheon_row_cooldown",
+					Code.Realm.TrueGodManager.GetCooldownRemainingYears(assessment.God));
+			case Code.Realm.PantheonRitual.RiteBlockReason.None:
+				return "  " + UILocalization.Get("pantheon_row_ready");
+			default:
+				return "  " + UILocalization.Get("pantheon_row_inactive");
+		}
 	}
     }
 }
