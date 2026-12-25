@@ -48,17 +48,17 @@ namespace Code.Core
         }
 
         // ===== 维度空间奇观演出（C 方向）：内容层只报"在哪发生"，像素表现层负责画面 =====
-        /// <summary>主宰更迭：天穹极光 + 贯地光柱（主世界可见）。</summary>
-        public static Action<Vector2> DimensionSovereignFx;
-        /// <summary>主宰空悬：黯淡极光（主世界可见）。</summary>
-        public static Action<Vector2> DimensionSovereignVacantFx;
+        /// <summary>空间升档（投影/固化）或小世界承继：天穹极光 + 贯地光柱（主世界可见）。</summary>
+        public static Action<Vector2> DimensionStageOpenFx;
+        /// <summary>空间崩解 / 无主遗迹：黯淡极光（主世界可见）。</summary>
+        public static Action<Vector2> DimensionStageDeclineFx;
         /// <summary>能量潮汐：青蓝极光 + 祝福光柱。</summary>
         public static Action<Vector2> DimensionTideFx;
         /// <summary>空间裂缝前兆：紫色天幕微光。</summary>
         public static Action<Vector2> DimensionRiftOmenFx;
         /// <summary>虚空入侵前兆：天幕浮出虚空之眼。</summary>
         public static Action<Vector2> DimensionInvasionOmenFx;
-        /// <summary>维度升级：小型光柱。</summary>
+        /// <summary>雏形开辟 / 空间升级 / 充能 / 居民入域：小型光柱（雏形只有小范围微光）。</summary>
         public static Action<Vector2> DimensionUpgradeFx;
         /// <summary>能量生命诞生：祝福光柱。</summary>
         public static Action<Vector2> DimensionLifeformFx;
@@ -70,8 +70,8 @@ namespace Code.Core
         /// <summary>卸载维度空间演出实现。</summary>
         public static void UnwireDimension()
         {
-            DimensionSovereignFx = null;
-            DimensionSovereignVacantFx = null;
+            DimensionStageOpenFx = null;
+            DimensionStageDeclineFx = null;
             DimensionTideFx = null;
             DimensionRiftOmenFx = null;
             DimensionInvasionOmenFx = null;

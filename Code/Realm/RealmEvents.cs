@@ -121,6 +121,9 @@ namespace Code.Realm
             {
                 try { Code.Realm.TrueGodManager.AutoEnshrineGod(actor); }
                 catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmEvents", dsEx); }
+                // 维度空间 v2：11/12/13 阶突破到档时自动开辟/升档该单位的次级空间（雏形→投影→固化），并播主世界奇观。
+                try { Code.Dimension.DimensionRealmManager.OnActorBreakthrough(actor, newTier); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmEvents", dsEx); }
             }
 
             if (!_eventsByTier.ContainsKey(newTier)) return;

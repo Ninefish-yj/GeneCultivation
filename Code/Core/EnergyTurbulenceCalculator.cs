@@ -144,11 +144,11 @@ namespace Code.Core
                 }
             } catch (System.Exception dsEx) { Code.Core.Safe.Report("EnergyTurbulenceCalc", dsEx); }
 
-            // 维度空间总倍率接入年度修炼结算：主宰基础倍率 × (1 + 0.2×(等级-1))，能量不稳时腰斩。
-            // 这是升级与调倍率真正兑现的数值出口（不再只挂在调试面板上）。
+            // 维度空间总倍率接入年度修炼结算：按单位当前所属空间取 基础倍率 × (1 + 0.2×(等级-1))，能量不稳时腰斩。
+            // 空间之主用自己开辟的空间，居民用寄居的空间；这是升级与调倍率真正兑现的数值出口。
             if (CultivationData.IsInDimensionSpace(actor))
             {
-                float dimMult = Code.Dimension.DimensionRealmManager.GetEffectiveCultivationMultiplier();
+                float dimMult = Code.Dimension.DimensionRealmManager.GetEffectiveCultivationMultiplier(actor);
                 if (dimMult > 0f && dimMult != 1f) gain *= dimMult;
             }
 

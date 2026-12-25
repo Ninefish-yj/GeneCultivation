@@ -67,9 +67,9 @@ namespace Code.Realm
                 case 8: return "Origin Touch: Touches element origin level, attacks deal origin damage, element combos produce qualitative effects [Element Origin Awakening]";
                 case 9: return "Origin Return: Returns to element origin, ability cost secondarily reduced, energy regeneration accelerated, can unlock ultimate elements";
                 case 10: return "Apostle: becomes an independent species with a perfect-life constitution, all gene effects doubled, spatial perception breaks dimensional limits (senses every ability user on the map)";
-                case 11: return "Ascension: turbulence auto-dissipates (-5/year), flies the skies permanently, can condense a gene avatar for remote combat, may found a religion";
-                case 12: return "Ascension Realm: Corruption stops growing, immortal body, personal dimensional space projection activated, element combos nearly infinite possibilities";
-                case 13: return "True God: Solidifies eternal dimensional space, wields complete element origin, can birth divine subordinate beings, exists across save files";
+                case 11: return "Ascension: turbulence auto-dissipates (-5/year), flies the skies permanently, can condense a gene avatar for remote combat, may found a religion; pries open a personal Dimensional Embryo in the interlayer of the Prime Dimension (tiny, unseen, self-only, pays upkeep)";
+                case 12: return "Ascension Realm: Corruption stops growing, immortal body, element combos nearly infinite possibilities; the embryo grows into a Dimensional Projection visible to the prime world, may host Tier-11+ residents, and faces tides, rifts and void invasions";
+                case 13: return "True God: wields complete element origin, can birth divine subordinate beings, exists across save files; the projection solidifies into a Micro-World that hosts residents long-term, births energy lifeforms, resists void incursions, and can be inherited by a Tier-13 resident";
                 default: return "Mortal: No ability powers";
             }
         }

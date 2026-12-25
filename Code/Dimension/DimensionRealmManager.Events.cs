@@ -8,282 +8,199 @@ using UnityEngine;
 namespace Code.Dimension
 {
     /// <summary>
-    /// 维度空间的主宰更迭与年度事件（部分类）：
-    /// 低频 + 前兆：奇观事件（空间裂缝 / 虚空入侵）先在前一年落下前兆，次年才在主世界发生；
-    /// 主宰更迭在旧主阵亡/离场时即时继位并触发主世界奇观；能量潮汐为独立的小概率正向事件。
+    /// 每份次级空间的年度事件：不稳/恢复通知、能量潮汐、空间裂缝与虚空入侵（前兆 → 次年发生 → 后果），
+    /// 以及世界级天幕异象。只有投影（12 阶）及以上且非无主遗迹的空间才会排期事件；
+    /// 奇观锚点取空间之主（或首位居民）在主世界的位置，雏形只有小范围微光（见 DimensionSpectacle.PlayStageOpen）。
     /// </summary>
     public static partial class DimensionRealmManager
     {
-        // ===================== 主宰更迭 =====================
+        // ===================== 空间事件排期 =====================
 
-        /// <summary>检查主宰有效性；失位时按 13 阶最高战力继位，无继任者则空悬。</summary>
-        private static void ResolveSovereignty(Actor pTrigger)
-        {
-            Actor current = _ownerId != -1 ? FindActorById(_ownerId) : null;
-            bool valid = current != null && current.isAlive()
-                && CultivationData.IsInDimensionSpace(current)
-                && CultivationData.GetRealmTier(current) >= 13;
-            if (valid) return;
-
-            string oldName = _ownerName;
-            Vector2? oldPos = null;
-            Actor posAnchor = current ?? pTrigger;
-            if (posAnchor != null)
-            {
-                try { oldPos = posAnchor.current_position; }
-                catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionRealm", __safeEx); }
-            }
-
-            _ownerId = -1;
-            _ownerName = "";
-            for (int i = 0; i < _inhabitants.Count; i++) _inhabitants[i].IsOwner = false;
-
-            Actor best = null;
-            int bestTier = 0;
-            float bestEnergy = -1f;
-            for (int i = 0; i < _inhabitants.Count; i++)
-            {
-                Actor a = FindActorById(_inhabitants[i].ActorId);
-                if (a == null || !a.isAlive()) continue;
-                if (!CultivationData.IsInDimensionSpace(a)) continue;
-                if (_bannedIds.Contains(a.getID())) continue;
-                int tier = CultivationData.GetRealmTier(a);
-                if (tier < 13) continue;
-                float energy = CultivationData.GetEnergy(a);
-                if (tier > bestTier || (tier == bestTier && energy > bestEnergy))
-                {
-                    best = a;
-                    bestTier = tier;
-                    bestEnergy = energy;
-                }
-            }
-
-            if (best != null)
-            {
-                bool succession = !string.IsNullOrEmpty(oldName);
-                SetOwner(best, succession, oldName);
-            }
-            else if (!string.IsNullOrEmpty(oldName))
-            {
-                string title = UILocalization.Get("dim_evt_sovereign_vacant_title");
-                string desc = UILocalization.Format("dim_evt_sovereign_vacant_desc", oldName, _realmLevel);
-                DSNotificationManager.NotifyMajor(title, desc);
-                DSEventManager.RecordEvent(DSEventType.Divine, title, desc, oldName, 0, 0, null, true);
-                DimensionSpectacle.PlaySovereignVacant(oldPos);
-            }
-        }
-
-        private static void SetOwner(Actor pNewOwner, bool pSuccession, string pOldName)
-        {
-            _ownerId = pNewOwner.getID();
-            _ownerName = Code.Realm.TitleSuffixManager.GetBaseName(pNewOwner);
-            for (int i = 0; i < _inhabitants.Count; i++) _inhabitants[i].IsOwner = _inhabitants[i].ActorId == _ownerId;
-
-            float total = GetTotalCultivationMultiplier();
-            string title;
-            string desc;
-            if (pSuccession)
-            {
-                title = UILocalization.Get("dim_evt_sovereign_title");
-                desc = UILocalization.Format("dim_evt_sovereign_desc", pOldName ?? "—", _ownerName, _realmLevel, total);
-            }
-            else
-            {
-                title = UILocalization.Get("dim_evt_sovereign_rise_title");
-                desc = UILocalization.Format("dim_evt_sovereign_rise_desc", _ownerName, _realmLevel, total);
-            }
-            DSNotificationManager.NotifyMajor(title, desc);
-            DSEventManager.RecordEvent(DSEventType.Divine, title, desc, _ownerName, _ownerId, 0, pNewOwner, true);
-
-            DimensionSpectacle.PlaySovereignChange(pNewOwner, _ownerName);
-            SaveMetaToDisk();
-        }
-
-        // ===================== 年度事件 =====================
-
-        private static void ProcessAnnualEvents()
+        private static void ProcessSpaceEvents(UnitDimensionSpace pSpace)
         {
             int year = GetCurrentYear();
-
-            // 1) 前一年的前兆今年落地
-            if (_pendingEvent != DimensionPendingEvent.None && year >= _pendingEventYear)
+            if (pSpace.PendingEventType != (int)DimensionPendingEvent.None && year >= pSpace.PendingEventYear)
             {
-                DimensionPendingEvent evt = _pendingEvent;
-                float x = _pendingEventX;
-                float y = _pendingEventY;
-                _pendingEvent = DimensionPendingEvent.None;
-                _pendingEventYear = 0;
-                _lastEventYear = year;
-                if (evt == DimensionPendingEvent.SpaceRift) ExecuteSpaceRift(x, y);
-                else ExecuteVoidInvasion(x, y);
+                DimensionPendingEvent evt = (DimensionPendingEvent)pSpace.PendingEventType;
+                float x = pSpace.PendingEventX;
+                float y = pSpace.PendingEventY;
+                pSpace.PendingEventType = (int)DimensionPendingEvent.None;
+                pSpace.PendingEventYear = 0;
+                pSpace.LastEventYear = year;
+                if (evt == DimensionPendingEvent.SpaceRift) ExecuteSpaceRift(pSpace, x, y);
+                else if (evt == DimensionPendingEvent.VoidInvasion) ExecuteVoidInvasion(pSpace, x, y);
                 return;
             }
 
-            // 2) 低频排期：无待发事件 + 冷却已过 → 15%/年 排下一年的前兆
-            if (_pendingEvent == DimensionPendingEvent.None
-                && _inhabitants.Count > 0
-                && year - _lastEventYear >= DimensionRealmRules.SpectacleMinGapYears)
+            int dwellerCount = GetDwellers(pSpace).Count;
+            if (dwellerCount <= 0) return;
+
+            if (pSpace.PendingEventType == (int)DimensionPendingEvent.None
+                && year - pSpace.LastEventYear >= DimensionRealmRules.SpectacleMinGapYears
+                && UnityEngine.Random.value < DimensionRealmRules.SpectacleChancePerYear)
             {
-                if (UnityEngine.Random.value < DimensionRealmRules.SpectacleChancePerYear)
-                {
-                    Vector2 pos = PickSpectaclePoint();
-                    DimensionPendingEvent evt = UnityEngine.Random.value < 0.5f
-                        ? DimensionPendingEvent.SpaceRift : DimensionPendingEvent.VoidInvasion;
-                    _pendingEvent = evt;
-                    _pendingEventYear = year + 1;
-                    _pendingEventX = pos.x;
-                    _pendingEventY = pos.y;
-                    TriggerOmen(evt, pos);
-                    return;
-                }
+                Vector2 pos = PickSpectaclePoint(pSpace);
+                DimensionPendingEvent evt = UnityEngine.Random.value < 0.5f ? DimensionPendingEvent.SpaceRift : DimensionPendingEvent.VoidInvasion;
+                pSpace.PendingEventType = (int)evt;
+                pSpace.PendingEventYear = year + 1;
+                pSpace.PendingEventX = pos.x;
+                pSpace.PendingEventY = pos.y;
+                TriggerOmen(pSpace, evt, pos);
+                return;
             }
 
-            // 3) 能量潮汐：独立小概率正向事件
-            if (_inhabitants.Count > 0
-                && year - _lastTideYear >= DimensionRealmRules.TideMinGapYears
+            if (year - pSpace.LastTideYear >= DimensionRealmRules.TideMinGapYears
                 && UnityEngine.Random.value < DimensionRealmRules.TideChancePerYear)
             {
-                TriggerEnergySurge();
+                TriggerTide(pSpace);
             }
         }
 
-        private static Vector2 PickSpectaclePoint()
+        private static Vector2 PickSpectaclePoint(UnitDimensionSpace pSpace)
         {
-            Actor anchor = _ownerId != -1 ? FindActorById(_ownerId) : null;
-            if (anchor == null || !anchor.isAlive())
+            Vector2 anchor = new Vector2(MapBox.width * 0.5f, MapBox.height * 0.5f);
+            try
             {
-                if (_inhabitants.Count > 0)
-                    anchor = FindActorById(_inhabitants[UnityEngine.Random.Range(0, _inhabitants.Count)].ActorId);
+                Actor owner = GetOwnerActor(pSpace);
+                if (owner != null) anchor = owner.current_position;
+                else
+                {
+                    List<Actor> residents = GetResidents(pSpace);
+                    if (residents.Count > 0) anchor = residents[0].current_position;
+                }
             }
+            catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
 
-            Vector2 basePos = Vector2.zero;
-            if (anchor != null)
-            {
-                try { basePos = anchor.current_position; }
-                catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionRealm", __safeEx); }
-            }
-            float w = Mathf.Max(6f, MapBox.width);
-            float h = Mathf.Max(6f, MapBox.height);
-            float x = Mathf.Clamp(basePos.x + UnityEngine.Random.Range(-8f, 8f), 2f, w - 3f);
-            float y = Mathf.Clamp(basePos.y + UnityEngine.Random.Range(-8f, 8f), 2f, h - 3f);
+            float x = anchor.x + UnityEngine.Random.Range(-8f, 8f);
+            float y = anchor.y + UnityEngine.Random.Range(-8f, 8f);
+            int w = Math.Max(1, MapBox.width);
+            int h = Math.Max(1, MapBox.height);
+            x = Mathf.Clamp(x, 1f, w - 2f);
+            y = Mathf.Clamp(y, 1f, h - 2f);
             return new Vector2(x, y);
         }
 
-        private static string OwnerLabel()
+        private static void TriggerOmen(UnitDimensionSpace pSpace, DimensionPendingEvent pEvt, Vector2 pPos)
         {
-            return string.IsNullOrEmpty(_ownerName) ? "—" : _ownerName;
+            string ownerName = GetOwnerDisplayName(pSpace);
+            string stageName = GetStageName(pSpace);
+            bool rift = pEvt == DimensionPendingEvent.SpaceRift;
+            if (rift) DimensionSpectacle.PlayRiftOmen(pPos, pSpace.StageEnum);
+            else DimensionSpectacle.PlayInvasionOmen(pPos, pSpace.StageEnum);
+
+            NotifyRecord(DSEventType.Warning,
+                rift ? "dim_evt_rift_omen_title" : "dim_evt_invasion_omen_title",
+                rift ? "dim_evt_rift_omen_desc" : "dim_evt_invasion_omen_desc",
+                ownerName, pSpace.OwnerId, ownerName, stageName);
         }
 
-        private static void TriggerOmen(DimensionPendingEvent pEvent, Vector2 pPos)
+        // ===================== 空间裂缝 =====================
+
+        private static void ExecuteSpaceRift(UnitDimensionSpace pSpace, float pX, float pY)
         {
-            if (pEvent == DimensionPendingEvent.SpaceRift)
-            {
-                DimensionSpectacle.PlayRiftOmen(pPos);
-                NotifyMajorEvent("dim_evt_rift_omen_title", "dim_evt_rift_omen_desc", OwnerLabel());
-            }
-            else
-            {
-                DimensionSpectacle.PlayInvasionOmen(pPos);
-                NotifyMajorEvent("dim_evt_invasion_omen_title", "dim_evt_invasion_omen_desc", OwnerLabel());
-            }
-        }
+            string ownerName = GetOwnerDisplayName(pSpace);
+            string stageName = GetStageName(pSpace);
+            var pos = new Vector2(pX, pY);
 
-        private static void ExecuteSpaceRift(float pX, float pY)
-        {
-            Vector2 pos = new Vector2(pX, pY);
-            bool opened = DimensionSpectacle.OpenRiftAt(pos, _realmLevel);
+            bool opened = false;
+            try { opened = DimensionSpectacle.OpenRiftAt(pos, pSpace.Level); }
+            catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
 
-            float lost = _realmEnergy * 0.20f;
-            _realmEnergy = Mathf.Max(0f, _realmEnergy - lost);
+            int lost = DimensionRealmRules.RiftEnergyLoss(pSpace.Energy, pSpace.StageEnum);
+            pSpace.Energy = Math.Max(0f, pSpace.Energy - lost);
 
-            var snapshot = new List<DimensionInhabitant>(_inhabitants);
-            for (int i = 0; i < snapshot.Count; i++)
+            List<Actor> dwellers = GetDwellers(pSpace);
+            for (int i = 0; i < dwellers.Count; i++)
             {
-                Actor a = FindActorById(snapshot[i].ActorId);
-                if (a == null || !a.isAlive()) continue;
                 try
                 {
-                    float turb = CultivationData.GetTurbulence(a);
-                    CultivationData.SetTurbulence(a, Mathf.Min(100f, turb + 2f));
+                    float turb = CultivationData.GetTurbulence(dwellers[i]);
+                    CultivationData.SetTurbulence(dwellers[i], Math.Min(100f, turb + 2f));
                 }
                 catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
             }
 
-            string title = UILocalization.Get("dim_evt_rift_title");
-            string desc = UILocalization.Format("dim_evt_rift_desc",
-                OwnerLabel(), Mathf.Round(pX), Mathf.Round(pY), lost);
-            if (!opened) desc = UILocalization.Format("dim_evt_rift_fail_desc", OwnerLabel(), lost);
-            DSNotificationManager.NotifyMajor(title, desc);
-            DSEventManager.RecordEvent(DSEventType.Disaster, title, desc, OwnerLabel(), _ownerId, 0, null, true);
-        }
-
-        private static void ExecuteVoidInvasion(float pX, float pY)
-        {
-            Vector2 pos = new Vector2(pX, pY);
-            int level = _realmLevel;
-            int invaderCount = DimensionRealmRules.InvaderCountForLevel(level);
-
-            var tiers = new List<int>(_inhabitants.Count);
-            for (int i = 0; i < _inhabitants.Count; i++)
+            if (opened)
             {
-                Actor a = FindActorById(_inhabitants[i].ActorId);
-                if (a != null && a.isAlive()) tiers.Add(CultivationData.GetRealmTier(a));
-            }
-
-            int defense = DimensionRealmRules.DefensePower(tiers);
-            int attack = DimensionRealmRules.InvasionStrength(level);
-            DimensionInvasionOutcome outcome = DimensionRealmRules.ResolveInvasion(defense, attack);
-
-            Actor owner = _ownerId != -1 ? FindActorById(_ownerId) : null;
-            bool repelled = outcome == DimensionInvasionOutcome.Repelled;
-            int spawned = DimensionSpectacle.SpawnInvaders(pos, invaderCount, owner, repelled);
-            if (spawned <= 0) spawned = invaderCount;
-
-            if (repelled)
-            {
-                int spoils = DimensionRealmRules.InvasionSpoils(level);
-                _realmEnergy += spoils;
-
-                var snapshot = new List<DimensionInhabitant>(_inhabitants);
-                for (int i = 0; i < snapshot.Count; i++)
-                {
-                    Actor a = FindActorById(snapshot[i].ActorId);
-                    if (a == null || !a.isAlive()) continue;
-                    try
-                    {
-                        float energy = CultivationData.GetEnergy(a);
-                        CultivationData.SetEnergy(a, energy * (1f + DimensionRealmRules.RepelledEnergyGainRate));
-                        float turb = CultivationData.GetTurbulence(a);
-                        CultivationData.SetTurbulence(a, Mathf.Max(0f, turb - DimensionRealmRules.RepelledTurbulenceRelief));
-                    }
-                    catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
-                }
-
-                string title = UILocalization.Get("dim_evt_invasion_repelled_title");
-                string desc = UILocalization.Format("dim_evt_invasion_repelled_desc",
-                    OwnerLabel(), spawned, defense, attack, spoils);
-                DSNotificationManager.NotifyMajor(title, desc);
-                DSEventManager.RecordEvent(DSEventType.Disaster, title, desc, OwnerLabel(), _ownerId, 0, null, true);
+                NotifyRecord(DSEventType.Disaster, "dim_evt_rift_title", "dim_evt_rift_desc",
+                    ownerName, pSpace.OwnerId, ownerName, stageName, Math.Round(pos.x), Math.Round(pos.y), lost);
             }
             else
             {
-                int plundered = DimensionRealmRules.InvasionPlunder(_realmEnergy);
-                _realmEnergy = Mathf.Max(0f, _realmEnergy - plundered);
+                NotifyRecord(DSEventType.Disaster, "dim_evt_rift_title", "dim_evt_rift_fail_desc",
+                    ownerName, pSpace.OwnerId, ownerName, stageName, lost);
+            }
+            SaveMetaToDisk();
+        }
 
-                Actor victim = PickWeakestNonOwner();
-                string victimName = victim != null ? Code.Realm.TitleSuffixManager.GetBaseName(victim) : "";
+        // ===================== 虚空入侵 =====================
 
-                var snapshot = new List<DimensionInhabitant>(_inhabitants);
-                for (int i = 0; i < snapshot.Count; i++)
+        private static void ExecuteVoidInvasion(UnitDimensionSpace pSpace, float pX, float pY)
+        {
+            string ownerName = GetOwnerDisplayName(pSpace);
+            string stageName = GetStageName(pSpace);
+            var pos = new Vector2(pX, pY);
+
+            List<Actor> dwellers = GetDwellers(pSpace);
+            var tiers = new List<int>(dwellers.Count);
+            for (int i = 0; i < dwellers.Count; i++) tiers.Add(CultivationData.GetRealmTier(dwellers[i]));
+
+            int defense = DimensionRealmRules.DefensePower(tiers, pSpace.StageEnum);
+            int attack = DimensionRealmRules.InvasionStrength(pSpace.Level);
+            int invaderCount = DimensionRealmRules.InvaderCountForLevel(pSpace.Level);
+            DimensionInvasionOutcome outcome = DimensionRealmRules.ResolveInvasion(defense, attack);
+            bool repelled = outcome == DimensionInvasionOutcome.Repelled;
+
+            Actor anchor = GetOwnerActor(pSpace);
+            if (anchor == null && dwellers.Count > 0) anchor = dwellers[0];
+            int spawned = invaderCount;
+            try
+            {
+                int n = DimensionSpectacle.SpawnInvaders(pos, invaderCount, anchor, repelled);
+                if (n > 0) spawned = n;
+            }
+            catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
+
+            if (repelled)
+            {
+                int spoils = DimensionRealmRules.InvasionSpoils(pSpace.Level);
+                pSpace.Energy += spoils;
+                for (int i = 0; i < dwellers.Count; i++)
                 {
-                    Actor a = FindActorById(snapshot[i].ActorId);
+                    Actor a = dwellers[i];
                     if (a == null || !a.isAlive()) continue;
-                    if (victim != null && a.getID() == victim.getID()) continue;
                     try
                     {
-                        float energy = CultivationData.GetEnergy(a);
-                        CultivationData.SetEnergy(a, Mathf.Max(0f, energy * (1f - DimensionRealmRules.InvasionBreachEnergyLossRate)));
-                        float rate = IsOwner(a)
+                        float e = CultivationData.GetEnergy(a);
+                        CultivationData.SetEnergy(a, e * (1f + DimensionRealmRules.RepelledEnergyGainRate));
+                        float turb = CultivationData.GetTurbulence(a);
+                        CultivationData.SetTurbulence(a, Math.Max(0f, turb - DimensionRealmRules.RepelledTurbulenceRelief));
+                    }
+                    catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
+                }
+                NotifyRecord(DSEventType.Disaster, "dim_evt_invasion_repelled_title", "dim_evt_invasion_repelled_desc",
+                    ownerName, pSpace.OwnerId, ownerName, stageName, spawned, defense, attack, spoils);
+            }
+            else
+            {
+                int plundered = DimensionRealmRules.InvasionPlunder(pSpace.Energy, pSpace.StageEnum);
+                pSpace.Energy = Math.Max(0f, pSpace.Energy - plundered);
+                int energyLossPct = (int)Math.Round(DimensionRealmRules.InvasionBreachEnergyLossRate * 100f);
+
+                Actor victim = PickWeakestNonOwner(pSpace);
+                string victimName = victim != null ? Code.Realm.TitleSuffixManager.GetBaseName(victim) : "";
+                long victimId = victim != null ? victim.getID() : -1;
+
+                for (int i = 0; i < dwellers.Count; i++)
+                {
+                    Actor a = dwellers[i];
+                    if (a == null || !a.isAlive()) continue;
+                    if (a.getID() == victimId) continue;
+                    try
+                    {
+                        float e = CultivationData.GetEnergy(a);
+                        CultivationData.SetEnergy(a, e * (1f - DimensionRealmRules.InvasionBreachEnergyLossRate));
+                        float rate = a.getID() == pSpace.OwnerId
                             ? DimensionRealmRules.InvasionBreachOwnerHpLossRate
                             : DimensionRealmRules.InvasionBreachHpLossRate;
                         DealDamage(a, a.getHealth() * rate);
@@ -291,116 +208,136 @@ namespace Code.Dimension
                     catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
                 }
 
-                // 失守改人口：最弱的非主宰居民被拖入虚空
                 if (victim != null && victim.isAlive())
                 {
-                    UnregisterInhabitant(victim, false);
-                    DealDamage(victim, victim.getHealth() + 999f);
+                    int lost = DimensionRealmRules.BreachCasualtyCount(CountNonOwnerResidents(pSpace));
+                    if (lost > 0)
+                    {
+                        if (pSpace.Residents != null) pSpace.Residents.Remove(victimId);
+                        CultivationData.SetInDimensionSpace(victim, false);
+                        DealDamage(victim, victim.getHealth() * 2f + 1f);
+                    }
                 }
 
-                string title = UILocalization.Get("dim_evt_invasion_breached_title");
-                int pct = Mathf.RoundToInt(DimensionRealmRules.InvasionBreachEnergyLossRate * 100f);
-                string desc = string.IsNullOrEmpty(victimName)
-                    ? UILocalization.Format("dim_evt_invasion_breached_solo_desc", OwnerLabel(), spawned, plundered, pct)
-                    : UILocalization.Format("dim_evt_invasion_breached_desc", OwnerLabel(), spawned, plundered, victimName, pct);
-                DSNotificationManager.NotifyMajor(title, desc);
-                DSEventManager.RecordEvent(DSEventType.Disaster, title, desc, OwnerLabel(), _ownerId, 0, null, true);
+                if (!string.IsNullOrEmpty(victimName))
+                {
+                    NotifyRecord(DSEventType.Disaster, "dim_evt_invasion_breached_title", "dim_evt_invasion_breached_desc",
+                        ownerName, pSpace.OwnerId, ownerName, stageName, spawned, plundered, energyLossPct, victimName);
+                }
+                else
+                {
+                    NotifyRecord(DSEventType.Disaster, "dim_evt_invasion_breached_title", "dim_evt_invasion_breached_solo_desc",
+                        ownerName, pSpace.OwnerId, ownerName, stageName, spawned, plundered, energyLossPct);
+                }
             }
+            SaveMetaToDisk();
         }
 
-        private static Actor PickWeakestNonOwner()
+        private static int CountNonOwnerResidents(UnitDimensionSpace pSpace)
         {
-            Actor weakest = null;
-            int weakestTier = int.MaxValue;
-            float weakestEnergy = float.MaxValue;
-            for (int i = 0; i < _inhabitants.Count; i++)
+            return GetResidents(pSpace).Count;
+        }
+
+        private static Actor PickWeakestNonOwner(UnitDimensionSpace pSpace)
+        {
+            List<Actor> residents = GetResidents(pSpace);
+            Actor best = null;
+            int bestTier = int.MaxValue;
+            float bestEnergy = float.MaxValue;
+            long bestId = long.MaxValue;
+            for (int i = 0; i < residents.Count; i++)
             {
-                DimensionInhabitant inh = _inhabitants[i];
-                if (inh.ActorId == _ownerId) continue;
-                Actor a = FindActorById(inh.ActorId);
-                if (a == null || !a.isAlive()) continue;
-                if (!CultivationData.IsInDimensionSpace(a)) continue;
+                Actor a = residents[i];
                 int tier = CultivationData.GetRealmTier(a);
                 float energy = CultivationData.GetEnergy(a);
-                if (tier < weakestTier || (tier == weakestTier && energy < weakestEnergy))
+                if (tier < bestTier
+                    || (tier == bestTier && energy < bestEnergy)
+                    || (tier == bestTier && Math.Abs(energy - bestEnergy) < 0.001f && a.getID() < bestId))
                 {
-                    weakest = a;
-                    weakestTier = tier;
-                    weakestEnergy = energy;
+                    best = a;
+                    bestTier = tier;
+                    bestEnergy = energy;
+                    bestId = a.getID();
                 }
             }
-            return weakest;
+            return best;
         }
 
-        private static void TriggerEnergySurge()
+        // ===================== 能量潮汐 =====================
+
+        private static void TriggerTide(UnitDimensionSpace pSpace)
         {
             int year = GetCurrentYear();
-            int gain = DimensionRealmRules.TideEnergyGain(_realmLevel);
-            _realmEnergy += gain;
-            _lastTideYear = year;
+            int gain = DimensionRealmRules.TideEnergyGain(pSpace.Level);
+            pSpace.Energy += gain;
+            pSpace.LastTideYear = year;
 
-            var snapshot = new List<DimensionInhabitant>(_inhabitants);
-            for (int i = 0; i < snapshot.Count; i++)
+            List<Actor> dwellers = GetDwellers(pSpace);
+            for (int i = 0; i < dwellers.Count; i++)
             {
-                Actor a = FindActorById(snapshot[i].ActorId);
-                if (a == null || !a.isAlive()) continue;
                 try
                 {
-                    float turb = CultivationData.GetTurbulence(a);
-                    CultivationData.SetTurbulence(a, Mathf.Max(0f, turb - DimensionRealmRules.TideTurbulenceRelief));
+                    float turb = CultivationData.GetTurbulence(dwellers[i]);
+                    if (turb > 0f)
+                        CultivationData.SetTurbulence(dwellers[i], Math.Max(0f, turb - DimensionRealmRules.TideTurbulenceRelief));
                 }
                 catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
             }
-
-            if (_realmEnergy >= GetAnnualUpkeep())
+            if (pSpace.Energy >= GetSpaceUpkeep(pSpace))
             {
-                _energyStable = true;
-                _unstableYears = 0;
+                pSpace.Stable = true;
+                pSpace.UnstableYears = 0;
             }
 
-            Vector2 pos = PickSpectaclePoint();
-            Actor owner = _ownerId != -1 ? FindActorById(_ownerId) : null;
-            if (owner != null)
+            Vector2 pos = PickSpectaclePoint(pSpace);
+            if (pSpace.StageEnum >= DimensionSpaceStage.Projection) DimensionSpectacle.PlayTide(pos);
+
+            string ownerName = GetOwnerDisplayName(pSpace);
+            NotifyRecord(DSEventType.Divine, "dim_evt_tide_title", "dim_evt_tide_desc",
+                ownerName, pSpace.OwnerId, ownerName, GetStageName(pSpace), gain, pSpace.Level);
+        }
+
+        // ===================== 不稳 / 恢复 / 天幕通知 =====================
+
+        private static void NotifyUnstable(UnitDimensionSpace pSpace, float pUpkeep, int pDwellerCount)
+        {
+            string ownerName = GetOwnerDisplayName(pSpace);
+            NotifyRecord(DSEventType.Warning, "dim_evt_unstable_title", "dim_evt_unstable_desc",
+                ownerName, pSpace.OwnerId, ownerName, GetStageName(pSpace), pSpace.Level,
+                pUpkeep, pSpace.Energy, (int)Math.Round(DimensionRealmRules.UnstableEnergyLossRate * 100f), pDwellerCount);
+        }
+
+        private static void NotifyUnstableGrave(UnitDimensionSpace pSpace, int pExpelled, float pUpkeep)
+        {
+            string ownerName = GetOwnerDisplayName(pSpace);
+            NotifyRecord(DSEventType.Warning, "dim_evt_unstable_grave_title", "dim_evt_unstable_grave_desc",
+                ownerName, pSpace.OwnerId, ownerName, GetStageName(pSpace), pExpelled,
+                (int)Math.Round(DimensionRealmRules.UnstableOwnerHpLossRate * 100f), pUpkeep);
+        }
+
+        private static void NotifyStabilized(UnitDimensionSpace pSpace)
+        {
+            string ownerName = GetOwnerDisplayName(pSpace);
+            NotifyRecord(DSEventType.System, "dim_evt_stabilized_title", "dim_evt_stabilized_desc",
+                ownerName, pSpace.OwnerId, ownerName, GetStageName(pSpace), pSpace.Level, pSpace.Energy, GetSpaceUpkeep(pSpace));
+        }
+
+        private static void NotifyVeilThin(float pIntegrity)
+        {
+            NotifyRecord(DSEventType.Warning, "dim_evt_veil_thin_title", "dim_evt_veil_thin_desc",
+                "天幕", 0, pIntegrity);
+            try
             {
-                try { pos = owner.current_position; }
-                catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionRealm", __safeEx); }
+                var center = new Vector2(MapBox.width * 0.5f, MapBox.height * 0.5f);
+                DimensionSpectacle.PlayVeilThin(center);
             }
-            DimensionSpectacle.PlayTide(pos);
-
-            string title = UILocalization.Get("dim_evt_tide_title");
-            string desc = UILocalization.Format("dim_evt_tide_desc", OwnerLabel(), gain, _realmLevel);
-            DSNotificationManager.NotifyMajor(title, desc);
-            DSEventManager.RecordEvent(DSEventType.Divine, title, desc, OwnerLabel(), _ownerId, 0, null, true);
+            catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
         }
 
-        // ===================== 不稳 / 稳定 / 充能等通知 =====================
-
-        private static void NotifyUnstable(float pUpkeep)
+        private static void NotifyVeilRestored(float pIntegrity)
         {
-            string title = UILocalization.Get("dim_evt_unstable_title");
-            string desc = UILocalization.Format("dim_evt_unstable_desc",
-                _realmLevel, pUpkeep, _realmEnergy,
-                Mathf.RoundToInt(DimensionRealmRules.UnstableEnergyLossRate * 100f),
-                _inhabitants.Count);
-            DSNotificationManager.NotifyMajor(title, desc);
-            DSEventManager.RecordEvent(DSEventType.Warning, title, desc, OwnerLabel(), _ownerId, 0, null, true);
-        }
-
-        private static void NotifyUnstableGrave(int pExpelled, float pUpkeep)
-        {
-            string title = UILocalization.Get("dim_evt_unstable_grave_title");
-            string desc = UILocalization.Format("dim_evt_unstable_grave_desc",
-                pExpelled, Mathf.RoundToInt(DimensionRealmRules.UnstableOwnerHpLossRate * 100f), pUpkeep);
-            DSNotificationManager.NotifyMajor(title, desc);
-            DSEventManager.RecordEvent(DSEventType.Warning, title, desc, OwnerLabel(), _ownerId, 0, null, true);
-        }
-
-        private static void NotifyStabilized()
-        {
-            string title = UILocalization.Get("dim_evt_stabilized_title");
-            string desc = UILocalization.Format("dim_evt_stabilized_desc", _realmLevel, _realmEnergy, GetAnnualUpkeep());
-            DSNotificationManager.NotifyMajor(title, desc);
-            DSEventManager.RecordEvent(DSEventType.System, title, desc, OwnerLabel(), _ownerId, 0, null, true);
+            NotifyRecord(DSEventType.System, "dim_evt_veil_restored_title", "dim_evt_veil_restored_desc",
+                "天幕", 0, pIntegrity);
         }
     }
 }

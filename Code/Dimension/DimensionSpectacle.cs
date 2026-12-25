@@ -7,23 +7,72 @@ using UnityEngine;
 namespace Code.Dimension
 {
     /// <summary>
-    /// 维度空间在主世界的可见演出与实体后果（C 方向内容层）：
+    /// 维度空间在主世界的可见演出与实体后果（内容层）：
     /// 地形反应（草木疯长）、主世界裂隙（交给 DisasterManager 真实地形 + 常驻裂隙帧）、
-    /// 虚空入侵者实体落点（真实敌对单位，会攻击主世界文明/居民）。
+    /// 虚空入侵者实体落点（真实敌对单位，会攻击主世界文明/空间之主与居民）。
     /// 纯画面（极光/神光/虚空之眼/降临/爆点）通过 FxBridge 交给 Combat 表现层，保持 World→Combat 无 using。
+    /// 可见性分级：雏形（11 阶）只有主人身边一小圈微光、不惊动旁人；投影（12 阶）起在天幕显形并有地形/单位反应；
+    /// 固化小世界（13 阶）反应半径更大（12 格）。奇观锚点取空间之主（或首位居民）在主世界的位置。
     /// </summary>
     public static class DimensionSpectacle
     {
         private static readonly string[] InvaderAssets = { "bandit", "demon", "skeleton", "zombie", "cold_one", "evil_mage" };
 
+        // ===================== 阶段开辟 / 升档 / 承继 / 崩解 =====================
+
+        /// <summary>11 阶雏形开辟：极小、不显于外，只在主人身边亮起一圈微光（不惊动主世界）。</summary>
+        public static void PlayStageOpen(Actor pOwner, DimensionSpaceStage pStage)
+        {
+            if (pOwner == null) return;
+            try
+            {
+                Vector2 pos = pOwner.current_position;
+                InvokeFx(FxBridge.DimensionUpgradeFx, pos);
+                if (pStage < DimensionSpaceStage.Projection) return;
+                InvokeFx(FxBridge.DimensionStageOpenFx, pos);
+                int radius = DimensionRealmRules.AuraRadius(pStage);
+                BloomTerrain(pos, radius);
+                ReactNearbyUnits(pos, radius);
+            }
+            catch (Exception e) { Code.Core.Safe.Report("DimensionSpectacle", e); }
+        }
+
+        /// <summary>固化小世界承继：新主身影通明、极光如瀑，域界余波扫过四周。</summary>
+        public static void PlayInherit(Actor pNewOwner, DimensionSpaceStage pStage)
+        {
+            if (pNewOwner == null) return;
+            try
+            {
+                Vector2 pos = pNewOwner.current_position;
+                InvokeFx(FxBridge.DimensionStageOpenFx, pos);
+                int radius = DimensionRealmRules.AuraRadius(pStage);
+                BloomTerrain(pos, radius);
+                ReactNearbyUnits(pos, radius);
+            }
+            catch (Exception e) { Code.Core.Safe.Report("DimensionSpectacle", e); }
+        }
+
+        /// <summary>空间崩解 / 无主遗迹：黯淡极光（有锚点位置才播）。</summary>
+        public static void PlayCollapse(Vector2? pPos)
+        {
+            if (!pPos.HasValue) return;
+            InvokeFx(FxBridge.DimensionStageDeclineFx, pPos.Value);
+        }
+
+        /// <summary>天幕稀薄（世界级异象）：在整张地图中心上方浮出紫色裂纹与虚空之眼。</summary>
+        public static void PlayVeilThin(Vector2 pCenter)
+        {
+            InvokeFx(FxBridge.DimensionRiftOmenFx, pCenter);
+        }
+
         // ===================== 前兆 =====================
 
-        public static void PlayRiftOmen(Vector2 pPos)
+        public static void PlayRiftOmen(Vector2 pPos, DimensionSpaceStage pStage = DimensionSpaceStage.Projection)
         {
             InvokeFx(FxBridge.DimensionRiftOmenFx, pPos);
         }
 
-        public static void PlayInvasionOmen(Vector2 pPos)
+        public static void PlayInvasionOmen(Vector2 pPos, DimensionSpaceStage pStage = DimensionSpaceStage.Projection)
         {
             InvokeFx(FxBridge.DimensionInvasionOmenFx, pPos);
         }
@@ -46,27 +95,6 @@ namespace Code.Dimension
                 Code.Core.Safe.Report("DimensionSpectacle", e);
                 return false;
             }
-        }
-
-        // ===================== 主宰更迭 =====================
-
-        public static void PlaySovereignChange(Actor pNewOwner, string pNewOwnerName)
-        {
-            if (pNewOwner == null) return;
-            try
-            {
-                Vector2 pos = pNewOwner.current_position;
-                InvokeFx(FxBridge.DimensionSovereignFx, pos);
-                BloomTerrain(pos, DimensionRealmRules.SovereignAuraRadius);
-                ReactNearbyUnits(pos, DimensionRealmRules.SovereignAuraRadius);
-            }
-            catch (Exception e) { Code.Core.Safe.Report("DimensionSpectacle", e); }
-        }
-
-        public static void PlaySovereignVacant(Vector2? pPos)
-        {
-            if (!pPos.HasValue) return;
-            InvokeFx(FxBridge.DimensionSovereignVacantFx, pPos.Value);
         }
 
         // ===================== 能量潮汐 =====================
@@ -93,6 +121,13 @@ namespace Code.Dimension
             catch (Exception e) { Code.Core.Safe.Report("DimensionSpectacle", e); }
         }
 
+        public static void PlayResidentJoin(Actor pAt)
+        {
+            if (pAt == null) return;
+            try { InvokeFx(FxBridge.DimensionUpgradeFx, pAt.current_position); }
+            catch (Exception e) { Code.Core.Safe.Report("DimensionSpectacle", e); }
+        }
+
         public static void PlayLifeform(Actor pActor)
         {
             if (pActor == null) return;
@@ -114,7 +149,7 @@ namespace Code.Dimension
         // ===================== 虚空入侵 =====================
 
         /// <summary>
-        /// 刷出真实敌对单位（wild 王国、对主宰/居民带仇恨）。
+        /// 刷出真实敌对单位（wild 王国、对空间之主/居民带仇恨）。
         /// 击退结局：当场击溃；失守结局：留在主世界继续打劫，附近文明会被动卷入战斗。
         /// 返回实际刷出的数量。
         /// </summary>
@@ -219,7 +254,7 @@ namespace Code.Dimension
             catch (Exception e) { Code.Core.Safe.Report("DimensionSpectacle", e); }
         }
 
-        /// <summary>主宰更迭的余波：范围内修者感到威压并得一线顿悟（失控 −8、超能能量 +3%）。</summary>
+        /// <summary>空间升档 / 小世界承继的余波：范围内修者感到威压并得一线顿悟（失控 −8、超能能量 +3%）。</summary>
         private static void ReactNearbyUnits(Vector2 pCenter, int pRadius)
         {
             try

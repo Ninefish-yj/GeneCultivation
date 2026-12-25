@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using Code.Dimension;
 
 namespace Code.UI
 {
@@ -355,6 +356,26 @@ namespace Code.UI
         {
             if (pRadius <= 0f) return;
             DrawTint(new Rect(pCenter.x - pRadius, pCenter.y - pRadius, pRadius * 2f, pRadius * 2f), _ringTex, pColor);
+        }
+
+        /// <summary>按空间节点绘制主图标：主人主超能对应的维度空间图标（DimensionIconCache 两级兜底）。</summary>
+        private void DrawSpaceIcon(Rect pRect, UnitDimensionSpace pSpace)
+        {
+            Sprite sprite = DimensionIconCache.Get(pSpace);
+            DrawSpriteRect(pRect, sprite, Color.white);
+        }
+
+        private void DrawSpriteRect(Rect pRect, Sprite pSprite, Color pColor)
+        {
+            if (pSprite == null) return;
+            Texture2D tex = pSprite.texture;
+            if (tex == null) return;
+            Rect tr = pSprite.textureRect;
+            Rect uv = new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height);
+            Color old = GUI.color;
+            GUI.color = pColor;
+            GUI.DrawTextureWithTexCoords(pRect, tex, uv);
+            GUI.color = old;
         }
 
         private void DrawSpoke(Vector2 pCenter, float pAngleDeg, float pLength, float pThickness, Color pColor)

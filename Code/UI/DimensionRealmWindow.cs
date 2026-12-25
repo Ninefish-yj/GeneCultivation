@@ -9,8 +9,23 @@ using Code.Dimension;
 
 namespace Code.UI
 {
+    /// <summary>
+    /// 维度空间 v2 窗口：两级结构。
+    /// Shift+B 打开「世界主维度空间」星盘（世界无主、只承载次级空间）；
+    /// 点选节点进入该空间详情页，操作页按阶段开放充能 / 升级 / 调配倍率 / 孕育能量生命。
+    /// 节点主图标 = 空间主人主超能对应的维度空间图标（<see cref="DimensionIconCache"/>），
+    /// 阶段（雏形 / 投影 / 固化）只用外环 / 光环 / 角标区分。
+    /// </summary>
     public partial class DimensionRealmWindow
     {
+    /// <summary>窗口内导航页：世界星盘 / 空间详情 / 空间操作。</summary>
+        private enum RealmPage
+        {
+            World = 0,
+            Detail = 1,
+            Actions = 2
+        }
+
         #region 静态实例
         private static DimensionRealmWindow _instance;
         public static DimensionRealmWindow Instance => _instance ?? (_instance = new DimensionRealmWindow());
@@ -19,25 +34,19 @@ namespace Code.UI
         #region 实例变量
         private bool _visible;
         private float _lastOnGuiErrorTime = -10f;
-        private Actor _selectedActor;
-        private long _selectedInhabitantId = -1;
-        private Vector2 _leftScrollPosition;
+
+        private RealmPage _page = RealmPage.World;
+        private long _selectedOwnerId = -1;
+        private Actor _entryActor;
+        private Vector2 _panelScroll;
 
         private Texture2D _cosmosBgTex;
         private float _starAnimationTime = 0f;
 
-        private float _camZoom = 1f;
-        private Vector2 _camPan = Vector2.zero;
-        private float _prevPinchDist = 0f;
-        private bool _canvasDraging = false;
-        private Vector2 _dragStart;
-        private Vector2 _panStart;
         private Rect _lastCanvasRect;
-        private readonly List<Rect> _nameLabelRects = new List<Rect>();
-
-        private int _lastActionStamp = 0;
-        private float _lastActionTime = -99f;
-        private string _lastActionText = "";
+        private readonly List<Rect> _nodeLabelRects = new List<Rect>();
+        private readonly List<Rect> _nodeHitRects = new List<Rect>();
+        private readonly List<long> _nodeOwnerIds = new List<long>();
         #endregion
 
         #region 静态方法
@@ -53,11 +62,12 @@ namespace Code.UI
 
         public static void Show(Actor actor)
         {
-            Instance._selectedActor = actor;
+            Instance._entryActor = actor;
             Instance._visible = true;
-            Instance._leftScrollPosition = Vector2.zero;
+            Instance._panelScroll = Vector2.zero;
             Instance.InitTextures();
             Instance.GenerateCosmosBackground();
+            Instance.OpenForActor(actor);
         }
 
         public static void Hide()
@@ -124,7 +134,61 @@ namespace Code.UI
             catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionRealmWindow", __safeEx); }
             return null;
         }
+        #endregion
 
+        #region 选中状态
+        /// <summary>当前选中的次级空间；无选中或已崩解返回 null。</summary>
+        private UnitDimensionSpace CurrentSpace()
+        {
+            return _selectedOwnerId > 0 ? DimensionRealmManager.GetSpace(_selectedOwnerId) : null;
+        }
+
+        private void SelectSpace(UnitDimensionSpace pSpace)
+        {
+            if (pSpace == null)
+            {
+                _selectedOwnerId = -1;
+                _page = RealmPage.World;
+                return;
+            }
+            _selectedOwnerId = pSpace.OwnerId;
+            _panelScroll = Vector2.zero;
+        }
+
+        /// <summary>打开窗口时：若入口单位自身拥有 / 寄居某空间，直接落到该空间详情页。</summary>
+        private void OpenForActor(Actor pActor)
+        {
+            _selectedOwnerId = -1;
+            UnitDimensionSpace space = DimensionRealmManager.FindSpaceOfActor(pActor);
+            if (space != null)
+            {
+                _selectedOwnerId = space.OwnerId;
+                _page = RealmPage.Detail;
+            }
+            else
+            {
+                _page = RealmPage.World;
+            }
+        }
+
+        /// <summary>「查看选中单位的空间」：定位当前选中单位所属空间并打开详情；没有则提示尚未开辟。</summary>
+        private void ViewSelectedActorSpace()
+        {
+            Actor actor = GetSelectedActor();
+            if (actor == null)
+            {
+                Notify(UILocalization.Get("dim_ui_no_stage"));
+                return;
+            }
+            UnitDimensionSpace space = DimensionRealmManager.FindSpaceOfActor(actor);
+            if (space == null)
+            {
+                Notify(UILocalization.Get("dim_ui_no_stage"));
+                return;
+            }
+            SelectSpace(space);
+            _page = RealmPage.Detail;
+        }
         #endregion
 
         #region 初始化
@@ -239,9 +303,13 @@ namespace Code.UI
         #region 主绘制
         public void OnGUI()
         {
-            Code.UI.DSUIScroll.CloseAll();
-            if (_selectedActor != null && !IsActorUsable(_selectedActor)) _selectedActor = null;
+            DSUIScroll.CloseAll();
             if (!_visible) return;
+
+            // 选中空间可能已在年度结算中崩解 / 承继，回落清洗。
+    if (_selectedOwnerId > 0 && DimensionRealmManager.GetSpace(_selectedOwnerId) == null)
+                _selectedOwnerId = -1;
+            if (CurrentSpace() == null && _page != RealmPage.World) _page = RealmPage.World;
 
             if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)
             {
@@ -263,7 +331,7 @@ namespace Code.UI
             }
             catch (System.Exception e)
             {
-                Code.UI.DSUIScroll.CloseAll();
+                DSUIScroll.CloseAll();
                 if (Time.realtimeSinceStartup - _lastOnGuiErrorTime > 5f)
                 {
                     _lastOnGuiErrorTime = Time.realtimeSinceStartup;
@@ -341,6 +409,5 @@ namespace Code.UI
             GUI.color = originalColor;
         }
         #endregion
-
     }
 }

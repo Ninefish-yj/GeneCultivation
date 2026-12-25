@@ -118,6 +118,8 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                 RealmFeatures.ApplyAllRealmFeaturesUpTo(actor, nextTier);
                 CultivationData.SetEnlightenmentExp(actor, 0f);
                 CultivationData.SetEnlightenmentDuration(actor, 10f);
+                // 维度空间 v2：11/12/13 阶突破到档时自动开辟/升档该单位的次级空间并播奇观（幂等）。
+                Code.Core.Safe.Run("RealmJudge", () => { Code.Dimension.DimensionRealmManager.OnActorBreakthrough(actor, nextTier); });
                 Code.Core.Safe.Run("RealmJudge", () => { Code.Realm.Genome.GeneRegulationSystem.OnBreakthrough(actor, nextTier); });
                 Code.Core.Safe.Run("RealmJudge", () => { if (CultivationData.GetSectRank(actor) > 0) CultivationData.AddSectContribution(actor, 100f); });
                 Code.Core.Safe.Run("RealmJudge", () => { SectPromotion.OnBreakthroughSuccess(actor); });

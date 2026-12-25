@@ -22,8 +22,8 @@ namespace Code.Combat.Fx
         /// <summary>把维度奇观演出入口挂到 FxBridge（幂等，重复调用无副作用）。</summary>
         public static void Register()
         {
-            FxBridge.DimensionSovereignFx = PlaySovereign;
-            FxBridge.DimensionSovereignVacantFx = PlaySovereignVacant;
+            FxBridge.DimensionStageOpenFx = PlayStageOpen;
+            FxBridge.DimensionStageDeclineFx = PlayStageDecline;
             FxBridge.DimensionTideFx = PlayTide;
             FxBridge.DimensionRiftOmenFx = PlayRiftOmen;
             FxBridge.DimensionInvasionOmenFx = PlayInvasionOmen;
@@ -33,21 +33,21 @@ namespace Code.Combat.Fx
             FxBridge.DimensionInvaderBurstFx = PlayInvaderBurst;
         }
 
-        // 主宰更迭：青白天穹极光 + 贯地神光 + 祝福光柱，三层叠加成"天象改朝"。
-        private static void PlaySovereign(Vector2 pPos)
+        // 空间升档 / 小世界承继：青白天穹极光 + 贯地神光 + 祝福光柱，三层叠加成"一方世界落成"。
+        private static void PlayStageOpen(Vector2 pPos)
         {
             SafePlay(FxAurora, pPos, 2.6f, 0.08f, 0.85f, 0f);
             SafePlay(FxGodRays, pPos, 2.4f, 0.05f, 0.85f, 0.1f);
             SafePlay(FxBlessing, pPos, 2.2f, 0.02f, 0.9f, 0f);
         }
 
-        // 主宰空悬：一抹黯淡的紫青极光，天色像缺了一块。
-        private static void PlaySovereignVacant(Vector2 pPos)
+        // 空间崩解 / 无主遗迹：一抹黯淡的紫青极光，天色像缺了一块。
+        private static void PlayStageDecline(Vector2 pPos)
         {
             SafePlay(FxAurora, pPos, 2.2f, 0.78f, 0.55f, 0f);
         }
 
-        // 能量潮汐：青蓝极光笼住主宰所在，随后一圈柔光落地。
+        // 能量潮汐：青蓝极光笼住空间之主所在，随后一圈柔光落地。
         private static void PlayTide(Vector2 pPos)
         {
             SafePlay(FxAurora, pPos, 2.0f, 0.05f, 0.7f, 0f);

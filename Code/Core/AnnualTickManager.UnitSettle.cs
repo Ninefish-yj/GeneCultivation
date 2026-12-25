@@ -155,9 +155,9 @@ namespace Code.Core
 
                 try
                 {
-                    // 维度空间年度收益/反噬/收支统一由 DimensionRealmManager.OnAnnualTick 结算；
+                    // 维度空间 v2：每份次级空间独立走账，年度收益/反噬/收支/占用由 DimensionRealmManager.OnAnnualTick 结算；
                     // 这里只处理"低于 11 阶承受不住维度夹层"的即时排斥（逐出 + 扣 10% 当前生命）。
-                    // 准入是玩家决策（UI 点名或 ds_cultivating 特性），不再在此无条件自动纳入。
+                    // 每个 11 阶+ 修者各自拥有自己的次级空间；居民需由空间之主在维度窗里邀请，不在此自动纳入。
                     if (CultivationData.GetRealmTier(actor) < 11 && CultivationData.IsInDimensionSpace(actor))
                     {
                         Code.Dimension.DimensionRealmManager.HandleTierSuppression(actor);
@@ -252,7 +252,7 @@ namespace Code.Core
                 // 维度空间总倍率同样作用于"能力掌控度"增长（修为增长），与超能能量产出同一口径；不稳腰斩。
                 if (CultivationData.IsInDimensionSpace(actor))
                 {
-                    float dimMult = Code.Dimension.DimensionRealmManager.GetEffectiveCultivationMultiplier();
+                    float dimMult = Code.Dimension.DimensionRealmManager.GetEffectiveCultivationMultiplier(actor);
                     if (dimMult > 0f && dimMult != 1f) finalGain *= dimMult;
                     if (finalGain > 100f) finalGain = 100f;
                 }

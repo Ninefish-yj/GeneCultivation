@@ -192,7 +192,7 @@ namespace Code.UI
             var dominator = RealmJudge.GetCurrentDominator();
             DrawStatusRow(T("纪元", "Era"), UILocalization.IsEnglishUI ? $"{RealmJudge.GetCurrentEra()} {RealmJudge.GetEraName(RealmJudge.GetCurrentEra())} · Dominator: {(dominator != null ? dominator.Name : "None")}" : $"{RealmJudge.GetCurrentEra()} {RealmJudge.GetEraName(RealmJudge.GetCurrentEra())} · 主宰{(dominator != null ? dominator.Name : "无")}", Color.magenta);
             DrawStatusRow(T("真神在册", "True Gods"), TrueGodManager.GetTrueGodCount().ToString(), Color.yellow);
-            DrawStatusRow(T("维度空间", "Dimension Realm"), $"{(Code.Dimension.DimensionRealmManager.GetRealmEnergyStable() ? T("能量稳定", "Stable") : T("能量不稳", "Unstable"))} · {T("等级", "Lv")} {Code.Dimension.DimensionRealmManager.GetRealmLevel()} · {T("总修炼倍率", "Cultivation")} {Code.Dimension.DimensionRealmManager.GetTotalCultivationMultiplier():F2}x", Color.cyan);
+            DrawStatusRow(T("维度空间", "Dimension Realm"), $"{T("空间", "Spaces")} {Code.Dimension.DimensionRealmManager.GetSpaceCount()} · {T("不稳", "Unstable")} {Code.Dimension.DimensionRealmManager.GetUnstableSpaceCount()} · {T("天幕", "Veil")} {Code.Dimension.DimensionRealmManager.GetVeilIntegrity():F0}%", Color.cyan);
             DrawStatusRow(UILocalization.Get("debug_cult_rate"), $"{CultivationConfig.CultivationRateMultiplier:F1}x", Color.white);
             DrawStatusRow(UILocalization.Get("debug_awaken_chance"), $"{CultivationConfig.MortalAwakenChance * 100:F1}%", Color.white);
             DrawStatusRow(UILocalization.Get("debug_awaken_cap"), GeneCultivationConfig.MaxAwakenedRatio <= 0f ? UILocalization.Get("debug_off") : $"{GeneCultivationConfig.MaxAwakenedRatio * 100:F0}%", Color.cyan);

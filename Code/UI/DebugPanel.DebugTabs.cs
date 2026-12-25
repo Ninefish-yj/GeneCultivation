@@ -313,7 +313,7 @@ namespace Code.UI
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(UILocalization.Tr("纳入/移出维度", "Toggle Dimension"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("开辟/拆毁空间", "Toggle Space"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try
                 {
@@ -322,7 +322,7 @@ namespace Code.UI
                 }
                 catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
-            if (GUILayout.Button(UILocalization.Tr("维度升级", "Upgrade Dimension"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            if (GUILayout.Button(UILocalization.Tr("升级本人空间", "Upgrade Own Space"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try
                 {

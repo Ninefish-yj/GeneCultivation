@@ -20,15 +20,15 @@ namespace Code.UI
             GUILayout.BeginArea(inner);
             try
             {
-                _leftScrollPosition = DSUIScroll.Begin(_leftScrollPosition, GUIStyle.none,
+                _panelScroll = DSUIScroll.Begin(_panelScroll, GUIStyle.none,
                     GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
                 try
                 {
-                    switch (_navIndex)
+                    switch (_page)
                     {
-                        case 0: DrawOverviewPanel(); break;
-                        case 1: DrawMembersPanel(); break;
-                        default: DrawFunctionsPanel(); break;
+                        case RealmPage.World: DrawWorldPanel(); break;
+                        case RealmPage.Detail: DrawDetailPanel(); break;
+                        default: DrawActionsPanel(); break;
                     }
                 }
                 finally
@@ -76,199 +76,391 @@ namespace Code.UI
             GUILayout.Space(2f);
         }
 
-        #region 概览页
-        private void DrawOverviewPanel()
+        private static string StageDescKey(UnitDimensionSpace pSpace)
         {
-            DrawPanelHeading(UILocalization.Get("dimension_overview"));
+            return DimensionRealmRules.StageLocaleKey(pSpace.StageEnum) + "_desc";
+        }
 
-            StatLine(string.Format(UILocalization.Get("dim_window_level"), DimensionRealmManager.GetRealmLevel()));
-            StatLine(string.Format(UILocalization.Get("dim_window_energy"), DimensionRealmManager.GetRealmEnergy()));
-            StatLine(string.Format(UILocalization.Get("dim_window_size"), DimensionRealmManager.GetRealmSize()));
-            StatLine(string.Format(UILocalization.Get("dim_window_multiplier"),
-                DimensionRealmManager.GetTotalCultivationMultiplier(),
-                DimensionRealmManager.GetEffectiveCultivationMultiplier()));
-            StatLine(string.Format(UILocalization.Get("dim_window_upkeep"), DimensionRealmManager.GetAnnualUpkeep()));
-            if (DimensionRealmManager.GetRealmEnergyStable())
-                StatLine(UILocalization.Get("dim_window_stable"));
-            else
-                StatLine(string.Format(UILocalization.Get("dim_window_unstable_fmt"), DimensionRealmManager.GetUnstableYears()));
-            StatLine(UILocalization.Get("dim_window_biome"));
+        #region 世界主维度空间概览
+        private void DrawWorldPanel()
+        {
+            DrawPanelHeading(UILocalization.Get("dim_ui_title"));
 
-            string owner = DimensionRealmManager.GetOwnerName();
-            if (string.IsNullOrEmpty(owner)) owner = UILocalization.Get("dim_window_owner_none");
-            StatLine(string.Format(UILocalization.Get("dim_window_owner"), owner));
+            float veil = DimensionRealmManager.GetVeilIntegrity();
+            StatLine(UILocalization.Get("dim_world_veil") + ": "
+                + string.Format(UILocalization.Get("dim_world_veil_fmt"), veil));
+            GUI.color = DimensionRealmManager.IsVeilThin() ? Cosmic.Danger : Cosmic.Success;
+            GUILayout.Label(UILocalization.Get(DimensionRealmManager.IsVeilThin()
+                ? "dim_world_veil_thin" : "dim_world_veil_steady"), _cosSmallStyle, GUILayout.ExpandWidth(true));
+            GUI.color = Color.white;
+
+            StatLine(UILocalization.Get("dim_world_space_count") + ": "
+                + string.Format(UILocalization.Get("dim_world_space_count_fmt"), DimensionRealmManager.GetSpaceCount())
+                + "    " + string.Format(UILocalization.Get("dim_world_unstable_count_fmt"),
+                    DimensionRealmManager.GetUnstableSpaceCount()));
+            StatLine(string.Format(UILocalization.Get("dim_world_resident_total_fmt"),
+                DimensionRealmManager.GetInhabitantCount()));
+
+            GUILayout.Space(6f);
+            if (GUILayout.Button(UILocalization.Get("dim_ui_view_selected"), _cosButtonStyle,
+                GUILayout.Height(UIScale.FitRow(12, 30f, 12f)), GUILayout.ExpandWidth(true)))
+            {
+                ViewSelectedActorSpace();
+            }
+
+            GUILayout.Space(10f);
+            List<UnitDimensionSpace> spaces = DimensionRealmManager.GetAllSpaces();
+            if (spaces == null || spaces.Count == 0)
+            {
+                GUI.color = Cosmic.Muted;
+                GUILayout.Label(UILocalization.Get("dim_world_empty"), _cosSmallStyle, GUILayout.ExpandWidth(true));
+                GUI.color = Color.white;
+                return;
+            }
+
+            float rowH = UIScale.FitRow(13, 38f, 12f);
+            for (int i = 0; i < spaces.Count; i++)
+            {
+                UnitDimensionSpace space = spaces[i];
+                bool selected = space.OwnerId == _selectedOwnerId;
+                string ownerName = DimensionRealmManager.GetOwnerDisplayName(space);
+                string stageName = DimensionRealmManager.GetStageName(space);
+                string stableText = space.Stable
+                    ? UILocalization.Get("dim_world_node_stable")
+                    : UILocalization.Get("dim_world_node_unstable");
+                int dwellerCount = DimensionRealmManager.GetInhabitants(space).Count;
+                string row = string.Format(UILocalization.Get("dim_world_node_row_fmt"),
+                    ownerName, stageName, space.Level, stableText, dwellerCount);
+                if (space.IsHeirlessRuin)
+                    row += "\n" + string.Format(UILocalization.Get("dim_world_heirless_fmt"), space.HeirlessYears);
+
+                GUILayout.BeginHorizontal();
+                Rect iconRect = GUILayoutUtility.GetRect(44f, 44f, GUILayout.Width(44f));
+                DrawSpaceIcon(iconRect, space);
+
+                if (GUILayout.Button(row, selected ? _cosRowActiveStyle : _cosRowStyle,
+                    GUILayout.ExpandWidth(true), GUILayout.Height(rowH)))
+                {
+                    SelectSpace(space);
+                    _page = RealmPage.Detail;
+                }
+                GUILayout.EndHorizontal();
+                GUILayout.Space(3f);
+            }
 
             GUILayout.Space(8f);
             GoldRuleLayout();
             GUILayout.Space(8f);
             GUI.color = Cosmic.Muted;
-            GUILayout.Label(UILocalization.Get("dim_window_hint"), _cosSmallStyle, GUILayout.ExpandWidth(true));
+            GUILayout.Label(UILocalization.Get("dim_world_hint"), _cosSmallStyle, GUILayout.ExpandWidth(true));
             GUI.color = Color.white;
         }
         #endregion
 
-        #region 成员页
-        private void DrawMembersPanel()
+        #region 空间详情
+        private void DrawDetailPanel()
         {
-            // 行高：设计下限 34 / 38 屏幕像素，字号放大到装不下时自动顶开（1.0 档视觉不变）。
-            float rowH = UIScale.FitRow(13, 34f, 12f);
-            float rowH2 = UIScale.FitRow(13, 38f, 12f);
-            DrawPanelHeading(UILocalization.Get("dim_window_in_space_label"));
-
-            List<DimensionInhabitant> inhabitants = DimensionRealmManager.GetAllInhabitants();
-            if (inhabitants != null && inhabitants.Count > 0)
+            UnitDimensionSpace space = CurrentSpace();
+            if (space == null)
             {
-                foreach (var inhabitant in inhabitants)
-                {
-                    bool selected = inhabitant.ActorId == _selectedInhabitantId;
-                    string row = inhabitant.ActorName + "  ·  "
-                        + string.Format(UILocalization.Get("dim_window_inhabitant_info"), inhabitant.RealmTier, inhabitant.Energy);
-                    if (row.Length > 16) row = row.Substring(0, 16) + "…";
+                DrawPanelHeading(UILocalization.Get("dim_ui_nav_space"));
+                GUI.color = Cosmic.Muted;
+                GUILayout.Label(UILocalization.Get("dim_window_need_select"), _cosSmallStyle, GUILayout.ExpandWidth(true));
+                GUI.color = Color.white;
+                return;
+            }
 
-                    GUILayout.BeginHorizontal();
-                    if (GUILayout.Button(row, selected ? _cosRowActiveStyle : _cosRowStyle,
-                        GUILayout.ExpandWidth(true), GUILayout.Height(rowH)))
-                    {
-                        _selectedInhabitantId = inhabitant.ActorId;
-                        _selectedActor = SystemManagerExtensions.FindActorById(inhabitant.ActorId);
-                    }
+            string ownerName = DimensionRealmManager.GetOwnerDisplayName(space);
+            string stageName = DimensionRealmManager.GetStageName(space);
+            DrawPanelHeading(string.Format(UILocalization.Get("dim_space_title_fmt"), ownerName, stageName));
 
-                    string rmKey = "rm_" + inhabitant.ActorId;
-                    string rmText = Mark(rmKey, UILocalization.Get("dim_window_remove_inhabitant"));
-                    if (GUILayout.Button(rmText,
-                        _cosDangerStyle, GUILayout.Width(UIScale.FitTextW(_cosDangerStyle, rmText, 78f, 16f)), GUILayout.Height(rowH)))
-                    {
-                        Actor target = SystemManagerExtensions.FindActorById(inhabitant.ActorId);
-                        if (target != null && DimensionRealmManager.UnregisterInhabitant(target))
-                        {
-                            if (_selectedInhabitantId == inhabitant.ActorId)
-                            {
-                                _selectedInhabitantId = -1;
-                                _selectedActor = null;
-                            }
-                            _lastActionStamp++;
-                            _lastActionTime = Time.time;
-                            _lastActionText = UILocalization.Get("dim_window_remove_inhabitant");
-                            Pulse(rmKey);
-                            Notify(UILocalization.Get("dim_window_remove_done") + inhabitant.ActorName);
-                        }
-                    }
-                    GUILayout.EndHorizontal();
-                    GUILayout.Space(3f);
-                }
+            GUILayout.BeginHorizontal();
+            Rect headIcon = GUILayoutUtility.GetRect(56f, 56f, GUILayout.Width(56f));
+            DrawSpaceIcon(headIcon, space);
+    GUILayout.BeginVertical();
+            GUI.color = Cosmic.Gold;
+            GUILayout.Label(UILocalization.Get("dim_space_owner") + ": " + ownerName, _cosBodyStyle, GUILayout.ExpandWidth(true));
+            GUI.color = Cosmic.Body;
+            GUILayout.Label(UILocalization.Get("dim_space_stage") + ": " + stageName, _cosSmallStyle, GUILayout.ExpandWidth(true));
+            GUI.color = Color.white;
+            GUILayout.EndVertical();
+            GUILayout.EndHorizontal();
+
+            GUI.color = Cosmic.Muted;
+            GUILayout.Label(UILocalization.Get(StageDescKey(space)), _cosSmallStyle, GUILayout.ExpandWidth(true));
+            GUI.color = Color.white;
+
+            StatLine(UILocalization.Get("dim_space_level") + ": "
+                + string.Format(UILocalization.Get("dim_space_level_fmt"), space.Level));
+            StatLine(UILocalization.Get("dim_space_size") + ": "
+                + string.Format(UILocalization.Get("dim_space_size_fmt"), space.Size));
+            StatLine(UILocalization.Get("dim_space_energy") + ": "
+                + string.Format(UILocalization.Get("dim_space_energy_fmt"), space.Energy));
+            StatLine(UILocalization.Get("dim_space_multiplier") + ": "
+                + string.Format(UILocalization.Get("dim_space_multiplier_fmt"),
+                    DimensionRealmManager.GetSpaceTotalMultiplier(space),
+                    DimensionRealmManager.GetSpaceEffectiveMultiplier(space)));
+            StatLine(UILocalization.Get("dim_space_upkeep") + ": "
+                + string.Format(UILocalization.Get("dim_space_upkeep_fmt"), DimensionRealmManager.GetSpaceUpkeep(space)));
+            StatLine(UILocalization.Get("dim_space_income") + ": "
+                + string.Format(UILocalization.Get("dim_space_income_fmt"), DimensionRealmManager.GetSpaceIncome(space)));
+
+            if (space.IsHeirlessRuin)
+            {
+                GUI.color = Cosmic.Danger;
+                StatLine(string.Format(UILocalization.Get("dim_space_ruin_fmt"), space.HeirlessYears));
+            }
+            else if (!space.Stable)
+            {
+                GUI.color = Cosmic.Danger;
+                StatLine(string.Format(UILocalization.Get("dim_space_unstable_fmt"), space.UnstableYears));
             }
             else
             {
+                GUI.color = Cosmic.Success;
+                StatLine(UILocalization.Get("dim_space_stable"));
+            }
+            GUI.color = Color.white;
+
+            DrawResidentsSection(space);
+            DrawBannedSection(space);
+            DrawEligibleSection(space);
+        }
+
+        private void DrawResidentsSection(UnitDimensionSpace pSpace)
+        {
+            GUILayout.Space(10f);
+            GoldRuleLayout();
+            GUILayout.Space(6f);
+
+            List<DimensionInhabitant> inhabitants = DimensionRealmManager.GetInhabitants(pSpace);
+            int cap = DimensionRealmManager.GetResidentCap(pSpace);
+            GUILayout.Label(UILocalization.Get("dim_space_residents") + "  "
+                + string.Format(UILocalization.Get("dim_space_residents_fmt"),
+                    DimensionRealmManager.GetResidents(pSpace).Count, cap), _cosPanelTitleStyle, GUILayout.ExpandWidth(true));
+
+    if (inhabitants == null || inhabitants.Count == 0)
+            {
                 GUI.color = Cosmic.Muted;
-                GUILayout.Label(UILocalization.Get("dim_window_no_units"), _cosSmallStyle, GUILayout.ExpandWidth(true));
+                GUILayout.Label(UILocalization.Get("dim_space_no_residents"), _cosSmallStyle, GUILayout.ExpandWidth(true));
+                GUI.color = Color.white;
+                return;
+            }
+
+            float rowH = UIScale.FitRow(13, 38f, 12f);
+            bool canBan = DimensionRealmRules.CanInvite(pSpace.StageEnum);
+            for (int i = 0; i < inhabitants.Count; i++)
+            {
+                DimensionInhabitant dw = inhabitants[i];
+                string info = string.Format(UILocalization.Get("dim_space_resident_info_fmt"), dw.RealmTier, dw.Energy);
+                GUILayout.BeginHorizontal();
+                GUI.color = dw.IsOwner ? Cosmic.Gold : Cosmic.Text;
+                GUILayout.Label(dw.ActorName + (dw.IsOwner ? "（" + UILocalization.Get("dim_space_resident_owner") + "）" : ""),
+                    _cosBodyStyle, GUILayout.ExpandWidth(true));
+                GUI.color = Cosmic.Body;
+                GUILayout.Label(info, _cosSmallStyle, GUILayout.Width(120f));
+                GUI.color = Color.white;
+
+                if (!dw.IsOwner)
+                {
+                    if (GUILayout.Button(UILocalization.Get("dim_space_remove"), _cosDangerStyle,
+                        GUILayout.Width(UIScale.FitTextW(_cosDangerStyle, UILocalization.Get("dim_space_remove"), 72f, 16f)),
+                        GUILayout.Height(rowH)))
+                    {
+                        bool ok = DimensionRealmManager.RemoveResident(pSpace.OwnerId, dw.ActorId);
+                        Pulse("rm_" + dw.ActorId);
+                        Notify(ok ? UILocalization.Get("dim_space_remove_done") + dw.ActorName
+                            : UILocalization.Get("dim_window_action_failed"));
+                    }
+                    if (canBan)
+                    {
+                        if (GUILayout.Button(UILocalization.Get("dim_space_ban"), _cosDangerStyle,
+                            GUILayout.Width(UIScale.FitTextW(_cosDangerStyle, UILocalization.Get("dim_space_ban"), 72f, 16f)),
+                            GUILayout.Height(rowH)))
+                        {
+                            bool ok = DimensionRealmManager.BanResident(pSpace.OwnerId, dw.ActorId);
+                            Pulse("ban_" + dw.ActorId);
+                            Notify(ok ? UILocalization.Get("dim_space_remove_done") + dw.ActorName
+                                : UILocalization.Get("dim_space_ban_owner"));
+                        }
+                    }
+                }
+                GUILayout.EndHorizontal();
+                GUILayout.Space(3f);
+            }
+        }
+
+        private void DrawBannedSection(UnitDimensionSpace pSpace)
+        {
+            GUILayout.Space(10f);
+            GoldRuleLayout();
+            GUILayout.Space(6f);
+            GUILayout.Label(UILocalization.Get("dim_space_banned"), _cosPanelTitleStyle, GUILayout.ExpandWidth(true));
+
+            List<long> banned = pSpace.Banned;
+            if (banned == null || banned.Count == 0)
+            {
+                GUI.color = Cosmic.Muted;
+                GUILayout.Label(UILocalization.Get("dim_space_no_banned"), _cosSmallStyle, GUILayout.ExpandWidth(true));
+                GUI.color = Color.white;
+                return;
+            }
+
+            float rowH = UIScale.FitRow(13, 38f, 12f);
+            for (int i = 0; i < banned.Count; i++)
+            {
+                long id = banned[i];
+                Actor actor = ActorLookup.ById(id);
+                string name = actor != null && actor.isAlive()
+                    ? Code.Realm.TitleSuffixManager.GetBaseName(actor)
+                    : id.ToString();
+                GUILayout.BeginHorizontal();
+                GUI.color = Cosmic.Body;
+                GUILayout.Label(name, _cosBodyStyle, GUILayout.ExpandWidth(true));
+                GUI.color = Color.white;
+                if (GUILayout.Button(UILocalization.Get("dim_space_unban"), _cosButtonStyle,
+                    GUILayout.Width(UIScale.FitTextW(_cosButtonStyle, UILocalization.Get("dim_space_unban"), 72f, 16f)),
+                    GUILayout.Height(rowH)))
+                {
+                    DimensionRealmManager.UnbanResident(pSpace.OwnerId, id);
+                    Pulse("unban_" + id);
+                    Notify(UILocalization.Get("dim_window_action_done"));
+                }
+                GUILayout.EndHorizontal();
+                GUILayout.Space(3f);
+            }
+        }
+
+        private void DrawEligibleSection(UnitDimensionSpace pSpace)
+        {
+            GUILayout.Space(10f);
+            GoldRuleLayout();
+            GUILayout.Space(6f);
+
+            if (!DimensionRealmRules.CanInvite(pSpace.StageEnum))
+            {
+                GUI.color = Cosmic.Muted;
+                GUILayout.Label(UILocalization.Get("dim_space_invite_embryo_hint"), _cosSmallStyle, GUILayout.ExpandWidth(true));
+                GUI.color = Color.white;
+                return;
+            }
+
+            List<Actor> eligible = DimensionRealmManager.GetEligibleResidents(pSpace.OwnerId);
+            int current = DimensionRealmManager.GetResidents(pSpace).Count;
+            int cap = DimensionRealmManager.GetResidentCap(pSpace);
+    GUILayout.Label(string.Format(UILocalization.Get("dim_space_eligible_fmt"), eligible.Count),
+                _cosPanelTitleStyle, GUILayout.ExpandWidth(true));
+
+            if (current >= cap)
+            {
+                GUI.color = Cosmic.Danger;
+                GUILayout.Label(string.Format(UILocalization.Get("dim_space_cap_full_fmt"), current, cap),
+                    _cosSmallStyle, GUILayout.ExpandWidth(true));
                 GUI.color = Color.white;
             }
 
-            GUILayout.Space(10f);
-            List<Actor> eligible = DimensionRealmManager.GetEligibleActors();
-            DrawPanelHeading(string.Format(UILocalization.Get("dim_window_eligible"),
-                eligible != null ? eligible.Count : 0));
-            if (eligible != null)
+            if (eligible == null || eligible.Count == 0)
             {
-                foreach (var actor in eligible)
+                GUI.color = Cosmic.Muted;
+                GUILayout.Label(UILocalization.Get("dim_space_no_eligible"), _cosSmallStyle, GUILayout.ExpandWidth(true));
+                GUI.color = Color.white;
+                return;
+            }
+
+            float rowH = UIScale.FitRow(13, 38f, 12f);
+            bool capFull = current >= cap;
+            for (int i = 0; i < eligible.Count; i++)
+            {
+                Actor actor = eligible[i];
+                if (actor == null) continue;
+                string name = Code.Realm.TitleSuffixManager.GetBaseName(actor);
+                string info = string.Format(UILocalization.Get("dim_space_resident_info_fmt"),
+                    CultivationData.GetRealmTier(actor), CultivationData.GetEnergy(actor));
+                GUILayout.BeginHorizontal();
+                GUI.color = Cosmic.Text;
+                GUILayout.Label(name, _cosBodyStyle, GUILayout.ExpandWidth(true));
+                GUI.color = Cosmic.Body;
+                GUILayout.Label(info, _cosSmallStyle, GUILayout.Width(120f));
+                GUI.color = Color.white;
+                if (capFull)
                 {
-                    bool selected = _selectedActor != null && _selectedActor.getID() == actor.getID();
-                    string row = Code.Realm.TitleSuffixManager.GetBaseName(actor) + "  ·  "
-                        + string.Format(UILocalization.Get("dim_window_eligible_info"), CultivationData.GetRealmTier(actor));
-                    if (row.Length > 16) row = row.Substring(0, 16) + "…";
-
-                    GUILayout.BeginHorizontal();
-                    if (GUILayout.Button(row, selected ? _cosRowActiveStyle : _cosRowStyle,
-                        GUILayout.ExpandWidth(true), GUILayout.Height(rowH2)))
-                    {
-                        _selectedActor = actor;
-                        _selectedInhabitantId = -1;
-                    }
-
-                    string enKey = "en_" + actor.getID();
-                    string enText = Mark(enKey, UILocalization.Get("dim_window_enter_row"));
-                    if (GUILayout.Button(enText,
-                        _cosButtonStyle, GUILayout.Width(UIScale.FitTextW(_cosButtonStyle, enText, 64f, 16f)), GUILayout.Height(rowH2)))
-                    {
-                        _selectedActor = actor;
-                        _selectedInhabitantId = -1;
-                        Code.Core.Safe.Run("DimensionRealmWindow", () => { DimensionRealmManager.ToggleDimension(actor); });
-                        _lastActionStamp++;
-                        _lastActionTime = Time.time;
-                        _lastActionText = Code.Realm.TitleSuffixManager.GetBaseName(actor);
-                        Pulse(enKey);
-                        Notify(UILocalization.Get("dim_window_enter_done") + "「"
-                            + Code.Realm.TitleSuffixManager.GetBaseName(actor) + "」");
-                    }
-                    GUILayout.EndHorizontal();
-                    GUILayout.Space(3f);
+                    GUILayout.Space(UIScale.FitTextW(_cosButtonStyle, UILocalization.Get("dim_space_invite"), 72f, 16f));
                 }
+                else if (GUILayout.Button(UILocalization.Get("dim_space_invite"), _cosButtonStyle,
+                    GUILayout.Width(UIScale.FitTextW(_cosButtonStyle, UILocalization.Get("dim_space_invite"), 72f, 16f)),
+                    GUILayout.Height(rowH)))
+                {
+                    bool ok = DimensionRealmManager.InviteResident(pSpace.OwnerId, actor.getID());
+                    Pulse("inv_" + actor.getID());
+                    Notify(ok ? UILocalization.Get("dim_space_invite_done") + name
+                        : UILocalization.Get("dim_window_action_failed"));
+                }
+                GUILayout.EndHorizontal();
+                GUILayout.Space(3f);
             }
         }
         #endregion
 
-        #region 功能页
-        private void DrawFunctionsPanel()
+        #region 空间操作
+        private void DrawActionsPanel()
         {
-            DrawPanelHeading(UILocalization.Get("dimension_functions"));
+            UnitDimensionSpace space = CurrentSpace();
+    if (space == null)
+            {
+                DrawPanelHeading(UILocalization.Get("dim_ui_nav_actions"));
+                GUI.color = Cosmic.Muted;
+                GUILayout.Label(UILocalization.Get("dim_window_need_select"), _cosSmallStyle, GUILayout.ExpandWidth(true));
+                GUI.color = Color.white;
+                return;
+            }
 
-            DrawFunctionCardFlow(UILocalization.Get("dimension_cultivation_room"),
-                UILocalization.Get("dim_window_cultivation_buff"),
-                _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor), null);
+            string ownerName = DimensionRealmManager.GetOwnerDisplayName(space);
 
-            DrawFunctionCardFlow(UILocalization.Get("dim_window_turbulence_field"),
-                UILocalization.Get("dim_window_turbulence_desc"),
-                _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor), null);
-
-            DrawFunctionCardFlow(UILocalization.Get("dim_window_divine_scan"),
-                UILocalization.Get("dim_window_divine_scan_desc"), true, null);
-
-            DrawFunctionCardFlow(UILocalization.Get("dim_window_upgrade"),
-                string.Format(UILocalization.Get("dim_window_upgrade_desc"),
-                    DimensionRealmManager.GetRealmLevel(),
-                    DimensionRealmManager.GetTotalCultivationMultiplier(),
-                    DimensionRealmManager.GetAnnualUpkeep()), false,
-                () => { if (_selectedActor != null) DimensionRealmManager.UpgradeRealm(_selectedActor); }, false, true);
-
-            DrawFunctionCardFlow(UILocalization.Get("dim_window_charge"),
+            int chargeCost = DimensionRealmManager.GetSpaceChargeCost(space);
+            DrawActionCard(
+                UILocalization.Get("dim_window_charge"),
                 string.Format(UILocalization.Get("dim_window_charge_desc"),
-                    DimensionRealmManager.GetChargeCost(),
-                    DimensionRealmRules.ChargeYield,
-                    _selectedActor != null ? CultivationData.GetEnergy(_selectedActor) : 0f), false,
-                () => { if (_selectedActor != null) DimensionRealmManager.ChargeEnergy(_selectedActor); }, false, true);
+                    ownerName, chargeCost, DimensionRealmRules.ChargeYield, space.Energy),
+                true, "charge", () =>
+                {
+                    bool ok = DimensionRealmManager.ChargeSpace(space.OwnerId);
+                    if (!ok) Notify(UILocalization.Get("dim_window_action_failed"));
+                });
 
-            int tier = _selectedActor != null ? CultivationData.GetRealmTier(_selectedActor) : 0;
-            if (tier >= 13)
-            {
-                DrawFunctionCardFlow(UILocalization.Get("dim_window_create_life"),
-                    string.Format(UILocalization.Get("dim_window_create_life_desc"), DimensionRealmManager.GetRealmEnergy()), false,
-                    () => { if (_selectedActor != null) DimensionRealmManager.CreateEnergyLifeform(_selectedActor); }, false, true);
-            }
+            int upgradeCost = DimensionRealmRules.UpgradeCostFor(space.Level);
+            DrawActionCard(
+                UILocalization.Get("dim_window_upgrade"),
+                string.Format(UILocalization.Get("dim_window_upgrade_desc"),
+                    upgradeCost, space.Level + 1, space.Level,
+                    DimensionRealmManager.GetSpaceTotalMultiplier(space),
+                    DimensionRealmManager.GetSpaceUpkeep(space)),
+                true, "upgrade", () =>
+                {
+                    bool ok = DimensionRealmManager.UpgradeSpace(space.OwnerId);
+                    if (!ok) Notify(UILocalization.Get("dim_window_action_failed"));
+                });
 
-            if (_selectedActor != null && !DimensionRealmManager.IsOwner(_selectedActor))
-            {
-                DrawFunctionCardFlow(UILocalization.Get("dim_window_ban_inhabitant"),
-                    UILocalization.Get("dim_window_ban_inhabitant_desc"), false,
-                    () => { if (_selectedActor != null) DimensionRealmManager.BanSelectedInhabitant(_selectedActor.getID()); }, false, true);
-            }
-
-            if (_selectedActor != null && DimensionRealmManager.IsBanned(_selectedActor.getID()))
-            {
-                DrawFunctionCardFlow(UILocalization.Get("dim_window_unban_inhabitant"),
-                    UILocalization.Get("dim_window_unban_inhabitant_desc"), false,
-                    () => { if (_selectedActor != null) DimensionRealmManager.UnbanInhabitant(_selectedActor.getID()); }, false, true);
-            }
-
-            DrawFunctionCardFlow(UILocalization.Get("dim_window_bonus_tune"),
+            DrawActionCard(
+                UILocalization.Get("dim_window_bonus_tune"),
                 string.Format(UILocalization.Get("dim_window_bonus_tune_desc"),
-                    DimensionRealmManager.GetCultivationBonus(),
-                    DimensionRealmManager.GetTotalCultivationMultiplier(),
-                    DimensionRealmManager.GetAnnualUpkeep()), false,
-                () => { DimensionRealmManager.CycleCultivationBonus(); });
+                    space.BaseBonus, DimensionRealmManager.GetSpaceTotalMultiplier(space),
+                    DimensionRealmManager.GetSpaceUpkeep(space)),
+                true, "bonus", () => DimensionRealmManager.CycleBaseBonus(space.OwnerId));
+
+            bool canLifeform = DimensionRealmRules.CanCreateLifeform(space.StageEnum);
+            DrawActionCard(
+                UILocalization.Get("dim_window_create_life"),
+                string.Format(UILocalization.Get("dim_window_create_life_desc"), space.Energy),
+                canLifeform, "lifeform", () =>
+                {
+                    bool ok = DimensionRealmManager.CreateLifeform(space.OwnerId);
+                    if (!ok) Notify(UILocalization.Get("dim_window_action_failed"));
+                },
+                canLifeform ? null : UILocalization.Get("dim_window_lifeform_solidified_only"));
         }
 
-        private void DrawFunctionCardFlow(string pTitle, string pDesc, bool pIsActive, Action pOnClick,
-            bool pPassive = false, bool pNeedSelection = false)
+        private void DrawActionCard(string pTitle, string pDesc, bool pEnabled, string pPulseKey,
+            Action pOnClick, string pDisabledNote = null)
         {
             GUILayout.BeginVertical(_cosCardStyle, GUILayout.ExpandWidth(true));
             GUI.color = Cosmic.Gold;
@@ -277,42 +469,24 @@ namespace Code.UI
             GUILayout.Label(pDesc, _cosSmallStyle, GUILayout.ExpandWidth(true));
             GUI.color = Color.white;
 
-            if (pIsActive)
+            if (!pEnabled)
             {
-                GUI.color = Cosmic.Success;
-                GUILayout.Label(UILocalization.Get("dim_window_activated"), _cosSmallStyle, GUILayout.ExpandWidth(true));
+                GUI.color = Cosmic.Muted;
+                GUILayout.Label(pDisabledNote, _cosSmallStyle, GUILayout.ExpandWidth(true));
                 GUI.color = Color.white;
             }
-
-            if (pPassive)
+            else
             {
-                GUI.color = pIsActive ? Cosmic.Success : Cosmic.Muted;
-                GUILayout.Label(pIsActive ? UILocalization.Get("dim_window_passive_on") : UILocalization.Get("dim_window_passive_off"),
-                    _cosSmallStyle, GUILayout.ExpandWidth(true));
-                GUI.color = Color.white;
-            }
-            else if (pOnClick != null)
-            {
-                bool justExecuted = _lastActionStamp > 0 && _lastActionTime > 0f
-                    && string.Equals(_lastActionText, pTitle) && (Time.time - _lastActionTime) < 1.6f;
+                bool justExecuted = Fresh(pPulseKey);
                 string btnText = justExecuted ? UILocalization.Get("dim_window_executed") : UILocalization.Get("dim_window_execute");
                 GUILayout.Space(4f);
                 if (GUILayout.Button(btnText, justExecuted ? _cosRowActiveStyle : _cosButtonStyle,
                     GUILayout.Height(UIScale.FitRow(justExecuted ? 13 : 12, 30f, 12f)), GUILayout.ExpandWidth(true)))
                 {
-                    if (pNeedSelection && _selectedActor == null)
-                    {
-                        Notify(UILocalization.Get("dim_window_need_select"));
-                    }
-                    else
-                    {
-                        try { pOnClick(); }
-                        catch (Exception ex) { Code.Core.Safe.Report("DimensionRealmWindow", ex); }
-                        _lastActionStamp++;
-                        _lastActionTime = Time.time;
-                        _lastActionText = pTitle;
-                        Notify(UILocalization.Get("dim_window_action_done") + "「" + pTitle + "」");
-                    }
+                    try { pOnClick(); }
+                    catch (Exception ex) { Code.Core.Safe.Report("DimensionRealmWindow", ex); }
+                    Pulse(pPulseKey);
+                    Notify(UILocalization.Get("dim_window_action_done") + "「" + pTitle + "」");
                 }
             }
             GUILayout.Space(2f);
