@@ -43,7 +43,9 @@ namespace Code.UI
             {
                 string tierName = "";
                 Code.Core.Safe.Run("AbilityTreeWindow", () => { tierName = UILocalization.GetTierName(tier); });
-                sub = SeriesName((int)cur.Series) + (string.IsNullOrEmpty(tierName) ? "" : "　·　" + tierName);
+                string branchName = BranchNameOf(cur);
+                sub = SeriesName((int)cur.Series) + (branchName.Length > 0 ? "　·　" + branchName : "")
+                    + (string.IsNullOrEmpty(tierName) ? "" : "　·　" + tierName);
             }
             else
             {
@@ -124,6 +126,21 @@ namespace Code.UI
             DrawNavButton(!_pathMode, Bi("全图视图", "Full Map"), SetFullMap);
             DrawNavButton(false, Bi("重置视图", "Reset View"), ResetView);
             DrawNavButton(false, BackButtonLabel(), BackAbility, _actor != null && _abilityHistory.CanBack);
+
+            // 缩放控制：滚轮/双指之外再给显式加减，缩放百分比直接可读。
+            GUILayout.Space(8f);
+            float zoomRowGap = 6f;
+            Rect zoomRow = GUILayoutUtility.GetRect(innerW, Mathf.Max(30f, Lh(12) + 12f));
+            float zoomBtnW = (zoomRow.width - zoomRowGap) * 0.5f;
+            DrawZoomButton(new Rect(zoomRow.x + 12f, zoomRow.y, zoomBtnW - 12f, zoomRow.height), "－  " + Bi("缩小", "Zoom Out"), 0.8f);
+            DrawZoomButton(new Rect(zoomRow.x + zoomBtnW + zoomRowGap, zoomRow.y, zoomBtnW, zoomRow.height), "＋  " + Bi("放大", "Zoom In"), 1.25f);
+            GUILayout.Space(2f);
+            Rect zoomInfo = GUILayoutUtility.GetRect(innerW, Mathf.Max(24f, Lh(12) + 6f));
+            Color __zoomOld = GUI.color;
+            GUI.color = Theme.DimText;
+            GUI.Label(new Rect(zoomInfo.x + 12f, zoomInfo.y, zoomInfo.width - 24f, zoomInfo.height),
+                Bi("缩放 ", "Zoom ") + Mathf.RoundToInt(_zoom * 100f) + "%", _smallStyle);
+            GUI.color = __zoomOld;
 
             GUILayout.Space(22f);
             GUILayout.Label(Bi("在册系", "In Codex"), _navTitleStyle);
@@ -260,10 +277,13 @@ namespace Code.UI
             _abilityHistory.Push(prev);
             AbilityCodexIdentity.Set(_actor, pEntryId);
 
-            // 视图跟随：当前系高亮、全图里展开该系、详情卡锁在该条目上。
+            // 视图跟随：当前系高亮、全图里展开该系与该支、详情卡锁在该条目上。
             int si = (int)entry.Series;
             _selectedSeries = si;
             if (si >= 0 && si < _open.Length) _open[si] = true;
+            string bid = AbilityCodexBranches.BranchIdOf(entry);
+            _openBranch = bid != null ? BranchKey(si, bid) : "";
+            if (!_pathMode && bid != null) FocusBranch(si, bid);
             QueueSelect("entry:" + pEntryId);
             QueueCollapse(false);
             Notice(Bi("已换为：", "Switched to: ") + DisplayName(entry));
@@ -300,6 +320,9 @@ namespace Code.UI
             int si = (int)entry.Series;
             _selectedSeries = si;
             if (si >= 0 && si < _open.Length) _open[si] = true;
+            string bid = AbilityCodexBranches.BranchIdOf(entry);
+            _openBranch = bid != null ? BranchKey(si, bid) : "";
+            if (!_pathMode && bid != null) FocusBranch(si, bid);
             QueueSelect("entry:" + target);
             QueueCollapse(false);
             Notice(Bi("已换回：", "Reverted to: ") + DisplayName(entry));
@@ -320,11 +343,33 @@ namespace Code.UI
 
         #endregion
 
+        private void DrawZoomButton(Rect pRect, string pLabel, float pFactor)
+        {
+            bool hover = pRect.Contains(Event.current.mousePosition);
+            Color __old = GUI.color;
+            if (hover) DrawRect(new Rect(pRect.x, pRect.yMax - 2f, pRect.width, 1f), Theme.AccentRed);
+            GUI.color = hover ? Theme.TitleText : Theme.BodyText;
+            GUI.Label(new Rect(pRect.x + 6f, pRect.y, pRect.width - 12f, pRect.height), pLabel, _smallStyle);
+            GUI.color = __old;
+            if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && pRect.Contains(Event.current.mousePosition))
+            {
+                ZoomBy(pFactor);
+                Event.current.Use();
+            }
+        }
+
+        /// <summary>以视口中心为锚点缩放一档。</summary>
+        private void ZoomBy(float pFactor)
+        {
+            ApplyZoomAt(ViewCenter(), pFactor);
+        }
+
         private void SetPathMode()
         {
             _pathMode = true;
             _zoom = 1f;
             _pan = Vector2.zero;
+            _openBranch = "";
             AbilityCodexEntry cur = AbilityCodexIdentity.Get(_actor);
             QueueSelect(cur != null ? "entry:" + cur.Id : "");
             _selectedSeries = cur != null ? (int)cur.Series : -1;
@@ -333,14 +378,23 @@ namespace Code.UI
         private void SetFullMap()
         {
             _pathMode = false;
-            _zoom = 0.55f;
+            _zoom = FitRingZoom();
             _pan = Vector2.zero;
         }
 
         private void ResetView()
         {
-            _zoom = _pathMode ? 1f : 0.55f;
-            _pan = Vector2.zero;
+            if (_pathMode || _selectedSeries < 0 || _selectedSeries >= _open.Length || !_open[_selectedSeries])
+            {
+                _zoom = _pathMode ? 1f : FitRingZoom();
+                _pan = Vector2.zero;
+                return;
+            }
+            int si = _selectedSeries;
+            if (!string.IsNullOrEmpty(_openBranch) && _openBranch.StartsWith(si + ":"))
+                FocusBranch(si, _openBranch.Substring(_openBranch.IndexOf(':') + 1));
+            else
+                FocusSeries(si);
         }
 
         private void OnSeriesClicked(int pSi)
@@ -352,12 +406,13 @@ namespace Code.UI
                 _pathMode = false;
                 for (int i = 0; i < _open.Length; i++) _open[i] = false;
                 _open[pSi] = true;
-                _zoom = 0.55f;
-                _pan = Vector2.zero;
+                _openBranch = "";
+                FocusSeries(pSi);
             }
             else
             {
                 OpenOnly(pSi);
+                if (_open[pSi]) FocusSeries(pSi);
             }
         }
 
@@ -476,9 +531,28 @@ namespace Code.UI
                 GUILayout.Label(SeriesName(si), _titleStyle);
                 GUILayout.Space(4f);
                 GUILayout.Label(Bi("共 ", "Entries: ") + AbilityCodexDb.BySeries((AbilitySeries)si).Count + Bi(" 条", ""), _bodyStyle);
-                GUILayout.Label(_pathMode || !_open[si]
-                    ? Bi("在全图视图点击系列节点可展开条目。", "Switch to full map and click the series node to expand entries.")
-                    : Bi("再次点击系列节点可收起。", "Click the series node again to collapse."), _smallStyle);
+                if (AbilityCodexBranches.For((AbilitySeries)si).Count > 0)
+                    GUILayout.Label(Bi("该系分有分支节点，点击外侧分支可展开条目。", "This series has branch nodes; click a branch to expand its entries."), _smallStyle);
+                else
+                    GUILayout.Label(_pathMode || !_open[si]
+                        ? Bi("在全图视图点击系列节点可展开条目。", "Switch to full map and click the series node to expand entries.")
+                        : Bi("再次点击系列节点可收起。", "Click the series node again to collapse."), _smallStyle);
+                return;
+            }
+            if (_selected.StartsWith("branch:"))
+            {
+                // branch:<系列序号>:<分支id>
+                string[] parts = _selected.Split(':');
+                if (parts.Length < 3) return;
+                int si = int.Parse(parts[1]);
+                AbilityBranchDef def = AbilityCodexBranches.Find((AbilitySeries)si, parts[2]);
+                if (def == null) return;
+                GUILayout.Label(SeriesName(si) + " · " + BranchName(def), _titleStyle);
+                GUILayout.Space(4f);
+                GUILayout.Label(Bi("共 ", "Entries: ") + AbilityCodexBranches.InBranch(def).Count + Bi(" 条", ""), _bodyStyle);
+                GUILayout.Label(_openBranch == def.Key
+                    ? Bi("再次点击分支节点可收起条目。", "Click the branch node again to collapse.")
+                    : Bi("点击分支节点可展开该支条目。", "Click the branch node to expand its entries."), _smallStyle);
                 return;
             }
             if (_selected.StartsWith("stage:"))
@@ -504,7 +578,8 @@ namespace Code.UI
             if (e2 == null) return;
             GUILayout.Label("#" + NumberOf(e2) + " " + DisplayName(e2), _titleStyle);
             var __chain = AbilityCodexDb.ByChain(e2.ChainKey);
-            GUILayout.Label(SeriesName((int)e2.Series) + " · " + e2.Tier + Bi(" 阶", " tier"), _smallStyle);
+            string __branch = BranchNameOf(e2);
+            GUILayout.Label(SeriesName((int)e2.Series) + (__branch.Length > 0 ? " · " + __branch : "") + " · " + e2.Tier + Bi(" 阶", " tier"), _smallStyle);
             string __stored = _actor != null && AbilityCodexIdentity.GetId(_actor) == e2.Id ? AbilityCodexIdentity.GetQuality(_actor) : null;
             GUILayout.Label(AbilityQuality.QualityLabel(e2, __chain, __stored), _smallStyle);
             string __hier = AbilityHierarchy.SummaryLine(e2);

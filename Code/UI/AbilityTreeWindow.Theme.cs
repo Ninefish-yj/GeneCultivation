@@ -1,4 +1,5 @@
 
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Code.UI
@@ -43,11 +44,29 @@ namespace Code.UI
 
         private float _styleScale = -1f;
 
+        /// <summary>按缩放档缓存的节点文字样式（字号 = 基准字号 × 缩放），避免每帧新建 GUIStyle。</summary>
+        private readonly Dictionary<string, GUIStyle> _scaledStyles = new Dictionary<string, GUIStyle>(24);
+
+        /// <summary>取 <paramref name="pBase"/> 在目标像素字号下的副本；与基准字号相同则直接用基准样式。</summary>
+        private GUIStyle ScaledStyle(string pKind, GUIStyle pBase, int pPx)
+        {
+            if (pBase == null) return null;
+            int basePx = pBase.fontSize;
+            if (pPx <= 0 || pPx == basePx) return pBase;
+            string key = pKind + "|" + pPx;
+            GUIStyle s;
+            if (_scaledStyles.TryGetValue(key, out s)) return s;
+            s = new GUIStyle(pBase) { fontSize = pPx };
+            _scaledStyles[key] = s;
+            return s;
+        }
+
         private void InitStyles()
         {
             float sc = Code.Core.GeneCultivationConfig.UiFontScale;
             if (_nodeStyle != null && Mathf.Abs(_styleScale - sc) < 0.001f) return;
             _styleScale = sc;
+            _scaledStyles.Clear();
             _nodeStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Code.Core.GeneCultivationConfig.ScaleFont(12), wordWrap = false };
             _nodeStyle.normal.textColor = Theme.BodyText;
 

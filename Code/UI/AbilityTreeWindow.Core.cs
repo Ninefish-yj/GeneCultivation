@@ -11,20 +11,35 @@ namespace Code.UI
     {
         private static AbilityTreeWindow _instance;
 
-        private const float ZOOM_MIN = 0.25f;
-        private const float ZOOM_MAX = 1.6f;
+        private const float ZOOM_MIN = 0.2f;
+        private const float ZOOM_MAX = 2.4f;
+        private const float ZOOM_READABLE = 1f;
         private const float LABEL_H = 26f;
         private const float RING_SERIES = 360f;
-        private const float RING_ENTRY_A = 700f;
-        private const float RING_ENTRY_B = 764f;
         private const float R_ROOT = 54f;
         private const float R_SERIES = 34f;
+        private const float R_BRANCH = 22f;
         private const float R_ENTRY = 11f;
         private const float R_STAGE = 16f;
+        // 系列节点 → 分支节点 沿径向外推；分支节点 → 条目网格首行 沿径向外推。
+        private const float BRANCH_PUSH = 150f;
+        private const float BRANCH_SPREAD = 240f;
+        private const float GRID_DEPTH = 132f;
         // 条目网格：标签放圆点下方居中，列距要盖住标签宽，行距要盖住标签高。
         private const float GRID_COL = 176f;
         private const float GRID_ROW = 52f;
         private const float GRID_PUSH = 220f;
+        private const int GRID_MAX_COLS = 8;
+
+        // 节点种类（决定画法与标签排法）。
+        private const int KIND_ROOT = 0;
+        private const int KIND_SERIES = 1;
+        private const int KIND_ENTRY = 2;
+        private const int KIND_STAGE = 3;
+        private const int KIND_BRANCH = 4;
+
+        /// <summary>节点标签最小像素字号：再小也保底这个可读下限。</summary>
+        private const int MIN_LABEL_PX = 11;
 
         private static readonly string[] SeriesCz =
         {
@@ -66,6 +81,10 @@ namespace Code.UI
         private float _prevPinchDist = 0f;
 
         private bool[] _open = new bool[12];
+
+        /// <summary>当前展开条目的分支键（<c>系列序号:分支id</c>）；空串表示没有分支展开。一次只展一支。</summary>
+        private string _openBranch = "";
+
         private string _selected = "";
         private int _selectedSeries = -1;
         private Vector2 _cardScroll;
@@ -164,6 +183,7 @@ namespace Code.UI
             w._selected = "";
             w._pan = Vector2.zero;
             w._zoom = 1f;
+            w._openBranch = "";
             for (int i = 0; i < w._open.Length; i++) w._open[i] = false;
             w._cardCollapsed = false;
             w._prevSelected = "";
@@ -411,6 +431,44 @@ namespace Code.UI
             return pNode.R * _zoom;
         }
 
+        /// <summary>树画布可用宽（详情卡右侧到右栏之间）。</summary>
+        private float ViewAvailW()
+        {
+            return Mathf.Max(220f, _navRect.x - (_cardRect.xMax + 20f));
+        }
+
+        /// <summary>树画布可用高（标题区下方到屏底）。</summary>
+        private float ViewAvailH()
+        {
+            return Mathf.Max(220f, Screen.height - _headerRect.yMax - 16f);
+        }
+
+        /// <summary>把世界坐标 <paramref name="pWorld"/> 居中到视口，并设缩放（夹在 ZOOM_MIN..ZOOM_MAX）。</summary>
+        private void FocusWorld(Vector2 pWorld, float pZoom)
+        {
+            _zoom = Mathf.Clamp(pZoom, ZOOM_MIN, ZOOM_MAX);
+            _pan = -pWorld;
+        }
+
+        /// <summary>内容占 pSpanW×pSpanH 时能整幅放下的缩放（上限 1，保证不放得过大）。</summary>
+        private float FitZoom(float pSpanW, float pSpanH)
+        {
+            float z = Mathf.Min(ViewAvailW() / Mathf.Max(1f, pSpanW), ViewAvailH() / Mathf.Max(1f, pSpanH));
+            return Mathf.Clamp(z, ZOOM_MIN, ZOOM_READABLE);
+        }
+
+        /// <summary>全图视图（根 + 十二系环）整幅放下的缩放。</summary>
+        private float FitRingZoom()
+        {
+            float span = 2f * (RING_SERIES * 1.12f + 150f);
+            return FitZoom(span, span);
+        }
+
+        private static string BranchKey(int pSi, string pBranchId)
+        {
+            return pSi + ":" + pBranchId;
+        }
+
         private static void DrawRect(Rect pRect, Color pColor)
         {
             Color old = GUI.color;
@@ -492,6 +550,18 @@ namespace Code.UI
         private static string SeriesName(int pIndex)
         {
             return UILocalization.IsEnglishUI ? SeriesEn[pIndex] : SeriesCz[pIndex];
+        }
+
+        private static string BranchName(AbilityBranchDef pBranch)
+        {
+            if (pBranch == null) return "";
+            return UILocalization.IsEnglishUI ? pBranch.NameEn : pBranch.NameZh;
+        }
+
+        /// <summary>条目所属分支名（如「火系」）；该系没有分支层时返回空串。</summary>
+        private static string BranchNameOf(AbilityCodexEntry pEntry)
+        {
+            return BranchName(AbilityCodexBranches.Find(pEntry.Series, AbilityCodexBranches.BranchIdOf(pEntry)));
         }
 
         private static string DisplayName(AbilityCodexEntry pEntry)
