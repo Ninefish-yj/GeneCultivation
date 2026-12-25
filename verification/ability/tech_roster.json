@@ -23528,5 +23528,502 @@
     }
    ]
   }
+ ],
+ "water_laws": [
+  {
+   "entry": "sprite_137",
+   "name": "引露",
+   "techniques": [
+    {
+     "id": "tq_yinlu",
+     "name": "点露",
+     "nameEn": "Dew Point",
+     "kind": "Ranged",
+     "role": "远程起手点射",
+     "requireEntryId": "sprite_137",
+     "requireRealmTier": 1,
+     "tier": 1,
+     "cost": {
+      "kind": "None",
+      "value": 0.0,
+      "text": "无"
+     },
+     "cooldown": 4.0,
+     "effect": {
+      "effectKind": "Damage",
+      "pattern": "Projectile",
+      "power": 1.0,
+      "radius": 1.2,
+      "duration": 1.0,
+      "statusId": "slowness",
+      "statusDuration": 2.5
+     },
+     "motif": "指端凝露成珠，脱手成一枚细针射向落点。",
+     "palette": [
+      "#081426",
+      "#0F2642",
+      "#1B3E6B",
+      "#2C5F96",
+      "#4A86BF",
+      "#7FB8E0",
+      "#C2E6FA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#C2E6FA",
+      "#7FB8E0",
+      "#2C5F96"
+     ],
+     "phenomenon": "凉露先在指端鼓胀透亮，化成一线细水针贯穿到落点，溅开一圈浅水痕与几粒悬垂水珠。",
+     "fxDesign": {
+      "durationSec": 1.2,
+      "fps": 30,
+      "frames": 36,
+      "anchor": "Target"
+     }
+    }
+   ]
+  },
+  {
+   "entry": "sprite_138",
+   "name": "汇流",
+   "techniques": [
+    {
+     "id": "tq_huiliu",
+     "name": "聚流",
+     "nameEn": "Gathering Stream",
+     "kind": "Field",
+     "role": "脚下铺场浸缠",
+     "requireEntryId": "sprite_138",
+     "requireRealmTier": 2,
+     "tier": 2,
+     "cost": {
+      "kind": "BodyHeat",
+      "value": 0.02,
+      "text": "体温"
+     },
+     "cooldown": 8.0,
+     "effect": {
+      "effectKind": "Dot",
+      "pattern": "Wave",
+      "power": 0.8,
+      "radius": 2.6,
+      "duration": 5.0,
+      "statusId": "slowness",
+      "statusDuration": 4.0
+     },
+     "motif": "脚下浅流先汇成细渠，再沿地皮铺开成一片。",
+     "palette": [
+      "#081426",
+      "#0F2642",
+      "#1B3E6B",
+      "#2C5F96",
+      "#4A86BF",
+      "#7FB8E0",
+      "#C2E6FA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#C2E6FA",
+      "#7FB8E0",
+      "#2C5F96"
+     ],
+     "phenomenon": "一点细渠聚成浅水床，三叠波纹向外推，水面浮着流丝与细泡。",
+     "fxDesign": {
+      "durationSec": 1.8,
+      "fps": 30,
+      "frames": 54,
+      "anchor": "Ground"
+     }
+    }
+   ]
+  },
+  {
+   "entry": "sprite_139",
+   "name": "渗蚀",
+   "techniques": [
+    {
+     "id": "tq_shenshi",
+     "name": "蚀流",
+     "nameEn": "Corrosive Seep",
+     "kind": "Hex",
+     "role": "咒蚀控场",
+     "requireEntryId": "sprite_139",
+     "requireRealmTier": 3,
+     "tier": 3,
+     "cost": {
+      "kind": "Environment",
+      "value": 0.02,
+      "text": "环境"
+     },
+     "cooldown": 6.0,
+     "effect": {
+      "effectKind": "Debuff",
+      "pattern": "Wave",
+      "power": 0.7,
+      "radius": 2.4,
+      "duration": 3.5,
+      "statusId": "weakened",
+      "statusDuration": 3.0
+     },
+     "motif": "一缕寒意水汽贴着地波推散，把人泡软。",
+     "palette": [
+      "#081426",
+      "#0F2642",
+      "#1B3E6B",
+      "#2C5F96",
+      "#4A86BF",
+      "#7FB8E0",
+      "#C2E6FA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#C2E6FA",
+      "#7FB8E0",
+      "#2C5F96"
+     ],
+     "phenomenon": "目标处先凝出一团潮气，雾团成圈外推，泡软的气泡在雾里浮起化开。",
+     "fxDesign": {
+      "durationSec": 1.6,
+      "fps": 30,
+      "frames": 48,
+      "anchor": "Target"
+     }
+    }
+   ]
+  },
+  {
+   "entry": "sprite_140",
+   "name": "潜针",
+   "techniques": [
+    {
+     "id": "tq_qianzhen",
+     "name": "潜针",
+     "nameEn": "Drowning Needle",
+     "kind": "Ranged",
+     "role": "贯射穿刺",
+     "requireEntryId": "sprite_140",
+     "requireRealmTier": 4,
+     "tier": 4,
+     "cost": {
+      "kind": "Blood",
+      "value": 0.02,
+      "text": "血"
+     },
+     "cooldown": 5.0,
+     "effect": {
+      "effectKind": "Damage",
+      "pattern": "Beam",
+      "power": 1.3,
+      "radius": 1.4,
+      "duration": 0.8,
+      "statusId": "slow",
+      "statusDuration": 2.0
+     },
+     "motif": "一线极细水刃贴着水面潜射贯入，窄而沉。",
+     "palette": [
+      "#081426",
+      "#0F2642",
+      "#1B3E6B",
+      "#2C5F96",
+      "#4A86BF",
+      "#7FB8E0",
+      "#C2E6FA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#C2E6FA",
+      "#7FB8E0",
+      "#2C5F96"
+     ],
+     "phenomenon": "水针先抿成一线，整道白芯水刃拉满贯入，落点坠下几粒未干的水珠。",
+     "fxDesign": {
+      "durationSec": 1.2,
+      "fps": 30,
+      "frames": 36,
+      "anchor": "Target"
+     }
+    }
+   ]
+  },
+  {
+   "entry": "sprite_141",
+   "name": "漫潮",
+   "techniques": [
+    {
+     "id": "tq_manchao",
+     "name": "漫潮",
+     "nameEn": "Spreading Tide",
+     "kind": "Hex",
+     "role": "范围浸缠",
+     "requireEntryId": "sprite_141",
+     "requireRealmTier": 5,
+     "tier": 5,
+     "cost": {
+      "kind": "Environment",
+      "value": 0.03,
+      "text": "环境"
+     },
+     "cooldown": 9.0,
+     "effect": {
+      "effectKind": "Debuff",
+      "pattern": "Wave",
+      "power": 0.9,
+      "radius": 3.6,
+      "duration": 4.5,
+      "statusId": "slowness",
+      "statusDuration": 4.0
+     },
+     "motif": "三叠潮线一波跟着一波向外漫开。",
+     "palette": [
+      "#081426",
+      "#0F2642",
+      "#1B3E6B",
+      "#2C5F96",
+      "#4A86BF",
+      "#7FB8E0",
+      "#C2E6FA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#C2E6FA",
+      "#7FB8E0",
+      "#2C5F96"
+     ],
+     "phenomenon": "三道浪峰带着白沫依次越过地皮，潮间浅水泛冷光，浮泡被推向外围。",
+     "fxDesign": {
+      "durationSec": 2.2,
+      "fps": 30,
+      "frames": 66,
+      "anchor": "Ground"
+     }
+    }
+   ]
+  },
+  {
+   "entry": "sprite_142",
+   "name": "沉渊",
+   "techniques": [
+    {
+     "id": "tq_chenyuan",
+     "name": "沉渊",
+     "nameEn": "Sunken Abyss",
+     "kind": "Boon",
+     "role": "自身增益护壳",
+     "requireEntryId": "sprite_142",
+     "requireRealmTier": 6,
+     "tier": 6,
+     "cost": {
+      "kind": "Lifespan",
+      "value": 0.02,
+      "text": "寿命"
+     },
+     "cooldown": 12.0,
+     "effect": {
+      "effectKind": "Buff",
+      "pattern": "Buff",
+      "power": 0.9,
+      "radius": 2.0,
+      "duration": 8.0,
+      "statusId": "shield",
+      "statusDuration": 8.0
+     },
+     "motif": "体内聚起一渊深水压在肩头，周身浮起暗蓝水膜。",
+     "palette": [
+      "#081426",
+      "#0F2642",
+      "#1B3E6B",
+      "#2C5F96",
+      "#4A86BF",
+      "#7FB8E0",
+      "#C2E6FA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#C2E6FA",
+      "#7FB8E0",
+      "#2C5F96"
+     ],
+     "phenomenon": "水膜壳先裹上体表，渊心在身下沉着，一圈圈压力环向下压场，壳面随呼吸轻胀。",
+     "fxDesign": {
+      "durationSec": 2.4,
+      "fps": 30,
+      "frames": 72,
+      "anchor": "Self"
+     }
+    }
+   ]
+  },
+  {
+   "entry": "sprite_143",
+   "name": "倾天",
+   "techniques": [
+    {
+     "id": "tq_qingtian",
+     "name": "倾潮",
+     "nameEn": "Skyfall Tide",
+     "kind": "Ranged",
+     "role": "天降范围打击",
+     "requireEntryId": "sprite_143",
+     "requireRealmTier": 7,
+     "tier": 6,
+     "cost": {
+      "kind": "Health",
+      "value": 0.04,
+      "text": "生命"
+     },
+     "cooldown": 12.0,
+     "effect": {
+      "effectKind": "Damage",
+      "pattern": "Burst",
+      "power": 1.4,
+      "radius": 3.2,
+      "duration": 2.5,
+      "statusId": "slowness",
+      "statusDuration": 2.5
+     },
+     "motif": "头顶一片潮幕砸落，大水直直盖向落点。",
+     "palette": [
+      "#081426",
+      "#0F2642",
+      "#1B3E6B",
+      "#2C5F96",
+      "#4A86BF",
+      "#7FB8E0",
+      "#C2E6FA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#C2E6FA",
+      "#7FB8E0",
+      "#2C5F96"
+     ],
+     "phenomenon": "幕顶悬起几道水丝，整片潮幕砸落地面，翻成碎浪与上喷飞沫，湿床随后摊开。",
+     "fxDesign": {
+      "durationSec": 2.2,
+      "fps": 30,
+      "frames": 66,
+      "anchor": "Ground"
+     }
+    }
+   ]
+  },
+  {
+   "entry": "sprite_144",
+   "name": "回澜",
+   "techniques": [
+    {
+     "id": "tq_huilan",
+     "name": "回澜",
+     "nameEn": "Returning Wave",
+     "kind": "Boon",
+     "role": "自身卸击护壳",
+     "requireEntryId": "sprite_144",
+     "requireRealmTier": 8,
+     "tier": 6,
+     "cost": {
+      "kind": "Soul",
+      "value": 0.02,
+      "text": "魂"
+     },
+     "cooldown": 18.0,
+     "effect": {
+      "effectKind": "Shield",
+      "pattern": "Buff",
+      "power": 1.0,
+      "radius": 1.6,
+      "duration": 8.0,
+      "statusId": "shield",
+      "statusDuration": 8.0
+     },
+     "motif": "退出去的浪势从身外卷回自身，收成护壳。",
+     "palette": [
+      "#081426",
+      "#0F2642",
+      "#1B3E6B",
+      "#2C5F96",
+      "#4A86BF",
+      "#7FB8E0",
+      "#C2E6FA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#C2E6FA",
+      "#7FB8E0",
+      "#2C5F96"
+     ],
+     "phenomenon": "两道回卷水弧先在外围卷动，贴着体表收拢成整圈护壳，壳缘白浪轻晃。",
+     "fxDesign": {
+      "durationSec": 2.4,
+      "fps": 30,
+      "frames": 72,
+      "anchor": "Self"
+     }
+    }
+   ]
+  },
+  {
+   "entry": "sprite_145",
+   "name": "归墟",
+   "techniques": [
+    {
+     "id": "tq_guiyu",
+     "name": "归墟",
+     "nameEn": "Return to the Deep",
+     "kind": "Boon",
+     "role": "自身回整",
+     "requireEntryId": "sprite_145",
+     "requireRealmTier": 9,
+     "tier": 6,
+     "cost": {
+      "kind": "Lifespan",
+      "value": 0.05,
+      "text": "寿命"
+     },
+     "cooldown": 30.0,
+     "effect": {
+      "effectKind": "Heal",
+      "pattern": "Burst",
+      "power": 1.2,
+      "radius": 3.0,
+      "duration": 3.0,
+      "statusId": null,
+      "statusDuration": 0.0
+     },
+     "motif": "四周水流齐齐汇向渊心，承用者在归流中沉回完整。",
+     "palette": [
+      "#081426",
+      "#0F2642",
+      "#1B3E6B",
+      "#2C5F96",
+      "#4A86BF",
+      "#7FB8E0",
+      "#C2E6FA",
+      "#FFFFFF"
+     ],
+     "sparks": [
+      "#FFFFFF",
+      "#C2E6FA",
+      "#7FB8E0",
+      "#2C5F96"
+     ],
+     "phenomenon": "径向水脉被卷入中心深潭，潭心随后浮起一汪回整的亮水光，涟漪重新向外铺开。",
+     "fxDesign": {
+      "durationSec": 2.6,
+      "fps": 30,
+      "frames": 78,
+      "anchor": "Ground"
+     }
+    }
+   ]
+  }
  ]
 }

@@ -174,9 +174,21 @@ DOMAINS = [
     ("134", "尽路", "终炎", "sprite_134", "px-tech-zhongyan_jinlu"),
     ("135", "劫余焦土", "焚世", "sprite_135", "px-tech-fenshi_jiaotu"),
     ("136", "万火朝宗域", "火主", "sprite_136", "px-tech-dm_sprite_136"),
+    # ── 水系九律样板（sprite_137…145，色族 O~W 冷色族；合成领域 px-tech-dm_sprite_137…145）──
+    ("137", "凝露", "引露", "sprite_137", "px-tech-dm_sprite_137"),
+    ("138", "聚流", "汇流", "sprite_138", "px-tech-dm_sprite_138"),
+    ("139", "蚀流", "渗蚀", "sprite_139", "px-tech-dm_sprite_139"),
+    ("140", "一线潜流", "潜针", "sprite_140", "px-tech-dm_sprite_140"),
+    ("141", "漫潮", "漫潮", "sprite_141", "px-tech-dm_sprite_141"),
+    ("142", "沉渊", "沉渊", "sprite_142", "px-tech-dm_sprite_142"),
+    ("143", "倾潮", "倾天", "sprite_143", "px-tech-dm_sprite_143"),
+    ("144", "回澜", "回澜", "sprite_144", "px-tech-dm_sprite_144"),
+    ("145", "归墟", "归墟", "sprite_145", "px-tech-dm_sprite_145"),
 ]
 
 LAWS = DOMAINS[:9]
+# 水系九律：DOMAINS 末尾 9 条（sprite_137…145）。
+WATER_LAWS = DOMAINS[136:]
 
 
 def font(size):
@@ -293,11 +305,25 @@ def main():
     ap.add_argument("--only", default="")
     ap.add_argument("--skip-gif", action="store_true")
     ap.add_argument("--overview-only", action="store_true")
+    ap.add_argument("--water-overview-only", action="store_true",
+                     help="只由既有静帧拼「水系九律」总览板，不渲染、不重绘旧总览")
     a = ap.parse_args()
     dirs = outdirs()
     only = set(x.strip() for x in a.only.split(",") if x.strip())
 
     statics = {}
+    # 水系九律总览板：只由 137…145 既有静帧拼板，不渲染、不重绘任何旧总览。
+    if a.water_overview_only:
+        for item in WATER_LAWS:
+            num = item[0]
+            sp = os.path.join(dirs["静帧"], stem(item) + "_静帧_384x288.png")
+            if not os.path.isfile(sp):
+                raise SystemExit("missing static: " + sp)
+            statics[num] = Image.open(sp).convert("RGB")
+        overview(statics, WATER_LAWS, os.path.join(HERE, "全145域总览_水系九律.png"), 3,
+                 "水系九律 · 9 域纯领域场（凝露/聚流/蚀流/一线潜流/漫潮/沉渊/倾潮/回澜/归墟 · 384×288）")
+        return
+
     for item in DOMAINS:
         num = item[0]
         sp = os.path.join(dirs["静帧"], stem(item) + "_静帧_384x288.png")
