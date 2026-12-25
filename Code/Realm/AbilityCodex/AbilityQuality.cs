@@ -283,6 +283,9 @@ namespace Code.Realm.AbilityCodex
                 case "fire_law_01": case "fire_law_02": case "fire_law_03":
                 case "fire_law_04": case "fire_law_05": case "fire_law_06":
                 case "fire_law_07": case "fire_law_08": case "fire_law_09": return "九律";
+                case "water_law_01": case "water_law_02": case "water_law_03":
+                case "water_law_04": case "water_law_05": case "water_law_06":
+                case "water_law_07": case "water_law_08": case "water_law_09": return "九律";
                 case "fire_lampwick": return "灯芯";
                 case "fire_ash": return "残烬";
                 case "fire_flint": return "燧火";

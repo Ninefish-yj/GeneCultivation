@@ -18,15 +18,16 @@ namespace Code.Realm.AbilityCodex
                 AbilityDomainSpec s = AbilityDomainRegistry.All[i];
                 if (s.FromRoster) continue;
                 uint rgb = MidRgb(s.PaletteKey);
+                bool water = AbilityCodexBranches.BranchIdOf(AbilityCodexDb.Get(s.EntryId)) == "water";
                 list.Add(new TechniqueDef(
                     s.TechniqueId, s.DomainNameZh, s.DomainNameEn,
                     "六阶领域·" + s.EntryNameZh + "：" + s.ThemeNote,
                     TechniqueId.Field, s.EntryId, s.Gate,
                     AbilityCostKind.None, 0f,
                     AbilityEffectKind.Damage, AbilityFxPattern.Field,
-                    "HandRuneRing", "HandEmbersFloat", rgb,
+                    "HandRuneRing", water ? "HandRuneGlow" : "HandEmbersFloat", rgb,
                     1.00f, s.RadiusTiles, 3.50f,
-                    "burning", 3.5f, 30.0f, s.Gate));
+                    water ? "slowness" : "burning", 3.5f, 30.0f, s.Gate));
             }
             return list.ToArray();
         }
@@ -48,6 +49,16 @@ namespace Code.Realm.AbilityCodex
             if (pPaletteKey == "L") return 0xFF6040u;
             if (pPaletteKey == "M") return 0xFFD494u;
             if (pPaletteKey == "N") return 0xE4766Au;
+            // 水系冷色族 O~W
+            if (pPaletteKey == "O") return 0x6FB7E8u;
+            if (pPaletteKey == "P") return 0x5FB4E6u;
+            if (pPaletteKey == "Q") return 0x4A96D2u;
+            if (pPaletteKey == "R") return 0x3375BFu;
+            if (pPaletteKey == "S") return 0x2C63A8u;
+            if (pPaletteKey == "T") return 0x245596u;
+            if (pPaletteKey == "U") return 0x1E4A88u;
+            if (pPaletteKey == "V") return 0x3B7FC0u;
+            if (pPaletteKey == "W") return 0x8FD0F0u;
             return 0xFF8A20u;
         }
     }

@@ -4,11 +4,11 @@ using System.Collections.Generic;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>
-    /// 一条超能的领域规格（纯数据）。全 136 个超能条目 sprite_001…sprite_136 每条一条，见 <see cref="AbilityDomainRegistry.All"/>。
+    /// 一条超能的领域规格（纯数据）。全 145 个超能条目 sprite_001…sprite_145 每条一条（火系 136 + 水系九律样板 9），见 <see cref="AbilityDomainRegistry.All"/>。
     /// - FromRoster=true：该条目名册里已有经严格裁定为「真领域」的六阶域技行（TechniqueRow.IsDomain），沿用其行 id 与已验收的 PxTech&lt;术&gt; 领域场；
     /// - FromRoster=false：该条目没有真域技行（原本只有 AoE/Hex 或没有六阶行），本注册表为它合成一条真领域技法 dm_sprite_XXX（字段全齐：Kind=Field、Pattern=Field、门槛 6、Duration&gt;0），对应 PxTechDomainField 子类 px-tech-dm_sprite_XXX；
     ///   合成行只进 TechniqueDb 的 Get 索引（不进 450 条技巧名册、不占技巧栏、不改 56 条 UI 口径），由 TechniqueDomainAuto 经 TechniqueDomainRule.ResolveSpec 解析自动开域。
-    /// ThemeTag 四段 = 盘沿/阵纹/气象/底纹；PaletteKey 为 14 色同系色族（A~N，见 PxTechDomainField 派生类 Pal14）。
+    /// ThemeTag 四段 = 盘沿/阵纹/气象/底纹；PaletteKey 为 14 色同系色族（火系 A~N 暖色族，水系 O~W 冷色族，见 PxTechDomainField 派生类 Pal14）。
     /// </summary>
     public sealed class AbilityDomainSpec
     {
@@ -36,7 +36,7 @@ namespace Code.Realm.AbilityCodex
     }
 
     /// <summary>
-    /// 全 136 超能领域注册表（2026-12-24 用户拍板「把 136 个超能的领域都做好」）。
+    /// 全 145 超能领域注册表（2026-12-24 用户拍板「把 136 个超能的领域都做好」；2026-12-25 追加水系九律样板 9 条）。
     /// 口径分两层：
     ///   ① 名册层「真领域技」严格认定见 <see cref="TechniqueDomainScope"/>：Kind=Field + Pattern=Field + RequireRealmTier≥6 + Duration&gt;0 + 语义剔除表（大范围 AoE/Hex 控制阵不算），
     ///      名册 34 条 Pattern=Field 的六阶行里只有 17 条是真领域（对应 17 个超能条目：001-006/008/009/036/045/123/124/125/131/132/134/135）；
@@ -45,7 +45,7 @@ namespace Code.Realm.AbilityCodex
     /// </summary>
     public static class AbilityDomainRegistry
     {
-        public const int Count = 136;
+        public const int Count = 145;
 
         public static readonly AbilityDomainSpec[] All = Build();
 
@@ -189,6 +189,16 @@ namespace Code.Realm.AbilityCodex
                 new AbilityDomainSpec("sprite_134", "终炎", "尽路", "Last Flame", "tq_zhongyan_jinlu", "px-tech-zhongyan_jinlu", 9, true, "H", "Triple/Voids/TriArcs/GoldDust", "余白铺成一片尽路之场三重环光层层压过；真域技 tq_zhongyan_jinlu（火尽白闪不入域）", 6.04f),
                 new AbilityDomainSpec("sprite_135", "焚世", "劫余焦土", "World-Burning Scorched Earth", "tq_fenshi_jiaotu", "px-tech-fenshi_jiaotu", 9, true, "F", "Crack/Crater/Embers|Hidden|Ripples/Scorch", "把余温按进地面焦土裂开一圈火口；真域技 tq_fenshi_jiaotu", 6.04f),
                 new AbilityDomainSpec("sprite_136", "火主", "万火朝宗域", "Fire Lord Sovereign Field", "dm_sprite_136", "px-tech-dm_sprite_136", 6, false, "H", "GoldRay/Throne/ChaseArcs|Bow|Inward|Embers/GoldDust", "万火之主：金芒盘沿+王座阵纹+万火俯首弯弧向心归朝，涵盖全体下位火系", 6.04f),
+                // ── 水系样板 · 水之九律（sprite_137..145，色族 O~W 为水系冷色族；九条均为无真域技行的合成领域）──
+                new AbilityDomainSpec("sprite_137", "引露", "凝露", "Dew Bead", "dm_sprite_137", "px-tech-dm_sprite_137", 6, false, "O", "Ring/Rings/Ripples|Inward/Water", "一指点处凝露成珠：细环盘沿+水纹环阵+凝露向心；露珠聚成盘，滴落即散", 4.76f),
+                new AbilityDomainSpec("sprite_138", "汇流", "聚流", "Gathering Stream", "dm_sprite_138", "px-tech-dm_sprite_138", 6, false, "P", "Wave/Wave/Tide|Ripples/Water", "万流归聚：连波盘沿+水纹阵+浅潮外推；水往低处汇成一片", 4.92f),
+                new AbilityDomainSpec("sprite_139", "渗蚀", "蚀流", "Seeping Flow", "dm_sprite_139", "px-tech-dm_sprite_139", 6, false, "Q", "Slash/Meander/Wind|Ripples/Crack", "水汽沿缝渗蚀：斜切盘沿+回纹渗路+湿风+蚀裂底", 5.08f),
+                new AbilityDomainSpec("sprite_140", "潜针", "一线潜流", "Undertow Line", "dm_sprite_140", "px-tech-dm_sprite_140", 6, false, "R", "Slash/Vortex/Spiral|ChaseArcs/Water", "一线极窄水刃贴地潜行：斜切盘沿+涡纹+旋潜气象", 5.24f),
+                new AbilityDomainSpec("sprite_141", "漫潮", "漫潮", "Spreading Tide", "dm_sprite_141", "px-tech-dm_sprite_141", 6, false, "S", "Triple/Wave/Tide|Ripples|Inward/Water", "三重潮线层层漫开：三重盘沿+浪纹+外推潮", 5.40f),
+                new AbilityDomainSpec("sprite_142", "沉渊", "沉渊", "Sunken Abyss", "dm_sprite_142", "px-tech-dm_sprite_142", 6, false, "T", "Ring/Vortex/Inward|Vortex|Spiral/Water", "沉渊压在盘心：环沿收束+涡纹+向心深压", 5.56f),
+                new AbilityDomainSpec("sprite_143", "倾天", "倾潮", "Skyfall Tide", "dm_sprite_143", "px-tech-dm_sprite_143", 6, false, "U", "Spike/Rain/SkyRain|Tide/Water", "天亦倾潮：星芒盘沿+雨纹+天降潮线", 5.72f),
+                new AbilityDomainSpec("sprite_144", "回澜", "回澜", "Returning Wave", "dm_sprite_144", "px-tech-dm_sprite_144", 6, false, "V", "Petal/Wheel/Spiral|Tide|ChaseArcs/Water", "潮退复回：莲瓣盘沿+轮纹+回旋潮弧", 5.88f),
+                new AbilityDomainSpec("sprite_145", "归墟", "归墟", "Return to the Deep", "dm_sprite_145", "px-tech-dm_sprite_145", 6, false, "W", "Petal/Lotus/Vortex|Inward|Ripples/Water", "万流归墟：莲瓣盘沿+莲阵+涡心归沉", 6.04f),
             };
         }
 
@@ -217,7 +227,7 @@ namespace Code.Realm.AbilityCodex
             return m;
         }
 
-        /// <summary>按超能条目 id 取领域规格（sprite_001…sprite_136）；取不到返回 null。</summary>
+        /// <summary>按超能条目 id 取领域规格（sprite_001…sprite_145）；取不到返回 null。</summary>
         public static AbilityDomainSpec Get(string pEntryId)
         {
             if (string.IsNullOrEmpty(pEntryId)) return null;

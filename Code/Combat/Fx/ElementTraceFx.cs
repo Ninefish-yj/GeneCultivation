@@ -82,7 +82,18 @@ namespace Code.Combat.Fx
                 case "Bolt": return "thunder";
                 case "DetailedWaterSpout":
                 case "Vapor":
-                case "Wave": return "water";
+                case "Wave":
+                case "WaterDew":
+                case "WaterRipple":
+                case "WaterStream":
+                case "WaterMist":
+                case "WaterCurrent":
+                case "WaterNeedle":
+                case "WaterTide":
+                case "WaterAbyss":
+                case "WaterDeluge":
+                case "WaterUndertow":
+                case "WaterVoidsea": return "water";
                 case "DetailedWindCyclone":
                 case "WindEdge": return "wind";
                 case "DetailedRockSpikes":

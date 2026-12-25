@@ -37,6 +37,8 @@ namespace Code.Realm.AbilityCodex
             "sprite_113", "sprite_114", "sprite_115", "sprite_116", "sprite_117", "sprite_118", "sprite_119", "sprite_120",
             "sprite_121", "sprite_122", "sprite_123", "sprite_124", "sprite_125", "sprite_126", "sprite_127", "sprite_128",
             "sprite_129", "sprite_130", "sprite_131", "sprite_132", "sprite_133", "sprite_134", "sprite_135", "sprite_136",
+            "sprite_137", "sprite_138", "sprite_139", "sprite_140", "sprite_141", "sprite_142", "sprite_143", "sprite_144",
+            "sprite_145",
         };
 
         private static readonly HashSet<string> _set = new HashSet<string>(Ids);

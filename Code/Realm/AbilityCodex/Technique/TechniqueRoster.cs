@@ -37,6 +37,7 @@ namespace Code.Realm.AbilityCodex
                 TechniqueRows010.All, TechniqueRows011.All, TechniqueRows012.All,
                 TechniqueRows013.All, TechniqueRows014.All, TechniqueRows015.All,
                 TechniqueRows016.All, TechniqueRows017.All,
+                TechniqueRows018.All,
             };
             int total = 0;
             for (int i = 0; i < laws.Length; i++) total += laws[i].Length;

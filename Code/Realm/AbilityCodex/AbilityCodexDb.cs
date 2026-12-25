@@ -8,8 +8,9 @@ namespace Code.Realm.AbilityCodex
     {
         // 《火本源论篇章》136 条：九律 9 条（独立单链、品质皆为九律）+ 50 条传承链 126 条（品质 F~SSS 递减金字塔）
         // + 主超能 1 条（火主 fire_lord_01，全火系最高上位，觉醒品质随机 F..SSS/九律/主宰）。
-        // 数量不符只打 Verbose 日志，不阻碍运行。
-        private const int _expectedEntryCount = 136;
+        // 《水之本源论篇章》样板 9 条（水之九律 water_law_01..09，独立单链、品质皆为九律）；126 条传承链与 1 条水主待样板验收后再扩。
+        // 共 145 条。数量不符只打 Verbose 日志，不阻碍运行。
+        private const int _expectedEntryCount = 145;
 
         private static readonly List<AbilityCodexEntry> _all = new List<AbilityCodexEntry>(396);
         private static readonly Dictionary<string, AbilityCodexEntry> _byId =
@@ -23,6 +24,7 @@ namespace Code.Realm.AbilityCodex
         {
             Add(Element);
             Add(ElementF); Add(ElementE); Add(ElementD); Add(ElementCB); Add(ElementASSS);
+            Add(ElementWater);
             Add(Beast); Add(Body); Add(Perception);
             Add(Mind); Add(Space); Add(Time); Add(Life);
             Add(Death); Add(Fate); Add(Machine); Add(Concept);

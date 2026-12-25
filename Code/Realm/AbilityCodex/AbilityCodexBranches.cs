@@ -21,14 +21,15 @@ namespace Code.Realm.AbilityCodex
     }
 
     /// <summary>
-    /// 系列 → 分支的登记表。目前只有元素系分出火系一支（现有元素系条目 ChainKey 全部以 fire_ 开头）。
-    /// 以后给某系补第二个分支，只需在此登记并在数据里改用对应前缀的 ChainKey。
+    /// 系列 → 分支的登记表。元素系分两支：火系（ChainKey 前缀 fire_）与水系（water_）；其余系列暂无分支。
+    /// 以后给某系补新分支，只需在此登记并在数据里改用对应前缀的 ChainKey。
     /// </summary>
     public static class AbilityCodexBranches
     {
         private static readonly AbilityBranchDef[] ElementBranches =
         {
             new AbilityBranchDef(AbilitySeries.Element, "fire", "火系", "Fire"),
+            new AbilityBranchDef(AbilitySeries.Element, "water", "水系", "Water"),
         };
 
         private static readonly AbilityBranchDef[] None = new AbilityBranchDef[0];

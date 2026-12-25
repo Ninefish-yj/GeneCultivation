@@ -231,6 +231,16 @@ namespace Code.Realm.AbilityCodex
                 { "sprite_134", "gene_ess_fire_6" }, // 火系金字塔扩展
                 { "sprite_135", "gene_ess_fire_6" }, // 火系金字塔扩展
                 { "sprite_136", "gene_ess_fire_6" }, // 火主（主超能）
+                // 水系样板 · 水之九律（承水本源，按阶递增 1→5）
+                { "sprite_137", "gene_ess_water_1" },
+                { "sprite_138", "gene_ess_water_1" },
+                { "sprite_139", "gene_ess_water_2" },
+                { "sprite_140", "gene_ess_water_2" },
+                { "sprite_141", "gene_ess_water_3" },
+                { "sprite_142", "gene_ess_water_3" },
+                { "sprite_143", "gene_ess_water_4" },
+                { "sprite_144", "gene_ess_water_4" },
+                { "sprite_145", "gene_ess_water_5" },
             };
 
         internal static bool TrySourceEssence(string pId, out string pEssence)

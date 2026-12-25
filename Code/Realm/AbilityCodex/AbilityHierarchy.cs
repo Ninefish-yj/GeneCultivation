@@ -6,13 +6,13 @@ namespace Code.Realm.AbilityCodex
     /// <summary>
     /// 超能上下位关系（纯逻辑、无 UnityEngine 依赖，可单测）。
     /// 规则（全部由现有数据 ChainId/Tier 推导，不编造跨链关系）：
-    ///   1) 每系可有一条「主超能」根：传承链 Id 形如 &lt;series&gt;_lord_01（如 fire_lord_01 火主），
-    ///      本系其余全部超能（含九律 9 条）都是它的传递下位；主超能自身无上位。
+    ///   1) 每系每个分支可有一条「主超能」根：传承链 Id 形如 &lt;branch&gt;_lord_01（如 fire_lord_01 火主、water_lord_01 水主），
+    ///      本系本分支其余全部超能（含该支九律 9 条）都是它的传递下位；主超能自身无上位。
     ///   2) 同一传承链（ChainId）内：Tier 越高越是上位；直接上下位 = 相邻 Tier（Tier+1 / Tier-1）。
-    ///   3) 同链链顶（最高 Tier，或无后继的同链末条）的直接上位 = 本系主超能（若存在）。
-    /// 关系恒为无环、无自反；所有条目的上位链最终都汇集到本系主超能。
-    /// 新增其他系主超能时只需在数据里加一行 ChainId=&lt;series&gt;_lord_01、Potential=主宰、Series=该系，
-    /// 本类自动把它识别为该系 root，无需改代码。
+    ///   3) 同链链顶（最高 Tier，或无后继的同链末条）的直接上位 = 同分支主超能（若存在；该分支暂无主超能时不挂根，如当前水系样板）。
+    /// 关系恒为无环、无自反；每条链的上位只在本分支内汇集，不跨分支挂根。
+    /// 新增其他系/分支主超能时只需在数据里加一行 ChainId=&lt;branch&gt;_lord_01、Potential=主宰、Series=该系，
+    /// 本类自动把它识别为该系该分支 root，无需改代码。
     /// </summary>
     public static class AbilityHierarchy
     {
@@ -25,7 +25,27 @@ namespace Code.Realm.AbilityCodex
         private static Dictionary<string, List<AbilityCodexEntry>> _directSubordinates;
         private static Dictionary<string, List<AbilityCodexEntry>> _superiors;
         private static Dictionary<string, List<AbilityCodexEntry>> _subordinates;
-        private static Dictionary<AbilitySeries, AbilityCodexEntry> _roots;
+        private static Dictionary<AbilityBranchKey, AbilityCodexEntry> _roots;
+
+        private readonly struct AbilityBranchKey : IEquatable<AbilityBranchKey>
+        {
+            public readonly AbilitySeries Series;
+            public readonly string Branch;
+
+            public AbilityBranchKey(AbilitySeries pSeries, string pBranch)
+            {
+                Series = pSeries; Branch = pBranch ?? string.Empty;
+            }
+
+            public bool Equals(AbilityBranchKey pOther)
+            {
+                return Series == pOther.Series && string.Equals(Branch, pOther.Branch, StringComparison.Ordinal);
+            }
+
+            public override bool Equals(object pObj) { return pObj is AbilityBranchKey && Equals((AbilityBranchKey)pObj); }
+
+            public override int GetHashCode() { return ((int)Series * 397) ^ (Branch != null ? Branch.GetHashCode() : 0); }
+        }
 
         /// <summary>是否主超能传承链（命名约定 ..._lord_01）。</summary>
         public static bool IsLordChain(string pChainId)
@@ -46,12 +66,21 @@ namespace Code.Realm.AbilityCodex
             return !string.IsNullOrEmpty(pEntryId) && EnsureBuilt() && _byId.TryGetValue(pEntryId, out e) && IsLordEntry(e);
         }
 
-        /// <summary>某系的主超能根（没有则 null）。</summary>
+        /// <summary>某系的主超能根（没有则 null）；无分支的系列按自身取，有分支的系列取登记表首支（火系）。</summary>
         public static AbilityCodexEntry RootOf(AbilitySeries pSeries)
         {
             EnsureBuilt();
+            IReadOnlyList<AbilityBranchDef> branches = AbilityCodexBranches.For(pSeries);
+            string branchId = branches.Count > 0 ? branches[0].Id : null;
+            return RootOf(pSeries, branchId);
+        }
+
+        /// <summary>某系某分支的主超能根（没有或该分支暂无主超能则 null，如当前水系样板）。</summary>
+        public static AbilityCodexEntry RootOf(AbilitySeries pSeries, string pBranchId)
+        {
+            EnsureBuilt();
             AbilityCodexEntry root;
-            return _roots.TryGetValue(pSeries, out root) ? root : null;
+            return _roots.TryGetValue(new AbilityBranchKey(pSeries, pBranchId), out root) ? root : null;
         }
 
         /// <summary>直接上位（同链 Tier+1，链顶则为本系主超能）；主超能为空。</summary>
@@ -171,7 +200,7 @@ namespace Code.Realm.AbilityCodex
             var byId = new Dictionary<string, AbilityCodexEntry>(StringComparer.Ordinal);
             var directSup = new Dictionary<string, List<AbilityCodexEntry>>(StringComparer.Ordinal);
             var directSub = new Dictionary<string, List<AbilityCodexEntry>>(StringComparer.Ordinal);
-            var roots = new Dictionary<AbilitySeries, AbilityCodexEntry>();
+            var roots = new Dictionary<AbilityBranchKey, AbilityCodexEntry>();
 
             IReadOnlyList<AbilityCodexEntry> all = AbilityCodexDb.All;
             for (int i = 0; i < all.Count; i++)
@@ -181,7 +210,8 @@ namespace Code.Realm.AbilityCodex
                 byId[e.Id] = e;
                 directSup[e.Id] = new List<AbilityCodexEntry>(1);
                 directSub[e.Id] = new List<AbilityCodexEntry>();
-                if (IsLordEntry(e) && !roots.ContainsKey(e.Series)) roots[e.Series] = e;
+                var key = new AbilityBranchKey(e.Series, AbilityCodexBranches.BranchIdOf(e));
+                if (IsLordEntry(e) && !roots.ContainsKey(key)) roots[key] = e;
             }
 
             // 同链相邻 Tier：Tier 高者为上位。
@@ -207,7 +237,8 @@ namespace Code.Realm.AbilityCodex
                     if (upper == null)
                     {
                         AbilityCodexEntry root;
-                        if (roots.TryGetValue(lower.Series, out root) && !ReferenceEquals(root, lower)) upper = root;
+                        var key = new AbilityBranchKey(lower.Series, AbilityCodexBranches.BranchIdOf(lower));
+                        if (roots.TryGetValue(key, out root) && !ReferenceEquals(root, lower)) upper = root;
                     }
                     if (upper == null || ReferenceEquals(upper, lower)) continue;
                     if (!directSup[lower.Id].Contains(upper)) directSup[lower.Id].Add(upper);

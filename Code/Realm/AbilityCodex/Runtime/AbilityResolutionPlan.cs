@@ -34,10 +34,10 @@ namespace Code.Realm.AbilityCodex
         private AbilityResolutionPlan(AbilityEffectKind pKind, AbilityFxPattern pPattern, AbilitySeries pSeries,
             float pRadius, float pDamage, float pHeal, string pStatusId, float pStatusDuration,
             bool pStatusIsSelf, bool pStatusIsArea, bool pCleanse, bool pTerrain, float pTerrainRadius,
-            float pTerrainChance, bool pSummon)
+            float pTerrainChance, bool pSummon, string pElementOverride = null)
         {
             Kind = pKind; Pattern = pPattern; Series = pSeries;
-            Element = ElementOf(pSeries);
+            Element = string.IsNullOrEmpty(pElementOverride) ? ElementOf(pSeries) : pElementOverride;
             Radius = pRadius; Damage = pDamage; Heal = pHeal;
             StatusId = pStatusId; StatusDuration = pStatusDuration;
             StatusIsSelf = pStatusIsSelf; StatusIsArea = pStatusIsArea;
@@ -62,7 +62,8 @@ namespace Code.Realm.AbilityCodex
         {
             if (pEntry == null) return null;
             return BuildCore(pEntry.EffectKind, pEntry.Pattern, pEntry.Series, pEntry.Tier, pEntry.Power,
-                pEntry.Radius, pEntry.Duration, pEntry.StatusId, pEntry.StatusDuration, pCasterDamageBonus);
+                pEntry.Radius, pEntry.Duration, pEntry.StatusId, pEntry.StatusDuration, pCasterDamageBonus,
+                ElementOf(pEntry));
         }
 
         /// <summary>技巧名册行 → 结算计划（系列按 RequireEntryId 对应超能条目，不同技巧各带各的系别）。</summary>
@@ -70,13 +71,15 @@ namespace Code.Realm.AbilityCodex
         {
             if (string.IsNullOrEmpty(pRow.Id)) return null;
             AbilitySeries series = ResolveSeries(pRow.RequireEntryId);
+            AbilityCodexEntry entry = AbilityCodexDb.Get(pRow.RequireEntryId);
             return BuildCore(pRow.EffectKind, pRow.Pattern, series, pRow.Tier, pRow.Power,
-                pRow.Radius, pRow.Duration, pRow.StatusId, pRow.StatusDuration, pCasterDamageBonus);
+                pRow.Radius, pRow.Duration, pRow.StatusId, pRow.StatusDuration, pCasterDamageBonus,
+                entry != null ? ElementOf(entry) : null);
         }
 
         private static AbilityResolutionPlan BuildCore(AbilityEffectKind pKind, AbilityFxPattern pPattern,
             AbilitySeries pSeries, int pTier, float pPower, float pRadius, float pDuration,
-            string pRawStatus, float pRawStatusDuration, float pCasterDamageBonus)
+            string pRawStatus, float pRawStatusDuration, float pCasterDamageBonus, string pElementOverride = null)
         {
             float radius = Clamp(pRadius, 1.2f, 7f);
             float baseDamage = DamageOf(pSeries, pTier, pPower, pCasterDamageBonus);
@@ -153,7 +156,7 @@ namespace Code.Realm.AbilityCodex
             }
             if (!string.IsNullOrEmpty(status) && !self) area = true;
             return new AbilityResolutionPlan(pKind, pPattern, pSeries, radius, damage, heal, status, duration,
-                self, area, cleanse, terrain, terrainRadius, terrainChance, summon);
+                self, area, cleanse, terrain, terrainRadius, terrainChance, summon, pElementOverride);
         }
 
         /// <summary>伤害公式单一事实源：当前强度只按当前阶位 Tier 结算（与潜力品质解耦）。</summary>
@@ -177,6 +180,14 @@ namespace Code.Realm.AbilityCodex
             if (string.IsNullOrEmpty(pRequireEntryId)) return AbilitySeries.Element;
             AbilityCodexEntry entry = AbilityCodexDb.Get(pRequireEntryId);
             return entry != null ? entry.Series : AbilitySeries.Element;
+        }
+
+        /// <summary>条目本源元素（按分支归口）：元素系火分支 → fire，水分支 → water，其余落 <see cref="ElementOf(AbilitySeries)"/>。</summary>
+        public static string ElementOf(AbilityCodexEntry pEntry)
+        {
+            if (pEntry == null) return "spirit";
+            if (AbilityCodexBranches.BranchIdOf(pEntry) == "water") return "water";
+            return ElementOf(pEntry.Series);
         }
 
         public static string ElementOf(AbilitySeries pSeries)

@@ -24,6 +24,18 @@ namespace Code.Combat.Fx
                 case "HandEmbersFloat": return CombatFxArt.HandEmbersFloat;
                 case "DetailedFireVortex": return CombatFxArt.DetailedFireVortex;
                 case "AtomBeam": return CombatFxArt.AtomBeam;
+                // 水系九律：暂复用既有手绘通用符环/光晕精灵，只做键位路由，不另造资源。
+                case "WaterDew":
+                case "WaterRipple":
+                case "WaterStream":
+                case "WaterTide": return CombatFxArt.HandRuneRing;
+                case "WaterMist":
+                case "WaterCurrent":
+                case "WaterAbyss":
+                case "WaterUndertow": return CombatFxArt.HandRuneGlow;
+                case "WaterNeedle": return CombatFxArt.AtomBeam;
+                case "WaterDeluge":
+                case "WaterVoidsea": return CombatFxArt.HandDivineCircle;
                 default: return null;
             }
         }

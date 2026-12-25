@@ -187,7 +187,7 @@ namespace Code.Realm.AbilityCodex
                                 try
                                 {
                                     AbilityField field2 = AbilityKit.SpawnField(impactCtx, fieldRadius, pDef.Duration, 0.5f);
-                                    if (field2 != null) field2.Element = AbilityResolutionPlan.ElementOf(entry.Series);
+                                    if (field2 != null) field2.Element = AbilityResolutionPlan.ElementOf(entry);
                                 }
                                 catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
                             }
@@ -210,7 +210,7 @@ namespace Code.Realm.AbilityCodex
                         try
                         {
                             AbilityField field = AbilityKit.SpawnField(ctx, fieldRadius, pDef.Duration, 0.5f);
-                            if (field != null) field.Element = AbilityResolutionPlan.ElementOf(entry.Series);   // 场域主元素按技巧所属超能系列解析
+                            if (field != null) field.Element = AbilityResolutionPlan.ElementOf(entry);   // 场域主元素按技巧所属超能分支解析
                         }
                         catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
                     }
