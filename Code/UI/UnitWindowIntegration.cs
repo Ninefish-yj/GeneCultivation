@@ -452,7 +452,18 @@ namespace Code.UI
                 };
                 float contribution = Data.CultivationData.GetSectContribution(actor);
                 string baseText = string.Format(UILocalization.Get("sect_format"), sect.Name, rankName, UILocalization.Get("unit_contribution"), contribution);
-                return baseText;
+                // 下一职级缺口：贡献 / 境界 / 年资；已居高位则提示贡献可用于突破护道
+                var gap = Code.Sect.SectPromotion.GetNextRankGap(actor);
+                if (gap != null)
+                {
+                    string gapText = string.Format(UILocalization.Get("sect_gap_fmt"),
+                        gap.RankName,
+                        Mathf.Max(0f, gap.NeedContrib - gap.HaveContrib).ToString("F0"),
+                        Mathf.Max(0, gap.NeedTier - gap.HaveTier),
+                        Mathf.Max(0, gap.NeedTenure - gap.HaveTenure));
+                    return baseText + "\n" + gapText;
+                }
+                return baseText + "\n" + UILocalization.Get("sect_contrib_high_rank");
             }
             catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitWindowIntegratio", __safeEx); return ""; }
         }

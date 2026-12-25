@@ -132,8 +132,9 @@ namespace Code.UI
 			GUILayout.EndHorizontal();
 			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			GUILayout.Label(string.Format(UILocalization.Get("sect_members"), item2.MemberIds.Count), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
-			GUILayout.Label(string.Format(UILocalization.Get("sect_contribution"), item2.TotalContribution), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+			GUILayout.Label(string.Format(UILocalization.Get("sect_contribution"), SectManager.GetMemberContributionSum(item2)), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 			GUILayout.EndHorizontal();
+			DrawSectLevelRow(item2);
 			if (_selectedSectId == item2.Id)
 			{
 				GUILayout.Space(4f);
@@ -146,32 +147,36 @@ namespace Code.UI
 				foreach (long memberId in item2.MemberIds)
 				{
 					Actor member = FindActor(memberId);
-					if (member != null)
+					if (member == null) continue;
+					int memberRank = Data.CultivationData.GetSectRank(member);
+					string memberRankName = SectManager.GetRankName(memberRank);
+					float memberContrib = Data.CultivationData.GetSectContribution(member);
+					bool isLeader = item2.MasterId == memberId;
+
+					GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
+					GUI.color = DSUITheme.AccentGold;
+					if (GUILayout.Button("  " + Code.Realm.TitleSuffixManager.GetBaseName(member) + "（" + memberRankName + "）· " +
+						string.Format(UILocalization.Get("sect_contribution_short"), memberContrib.ToString("F0")),
+						DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, false, TextAnchor.MiddleLeft),
+						GUILayout.Height(UIScale.FitRow(_currentFontSize, 22f, 0f)), GUILayout.ExpandWidth(true)))
 					{
-						int memberRank = Data.CultivationData.GetSectRank(member);
-						string memberRankName = memberRank switch
-						{
-							1 => UILocalization.Get("sect_rank_probation"),
-							2 => UILocalization.Get("sect_rank_member"),
-							3 => UILocalization.Get("sect_rank_senior"),
-							4 => UILocalization.Get("sect_rank_captain"),
-							5 => UILocalization.Get("sect_rank_commander"),
-							6 => UILocalization.Get("sect_rank_leader"),
-							7 => UILocalization.Get("sect_rank_deputy"),
-							8 => UILocalization.Get("sect_rank_guardian"),
-							9 => UILocalization.Get("sect_rank_advisor"),
-							10 => UILocalization.Get("sect_rank_heritor"),
-							11 => UILocalization.Get("sect_rank_founder"),
-							_ => UILocalization.Get("sect_rank_member")
-						};
-						GUI.color = DSUITheme.AccentGold;
-						if (GUILayout.Button("  " + Code.Realm.TitleSuffixManager.GetBaseName(member) + "（" + memberRankName + "）", DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, false, TextAnchor.MiddleLeft), GUILayout.Height(UIScale.FitRow(_currentFontSize, 22f, 0f))))
-						{
-							ActionLibrary.openUnitWindow(member);
-						}
-						GUI.color = Color.white;
+						ActionLibrary.openUnitWindow(member);
 					}
+					GUI.color = Color.white;
+					if (!isLeader)
+					{
+						if (PillBtn(UILocalization.Get("sect_btn_appoint"), _currentFontSize - 2, false, 64f)) TryAppointMember(member);
+						if (PillBtn(UILocalization.Get("sect_btn_expel"), _currentFontSize - 2, false, 60f)) ExpelMember(member);
+					}
+					GUILayout.EndHorizontal();
 				}
+
+				GUILayout.Space(4f);
+				GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
+				if (PillBtn(UILocalization.Get("sect_btn_challenge"), _currentFontSize - 2, true, 80f)) ChallengeRival(item2);
+				if (PillBtn(UILocalization.Get("sect_btn_abdicate"), _currentFontSize - 2, false, 80f)) AbdicateSectLeader(item2);
+				GUILayout.EndHorizontal();
+				GUILayout.Label(UILocalization.Get("sect_contrib_help"), DSGUIStylePool.Label(_currentFontSize - 2, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 			}
 			GUILayout.Space(12f);
 			GUILayout.EndVertical();
@@ -261,6 +266,30 @@ namespace Code.UI
 		GUIStyle st = Code.UI.DSGUIStylePool.Label(num, FontStyle.Normal, true);
 		st.richText = true;
 		GUILayout.Label(text, st, GUILayout.ExpandWidth(true));
+	}
+
+	/// <summary>组织等级行：等级名、库藏、距下一级进度条与缺口。</summary>
+	private void DrawSectLevelRow(SectData sect)
+	{
+		if (sect == null) return;
+		int level = SectManager.GetSectLevel(sect);
+		float power = SectManager.GetPower(sect);
+		bool maxLevel = level >= SectLevel.MaxLevel;
+		float nextReq = maxLevel ? SectLevel.GetInfo(level).PowerRequired : SectLevel.GetInfo(level + 1).PowerRequired;
+		float ratio = maxLevel ? 1f : Mathf.Clamp01(power / Mathf.Max(1f, nextReq));
+
+		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
+		DrawInfoRow(UILocalization.Get("sect_level_label"),
+			string.Format(UILocalization.Get("sect_level_fmt"), level, UILocalization.Get("sect_level_name_" + level)), "#FFD700");
+		DrawInfoRow(UILocalization.Get("sect_treasury_label"), sect.Treasury.ToString("F0"), "#6bbfa0");
+		GUILayout.EndHorizontal();
+		DrawBar(ratio, maxLevel ? DSUITheme.AccentGold : DSUITheme.AccentGold);
+		if (!maxLevel)
+		{
+			GUILayout.Label(string.Format(UILocalization.Get("sect_level_next_fmt"),
+				SectLevel.GetNextGap(level, power).ToString("F0"), UILocalization.Get("sect_level_name_" + (level + 1))),
+				DSGUIStylePool.Label(_currentFontSize - 2, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+		}
 	}
 
 	private void DrawBar(float ratio, Color color)
