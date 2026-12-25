@@ -215,32 +215,57 @@ namespace Code.Disaster
 
             float x = UnityEngine.Random.Range(0, Mathf.Max(1f, MapBox.width));
             float y = UnityEngine.Random.Range(0, Mathf.Max(1f, MapBox.height));
+            float power = UnityEngine.Random.Range(10f, 30f) * (1f + (100f - _barrierIntegrity) / 100f);
+            int duration = UnityEngine.Random.Range(3, 10);
+            float visualScale = UnityEngine.Random.Range(0.9f, 2.6f);
+            SpawnRiftAt(x, y, power, duration, visualScale);
+        }
 
-            var rift = new VoidRift
+        /// <summary>
+        /// 在指定世界坐标生成裂隙（维度空间「空间裂缝撕裂天幕」等外部奇观入口）：
+        /// 与灾变自动裂隙同一套数据——地形撕裂 + 破开/常驻/收拢三段帧书 + 年度脉冲伤害，可见且会恢复。
+        /// </summary>
+        public static VoidRift SpawnRiftAt(float pX, float pY, float pPower, int pDuration, float pVisualScale)
+        {
+            if (World.world == null) return null;
+
+            try
             {
-                Id = ++_riftIdCounter,
-                X = x,
-                Y = y,
-                Power = UnityEngine.Random.Range(10f, 30f) * (1f + (100f - _barrierIntegrity) / 100f),
-                BirthYear = GetCurrentYear(),
-                Duration = UnityEngine.Random.Range(3, 10),
-                IsActive = true,
-                VisualScale = UnityEngine.Random.Range(0.9f, 2.6f)
-            };
-            _rifts.Add(rift);
+                float x = Mathf.Clamp(pX, 1f, Mathf.Max(1f, MapBox.width - 2f));
+                float y = Mathf.Clamp(pY, 1f, Mathf.Max(1f, MapBox.height - 2f));
 
-            Code.Core.Safe.Run("Disaster", () => { Code.Core.DSGlobalStats.IncrementDisasterCount(); });
+                var rift = new VoidRift
+                {
+                    Id = ++_riftIdCounter,
+                    X = x,
+                    Y = y,
+                    Power = Mathf.Max(1f, pPower),
+                    BirthYear = GetCurrentYear(),
+                    Duration = Mathf.Max(1, pDuration),
+                    IsActive = true,
+                    VisualScale = Mathf.Clamp(pVisualScale, 0.8f, 2.6f)
+                };
+                _rifts.Add(rift);
 
-            ApplyRiftVisualEffect(rift);
+                Code.Core.Safe.Run("Disaster", () => { Code.Core.DSGlobalStats.IncrementDisasterCount(); });
 
-            try { FillRiftTerrain(rift); }
-            catch (System.Exception dsEx) { Code.Core.Safe.Report("Disaster", dsEx); }
+                ApplyRiftVisualEffect(rift);
 
-            try { PlayRiftOpening(rift); }
-            catch (System.Exception dsEx) { Code.Core.Safe.Report("Disaster", dsEx); }
+                try { FillRiftTerrain(rift); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("Disaster", dsEx); }
 
-            DSDebug.Verbose(string.Format("[GeneCultivation] 虚空裂隙生成! 位置=({0:F0},{1:F0}) 强度={2:F1} 尺寸={3:F2} 屏障={4:F1}%",
-                x, y, rift.Power, rift.VisualScale, _barrierIntegrity));
+                try { PlayRiftOpening(rift); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("Disaster", dsEx); }
+
+                DSDebug.Verbose(string.Format("[GeneCultivation] 虚空裂隙生成! 位置=({0:F0},{1:F0}) 强度={2:F1} 尺寸={3:F2} 持续={4}年",
+                    rift.X, rift.Y, rift.Power, rift.VisualScale, rift.Duration));
+                return rift;
+            }
+            catch (Exception e)
+            {
+                Code.Core.Safe.Report("Disaster", e);
+                return null;
+            }
         }
 
         private static void UpdateRifts()

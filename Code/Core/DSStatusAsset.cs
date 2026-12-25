@@ -68,8 +68,15 @@ namespace Code.Core
                     "ui/ability_icons/ds_ability_body_boost",
                     "status_title_energy_lifeform",
                     "status_desc_energy_lifeform",
-                    60f
+                    180f,
+                    ("multiplier_damage", 0.30f),
+                    ("multiplier_health", 0.30f),
+                    ("multiplier_speed", 0.15f)
                 );
+                EnsureStatusStats("ds_energy_lifeform",
+                    ("multiplier_damage", 0.30f),
+                    ("multiplier_health", 0.30f),
+                    ("multiplier_speed", 0.15f));
 
                 RegisterStatus(
                     "ds_in_dimension",
@@ -85,7 +92,8 @@ namespace Code.Core
             { Code.Core.Safe.Report("DSStatusAsset", e); }
         }
 
-        private static void RegisterStatus(string id, string iconPath, string localeId, string localeDesc, float defaultDuration)
+        private static void RegisterStatus(string id, string iconPath, string localeId, string localeDesc, float defaultDuration,
+            params (string key, float val)[] baseStats)
         {
             try
             {
@@ -104,11 +112,37 @@ namespace Code.Core
                     loop = true,
                     scale = 1f
                 };
+                ApplyStats(a, baseStats);
                 AssetManager.status.add(a);
                 DSDebug.Verbose("[GeneCultivation] 状态效果注册成功: " + id);
             }
             catch (System.Exception e)
             { Code.Core.Safe.Report("DSStatusAsset", e); }
+        }
+
+        /// <summary>已有状态资产若 base_stats 为空（旧版只注册了图标没有数值），补上数值键；已有数值不覆盖。</summary>
+        private static void EnsureStatusStats(string id, params (string key, float val)[] baseStats)
+        {
+            try
+            {
+                if (AssetManager.status == null) return;
+                StatusAsset a = AssetManager.status.get(id);
+                if (a == null || a.base_stats == null) return;
+                if (a.base_stats.hasStats()) return;
+                ApplyStats(a, baseStats);
+            }
+            catch (System.Exception e)
+            { Code.Core.Safe.Report("DSStatusAsset", e); }
+        }
+
+        private static void ApplyStats(StatusAsset a, (string key, float val)[] baseStats)
+        {
+            if (a == null || baseStats == null || baseStats.Length == 0) return;
+            if (a.base_stats == null) a.base_stats = new BaseStats();
+            for (int i = 0; i < baseStats.Length; i++)
+            {
+                a.base_stats[baseStats[i].key] = baseStats[i].val;
+            }
         }
 
     }

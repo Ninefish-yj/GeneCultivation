@@ -155,50 +155,16 @@ namespace Code.Core
 
                 try
                 {
-                    int tier = CultivationData.GetRealmTier(actor);
-                    bool isInDimension = CultivationData.IsInDimensionSpace(actor);
-
-                    if (tier >= 11 && !isInDimension)
+                    // 维度空间年度收益/反噬/收支统一由 DimensionRealmManager.OnAnnualTick 结算；
+                    // 这里只处理"低于 11 阶承受不住维度夹层"的即时排斥（逐出 + 扣 10% 当前生命）。
+                    // 准入是玩家决策（UI 点名或 ds_cultivating 特性），不再在此无条件自动纳入。
+                    if (CultivationData.GetRealmTier(actor) < 11 && CultivationData.IsInDimensionSpace(actor))
                     {
-                        Code.Dimension.DimensionRealmManager.RegisterAsInhabitant(actor);
-                    }
-                    else if (tier < 11 && isInDimension)
-                    {
-                        Code.Dimension.DimensionRealmManager.UnregisterInhabitant(actor);
-                        try
-                        {
-                            var hpData = Code.Data.ActorDataAccessor.GetData(actor);
-                            if (hpData != null) hpData.health = (int)(hpData.health * 0.9f);
-                        }
-                        catch (System.Exception __safeEx) { Code.Core.Safe.Report("AnnualTick", __safeEx); }
-                        DSDebug.Verbose($"[GeneCultivation] 非11阶单位 {actor.name} 被排斥出维度空间，扣10%血");
+                        Code.Dimension.DimensionRealmManager.HandleTierSuppression(actor);
                     }
                 }
                 catch (Exception e)
                 { Code.Core.Safe.Report("AnnualTick", e); }
-
-                try
-                {
-                    if (CultivationData.IsInDimensionSpace(actor))
-                    {
-                        float currentQi = CultivationData.GetEnergy(actor);
-                        float spaceBonus = currentQi * 1.0f;
-                        if (spaceBonus > 1f)
-                        {
-                            CultivationData.SetEnergy(actor, currentQi + spaceBonus);
-                        }
-
-                        float turb = CultivationData.GetTurbulence(actor);
-                        if (turb > 0f)
-                        {
-                            CultivationData.SetTurbulence(actor, Mathf.Max(0f, turb - 5f));
-                        }
-
-                        float spaceEnergy = CultivationData.GetDimensionSpaceEnergy(actor);
-                        CultivationData.SetDimensionSpaceEnergy(actor, spaceEnergy + 10f);
-                    }
-                }
-                catch (System.Exception dsEx) { Code.Core.Safe.Report("AnnualTick", dsEx); }
 
                 EnergyTurbulenceCalculator.SettleEnlightenment(actor);
             Code.Core.Safe.Run("AnnualTick", () => { Code.Realm.Genome.GeneStatBonus.ApplyAnnual(actor); });
@@ -276,6 +242,14 @@ namespace Code.Core
                 if (IsHighSpeed) finalGain *= 10f;
 
                 finalGain *= UnityEngine.Random.Range(0.8f, 1.2f);
+
+                // 维度空间总倍率同样作用于"能力掌控度"增长（修为增长），与超能能量产出同一口径；不稳腰斩。
+                if (CultivationData.IsInDimensionSpace(actor))
+                {
+                    float dimMult = Code.Dimension.DimensionRealmManager.GetEffectiveCultivationMultiplier();
+                    if (dimMult > 0f && dimMult != 1f) finalGain *= dimMult;
+                    if (finalGain > 100f) finalGain = 100f;
+                }
 
                 CultivationData.AddMastery(actor, finalGain);
 

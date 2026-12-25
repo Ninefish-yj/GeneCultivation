@@ -206,6 +206,10 @@ namespace Code
             try { Code.Combat.Fx.VoidRiftFx.Register(); }
             catch (System.Exception regEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙演出装配失败: " + regEx.Message); }
 
+            // 装配维度空间奇观演出：内容层（Code/Dimension）只报坐标与事件，像素表演挂到 FxBridge。
+            try { Code.Combat.Fx.DimensionSpectacleFx.Register(); }
+            catch (System.Exception regEx2) { Code.Core.DSDebug.Warning("[GeneCultivation] 维度奇观演出装配失败: " + regEx2.Message); }
+
             Code.Realm.EraBridge.Init();
             Code.Realm.RealmJudge.RegisterTranscendentEra();
 

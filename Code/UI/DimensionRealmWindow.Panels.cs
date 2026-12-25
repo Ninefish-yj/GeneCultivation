@@ -84,6 +84,14 @@ namespace Code.UI
             StatLine(string.Format(UILocalization.Get("dim_window_level"), DimensionRealmManager.GetRealmLevel()));
             StatLine(string.Format(UILocalization.Get("dim_window_energy"), DimensionRealmManager.GetRealmEnergy()));
             StatLine(string.Format(UILocalization.Get("dim_window_size"), DimensionRealmManager.GetRealmSize()));
+            StatLine(string.Format(UILocalization.Get("dim_window_multiplier"),
+                DimensionRealmManager.GetTotalCultivationMultiplier(),
+                DimensionRealmManager.GetEffectiveCultivationMultiplier()));
+            StatLine(string.Format(UILocalization.Get("dim_window_upkeep"), DimensionRealmManager.GetAnnualUpkeep()));
+            if (DimensionRealmManager.GetRealmEnergyStable())
+                StatLine(UILocalization.Get("dim_window_stable"));
+            else
+                StatLine(string.Format(UILocalization.Get("dim_window_unstable_fmt"), DimensionRealmManager.GetUnstableYears()));
             StatLine(UILocalization.Get("dim_window_biome"));
 
             string owner = DimensionRealmManager.GetOwnerName();
@@ -216,11 +224,16 @@ namespace Code.UI
                 UILocalization.Get("dim_window_divine_scan_desc"), true, null);
 
             DrawFunctionCardFlow(UILocalization.Get("dim_window_upgrade"),
-                string.Format(UILocalization.Get("dim_window_upgrade_desc"), DimensionRealmManager.GetRealmLevel()), false,
+                string.Format(UILocalization.Get("dim_window_upgrade_desc"),
+                    DimensionRealmManager.GetRealmLevel(),
+                    DimensionRealmManager.GetTotalCultivationMultiplier(),
+                    DimensionRealmManager.GetAnnualUpkeep()), false,
                 () => { if (_selectedActor != null) DimensionRealmManager.UpgradeRealm(_selectedActor); }, false, true);
 
             DrawFunctionCardFlow(UILocalization.Get("dim_window_charge"),
                 string.Format(UILocalization.Get("dim_window_charge_desc"),
+                    DimensionRealmManager.GetChargeCost(),
+                    DimensionRealmRules.ChargeYield,
                     _selectedActor != null ? CultivationData.GetEnergy(_selectedActor) : 0f), false,
                 () => { if (_selectedActor != null) DimensionRealmManager.ChargeEnergy(_selectedActor); }, false, true);
 
@@ -228,7 +241,7 @@ namespace Code.UI
             if (tier >= 13)
             {
                 DrawFunctionCardFlow(UILocalization.Get("dim_window_create_life"),
-                    UILocalization.Get("dim_window_create_life_desc"), false,
+                    string.Format(UILocalization.Get("dim_window_create_life_desc"), DimensionRealmManager.GetRealmEnergy()), false,
                     () => { if (_selectedActor != null) DimensionRealmManager.CreateEnergyLifeform(_selectedActor); }, false, true);
             }
 
@@ -239,9 +252,18 @@ namespace Code.UI
                     () => { if (_selectedActor != null) DimensionRealmManager.BanSelectedInhabitant(_selectedActor.getID()); }, false, true);
             }
 
+            if (_selectedActor != null && DimensionRealmManager.IsBanned(_selectedActor.getID()))
+            {
+                DrawFunctionCardFlow(UILocalization.Get("dim_window_unban_inhabitant"),
+                    UILocalization.Get("dim_window_unban_inhabitant_desc"), false,
+                    () => { if (_selectedActor != null) DimensionRealmManager.UnbanInhabitant(_selectedActor.getID()); }, false, true);
+            }
+
             DrawFunctionCardFlow(UILocalization.Get("dim_window_bonus_tune"),
                 string.Format(UILocalization.Get("dim_window_bonus_tune_desc"),
-                    DimensionRealmManager.GetCultivationBonus()), false,
+                    DimensionRealmManager.GetCultivationBonus(),
+                    DimensionRealmManager.GetTotalCultivationMultiplier(),
+                    DimensionRealmManager.GetAnnualUpkeep()), false,
                 () => { DimensionRealmManager.CycleCultivationBonus(); });
         }
 

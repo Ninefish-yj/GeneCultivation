@@ -1,7 +1,5 @@
-
 using System;
 using System.IO;
-using System.Linq;
 using System.Collections.Generic;
 using Code.UI;
 using Code.Core;
@@ -21,28 +19,35 @@ namespace Code.Dimension
         public bool IsOwner;
     }
 
-    public static class DimensionRealmManager
+    /// <summary>
+    /// 维度空间核心状态与年度结算（部分类）：
+    /// 这里是唯一的"空间能量"钱包（全局 _realmEnergy）与唯一居民名录。
+    /// 收益换风险口径见 <see cref="DimensionRealmRules"/>：倍率接入年度修炼结算（SettleAnnualQi/SettleAnnualMastery），
+    /// 维持费付不起即能量不稳（倍率腰斩 + 年度反噬），升级/充能/造能量生命都从全局空间能量走账。
+    /// </summary>
+    public static partial class DimensionRealmManager
     {
         private static readonly List<DimensionInhabitant> _inhabitants = new List<DimensionInhabitant>();
         private static bool _initialized = false;
 
         private static int _realmLevel = 1;
         private static float _realmEnergy = 0f;
-        private static int _realmSize = 100;
+        private static int _realmSize = DimensionRealmRules.BaseSize;
         private static long _ownerId = -1;
         private static string _ownerName = "";
         private static bool _energyStable = true;
         private static readonly HashSet<long> _bannedIds = new HashSet<long>();
         private static readonly HashSet<long> _memberIds = new HashSet<long>();
-        private static float _cultivationBonus = CULTIVATION_BONUS;
+        private static float _cultivationBonus = 1.0f;
 
-        private const float CULTIVATION_BONUS = 1.0f;
-        private const float TURBULENCE_DECAY = 5f;
-        private const float ENERGY_REGEN = 10f;
-        private const float ENERGY_PER_INHABITANT = 50f;
-        private const float ENERGY_MAINTENANCE = 100f;
-        private const float ENERGY_ACCEL_COST = 50f;
-        private const float ENERGY_OWNER_BONUS = 500f;
+        // 年度状态与事件调度（持久化到 meta.json；旧档缺字段走默认值）
+        private static int _unstableYears = 0;
+        private static int _lastEventYear = 0;
+        private static int _lastTideYear = 0;
+        private static DimensionPendingEvent _pendingEvent = DimensionPendingEvent.None;
+        private static int _pendingEventYear = 0;
+        private static float _pendingEventX = 0f;
+        private static float _pendingEventY = 0f;
 
         [Serializable]
         private class RealmMeta
@@ -55,8 +60,15 @@ namespace Code.Dimension
             public List<long> Banned;
             public List<long> Members;
             public float Bonus;
+            // v2 新增字段：旧档缺失时为 0/空，Load 时归一化为默认值。
+            public int UnstableYears;
+            public int LastEventYear;
+            public int LastTideYear;
+            public int PendingEventType;
+            public int PendingEventYear;
+            public float PendingEventX;
+            public float PendingEventY;
         }
-
 
         public static void LoadMetaFromDisk()
         {
@@ -69,15 +81,27 @@ namespace Code.Dimension
                 if (meta == null) return;
                 _realmLevel = Mathf.Max(1, meta.Level);
                 _realmEnergy = Mathf.Max(0f, meta.Energy);
-                _realmSize = meta.Size > 0 ? meta.Size : _realmSize;
+                _realmSize = Mathf.Max(meta.Size > 0 ? meta.Size : 0, DimensionRealmRules.SizeForLevel(_realmLevel));
                 _ownerId = meta.OwnerId;
                 _ownerName = meta.OwnerName ?? "";
-                _cultivationBonus = Mathf.Clamp(meta.Bonus <= 0f ? CULTIVATION_BONUS : meta.Bonus, 0.5f, 3f);
+                _cultivationBonus = DimensionRealmRules.ClampBonus(meta.Bonus <= 0f ? 1f : meta.Bonus);
                 _bannedIds.Clear();
                 if (meta.Banned != null) foreach (long id in meta.Banned) _bannedIds.Add(id);
                 _memberIds.Clear();
                 if (meta.Members != null) foreach (long id in meta.Members) _memberIds.Add(id);
-                DSDebug.Verbose($"[维度空间] 元数据已载入: Lv.{_realmLevel} 能量 {_realmEnergy:F0} 主人 {_ownerName}");
+
+                _unstableYears = Mathf.Max(0, meta.UnstableYears);
+                _energyStable = _unstableYears <= 0;
+                _lastEventYear = meta.LastEventYear;
+                _lastTideYear = meta.LastTideYear;
+                int pe = meta.PendingEventType;
+                _pendingEvent = (pe == (int)DimensionPendingEvent.SpaceRift || pe == (int)DimensionPendingEvent.VoidInvasion)
+                    ? (DimensionPendingEvent)pe : DimensionPendingEvent.None;
+                _pendingEventYear = meta.PendingEventYear;
+                _pendingEventX = meta.PendingEventX;
+                _pendingEventY = meta.PendingEventY;
+
+                DSDebug.Verbose($"[维度空间] 元数据已载入: Lv.{_realmLevel} 空间能量 {_realmEnergy:F0} 主人 {_ownerName}");
             }
             catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
         }
@@ -98,20 +122,57 @@ namespace Code.Dimension
                     OwnerName = _ownerName,
                     Banned = new List<long>(_bannedIds),
                     Members = new List<long>(_memberIds),
-                    Bonus = _cultivationBonus
+                    Bonus = _cultivationBonus,
+                    UnstableYears = _unstableYears,
+                    LastEventYear = _lastEventYear,
+                    LastTideYear = _lastTideYear,
+                    PendingEventType = (int)_pendingEvent,
+                    PendingEventYear = _pendingEventYear,
+                    PendingEventX = _pendingEventX,
+                    PendingEventY = _pendingEventY
                 };
                 File.WriteAllText(path, Newtonsoft.Json.JsonConvert.SerializeObject(meta, Newtonsoft.Json.Formatting.Indented));
             }
             catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
         }
+
         public static void Init()
         {
             if (_initialized) return;
-            _inhabitants.Clear();
             _initialized = true;
             DimensionWorldManager.Init();
+            LoadMetaFromDisk();
             RebuildInhabitants();
             DSDebug.Verbose("[维度空间] 宏观维度空间系统初始化完成");
+        }
+
+        /// <summary>读档/新世界加载：清空上一世界的运行态，再从本存档的 meta.json 载入。</summary>
+        public static void ReloadForWorld()
+        {
+            ResetStateToDefaults();
+            _initialized = false;
+            Init();
+        }
+
+        private static void ResetStateToDefaults()
+        {
+            _inhabitants.Clear();
+            _realmLevel = 1;
+            _realmEnergy = 0f;
+            _realmSize = DimensionRealmRules.SizeForLevel(1);
+            _ownerId = -1;
+            _ownerName = "";
+            _energyStable = true;
+            _cultivationBonus = 1.0f;
+            _bannedIds.Clear();
+            _memberIds.Clear();
+            _unstableYears = 0;
+            _lastEventYear = 0;
+            _lastTideYear = 0;
+            _pendingEvent = DimensionPendingEvent.None;
+            _pendingEventYear = 0;
+            _pendingEventX = 0f;
+            _pendingEventY = 0f;
         }
 
         public static void RebuildInhabitants()
@@ -148,6 +209,7 @@ namespace Code.Dimension
         }
 
         public static void RemoveMember(long pActorId) => _memberIds.Remove(pActorId);
+
         public static bool MarkInhabitant(Actor actor)
         {
             if (actor == null || !actor.isAlive()) return false;
@@ -174,6 +236,7 @@ namespace Code.Dimension
                 {
                     if (actor == null || !actor.isAlive()) continue;
                     if (CultivationData.IsInDimensionSpace(actor)) continue;
+                    if (_bannedIds.Contains(actor.getID())) continue;
                     int tier = CultivationData.GetRealmTier(actor);
                     if (tier >= 11) result.Add(actor);
                 }
@@ -183,6 +246,10 @@ namespace Code.Dimension
             return result;
         }
 
+        /// <summary>
+        /// 准入是玩家决策：UI 点名进入，或单位带 ds_cultivating 特性（显式自动准入）。
+        /// 不再"所有 11 阶以上无条件自动纳入"。
+        /// </summary>
         public static bool RegisterAsInhabitant(Actor actor)
         {
             if (actor == null || !actor.isAlive()) return false;
@@ -202,14 +269,17 @@ namespace Code.Dimension
                     CultivationData.SetDimensionSpaceSize(actor, tier >= 13 ? 100 : 50);
                 }
 
+                AddInhabitant(actor);
+
+                string name = Code.Realm.TitleSuffixManager.GetBaseName(actor);
+                DSNotificationManager.NotifyInfo(UILocalization.Format("dim_evt_enter_desc", name));
+
                 if (_ownerId == -1 && tier >= 13)
                 {
-                    _ownerId = actor.getID();
-                    _ownerName = Code.Realm.TitleSuffixManager.GetBaseName(actor);
-                    _realmLevel = 2;
-                    _realmSize = 200;
+                    SetOwner(actor, false, "");
                 }
-                AddInhabitant(actor);
+
+                SaveMetaToDisk();
                 return true;
             }
             catch (Exception e)
@@ -221,11 +291,27 @@ namespace Code.Dimension
 
         public static bool UnregisterInhabitant(Actor actor)
         {
+            return UnregisterInhabitant(actor, true);
+        }
+
+        public static bool UnregisterInhabitant(Actor actor, bool pNotify)
+        {
             if (actor == null) return false;
             try
             {
+                bool wasOwner = actor.getID() == _ownerId;
                 CultivationData.SetInDimensionSpace(actor, false);
                 _inhabitants.RemoveAll(i => i.ActorId == actor.getID());
+                if (pNotify)
+                {
+                    string name = Code.Realm.TitleSuffixManager.GetBaseName(actor);
+                    DSNotificationManager.NotifyInfo(UILocalization.Format("dim_evt_exit_desc", name));
+                }
+                if (wasOwner)
+                {
+                    ResolveSovereignty(actor);
+                }
+                SaveMetaToDisk();
                 return true;
             }
             catch (Exception e)
@@ -273,42 +359,196 @@ namespace Code.Dimension
             _inhabitants.Add(inhabitant);
         }
 
+        // ===================== 年度结算 =====================
+
         public static void OnAnnualTick()
         {
             if (!_initialized) Init();
 
             try
             {
-                _inhabitants.RemoveAll(i =>
-                {
-                    Actor actor = FindActorById(i.ActorId);
-                    return actor == null || !actor.isAlive() || !CultivationData.IsInDimensionSpace(actor);
-                });
+                RemoveInvalidInhabitants();
+                MigrateLegacySpaceEnergy();
+                ResolveSovereignty(null);
 
-                foreach (var inhabitant in _inhabitants)
+                if (_inhabitants.Count == 0)
                 {
-                    Actor actor = FindActorById(inhabitant.ActorId);
-                    if (actor == null || !actor.isAlive()) continue;
-
-                    ApplyDimensionEffects(actor, inhabitant);
+                    _energyStable = true;
+                    _unstableYears = 0;
+                    _pendingEvent = DimensionPendingEvent.None;
+                    AutoEnterExitLogic();
+                    SaveMetaToDisk();
+                    return;
                 }
 
+                // 1) 收支结算（空间能量唯一钱包）
+                var tiers = new List<int>(_inhabitants.Count);
+                for (int i = 0; i < _inhabitants.Count; i++)
+                {
+                    Actor a = FindActorById(_inhabitants[i].ActorId);
+                    tiers.Add(a != null ? CultivationData.GetRealmTier(a) : _inhabitants[i].RealmTier);
+                }
+                bool hasOwner = HasLivingOwner();
+                float income = DimensionRealmRules.AnnualIncome(tiers, hasOwner);
+                float upkeep = DimensionRealmRules.AnnualUpkeep(_realmLevel, _cultivationBonus);
+                float before = _realmEnergy;
+                bool stableNow = DimensionRealmRules.IsStableAfterSettle(before, income, upkeep, _inhabitants.Count);
+                _realmEnergy = DimensionRealmRules.SettleEnergy(before, income, upkeep);
+
+                bool becameUnstable = !stableNow;
+                if (stableNow)
+                {
+                    bool recovered = _unstableYears > 0;
+                    _unstableYears = 0;
+                    _energyStable = true;
+                    if (recovered) NotifyStabilized();
+                }
+                else
+                {
+                    _unstableYears++;
+                    _energyStable = false;
+                }
+
+                // 2) 年度反噬 / 稳定收益（倍率已在 SettleAnnualQi/SettleAnnualMastery 里按 _energyStable 生效）
+                int expelled = ApplyAnnualEffects(stableNow);
+
+                if (becameUnstable)
+                {
+                    if (_unstableYears >= 2) NotifyUnstableGrave(expelled, upkeep);
+                    else NotifyUnstable(upkeep);
+                }
+
+                // 3) 事件（潮汐 / 前兆→发生）
+                ProcessAnnualEvents();
+
+                // 4) 自动进出（特性 ds_cultivating 才自动入；低于 11 阶被排斥）
                 AutoEnterExitLogic();
 
-                float income = _inhabitants.Count * ENERGY_PER_INHABITANT;
-                if (_ownerId != -1) income += ENERGY_OWNER_BONUS;
-                float maintenance = _realmLevel * ENERGY_MAINTENANCE;
-                float accelCost = _inhabitants.Count * ENERGY_ACCEL_COST;
-                float delta = income - maintenance - accelCost;
-                _realmEnergy += ENERGY_REGEN + delta;
-                if (_realmEnergy < 0f) { _realmEnergy = 0f; _energyStable = false; }
-                else if (income > 0f) { _energyStable = (_realmEnergy >= maintenance); }
-                else { _energyStable = (_realmEnergy >= maintenance); }
-
-                ProcessDimensionEvent();
+                SaveMetaToDisk();
             }
             catch (Exception e)
             { Code.Core.Safe.Report("DimensionRealm", e); }
+        }
+
+        private static void RemoveInvalidInhabitants()
+        {
+            _inhabitants.RemoveAll(i =>
+            {
+                Actor actor = FindActorById(i.ActorId);
+                return actor == null || !actor.isAlive() || !CultivationData.IsInDimensionSpace(actor);
+            });
+        }
+
+        /// <summary>
+        /// 旧档兼容：旧版把"空间能量"存在每个单位身上（ds_dim_space_energy）。
+        /// 现在空间能量只有全局钱包一份，读档后首个年度把旧值一次性并入全局并清零，不丢旧档积累。
+        /// </summary>
+        private static void MigrateLegacySpaceEnergy()
+        {
+            try
+            {
+                if (World.world == null || World.world.units == null) return;
+                var alive = World.world.units.units_only_alive;
+                if (alive == null) return;
+                float moved = 0f;
+                for (int i = 0; i < alive.Count; i++)
+                {
+                    Actor actor = alive[i];
+                    if (actor == null || !actor.isAlive()) continue;
+                    float legacy = CultivationData.GetDimensionSpaceEnergy(actor);
+                    if (legacy <= 0.5f) continue;
+                    moved += legacy;
+                    CultivationData.SetDimensionSpaceEnergy(actor, 0f);
+                }
+                if (moved > 0f)
+                {
+                    _realmEnergy += moved;
+                    DSDebug.Verbose($"[维度空间] 旧档空间能量并入全局钱包: +{moved:F0}");
+                }
+            }
+            catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
+        }
+
+        private static bool HasLivingOwner()
+        {
+            if (_ownerId == -1) return false;
+            Actor owner = FindActorById(_ownerId);
+            return owner != null && owner.isAlive() && CultivationData.IsInDimensionSpace(owner);
+        }
+
+        private static int ApplyAnnualEffects(bool pStable)
+        {
+            var snapshot = new List<DimensionInhabitant>(_inhabitants);
+            int expelled = 0;
+
+            for (int i = 0; i < snapshot.Count; i++)
+            {
+                DimensionInhabitant inh = snapshot[i];
+                Actor actor = FindActorById(inh.ActorId);
+                if (actor == null || !actor.isAlive()) continue;
+                if (!CultivationData.IsInDimensionSpace(actor)) continue;
+
+                try
+                {
+                    if (pStable)
+                    {
+                        float turb = CultivationData.GetTurbulence(actor);
+                        if (turb > 0f)
+                        {
+                            CultivationData.SetTurbulence(actor, Mathf.Max(0f, turb - DimensionRealmRules.StableTurbulenceDecay));
+                        }
+                    }
+                    else
+                    {
+                        float energy = CultivationData.GetEnergy(actor);
+                        int loss = DimensionRealmRules.InhabitantUnstableEnergyLoss(energy);
+                        if (loss > 0)
+                            CultivationData.SetEnergy(actor, Mathf.Max(0f, energy - loss));
+
+                        float turb = CultivationData.GetTurbulence(actor);
+                        CultivationData.SetTurbulence(actor, Mathf.Min(100f, turb + DimensionRealmRules.UnstableTurbulenceGain));
+
+                        if (_unstableYears >= 2)
+                        {
+                            bool isOwner = actor.getID() == _ownerId;
+                            float hp = actor.getHealth();
+                            float rate = isOwner ? DimensionRealmRules.UnstableOwnerHpLossRate : DimensionRealmRules.UnstableExpelHpLossRate;
+                            DealDamage(actor, hp * rate);
+                            if (!isOwner && actor.isAlive() && UnityEngine.Random.value < DimensionRealmRules.UnstableExpelChance)
+                            {
+                                UnregisterInhabitant(actor, false);
+                                expelled++;
+                            }
+                        }
+                    }
+
+                    inh.Energy = CultivationData.GetEnergy(actor);
+                    inh.RealmTier = CultivationData.GetRealmTier(actor);
+                }
+                catch (Exception e)
+                { Code.Core.Safe.Report("DimensionRealm", e); }
+            }
+
+            return expelled;
+        }
+
+        /// <summary>低于 11 阶者承受不住维度夹层：逐出并扣 10% 当前生命；由 UnitSettle / 年度结算调用。</summary>
+        public static void HandleTierSuppression(Actor actor)
+        {
+            if (actor == null || !actor.isAlive()) return;
+            try
+            {
+                if (!CultivationData.IsInDimensionSpace(actor)) return;
+                if (CultivationData.GetRealmTier(actor) >= 11) return;
+
+                UnregisterInhabitant(actor, false);
+                float hp = actor.getHealth();
+                DealDamage(actor, hp * 0.10f);
+                string name = Code.Realm.TitleSuffixManager.GetBaseName(actor);
+                DSNotificationManager.NotifyInfo(UILocalization.Format("dim_evt_expel_desc", name, 10));
+                DSDebug.Verbose($"[维度空间] 非11阶单位 {name} 被维度空间排斥，扣10%生命");
+            }
+            catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
         }
 
         private static void AutoEnterExitLogic()
@@ -320,13 +560,7 @@ namespace Code.Dimension
                 {
                     Actor actor = FindActorById(inhabitant.ActorId);
                     if (actor == null || !actor.isAlive()) continue;
-
-                    int tier = CultivationData.GetRealmTier(actor);
-                    if (tier < 11)
-                    {
-                        DSDebug.Verbose($"[维度空间] 非11阶单位 {actor.getName()} 被维度空间排斥");
-                        UnregisterInhabitant(actor);
-                    }
+                    if (CultivationData.GetRealmTier(actor) < 11) HandleTierSuppression(actor);
                 }
 
                 if (World.world == null || World.world.units == null) return;
@@ -342,13 +576,11 @@ namespace Code.Dimension
                     {
                         if (!actor.isAlive()) continue;
                         if (CultivationData.IsInDimensionSpace(actor)) continue;
-
-                        int tier = CultivationData.GetRealmTier(actor);
-                        if (tier < 11) continue;
+                        if (CultivationData.GetRealmTier(actor) < 11) continue;
+                        if (_bannedIds.Contains(actor.getID())) continue;
 
                         bool shouldRegister = false;
                         Code.Core.Safe.Run("DimensionRealm", () => { if (actor.hasTrait("ds_cultivating")) shouldRegister = true; });
-
                         if (shouldRegister) RegisterAsInhabitant(actor);
                     }
                     catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionRealm", __safeEx); }
@@ -358,154 +590,27 @@ namespace Code.Dimension
             { Code.Core.Safe.Report("DimensionRealm", e); }
         }
 
-        private static void ProcessDimensionEvent()
+        private static void DealDamage(Actor actor, float damage)
         {
-            if (_inhabitants.Count == 0) return;
-            float roll = UnityEngine.Random.value;
-            if (roll < 0.10f) TriggerEnergySurge();
-            else if (roll < 0.22f) TriggerSpaceRift();
-            else if (roll < 0.32f) TriggerInvasion();
-        }
-
-        private static void TriggerEnergySurge()
-        {
-            float surge = _realmLevel * 500f;
-            _realmEnergy += surge;
-            _energyStable = true;
-            DSNotificationManager.NotifyMajor(UILocalization.Tr("维度空间·能量潮汐", "Dimension · Energy Tide"),
-                UILocalization.Tr(string.Format("空间能量爆发，充盈 {0:F0} 点能量。居民修炼加速恢复满额。", surge),
-                    string.Format("Spatial energy surges, restoring {0:F0} energy. Residents' cultivation speed returns to full.", surge)));
-            DSDebug.Verbose("[GeneCultivation] 维度空间能量潮汐: +" + surge.ToString("F0"));
-        }
-
-        private static void TriggerSpaceRift()
-        {
-            _realmEnergy *= 0.8f;
-            foreach (var inhabitant in _inhabitants)
-            {
-                Actor actor = FindActorById(inhabitant.ActorId);
-                if (actor == null || !actor.isAlive()) continue;
-                float turb = CultivationData.GetTurbulence(actor);
-                CultivationData.SetTurbulence(actor, turb + 2f);
-            }
-            try
-        {
-            // 空间撕裂演出已下线；居民湍流与能量流失机制保留。
-        }
-        catch (System.Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
-
-        DSNotificationManager.NotifyMajor(UILocalization.Tr("维度空间·空间裂缝", "Dimension · Space Rift"),
-                UILocalization.Tr("空间出现裂缝，能量流失20%，居民失控指数小幅上升。",
-                    "A rift opens in space: 20% energy lost and inhabitants' instability rises slightly."));
-            DSDebug.Warning("[GeneCultivation] 维度空间空间裂缝: 能量流失");
-        }
-
-        private static void TriggerInvasion()
-        {
-            float loss = _realmLevel * 300f;
-            _realmEnergy = Mathf.Max(0f, _realmEnergy - loss);
-            if (_realmEnergy < _realmLevel * ENERGY_MAINTENANCE) _energyStable = false;
-            DSNotificationManager.NotifyMajor(UILocalization.Tr("维度空间·入侵者", "Dimension · Invaders"),
-                UILocalization.Tr(string.Format("虚空生物入侵维度空间，掠夺了 {0:F0} 点能量。", loss),
-                    string.Format("Void creatures invade the dimension and plunder {0:F0} energy.", loss)));
-            DSDebug.Verbose("[GeneCultivation] 维度空间入侵者: -" + loss.ToString("F0"));
-        }
-
-        private static void ApplyDimensionEffects(Actor actor, DimensionInhabitant inhabitant)
-        {
-            float accelRatio = _energyStable ? 1f : 0.5f;
-            float bonusQi = CultivationData.GetEnergy(actor) * _cultivationBonus * accelRatio * 0.01f;
-            if (bonusQi > 0.1f)
-            {
-                CultivationData.SetEnergy(actor, CultivationData.GetEnergy(actor) + bonusQi);
-            }
-
-            float turb = CultivationData.GetTurbulence(actor);
-            if (turb > 0f)
-            {
-                float decay = Mathf.Min(turb, TURBULENCE_DECAY);
-                CultivationData.SetTurbulence(actor, turb - decay);
-            }
-
-            inhabitant.Energy = CultivationData.GetEnergy(actor);
-        }
-
-        public static bool UpgradeRealm(Actor actor)
-        {
-            if (actor == null) return false;
-            float energy = CultivationData.GetDimensionSpaceEnergy(actor);
-            if (energy < 10000f)
-            {
-                DSNotificationManager.NotifyInfo(UILocalization.Get("dim_upgrade_fail"));
-                return false;
-            }
-
-            CultivationData.SetDimensionSpaceEnergy(actor, energy - 10000f);
-            int level = CultivationData.GetDimensionSpaceLevel(actor);
-            CultivationData.SetDimensionSpaceLevel(actor, level + 1);
-            int size = CultivationData.GetDimensionSpaceSize(actor);
-            CultivationData.SetDimensionSpaceSize(actor, size + 20);
-
-            _realmLevel = Math.Max(_realmLevel, level + 1);
-            _realmSize = Math.Max(_realmSize, size + 20);
-
-            DSNotificationManager.NotifyInfo(string.Format(UILocalization.Get("dim_upgrade_success"), level + 1, size + 20));
-            return true;
-        }
-
-        public static bool ChargeEnergy(Actor actor)
-        {
-            if (actor == null) return false;
-            float qi = CultivationData.GetEnergy(actor);
-            if (qi < 1000f)
-            {
-                DSNotificationManager.NotifyInfo(UILocalization.Get("dim_charge_fail"));
-                return false;
-            }
-
-            CultivationData.SetEnergy(actor, qi - 1000f);
-            float spaceEnergy = CultivationData.GetDimensionSpaceEnergy(actor);
-            CultivationData.SetDimensionSpaceEnergy(actor, spaceEnergy + 100f);
-            _realmEnergy += 100f;
-
-            DSNotificationManager.NotifyInfo(UILocalization.Get("dim_charge_success"));
-            return true;
-        }
-
-        public static bool CreateEnergyLifeform(Actor actor)
-        {
-            if (actor == null) return false;
-            int tier = CultivationData.GetRealmTier(actor);
-            if (tier < 13)
-            {
-                DSNotificationManager.NotifyInfo(UILocalization.Get("dim_create_fail_tier"));
-                return false;
-            }
-
-            float energy = CultivationData.GetDimensionSpaceEnergy(actor);
-            if (energy < 50000f)
-            {
-                DSNotificationManager.NotifyInfo(UILocalization.Get("dim_create_fail_energy"));
-                return false;
-            }
-
-            CultivationData.SetDimensionSpaceEnergy(actor, energy - 50000f);
-
+            if (actor == null || !actor.isAlive() || damage <= 0f) return;
             try
             {
-                DSReflectionHelper.SafeAddStatusEffect(actor, Code.Core.DSStatusManager.STATUS_ENERGY_LIFEFORM, 60f, true);
+                int hpLoss = (int)Math.Floor(damage);
+                if (hpLoss <= 0) return;
+                actor.changeHealth(-hpLoss);
+                if (!actor.hasHealth())
+                {
+                    if (actor.batch != null && actor.batch.c_check_deaths != null)
+                    {
+                        if (!actor.batch.c_check_deaths.Contains(actor)) actor.batch.c_check_deaths.Add(actor);
+                    }
+                    actor.checkCallbacksOnDeath();
+                }
             }
-            catch (System.Exception dsEx) { Code.Core.Safe.Report("DimensionRealm", dsEx); }
-
-            DSNotificationManager.NotifyMajor(UILocalization.Get("dim_life_born"),
-                string.Format(UILocalization.Get("dim_life_born_macro"), Code.Realm.TitleSuffixManager.GetBaseName(actor)));
-
-            DSHistoryManager.LogEvent("divine", UILocalization.Get("dim_life_born"),
-                string.Format(UILocalization.Get("dim_life_born_simple"), Code.Realm.TitleSuffixManager.GetBaseName(actor)), Code.Realm.TitleSuffixManager.GetBaseName(actor));
-
-            return true;
+            catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
         }
 
+        // ===================== 查询 API =====================
 
         public static List<DimensionInhabitant> GetAllInhabitants()
         {
@@ -524,8 +629,21 @@ namespace Code.Dimension
 
         public static bool GetRealmEnergyStable() { return _energyStable; }
 
+        public static int GetUnstableYears() { return _unstableYears; }
+
         public static float GetCultivationBonus() { return _cultivationBonus; }
-        public static float GetTotalCultivationMultiplier() => _cultivationBonus * (1f + Mathf.Max(0, _realmLevel - 1) * 0.2f);
+
+        /// <summary>展示用总倍率 = 主宰基础倍率 × 等级加成；实际生效值见 <see cref="GetEffectiveCultivationMultiplier"/>。</summary>
+        public static float GetTotalCultivationMultiplier() => DimensionRealmRules.TotalMultiplier(_cultivationBonus, _realmLevel);
+
+        /// <summary>年度修炼结算真正相乘的倍率：能量不稳时腰斩。</summary>
+        public static float GetEffectiveCultivationMultiplier() => DimensionRealmRules.EffectiveMultiplier(_cultivationBonus, _realmLevel, _energyStable);
+
+        public static float GetAnnualUpkeep() => DimensionRealmRules.AnnualUpkeep(_realmLevel, _cultivationBonus);
+
+        public static int GetChargeCost() => DimensionRealmRules.ChargeCost(_realmLevel);
+
+        public static DimensionPendingEvent GetPendingEvent() { return _pendingEvent; }
 
         public static bool IsBanned(long actorId) { return _bannedIds.Contains(actorId); }
 
@@ -533,81 +651,6 @@ namespace Code.Dimension
         {
             try { return actor != null && actor.getID() == _ownerId; }
             catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionRealm", __safeEx); return false; }
-        }
-
-        public static bool BanInhabitant(Actor owner, Actor target)
-        {
-            if (owner == null || target == null) return false;
-            if (owner.getID() != _ownerId)
-            {
-                DSNotificationManager.NotifyInfo(UILocalization.Tr("维度空间封禁失败：仅空间主宰可行使此权限", "Ban failed: only the Space Overlord can use this authority"));
-                return false;
-            }
-            if (target.getID() == _ownerId)
-            {
-                DSNotificationManager.NotifyInfo(UILocalization.Tr("维度空间封禁失败：不能封禁空间主宰", "Ban failed: cannot ban the Space Overlord"));
-                return false;
-            }
-            if (CultivationData.IsInDimensionSpace(target)) UnregisterInhabitant(target);
-            _bannedIds.Add(target.getID());
-            DSNotificationManager.NotifyMajor(UILocalization.Tr("维度空间·封禁", "Dimension · Ban"),
-                UILocalization.Tr(string.Format("{0} 已被空间主宰封禁，驱逐出维度空间。", Code.Realm.TitleSuffixManager.GetBaseName(target)),
-                    string.Format("{0} was banned by the Space Overlord and expelled from the dimension.", Code.Realm.TitleSuffixManager.GetBaseName(target))));
-            DSDebug.Warning("[GeneCultivation] 主宰封禁: " + target.getName());
-            return true;
-        }
-
-        public static bool UnbanInhabitant(Actor owner, long targetId)
-        {
-            if (owner == null || owner.getID() != _ownerId) return false;
-            _bannedIds.Remove(targetId);
-            DSNotificationManager.NotifyInfo(UILocalization.Tr("维度空间封禁已解除。", "The dimension ban has been lifted."));
-            return true;
-        }
-
-        public static bool SetCultivationBonus(Actor owner, float multiplier)
-        {
-            if (owner == null || owner.getID() != _ownerId) return false;
-            _cultivationBonus = Mathf.Clamp(multiplier, 0.5f, 3f);
-            DSNotificationManager.NotifyMajor(UILocalization.Tr("维度空间·规则调整", "Dimension · Rule Change"),
-                UILocalization.Tr(string.Format("空间主宰将修炼加速调整为 {0:F1} 倍。", _cultivationBonus),
-                    string.Format("The Space Overlord set cultivation acceleration to x{0:F1}.", _cultivationBonus)));
-            DSDebug.Warning("[GeneCultivation] 主宰调控修炼倍率: x" + _cultivationBonus.ToString("F1"));
-            return true;
-        }
-
-        public static bool BanSelectedInhabitant(long targetId)
-        {
-            if (targetId == _ownerId)
-            {
-                DSNotificationManager.NotifyInfo(UILocalization.Tr("维度空间封禁失败：不能封禁空间主宰", "Ban failed: cannot ban the Space Overlord"));
-                return false;
-            }
-            Actor target = FindActorById(targetId);
-            if (target == null)
-            {
-                DSNotificationManager.NotifyInfo(UILocalization.Tr("维度空间封禁失败：目标不存在", "Ban failed: target does not exist"));
-                return false;
-            }
-            if (CultivationData.IsInDimensionSpace(target)) UnregisterInhabitant(target);
-            _bannedIds.Add(targetId);
-            DSNotificationManager.NotifyMajor(UILocalization.Tr("维度空间·封禁", "Dimension · Ban"),
-                UILocalization.Tr(string.Format("{0} 已被空间主宰封禁，驱逐出维度空间。", Code.Realm.TitleSuffixManager.GetBaseName(target)),
-                    string.Format("{0} was banned by the Space Overlord and expelled from the dimension.", Code.Realm.TitleSuffixManager.GetBaseName(target))));
-            DSDebug.Warning("[GeneCultivation] 主宰封禁(UI): " + target.getName());
-            return true;
-        }
-
-        public static void CycleCultivationBonus()
-        {
-            float[] steps = { 0.5f, 1f, 1.5f, 2f, 2.5f, 3f };
-            int idx = System.Array.IndexOf(steps, _cultivationBonus);
-            int next = idx < 0 ? 1 : (idx + 1) % steps.Length;
-            _cultivationBonus = steps[next];
-            DSNotificationManager.NotifyMajor(UILocalization.Tr("维度空间·规则调整", "Dimension · Rule Change"),
-                UILocalization.Tr(string.Format("空间主宰将修炼加速调整为 {0:F1} 倍。", _cultivationBonus),
-                    string.Format("The Space Overlord set cultivation acceleration to x{0:F1}.", _cultivationBonus)));
-            DSDebug.Warning("[GeneCultivation] 主宰调控(UI): x" + _cultivationBonus.ToString("F1"));
         }
 
         public static float GetRealmEnergy()
@@ -632,13 +675,38 @@ namespace Code.Dimension
             catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionRealm", __safeEx); return false; }
         }
 
-
         private static Actor FindActorById(long id)
         {
             return Code.Data.ActorLookup.ById(id);
         }
+
+        private static int GetCurrentYear()
+        {
+            try
+            {
+                if (World.world == null) return 0;
+                return (int)(World.world.getCurWorldTime() / 365.0);
+            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionRealm", __safeEx); return 0; }
+        }
+
+        // ===================== 通知辅助 =====================
+
+        private static void NotifyMajorEvent(string pTitleKey, string pDescKey, params object[] pArgs)
+        {
+            string title = UILocalization.Get(pTitleKey);
+            string desc = pDescKey != null
+                ? (pArgs != null && pArgs.Length > 0 ? UILocalization.Format(pDescKey, pArgs) : UILocalization.Get(pDescKey))
+                : "";
+            DSNotificationManager.NotifyMajor(title, desc);
+        }
+
+        private static void NotifyMinorEvent(string pDescKey, params object[] pArgs)
+        {
+            string desc = pArgs != null && pArgs.Length > 0
+                ? UILocalization.Format(pDescKey, pArgs)
+                : UILocalization.Get(pDescKey);
+            DSNotificationManager.NotifyInfo(desc);
+        }
     }
 }
-
-
-

@@ -143,6 +143,14 @@ namespace Code.Core
                 }
             } catch (System.Exception dsEx) { Code.Core.Safe.Report("EnergyTurbulenceCalc", dsEx); }
 
+            // 维度空间总倍率接入年度修炼结算：主宰基础倍率 × (1 + 0.2×(等级-1))，能量不稳时腰斩。
+            // 这是升级与调倍率真正兑现的数值出口（不再只挂在调试面板上）。
+            if (CultivationData.IsInDimensionSpace(actor))
+            {
+                float dimMult = Code.Dimension.DimensionRealmManager.GetEffectiveCultivationMultiplier();
+                if (dimMult > 0f && dimMult != 1f) gain *= dimMult;
+            }
+
             float cost = 0f;
 
             if (CultivationData.IsDomainActive(actor) && tier >= 6)

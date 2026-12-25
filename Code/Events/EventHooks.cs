@@ -118,8 +118,8 @@ namespace Code.Events
 
             Code.Sect.SectManager.Init();
             Code.Disaster.DisasterManager.Init();
-            Code.Dimension.DimensionRealmManager.Init();
-                        Code.Combat.VirtualWeaponSystem.Init();
+            Code.Dimension.DimensionRealmManager.ReloadForWorld();
+            Code.Combat.VirtualWeaponSystem.Init();
             LifecycleRegistry.RunWorldLoaded();
 
             int count = 0;

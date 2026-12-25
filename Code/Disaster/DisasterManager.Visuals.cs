@@ -215,26 +215,7 @@ namespace Code.Disaster
         public static void SpawnDebugRift(float x, float y)
         {
             if (!_initialized) Init();
-
-            var rift = new VoidRift
-            {
-                Id = ++_riftIdCounter,
-                X = x,
-                Y = y,
-                Power = UnityEngine.Random.Range(20f, 50f),
-                BirthYear = GetCurrentYear(),
-                Duration = UnityEngine.Random.Range(5, 15),
-                IsActive = true,
-                VisualScale = UnityEngine.Random.Range(0.9f, 2.6f)
-            };
-            _rifts.Add(rift);
-
-            ApplyRiftVisualEffect(rift);
-
-            try { FillRiftTerrain(rift); }
-            catch (System.Exception dsEx) { Code.Core.Safe.Report("Disaster", dsEx); }
-
-            DSDebug.Verbose($"[GeneCultivation] 虚空裂隙生成(技能触发)! 位置=({x:F0},{y:F0}) 强度={rift.Power:F1} 尺寸={rift.VisualScale:F2}");
+            SpawnRiftAt(x, y, UnityEngine.Random.Range(20f, 50f), UnityEngine.Random.Range(5, 15), UnityEngine.Random.Range(0.9f, 2.6f));
         }
 
 
