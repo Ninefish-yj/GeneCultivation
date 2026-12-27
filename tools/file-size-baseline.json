@@ -1,0 +1,10 @@
+{
+  "note": "历史超限文件的棘轮基线：行数只允许下降，不允许上升；新文件不得超上限。",
+  "files": {
+    "Code/Combat/Fx/PixelFx/PxMovesShotLib.cs": 912,
+    "Code/Combat/Fx/PixelFx/PxSkillKit2.cs": 954,
+    "Code/Combat/Fx/PixelFx/PxTechDomainField.Motif.cs": 810,
+    "Code/Combat/Fx/PixelFx/PxTechniqueTable.cs": 1195,
+    "Code/Core/DSConfigManager.cs": 1081
+  }
+}

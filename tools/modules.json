@@ -82,6 +82,7 @@
       "allowed": [
         "Core",
         "Data",
+        "Realm",
         "UI"
       ]
     },

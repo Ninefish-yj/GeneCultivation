@@ -56,8 +56,7 @@ push.log
 __pycache__/
 /tools/dev_panel*.log
 
-# CI 工作流：当前推送凭据缺 workflow scope，暂不纳入版本库（本地保留，补权限后恢复）
-/.github/workflows/
+# CI 工作流已入库（推送凭据补齐 workflow scope，2026-12-28 起纳入版本库）
 
 # 样板页素材（由 verification/scripts/build_samples.py 生成后上传平台托管）
 verification/assets/*.gif
