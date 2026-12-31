@@ -1,242 +1,243 @@
-
 using System.Collections.Generic;
-using UnityEngine;
+using System.Reflection;
+using System.Text;
 
 namespace Code.Realm.Genome
 {
+    /// <summary>
+    /// 基因组布局运行时门面：纯规则在 GenomeLayoutCore。
+    /// 基因组染色体集合跟随原版细胞核结构（任意条数、任意原版型别），不写死 medium+small、不设条数上限；
+    /// 新建染色体直接走原版 new Chromosome(type, true) 的 generateAmplifiers 随机虚空位+扩增位；
+    /// 染色体长度只从原版 ChromosomeTypeAsset.amount_loci 取；读档以存档为准，不做模板拷贝/布局重对齐。
+    /// </summary>
     public static class GenomeLayout
     {
-        public const string EssenceTypeCode = "m";
-        public const string MechanismTypeCode = "s";
+        private static readonly FieldInfo VoidField = typeof(Chromosome).GetField("_loci_empty",
+            BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+        private static readonly FieldInfo AmplifierField = typeof(Chromosome).GetField("_loci_amplifiers",
+            BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
 
-        public const int EssenceLoci = 24;
-        public const int MechanismLoci = 18;
-
-        public const int SealLocusIndex = 23;
-
-        public const int ChromosomeCount = 2;
-
-        public static int LociCountOf(string typeCode)
+        public static int ExpectedLociOf(string vanillaTypeId)
         {
-            return typeCode == MechanismTypeCode ? MechanismLoci : EssenceLoci;
-        }
-
-        public static string TypeCodeOfGroup(int group)
-        {
-            return group == ElementDef.MechanismGroup ? MechanismTypeCode : EssenceTypeCode;
-        }
-
-        public static int ChromosomeIndexOfGroup(int group)
-        {
-            return group == ElementDef.MechanismGroup ? 1 : 0;
-        }
-
-        public static int CanonicalLocusOf(ElementDef.ElementInfo info)
-        {
-            if (info == null) return -1;
-            return info.Period - 1;
-        }
-
-        public static GenomeChromosome CreateChromosome(int group)
-        {
-            var chrom = new GenomeChromosome(TypeCodeOfGroup(group));
-            int loci = LociCountOf(chrom.TypeCode);
-            for (int i = 0; i < loci; i++) chrom.Loci.Add(LocusSlot.Empty());
-            if (chrom.TypeCode == EssenceTypeCode && chrom.Loci.Count > SealLocusIndex)
-                chrom.VoidIndices.Add(SealLocusIndex);
-            return chrom;
-        }
-
-        public static List<GenomeChromosome> BuildEmpty()
-        {
-            return new List<GenomeChromosome>
-            {
-                CreateChromosome(ElementDef.EssenceGroup),
-                CreateChromosome(ElementDef.MechanismGroup)
-            };
-        }
-
-
-        private sealed class TemplateCacheEntry
-        {
-            public List<GenomeChromosome> Template;
-            public float Expire;
-        }
-
-        private const float TEMPLATE_TTL = 3f;
-        private static readonly Dictionary<Subspecies, TemplateCacheEntry> _templateCache =
-            new Dictionary<Subspecies, TemplateCacheEntry>();
-        private static readonly List<Subspecies> _templatePruneBuf = new List<Subspecies>();
-
-        public static void ClearTemplateCache()
-        {
-            _templateCache.Clear();
-            _templatePruneBuf.Clear();
-        }
-
-        public static List<GenomeChromosome> ReadSubspeciesTemplate(Actor actor)
-        {
+            if (string.IsNullOrEmpty(vanillaTypeId)) return 0;
             try
             {
-                var sub = actor != null ? actor.subspecies : null;
-                if (sub == null || sub.nucleus == null) return null;
-
-                float now = Time.unscaledTime;
-                TemplateCacheEntry entry;
-                if (_templateCache.TryGetValue(sub, out entry) && now < entry.Expire)
-                {
-                    return entry.Template;
-                }
-
-                var template = BuildTemplate(sub);
-                _templateCache[sub] = new TemplateCacheEntry { Template = template, Expire = now + TEMPLATE_TTL };
-                if (_templateCache.Count > 64) PruneTemplateCache(now);
-                return template;
+                var lib = AssetManager.chromosome_type_library;
+                var asset = lib != null ? lib.get(vanillaTypeId) : null;
+                return asset != null ? asset.amount_loci : 0;
             }
             catch (System.Exception e)
             {
                 Code.Core.Safe.Report("GenomeLayout", e);
-                return null;
+                return 0;
             }
         }
 
-        private static void PruneTemplateCache(float now)
+        /// <summary>从原版染色体资产库随机取一个型别 id（原版任意型别）。</summary>
+        public static string PickRandomTypeId()
         {
-            _templatePruneBuf.Clear();
-            foreach (var kv in _templateCache)
-            {
-                if (kv.Key == null || now >= kv.Value.Expire) _templatePruneBuf.Add(kv.Key);
-            }
-            for (int i = 0; i < _templatePruneBuf.Count; i++) _templateCache.Remove(_templatePruneBuf[i]);
-            _templatePruneBuf.Clear();
-            if (_templateCache.Count > 128) _templateCache.Clear();
-        }
-        private static System.Reflection.FieldInfo _ampField;
-        private static bool _ampSearched;
-
-        private static void CopyAmplifierIndices(Chromosome pVanilla, GenomeChromosome pTarget, int pLoci)
-        {
-            if (pVanilla == null || pTarget == null || pLoci <= 0) return;
-            if (!_ampSearched)
-            {
-                _ampSearched = true;
-                _ampField = typeof(Chromosome).GetField("_loci_amplifiers",
-                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
-            }
-            if (_ampField == null) return;
             try
             {
-                var list = _ampField.GetValue(pVanilla) as List<int>;
-                if (list == null) return;
-                for (int i = 0; i < list.Count; i++)
+                var lib = AssetManager.chromosome_type_library;
+                if (lib != null && lib.list != null && lib.list.Count > 0)
                 {
-                    int idx = list[i];
-                    if (idx < 0 || idx >= pLoci) continue;
-                    if (pTarget.VoidIndices.Contains(idx)) continue;
-                    if (!pTarget.AmplifierIndices.Contains(idx)) pTarget.AmplifierIndices.Add(idx);
+                    var asset = lib.list[UnityEngine.Random.Range(0, lib.list.Count)];
+                    if (asset != null && !string.IsNullOrEmpty(asset.id)) return asset.id;
                 }
             }
-            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeLayout", __safeEx); }
+            catch (System.Exception e) { Code.Core.Safe.Report("GenomeLayout", e); }
+            return GenomeDef.VanillaMedium;
         }
 
-        private static List<GenomeChromosome> BuildTemplate(Subspecies sub)
+        /// <summary>新建染色体：直接使用原版构造函数生成随机 void/amplifier 并抄入模型；支持任意原版型别 id。</summary>
+        public static GenomeChromosome CreateChromosome(string vanillaTypeId)
         {
-            var vanillaChroms = sub.nucleus.chromosomes;
-            if (vanillaChroms == null || vanillaChroms.Count == 0) return null;
-
-            var list = new List<GenomeChromosome>();
-            for (int c = 0; c < vanillaChroms.Count && c < GenomeDef.MaxChromosomeCount; c++)
+            string normalized = GenomeDef.NormalizeVanillaType(vanillaTypeId);
+            if (string.IsNullOrEmpty(normalized)) normalized = PickRandomTypeId();
+            try
             {
-                var vc = vanillaChroms[c];
-                if (vc == null) continue;
-
-                string typeCode = GenomeDef.CodeOfVanillaType(vc.chromosome_type);
-                var gc = new GenomeChromosome(typeCode);
-
-                int loci = (vc.genes != null && vc.genes.Count > 0) ? vc.genes.Count : LociCountOf(typeCode);
-                if (loci > GenomeDef.MaxLociPerChromosome) loci = GenomeDef.MaxLociPerChromosome;
-
-                for (int i = 0; i < loci; i++)
-                {
-                    gc.Loci.Add(LocusSlot.Empty());
-                    bool voidLocus = false;
-                    Code.Core.Safe.Run("GenomeLayout", () => { voidLocus = vc.isVoidLocus(i); });
-                    if (voidLocus) gc.VoidIndices.Add(i);
-                }
-                CopyAmplifierIndices(vc, gc, loci);
-                list.Add(gc);
+                GeneLibraryRegistrar.EnsureRegistered();
+                var vanilla = new Chromosome(normalized, true);
+                int loci = vanilla.genes != null && vanilla.genes.Count > 0
+                    ? vanilla.genes.Count
+                    : ExpectedLociOf(normalized);
+                return GenomeLayoutCore.FromVanillaShape(normalized, loci,
+                    ReadIndices(VoidField, vanilla), ReadIndices(AmplifierField, vanilla));
             }
-            return list.Count > 0 ? list : null;
-        }
-
-        public static List<GenomeChromosome> BuildFor(Actor actor)
-        {
-            var template = ReadSubspeciesTemplate(actor);
-            return template ?? BuildEmpty();
-        }
-
-        public static List<GenomeChromosome> AlignTo(List<GenomeChromosome> existing, List<GenomeChromosome> template)
-        {
-            if (template == null || template.Count == 0) return existing;
-            if (existing == null) existing = new List<GenomeChromosome>();
-            if (existing.Count == template.Count && SameShape(existing, template)) return existing;
-
-            var result = new List<GenomeChromosome>(template.Count);
-            for (int c = 0; c < template.Count; c++)
+            catch (System.Exception e)
             {
-                var t = template[c];
-                var gc = new GenomeChromosome(t.TypeCode);
-                gc.VoidIndices.AddRange(t.VoidIndices);
-                for (int ai = 0; ai < t.AmplifierIndices.Count; ai++)
-                {
-                    int idx0 = t.AmplifierIndices[ai];
-                    if (idx0 >= 0 && idx0 < t.Loci.Count && !gc.VoidIndices.Contains(idx0)) gc.AmplifierIndices.Add(idx0);
-                }
+                Code.Core.Safe.Report("GenomeLayout", e);
+                return GenomeLayoutCore.FromVanillaShape(normalized, ExpectedLociOf(normalized), null, null);
+            }
+        }
 
-                var old = c < existing.Count ? existing[c] : null;
-                for (int i = 0; i < t.Loci.Count; i++)
-                {
-                    LocusSlot slot = LocusSlot.Empty();
-                    if (old != null && old.TypeCode == t.TypeCode && old.Loci != null && i < old.Loci.Count)
-                    {
-                        var prev = old.Loci[i];
-                        if (!prev.IsEmpty) slot = prev;
-                    }
-                    if (gc.VoidIndices.Contains(i)) slot = LocusSlot.Empty();
-                    gc.Loci.Add(slot);
-                }
-                result.Add(gc);
+        private static List<int> ReadIndices(FieldInfo pField, Chromosome pVanilla)
+        {
+            var result = new List<int>();
+            if (pField == null || pVanilla == null) return result;
+            var list = pField.GetValue(pVanilla) as List<int>;
+            if (list != null) result.AddRange(list);
+            return result;
+        }
+
+        /// <summary>把一条原版染色体（存活对象或快照）的结构抄成模组形状（空基因槽）。</summary>
+        public static GenomeChromosome FromVanillaChromosome(Chromosome pVanilla)
+        {
+            if (pVanilla == null) return null;
+            string type = GenomeDef.NormalizeVanillaType(pVanilla.chromosome_type);
+            if (string.IsNullOrEmpty(type)) type = PickRandomTypeId();
+            int loci = pVanilla.genes != null && pVanilla.genes.Count > 0
+                ? pVanilla.genes.Count
+                : ExpectedLociOf(type);
+            return GenomeLayoutCore.FromVanillaShape(type, loci,
+                ReadIndices(VoidField, pVanilla), ReadIndices(AmplifierField, pVanilla));
+        }
+
+        public static List<GenomeChromosome> ShapesFromVanillaChromosomes(IReadOnlyList<Chromosome> pLive)
+        {
+            var result = new List<GenomeChromosome>();
+            if (pLive == null) return result;
+            for (int i = 0; i < pLive.Count; i++)
+            {
+                var shape = FromVanillaChromosome(pLive[i]);
+                if (shape != null) result.Add(shape);
             }
             return result;
         }
 
-        private static bool SameShape(List<GenomeChromosome> a, List<GenomeChromosome> b)
+        /// <summary>按原版 Nucleus 的真实染色体集合（条数/型别/void/amplifier/loci）建立模组基因组骨架。</summary>
+        public static List<GenomeChromosome> BuildFromVanillaNucleus(Nucleus pNucleus)
         {
-            for (int c = 0; c < a.Count; c++)
+            if (pNucleus != null && pNucleus.chromosomes != null && pNucleus.chromosomes.Count > 0)
+                return ShapesFromVanillaChromosomes(pNucleus.chromosomes);
+            return new List<GenomeChromosome>();
+        }
+
+        /// <summary>没有原版细胞核可参考时的兜底：随机生成 1~3 条任意原版型别染色体（不写死 medium+small）。</summary>
+        public static List<GenomeChromosome> BuildRandom()
+        {
+            var result = new List<GenomeChromosome>();
+            int count = UnityEngine.Random.Range(1, 4);
+            for (int i = 0; i < count; i++)
+                result.Add(CreateChromosome(PickRandomTypeId()));
+            return result;
+        }
+
+        public static List<GenomeChromosome> BuildEmpty()
+        {
+            return BuildRandom();
+        }
+
+        /// <summary>
+        /// 新建/迁移单位基因组：
+        /// 1) 单位已有原版 Subspecies.nucleus.chromosomes 时，直接按其条数/型别/各条结构建立；
+        /// 2) 否则按原版 Nucleus.createFrom 方式生成任意条数/型别骨架；
+        /// 3) 仍取不到时随机兜底。
+        /// </summary>
+        public static List<GenomeChromosome> BuildFor(Actor actor)
+        {
+            try
             {
-                if (a[c] == null || b[c] == null) return false;
-                if (a[c].TypeCode != b[c].TypeCode) return false;
-                if (a[c].Loci == null || b[c].Loci == null) return false;
-                if (a[c].Loci.Count != b[c].Loci.Count) return false;
+                var nucleus = actor != null && actor.subspecies != null ? actor.subspecies.nucleus : null;
+                var fromUnit = BuildFromVanillaNucleus(nucleus);
+                if (fromUnit.Count > 0) return fromUnit;
+
+                if (actor != null && actor.asset != null)
+                {
+                    var temp = new Nucleus();
+                    temp.createFrom(actor.asset);
+                    var fromVanilla = BuildFromVanillaNucleus(temp);
+                    if (fromVanilla.Count > 0) return fromVanilla;
+                }
             }
-            return true;
+            catch (System.Exception e) { Code.Core.Safe.Report("GenomeLayout", e); }
+            return BuildRandom();
         }
 
-        public static bool IsCanonical(List<GenomeChromosome> chromosomes)
+        public static string ShapeSignature(IReadOnlyList<GenomeChromosome> pChromosomes)
         {
-            if (chromosomes == null || chromosomes.Count != ChromosomeCount) return false;
-            var essence = chromosomes[ChromosomeIndexOfGroup(ElementDef.EssenceGroup)];
-            var mechanism = chromosomes[ChromosomeIndexOfGroup(ElementDef.MechanismGroup)];
-            if (essence == null || mechanism == null) return false;
-            return essence.TypeCode == EssenceTypeCode && essence.Loci.Count == EssenceLoci
-                && mechanism.TypeCode == MechanismTypeCode && mechanism.Loci.Count == MechanismLoci;
+            if (pChromosomes == null || pChromosomes.Count == 0) return "";
+            var sb = new StringBuilder();
+            for (int c = 0; c < pChromosomes.Count; c++)
+            {
+                var chrom = pChromosomes[c];
+                if (chrom == null) { sb.Append("null|"); continue; }
+                if (c > 0) sb.Append('|');
+                sb.Append(chrom.VanillaTypeId).Append(':').Append(chrom.Loci != null ? chrom.Loci.Count : 0)
+                  .Append(':').Append(JoinIndices(chrom.VoidIndices))
+                  .Append(':').Append(JoinIndices(chrom.AmplifierIndices));
+            }
+            return sb.ToString();
         }
 
-        public static GenomeChromosome FindCarrier(List<GenomeChromosome> chromosomes, string typeCode)
+        public static string VanillaShapeSignature(Actor actor)
+        {
+            try
+            {
+                var nucleus = actor != null && actor.subspecies != null ? actor.subspecies.nucleus : null;
+                if (nucleus == null || nucleus.chromosomes == null || nucleus.chromosomes.Count == 0) return "";
+                return ShapeSignature(ShapesFromVanillaChromosomes(nucleus.chromosomes));
+            }
+            catch (System.Exception e) { Code.Core.Safe.Report("GenomeLayout", e); return ""; }
+        }
+
+        private static string JoinIndices(List<int> pList)
+        {
+            if (pList == null || pList.Count == 0) return "";
+            var sb = new StringBuilder();
+            for (int i = 0; i < pList.Count; i++)
+            {
+                if (i > 0) sb.Append(';');
+                sb.Append(pList[i]);
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>原版侧增删/突变染色体后，把当前基因组同步到原版细胞核当前结构；保留尽可能多的基因。</summary>
+        public static bool SyncWithVanillaNucleus(Actor actor, List<GenomeChromosome> pChromosomes)
+        {
+            try
+            {
+                var nucleus = actor != null && actor.subspecies != null ? actor.subspecies.nucleus : null;
+                var shapes = ShapesFromVanillaChromosomes(nucleus != null ? nucleus.chromosomes : null);
+                if (shapes.Count == 0) return false;
+                var report = GenomeLayoutCore.SyncShapes(pChromosomes, shapes);
+                if (report.Changed)
+                {
+                    Code.Core.DSDebug.Warning("[GenomeLayout] 原版细胞核结构同步：新增=" + report.Added +
+                        " 删除=" + report.Removed + " 重塑=" + report.Reshaped +
+                        " 迁移基因=" + report.RescuedGenes + " 清空基因=" + report.ClearedGenes);
+                }
+                return report.Changed;
+            }
+            catch (System.Exception e) { Code.Core.Safe.Report("GenomeLayout", e); return false; }
+        }
+
+        /// <summary>统一不变量校验（加载/保存/迁移共用）；有修正时返回 true 并记日志。</summary>
+        public static bool Normalize(List<GenomeChromosome> chromosomes, string context)
+        {
+            var report = GenomeLayoutCore.Normalize(chromosomes, ExpectedLociOf);
+            if (report.Changed)
+            {
+                Code.Core.DSDebug.Warning("[GenomeLayout] 基因不变量规范化(" + context + ")：长度修正=" +
+                    report.LengthAdjusted + " 下标修正=" + report.IndexAdjusted +
+                    " 迁移基因=" + report.RescuedGenes + " 清空基因=" + report.ClearedGenes);
+            }
+            return report.Changed;
+        }
+
+        public static int RunLengthOf(GenomeChromosome chromosome)
+        {
+            if (chromosome == null || chromosome.Loci == null) return 0;
+            return chromosome.Loci.Count;
+        }
+
+        public static GenomeChromosome FindCarrier(List<GenomeChromosome> chromosomes, string vanillaTypeId)
         {
             if (chromosomes == null) return null;
+            string normalized = GenomeDef.NormalizeVanillaType(vanillaTypeId);
             foreach (var c in chromosomes)
-                if (c != null && c.TypeCode == typeCode) return c;
+                if (c != null && c.VanillaTypeId == normalized) return c;
             return null;
         }
     }

@@ -34,7 +34,7 @@ namespace Code.Sect
             {
                 _harmony = new Harmony("GeneCultivation.SectArchive");
 
-                var loadMethod = AccessTools.Method(typeof(SaveManager), "loadWorld", new Type[] { typeof(string), typeof(bool) });
+                var loadMethod = AccessTools.Method(typeof(SaveManager), nameof(SaveManager.loadWorld), new Type[] { typeof(string), typeof(bool) });
                 if (loadMethod != null)
                 {
                     var postfix = new HarmonyMethod(typeof(SectArchivePatcher), nameof(LoadWorldPostfix));
@@ -46,7 +46,7 @@ namespace Code.Sect
                     DSDebug.Warning("[SectArchive] 未找到SaveManager.loadWorld方法");
                 }
 
-                var saveMethod = AccessTools.Method(typeof(SaveManager), "saveMapData");
+                var saveMethod = AccessTools.Method(typeof(SaveManager), nameof(SaveManager.saveMapData));
                 if (saveMethod != null)
                 {
                     var postfix = new HarmonyMethod(typeof(SectArchivePatcher), nameof(SaveMapDataPostfix));
@@ -78,7 +78,13 @@ namespace Code.Sect
                     {
                         var wrapper = JsonUtility.FromJson<SerializableSectArchiveList>(json);
                         if (wrapper != null && wrapper.archives != null)
+                        {
+                            int ver = SidecarSchema.Normalize(wrapper.schema);
+                            if (SidecarSchema.IsFuture(wrapper.schema, SerializableSectArchiveList.CurrentSchema))
+                                DSDebug.Warning("[SectArchive] 存档 schema v" + ver + " 高于当前 v" + SerializableSectArchiveList.CurrentSchema + "，按当前版本宽容读取");
+                            wrapper.schema = ver;
                             loaded = wrapper.archives;
+                        }
                     }
                 }
                 SectManager.SetArchives(SectManager.PruneArchives(loaded));
@@ -99,11 +105,11 @@ namespace Code.Sect
                 if (archives == null || archives.Count == 0) return;
 
                 var valid = SectManager.PruneArchives(archives);
-                var wrapper = new SerializableSectArchiveList { archives = valid };
+                var wrapper = new SerializableSectArchiveList { schema = SerializableSectArchiveList.CurrentSchema, archives = valid };
                 string json = JsonUtility.ToJson(wrapper, true);
 
                 string archiveFile = Path.Combine(saveFolder, "divine_ascension_sect_archives.json");
-                File.WriteAllText(archiveFile, json);
+                AtomicFile.WriteAllText(archiveFile, json);
                 DSDebug.Verbose("[SectArchive] 保存组织档案到存档: " + valid.Count + "条");
             }
             catch (Exception e)
@@ -117,7 +123,7 @@ namespace Code.Sect
                 if (string.IsNullOrEmpty(path)) return null;
                 try
                 {
-                    var folderMethod = AccessTools.Method(typeof(SaveManager), "folderPath");
+                    var folderMethod = AccessTools.Method(typeof(SaveManager), nameof(SaveManager.folderPath));
                     if (folderMethod != null)
                     {
                         string folder = folderMethod.Invoke(null, new object[] { path }) as string;
@@ -136,6 +142,8 @@ namespace Code.Sect
         [Serializable]
         private class SerializableSectArchiveList
         {
+            public const int CurrentSchema = 1;
+            public int schema = CurrentSchema;
             public List<SectArchive> archives;
         }
     }

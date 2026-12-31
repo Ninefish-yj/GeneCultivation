@@ -1,6 +1,4 @@
 
-using Code.Data;
-
 namespace Code.Realm.Genome
 {
     public static class GenomeMutation
@@ -15,8 +13,7 @@ namespace Code.Realm.Genome
                 if (!GenomeEffects.HasFreeLocus(actor)) break;
                 if (GenomeEffects.TryMountGene(actor, geneId))
                 {
-                    int level = CultivationData.GetGeneExpressionLevel(actor, geneId);
-                    if (level > 0) GenomeEffects.SetExpressionLevel(actor, geneId, level);
+                    Code.Core.DSDebug.Verbose("[Genome] 基因突变后补挂: " + geneId);
                 }
             }
         }

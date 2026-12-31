@@ -24,6 +24,7 @@ namespace Code.Realm.Prototype
             if (pEntry == null) return "wolf";
             switch (pEntry.Series)
             {
+                // 注：火系/水系技巧的现役映射在 SummonAssetTable，PickAsset 只作系别兜底。
                 case AbilitySeries.Beast: return RandomUnit("wolf", "bear");
                 case AbilitySeries.Body: return "bear";
                 case AbilitySeries.Perception:
@@ -70,6 +71,10 @@ namespace Code.Realm.Prototype
             try
             {
                 string asset = PickAsset(pEntry);
+                // 优先技巧/条目级映射（SummonAssetTable）：库内存在才采用，缺失仍走上面的系别兜底。
+                string tableAsset;
+                if (SummonAssetTable.TryGet(pEntry.Id, out tableAsset) && AssetManager.actor_library.has(tableAsset))
+                    asset = tableAsset;
                 if (!string.IsNullOrEmpty(overrideAssetId) && AssetManager.actor_library.has(overrideAssetId))
                     asset = overrideAssetId;
                 Actor summoned = World.world.units.spawnNewUnit(asset, tile, false, false, 0.6f, null);

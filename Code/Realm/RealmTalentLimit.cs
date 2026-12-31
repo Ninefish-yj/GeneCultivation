@@ -32,10 +32,10 @@ namespace Code.Realm
 
     /// <summary>
     /// 品质 × 综合天赋 → 境界上限（纯逻辑集中一处，可单测）：
-    ///   综合分 = 超能品质档 + 悟性 + 本源基因底蕴 + 感悟 + 天赋特质
-    ///   · 超能品质档：F=0,E=1,D=2,C=3,B=4,A=5,S=6,SS=7,SSS=8,九律=9,主宰=10（AbilityQuality.GradeIndex-1；主超能用持久化品质，普通超能用链顶派生品质）
+    ///   综合分 = 超能品质档 + 悟性 + 基因底蕴 + 感悟 + 天赋特质
+    ///   · 超能品质档：F=0,E=1,D=2,C=3,B=4,A=5,S=6,SS=7,SSS=8,九律=9,主宰=10（AbilityQuality.GradeIndex-1；主超能用持久化品质，普通超能用条目自带品质）
     ///   · 悟性（原版智力）：≥8 +1，≥14 +2，≥20 +3（封顶 +3）
-    ///   · 本源基因底蕴（Group 0 基因数）：≥4 +1，≥7 +2，≥10 +3，≥15 +4（封顶 +4）
+    ///   · 基因底蕴（Group 0 基因数）：≥4 +1，≥7 +2，≥10 +3，≥15 +4（封顶 +4）
     ///   · 感悟（深度觉醒经验）：≥20000 +1，≥80000 +2，≥300000 +3（封顶 +3）
     ///   · 天赋特质：基因共鸣 +2（觉醒之心是所有觉醒者底子，不加分）
     ///   上限 = Clamp(6 + 综合分, 6, 13)。
@@ -66,13 +66,13 @@ namespace Code.Realm
         }
 
         /// <summary>
-        /// 单位品质统一解析：身份条目 + 同链列表 + 持久化品质 → AbilityQuality.GradeOf(entry, chain, stored)。
-        /// 主超能使用持久化品质；普通超能按链顶派生品质（与 UnitWindowIntegration / 面板显示同一口径）。
+        /// 单位品质统一解析：身份条目 + 持久化品质 → AbilityQuality.GradeOf(entry, stored)。
+        /// 主超能使用持久化品质；普通超能恒取条目自带品质（与 UnitWindowIntegration / 面板显示同一口径）。
         /// </summary>
-        public static string ResolveQualityGrade(AbilityCodexEntry pEntry, IReadOnlyList<AbilityCodexEntry> pChain, string pStoredGrade)
+        public static string ResolveQualityGrade(AbilityCodexEntry pEntry, string pStoredGrade)
         {
             if (pEntry == null) return "—";
-            return AbilityQuality.GradeOf(pEntry, pChain, pStoredGrade);
+            return AbilityQuality.GradeOf(pEntry, pStoredGrade);
         }
 
         public static int IntelligenceBonus(float pIntelligence)

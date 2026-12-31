@@ -23,7 +23,7 @@ namespace Code.Realm
             {
                 _harmony = new Harmony("GeneCultivation.PioneerSave");
 
-                var loadMethod = AccessTools.Method(typeof(SaveManager), "loadWorld", new System.Type[] { typeof(string), typeof(bool) });
+                var loadMethod = AccessTools.Method(typeof(SaveManager), nameof(SaveManager.loadWorld), new System.Type[] { typeof(string), typeof(bool) });
                 if (loadMethod != null)
                 {
                     var postfix = new HarmonyMethod(typeof(PioneerSavePatcher), nameof(LoadWorldPostfix));
@@ -35,7 +35,7 @@ namespace Code.Realm
                     DSDebug.Warning("[PioneerSave] 未找到SaveManager.loadWorld方法");
                 }
 
-                var saveMethod = AccessTools.Method(typeof(SaveManager), "saveMapData");
+                var saveMethod = AccessTools.Method(typeof(SaveManager), nameof(SaveManager.saveMapData));
                 if (saveMethod != null)
                 {
                     var postfix = new HarmonyMethod(typeof(PioneerSavePatcher), nameof(SaveMapDataPostfix));
@@ -69,6 +69,10 @@ namespace Code.Realm
                         var dict = JsonUtility.FromJson<SerializablePioneerDict>(json);
                         if (dict != null && dict.keys != null)
                         {
+                            int ver = SidecarSchema.Normalize(dict.schema);
+                            if (SidecarSchema.IsFuture(dict.schema, SerializablePioneerDict.CurrentSchema))
+                                DSDebug.Warning("[PioneerSave] 存档 schema v" + ver + " 高于当前 v" + SerializablePioneerDict.CurrentSchema + "，按当前版本宽容读取");
+                            dict.schema = ver;
                             Code.Realm.RealmJudge.ClearPioneersInternal();
                             for (int i = 0; i < dict.keys.Count && i < dict.values.Count; i++)
                             {
@@ -99,12 +103,13 @@ namespace Code.Realm
                 if (pioneers == null || pioneers.Count == 0) return;
 
                 var dict = new SerializablePioneerDict();
+                dict.schema = SerializablePioneerDict.CurrentSchema;
                 dict.keys = new List<int>(pioneers.Keys);
                 dict.values = new List<string>(pioneers.Values);
                 string json = JsonUtility.ToJson(dict, true);
 
                 string pioneerFile = Path.Combine(saveFolder, "divine_ascension_pioneers.json");
-                File.WriteAllText(pioneerFile, json);
+                AtomicFile.WriteAllText(pioneerFile, json);
                 DSDebug.Verbose("[PioneerSave] 保存先驱者数据到存档: " + pioneers.Count + "条");
             }
             catch (Exception e)
@@ -119,7 +124,7 @@ namespace Code.Realm
 
                 try
                 {
-                    var folderMethod = AccessTools.Method(typeof(SaveManager), "folderPath");
+                    var folderMethod = AccessTools.Method(typeof(SaveManager), nameof(SaveManager.folderPath));
                     if (folderMethod != null)
                     {
                         string folder = folderMethod.Invoke(null, new object[] { path }) as string;
@@ -141,6 +146,8 @@ namespace Code.Realm
         [Serializable]
         private class SerializablePioneerDict
         {
+            public const int CurrentSchema = 1;
+            public int schema = CurrentSchema;
             public List<int> keys;
             public List<string> values;
         }

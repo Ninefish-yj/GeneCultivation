@@ -72,7 +72,7 @@ namespace Code.Realm
 
                 try
                 {
-                    CultivationData.UnlockGene(actor, ElementDef.SuperSourceGeneId);
+                    CultivationData.UnlockGene(actor, ElementDef.SuperGeneId);
                 }
                 catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
 
@@ -130,6 +130,21 @@ namespace Code.Realm
                             Code.Realm.TitleSuffixManager.GetBaseName(actor),
                             ActorDataAccessor.GetData(actor).id, 1, actor);
                         DSDebug.Verbose("[GeneCultivation] " + actorName + " 成为世界首位超能者！");
+                    }
+                    else
+                    {
+                        // 普通觉醒：只入历史，不弹顶条（计数沿用 L113 的手动增量，避免重复统计）。
+                        string actorName = TitleSuffixManager.ExtractBaseName(actor.getName());
+                        string historyTitle = string.Format(UILocalization.Get("awakening_normal_title"), actorName);
+                        string historyDesc = string.Format(UILocalization.Get("awakening_normal_desc"), actorName);
+                        DSEventManager.RecordEvent(
+                            DSEventType.Awakening,
+                            historyTitle,
+                            historyDesc,
+                            Code.Realm.TitleSuffixManager.GetBaseName(actor),
+                            ActorDataAccessor.GetData(actor).id, 1, actor,
+                            suppressNotification: true,
+                            bumpGlobalCounter: false);
                     }
                 }
                 catch (Exception e)

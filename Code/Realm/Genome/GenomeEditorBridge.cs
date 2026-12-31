@@ -3,6 +3,7 @@ using System;
 using System.Reflection;
 using HarmonyLib;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using Code.UI;
 
 namespace Code.Realm.Genome
@@ -18,7 +19,7 @@ namespace Code.Realm.Genome
         public static int LastCreated = 0;
         public static string LastError = "";
 
-        static bool Prefix(GeneEditor __instance)
+        internal static bool Prefix(GeneEditor __instance)
         {
             if (!GenomeEditorSession.IsActive) return true;
             LastCreated = 0;
@@ -26,11 +27,11 @@ namespace Code.Realm.Genome
             GeneLibraryRegistrar.EnsureRegistered();
             try
             {
-                var dict = AccessTools.Field(typeof(GeneEditor), "_dictionary_gene_buttons")
+                var dict = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._dictionary_gene_buttons))
                     .GetValue(__instance) as System.Collections.Generic.Dictionary<GeneAsset, GeneButton>;
-                var prefabBtn = AccessTools.Field(typeof(GeneEditor), "_prefab_gene_button")
+                var prefabBtn = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._prefab_gene_button))
                     .GetValue(__instance) as GeneButton;
-                var parent = AccessTools.Field(typeof(GeneEditor), "_transform_gene_selector")
+                var parent = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._transform_gene_selector))
                     .GetValue(__instance) as Transform;
                 if (dict == null || prefabBtn == null || parent == null)
                 {
@@ -79,13 +80,13 @@ namespace Code.Realm.Genome
 
     public static class GenomeBridge_LoadChromosomes
     {
-        static bool Prefix(GeneEditor __instance)
+        internal static bool Prefix(GeneEditor __instance)
         {
             if (!GenomeEditorSession.IsActive) return true;
             if (GenomeEditorSession.CurrentNucleus == null) return true;
             try
             {
-                var pool = AccessTools.Field(typeof(GeneEditor), "_pool_elements_chromosomes").GetValue(__instance)
+                var pool = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._pool_elements_chromosomes)).GetValue(__instance)
                            as ObjectPoolGenericMono<ChromosomeElement>;
                 if (pool == null) return true;
                 pool.clear();
@@ -123,20 +124,28 @@ namespace Code.Realm.Genome
 
     public static class GenomeBridge_ChromosomeUpdated
     {
-        static bool Prefix(GeneEditor __instance)
+        internal static bool Prefix(GeneEditor __instance)
         {
             if (!GenomeEditorSession.IsActive) return true;
             try
             {
-                var sel = AccessTools.Field(typeof(GeneEditor), "_selected_chromosome").GetValue(__instance)
+                var sel = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._selected_chromosome)).GetValue(__instance)
                           as Chromosome;
                 if (sel != null)
                 {
                     sel.setDirty();
                     sel.recalculate();
                 }
-                AccessTools.Method(typeof(GeneEditor), "showGenes").Invoke(__instance, new object[] { sel });
-                AccessTools.Method(typeof(GeneEditor), "loadChromosomes").Invoke(__instance, new object[] { false });
+                try
+                {
+                    var actor = GenomeEditorSession.TargetActor;
+                    var nucleus = GenomeEditorSession.CurrentNucleus;
+                    if (actor != null && nucleus != null)
+                        GenomeEditorSync.PersistCurrentNucleus(actor, nucleus);
+                }
+                catch (Exception pEx) { Code.Core.Safe.Report("GenomeEditorBridge", pEx); }
+                AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.showGenes)).Invoke(__instance, new object[] { sel });
+                AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.loadChromosomes)).Invoke(__instance, new object[] { false });
                 return false;
             }
             catch (Exception e)
@@ -150,17 +159,17 @@ namespace Code.Realm.Genome
 
     public static class GenomeBridge_ShowGenes
     {
-        static bool Prefix(GeneEditor __instance, Chromosome pChromosome)
+        internal static bool Prefix(GeneEditor __instance, Chromosome pChromosome)
         {
             if (!GenomeEditorSession.IsActive) return true;
             try
             {
-                var pool = AccessTools.Field(typeof(GeneEditor), "_pool_elements_loci").GetValue(__instance)
+                var pool = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._pool_elements_loci)).GetValue(__instance)
                            as ObjectPoolGenericMono<LocusElement>;
                 if (pool == null || pChromosome == null || pChromosome.genes == null) return true;
 
                 pool.clear();
-                var clickDelegate = AccessTools.Method(typeof(GeneEditor), "selectLocus")
+                var clickDelegate = AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.selectLocus))
                     .CreateDelegate(typeof(LocusClickEvent), __instance) as LocusClickEvent;
                 int shown = 0;
                 for (int i = 0; i < pChromosome.genes.Count; i++)
@@ -186,7 +195,7 @@ namespace Code.Realm.Genome
                     int act = 0;
                     foreach (var l in locis) { if (l != null && l.gameObject.activeInHierarchy) act++; }
                     RectTransform lociRt = null;
-                    var lt = AccessTools.Field(typeof(GeneEditor), "_transform_loci")?.GetValue(__instance) as Transform;
+                    var lt = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._transform_loci))?.GetValue(__instance) as Transform;
                     if (lt != null)
                     {
                         var sr = lt.GetComponentInChildren<UnityEngine.UI.ScrollRect>(true);
@@ -200,15 +209,15 @@ namespace Code.Realm.Genome
                         if (rt == null) return "null";
                         return "y=" + (int)rt.anchoredPosition.y + " h=" + (int)rt.rect.height + " s=" + (int)rt.sizeDelta.y;
                     }
-                    GenomeBridgeDiag.P3Diag += " | chr=" + Rd(AccessTools.Field(typeof(GeneEditor), "_transform_chromosomes")?.GetValue(__instance) as Transform) +
-                        " loci=" + Rd(AccessTools.Field(typeof(GeneEditor), "_transform_loci")?.GetValue(__instance) as Transform) +
-                        " sel=" + Rd(AccessTools.Field(typeof(GeneEditor), "_transform_gene_selector")?.GetValue(__instance) as Transform);
+                    GenomeBridgeDiag.P3Diag += " | chr=" + Rd(AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._transform_chromosomes))?.GetValue(__instance) as Transform) +
+                        " loci=" + Rd(AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._transform_loci))?.GetValue(__instance) as Transform) +
+                        " sel=" + Rd(AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._transform_gene_selector))?.GetValue(__instance) as Transform);
                 }
                 catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorBridge", __safeEx); }
                 try
                 {
                     RectTransform cRt2 = null;
-                    var lt2 = AccessTools.Field(typeof(GeneEditor), "_transform_loci")?.GetValue(__instance) as Transform;
+                    var lt2 = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._transform_loci))?.GetValue(__instance) as Transform;
                     if (lt2 != null)
                     {
                         var sr2 = lt2.GetComponentInChildren<UnityEngine.UI.ScrollRect>(true);
@@ -221,7 +230,7 @@ namespace Code.Realm.Genome
                 {
                     int bgOn = 0, btnOn = 0;
                     var locis3 = __instance.GetComponentsInChildren<LocusElement>(true);
-                    var gbF = AccessTools.Field(typeof(LocusElement), "_gene_button");
+                    var gbF = AccessTools.Field(typeof(LocusElement), nameof(LocusElement._gene_button));
                     foreach (var l in locis3)
                     {
                         if (l == null) continue;
@@ -231,7 +240,7 @@ namespace Code.Realm.Genome
                         var gbGo = (gbObj as Component)?.gameObject ?? (gbObj as GameObject);
                         if (gbGo != null && gbGo.activeInHierarchy) btnOn++;
                     }
-                    RectTransform chrRt2 = AccessTools.Field(typeof(GeneEditor), "_transform_chromosomes")?.GetValue(__instance) as RectTransform;
+                    RectTransform chrRt2 = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._transform_chromosomes))?.GetValue(__instance) as RectTransform;
                     GenomeBridgeDiag.P3Diag += " bgOn=" + bgOn + " btnOn=" + btnOn +
                         " chrH2=" + (int)(chrRt2 != null ? chrRt2.rect.height : -1);
                 }
@@ -249,7 +258,7 @@ namespace Code.Realm.Genome
 
     public static class GenomeBridge_ReloadButtons
     {
-        static bool Prefix(GeneEditor __instance)
+        internal static bool Prefix(GeneEditor __instance)
         {
             if (!GenomeEditorSession.IsActive) return true;
             try
@@ -259,7 +268,7 @@ namespace Code.Realm.Genome
                 {
                     activated = GenomeEffects.GetEffectiveGeneIds(GenomeEditorSession.TargetActor).Count;
                 }
-                var dict = AccessTools.Field(typeof(GeneEditor), "_dictionary_gene_buttons").GetValue(__instance)
+                var dict = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._dictionary_gene_buttons)).GetValue(__instance)
                            as System.Collections.Generic.Dictionary<GeneAsset, GeneButton>;
                 int total = dict != null ? dict.Count : 0;
                 if (__instance.genome_counter_text != null)
@@ -268,7 +277,7 @@ namespace Code.Realm.Genome
                 }
                 try
                 {
-                    var utF = AccessTools.Field(typeof(GeneEditor), "_text_unlocked_genes");
+                    var utF = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._text_unlocked_genes));
                     var ut = utF != null ? utF.GetValue(__instance) as UnityEngine.UI.Text : null;
                     if (ut != null) ut.text = activated + "/" + total;
                 }
@@ -284,18 +293,52 @@ namespace Code.Realm.Genome
     }
 
 
+
+    public static class GenomeBridge_LocusDropGuard
+    {
+        internal static bool Prefix(LocusElement __instance, PointerEventData pEventData)
+        {
+            if (!GenomeEditorSession.IsActive) return true;
+            try
+            {
+                if (__instance == null || pEventData == null || pEventData.pointerDrag == null) return true;
+                if (!Config.hasPremium) return true;
+                var button = pEventData.pointerDrag.GetComponent<GeneButton>();
+                if (button == null) return true;
+                if (__instance.isAmplifier()) return false;
+                if (!__instance.canAddGene())
+                {
+                    GenomeBridge_ClickGeneAsset.NotifySpecialLocusForbidden();
+                    return false;
+                }
+            }
+            catch (Exception e) { Code.Core.Safe.Report("GenomeEditorBridge", e); }
+            return true;
+        }
+    }
+
     public static class GenomeBridge_ClickGeneAsset
     {
-        static bool Prefix(GeneEditor __instance, GeneAsset pGeneAsset)
+        internal static void NotifySpecialLocusForbidden()
+        {
+            try
+            {
+                Code.Core.DSNotificationManager.NotifyInfo(
+                    Code.UI.UILocalization.Get("gene_editor_special_locus_forbidden"), "#FFB74D");
+            }
+            catch (Exception dsEx) { Code.Core.Safe.Report("GenomeEditorBridge", dsEx); }
+        }
+
+        internal static bool Prefix(GeneEditor __instance, GeneAsset pGeneAsset)
         {
             if (!GenomeEditorSession.IsActive) return true;
             try
             {
                 if (__instance == null || pGeneAsset == null) return false;
 
-                var locus = AccessTools.Field(typeof(GeneEditor), "_selected_locus")
+                var locus = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._selected_locus))
                     .GetValue(__instance) as LocusElement;
-                var chrom = AccessTools.Field(typeof(GeneEditor), "_selected_chromosome")
+                var chrom = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._selected_chromosome))
                     .GetValue(__instance) as Chromosome;
 
                 if (locus == null || chrom == null) return true;
@@ -303,21 +346,16 @@ namespace Code.Realm.Genome
 
                 int locusIndex = locus.locus_index;
                 if (locusIndex < 0) return true;
+                if (!chrom.canAddToLocus(locusIndex))
+                {
+                    NotifySpecialLocusForbidden();
+                    return false;
+                }
 
                 chrom.setGene(pGeneAsset, locusIndex);
 
                 try { __instance.chromosomeUpdatedEvent(); }
                 catch (Exception rEx) { Code.Core.Safe.Report("GenomeEditorBridge", rEx); }
-
-                try
-                {
-                    var nucleus = GenomeEditorSession.CurrentNucleus;
-                    var actor = GenomeEditorSession.TargetActor;
-                    int chromIndex = nucleus != null ? nucleus.chromosomes.IndexOf(chrom) : -1;
-                    if (actor != null && chromIndex >= 0)
-                        PersistLocusEdit(actor, chromIndex, locusIndex, pGeneAsset.id);
-                }
-                catch (Exception pEx) { Code.Core.Safe.Report("GenomeEditorBridge", pEx); }
 
                 return false;
             }
@@ -328,31 +366,23 @@ namespace Code.Realm.Genome
             }
         }
 
-        private static void PersistLocusEdit(Actor actor, int chromIndex, int locusIndex, string geneId)
-        {
-            var list = GenomeData.GetChromosomes(actor);
-            if (list == null || chromIndex < 0 || chromIndex >= list.Count) return;
-            list[chromIndex].SetLocusGene(locusIndex, geneId);
-            GenomeData.SaveChromosomes(actor, list);
-            GenomeBridgeDiag.P3Diag = "[P4] 写回 chrom=" + chromIndex + " locus=" + locusIndex + " gene=" + geneId;
-        }
     }
 
 
     public static class GenomeBridge_DebugRandomize
     {
-        static bool Prefix() => !GenomeEditorSession.IsActive;
+        internal static bool Prefix() => !GenomeEditorSession.IsActive;
     }
 
     public static class GenomeBridge_DebugShuffle
     {
-        static bool Prefix() => !GenomeEditorSession.IsActive;
+        internal static bool Prefix() => !GenomeEditorSession.IsActive;
     }
 
 
     public static class GenomeBridge_WindowClose
     {
-        static void Prefix(ScrollWindow __instance)
+        internal static void Prefix(ScrollWindow __instance)
         {
             try
             {
@@ -366,14 +396,14 @@ namespace Code.Realm.Genome
 
     public static class GenomeBridge_Update
     {
-        static bool Prefix(GeneEditor __instance)
+        internal static bool Prefix(GeneEditor __instance)
         {
             if (!GenomeEditorSession.IsActive) return NonSessionGuard(__instance);
             try
             {
-                var selLocus = AccessTools.Field(typeof(GeneEditor), "_selected_locus").GetValue(__instance)
+                var selLocus = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._selected_locus)).GetValue(__instance)
                                as LocusElement;
-                var selChrom = AccessTools.Field(typeof(GeneEditor), "_selected_chromosome").GetValue(__instance)
+                var selChrom = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._selected_chromosome)).GetValue(__instance)
                                as Chromosome;
                 if (selChrom == null) return false;
 
@@ -401,20 +431,20 @@ namespace Code.Realm.Genome
         }
         private static void ClearSelection(GeneEditor ed)
         {
-            Code.Core.Safe.Run("GenomeEditorBridge", () => { AccessTools.Field(typeof(GeneEditor), "_selected_locus")?.SetValue(ed, null); });
-            Code.Core.Safe.Run("GenomeEditorBridge", () => { AccessTools.Field(typeof(GeneEditor), "_selected_chromosome")?.SetValue(ed, null); });
+            Code.Core.Safe.Run("GenomeEditorBridge", () => { AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._selected_locus))?.SetValue(ed, null); });
+            Code.Core.Safe.Run("GenomeEditorBridge", () => { AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._selected_chromosome))?.SetValue(ed, null); });
         }
         private static bool NonSessionGuard(GeneEditor ed)
         {
             try
             {
-                var selLocus = AccessTools.Field(typeof(GeneEditor), "_selected_locus").GetValue(ed) as LocusElement;
+                var selLocus = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._selected_locus)).GetValue(ed) as LocusElement;
                 if (selLocus == null) return true;
                 if (!selLocus) { ClearSelection(ed); return false; }
                 var gene = selLocus.getGeneAsset();
                 if (gene == null) return true;
 
-                var dict = AccessTools.Field(typeof(GeneEditor), "_dictionary_gene_buttons").GetValue(ed)
+                var dict = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._dictionary_gene_buttons)).GetValue(ed)
                            as System.Collections.Generic.Dictionary<GeneAsset, GeneButton>;
                 if (dict != null && dict.ContainsKey(gene)) return true;
 
@@ -439,7 +469,7 @@ namespace Code.Realm.Genome
             {
                 var gene = selLocus.getGeneAsset();
                 if (gene == null) return null;
-                var dict = AccessTools.Field(typeof(GeneEditor), "_dictionary_gene_buttons").GetValue(__instance)
+                var dict = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._dictionary_gene_buttons)).GetValue(__instance)
                            as System.Collections.Generic.Dictionary<GeneAsset, GeneButton>;
                 if (dict != null && dict.ContainsKey(gene)) return dict[gene];
             }

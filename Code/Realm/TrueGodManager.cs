@@ -58,6 +58,8 @@ namespace Code.Realm
 		[Serializable]
 		public class TrueGodGlobalData
 		{
+			public const int CurrentSchema = 1;
+			public int Schema = CurrentSchema;
 			public List<TrueGodData> TrueGods = new List<TrueGodData>();
 			public int TotalTrueGods = 0;
 			public long LastUpdateTime = 0;
@@ -181,29 +183,28 @@ namespace Code.Realm
 
 		private static void LoadGlobalData()
 		{
-			try
+			if (!File.Exists(GlobalDataPath))
 			{
-				if (File.Exists(GlobalDataPath))
-				{
-					string json = File.ReadAllText(GlobalDataPath);
-					_globalData = JsonConvert.DeserializeObject<TrueGodGlobalData>(json);
-					if (_globalData == null)
-					{
-						_globalData = new TrueGodGlobalData();
-					}
-					if (_globalData.TrueGods == null)
-					{
-						_globalData.TrueGods = new List<TrueGodData>();
-					}
-				}
-				else
-				{
-					_globalData = new TrueGodGlobalData();
-					SaveGlobalData();
-				}
+				_globalData = new TrueGodGlobalData();
+				SaveGlobalData();
+				return;
 			}
-			catch (Exception e)
-			{ Code.Core.Safe.Report("TrueGod", e); }
+			// 损坏 / 空文件 / 反序列化 null 一律走 SidecarJson 公共重建：坏文件备份为 .corrupt，返回干净空表，_globalData 与列表永不为 null。
+			_globalData = SidecarJson.LoadOrRebuild(GlobalDataPath, "TrueGod",
+				json => JsonConvert.DeserializeObject<TrueGodGlobalData>(json, PrivateSettings),
+				d => JsonConvert.SerializeObject(d, Formatting.Indented, PrivateSettings));
+			if (_globalData.TrueGods == null)
+			{
+				_globalData.TrueGods = new List<TrueGodData>();
+			}
+			if (_globalData.Reincarnations == null)
+			{
+				_globalData.Reincarnations = new List<TrueGodData>();
+			}
+			int ver = SidecarSchema.Normalize(_globalData.Schema);
+			if (SidecarSchema.IsFuture(_globalData.Schema, TrueGodGlobalData.CurrentSchema))
+				DSDebug.Warning("[GeneCultivation] true_gods_global.json schema v" + ver + " 高于当前 v" + TrueGodGlobalData.CurrentSchema + "，按当前版本宽容读取");
+			_globalData.Schema = ver;
 		}
 
 		private static bool _globalDataDirty;
@@ -233,11 +234,9 @@ namespace Code.Realm
 			try
 			{
 				_globalData.LastUpdateTime = DateTime.Now.Ticks;
+				_globalData.Schema = TrueGodGlobalData.CurrentSchema;
 				string json = JsonConvert.SerializeObject(_globalData, Formatting.Indented);
-				string tmp = GlobalDataPath + ".tmp";
-				File.WriteAllText(tmp, json);
-				if (File.Exists(GlobalDataPath)) File.Delete(GlobalDataPath);
-				File.Move(tmp, GlobalDataPath);
+				AtomicFile.WriteAllText(GlobalDataPath, json);
 				_globalDataDirty = false;
 				_lastGlobalSaveAt = UnityEngine.Time.realtimeSinceStartup;
 				DSDebug.Verbose($"[圣所] 存档写入：圣所 {_globalData.TrueGods.Count} 位 / 回归池 {_globalData.Reincarnations.Count} 条");

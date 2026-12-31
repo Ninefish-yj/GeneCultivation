@@ -105,21 +105,8 @@ namespace Code.Realm
                 catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
             }
 
+            // 单组口径：基因不再分组，朝代加成固定走原 0 组分支。
             int dominatorGroup = 0;
-            try {
-                var unlocked = CultivationData.GetUnlockedElements(actor);
-                if (unlocked != null && unlocked.Count > 0) {
-                    int[] groupCount = new int[8];
-                    foreach (string eid in unlocked) {
-                        var elem = ElementDef.GetById(eid);
-                        if (elem != null) groupCount[elem.Group]++;
-                    }
-                    int maxCount = 0;
-                    for (int i = 0; i < 8; i++) {
-                        if (groupCount[i] > maxCount) { maxCount = groupCount[i]; dominatorGroup = i; }
-                    }
-                }
-            } catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
 
             _currentDominator = new EraDominator
             {

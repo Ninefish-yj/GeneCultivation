@@ -80,18 +80,18 @@ namespace Code.Realm
 
             if (nextTier >= 12 && CultivationData.GetEnlightenmentExp(actor) < 300000f) return BreakthroughResult.Fail_Enlightenment;
 
-            int essenceCount = Code.Realm.Genome.GenomeEffects.GetGroupGeneCount(actor, 0, 0);
+            int geneCount = Code.Realm.Genome.GenomeEffects.GetGeneCount(actor);
 
-            int requiredEssence = 0;
-            if (nextTier >= 7) { requiredEssence = 2; }
-            if (nextTier >= 8) { requiredEssence = 3; }
-            if (nextTier >= 9) { requiredEssence = 4; }
-            if (nextTier >= 10) { requiredEssence = 5; }
-            if (nextTier >= 11) { requiredEssence = 7; }
-            if (nextTier >= 12) { requiredEssence = 10; }
-            if (nextTier >= 13) { requiredEssence = 15; }
+            int requiredGenes = 0;
+            if (nextTier >= 7) { requiredGenes = 2; }
+            if (nextTier >= 8) { requiredGenes = 3; }
+            if (nextTier >= 9) { requiredGenes = 4; }
+            if (nextTier >= 10) { requiredGenes = 5; }
+            if (nextTier >= 11) { requiredGenes = 7; }
+            if (nextTier >= 12) { requiredGenes = 10; }
+            if (nextTier >= 13) { requiredGenes = 15; }
 
-            if (essenceCount < requiredEssence) return BreakthroughResult.Fail_GeneGraph;
+            if (geneCount < requiredGenes) return BreakthroughResult.Fail_GeneGraph;
 
             return BreakthroughResult.Success;
         }
@@ -125,6 +125,8 @@ namespace Code.Realm
                 float currentTurb = CultivationData.GetTurbulence(actor);
                 float currentEnergy = CultivationData.GetEnergy(actor);
                 float currentMastery = CultivationData.GetMastery(actor);
+                bool dropped = false;
+                bool died = false;
 
                 if (nextTier <= 5)
                 {
@@ -147,6 +149,7 @@ namespace Code.Realm
                         int fallenTier = nextTier - 2;
                         CultivationData.SetRealmTier(actor, fallenTier);
                         TraitManager.SetRealmTrait(actor, fallenTier);
+                        dropped = true;
                         DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 突破失败导致境界跌落至{fallenTier}阶！");
                     }
                 }
@@ -161,16 +164,18 @@ namespace Code.Realm
                         int fallenTier = nextTier - 2;
                         CultivationData.SetRealmTier(actor, fallenTier);
                         TraitManager.SetRealmTrait(actor, fallenTier);
+                        dropped = true;
                         DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 超神突破失败导致境界跌落至{fallenTier}阶！");
                     }
                     if (UnityEngine.Random.value <= 0.20f)
                     {
+                        died = true;
                         Code.Core.Safe.Run("RealmJudge", () => { actor.dieSimpleNone(); });
                         DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 超神突破失败·天谴死亡！");
-                        return BreakthroughResult.Fail_Risk;
                     }
                 }
 
+                RecordRiskFailure(actor, nextTier, dropped, died);
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 突破到{nextTier}阶失败！惩罚按境界阶梯式加重");
                 return BreakthroughResult.Fail_Risk;
             }
@@ -243,6 +248,21 @@ namespace Code.Realm
                         Code.Realm.TitleSuffixManager.GetBaseName(actor),
                         ActorDataAccessor.GetData(actor).id, nextTier, actor, true);
                 }
+                else
+                {
+                    // 普通 2~7 阶突破：只入历史，不弹顶条（计数沿用境界落档时的增量，避免重复统计）。
+                    string actorName = TitleSuffixManager.ExtractBaseName(actor.getName());
+                    string historyTitle = string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName);
+                    string historyDesc = DSEventTexts.GetBreakthroughDesc(nextTier);
+                    DSEventManager.RecordEvent(
+                        DSEventType.Breakthrough,
+                        historyTitle,
+                        historyDesc,
+                        Code.Realm.TitleSuffixManager.GetBaseName(actor),
+                        ActorDataAccessor.GetData(actor).id, nextTier, actor,
+                        suppressNotification: true,
+                        bumpGlobalCounter: false);
+                }
                 }
                 catch (Exception e)
                 { Code.Core.Safe.Report("RealmJudge", e); }
@@ -251,6 +271,43 @@ namespace Code.Realm
 
             DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 成功突破到{nextTier}阶 {UILocalization.GetTierName(nextTier)}！");
             return BreakthroughResult.Success;
+        }
+
+        /// <summary>
+        /// 风险失败一次性事件：按实际后果（反噬 / 跌落 / 天谴）记录历史 + 轻量顶条；
+        /// 不常驻 RealmUnitFeedback 受限位。仅在风险分支实际触发时调用，同年同单位同后果去重，不随 tick 重复登记。
+        /// </summary>
+        private static void RecordRiskFailure(Actor actor, int targetTier, bool dropped, bool died)
+        {
+            try
+            {
+                if (actor == null) return;
+                var actorData = ActorDataAccessor.GetData(actor);
+                long actorId = actorData != null ? actorData.id : 0L;
+                int year = World.world != null ? (int)(World.world.getCurWorldTime() / 365.0) : 0;
+
+                RiskFailKind kind = RiskFailureClassifier.Classify(dropped, died);
+                if (!_riskFailureDedupe.TryRecord(actorId, year, kind)) return;
+
+                string actorName = TitleSuffixManager.ExtractBaseName(actor.getName());
+                string tierName = UILocalization.GetTierName(targetTier);
+                string title = string.Format(UILocalization.Get(RiskFailureClassifier.TitleKey(kind)), actorName);
+                string desc = string.Format(UILocalization.Get(RiskFailureClassifier.DescKey(kind)), actorName, targetTier, tierName);
+
+                // 轻量顶条（NotifyInfo 级，与既有突破顶条同习惯）；历史归入「基因突破」分组，不走全局 Major 播报。
+                DSNotificationManager.NotifyInfo(title, ZergColor(actor));
+                DSEventManager.RecordEvent(
+                    DSEventType.Warning,
+                    title,
+                    desc,
+                    Code.Realm.TitleSuffixManager.GetBaseName(actor),
+                    actorId, targetTier, actor,
+                    suppressNotification: true,
+                    historyCategory: "Breakthrough",
+                    bumpGlobalCounter: false);
+            }
+            catch (Exception e)
+            { Code.Core.Safe.Report("RealmJudge", e); }
         }
 
         /// <summary>

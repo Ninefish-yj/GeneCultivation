@@ -169,6 +169,20 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                             Code.Realm.TitleSuffixManager.GetBaseName(actor),
                             ActorDataAccessor.GetData(actor).id, nextTier, actor, true);
                     }
+                    else
+                    {
+                        // 普通 2~7 阶顿悟突破：只入历史，不弹顶条。
+                        string historyTitle = string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName);
+                        string historyDesc = DSEventTexts.GetBreakthroughDesc(nextTier);
+                        DSEventManager.RecordEvent(
+                            DSEventType.Breakthrough,
+                            historyTitle,
+                            historyDesc,
+                            Code.Realm.TitleSuffixManager.GetBaseName(actor),
+                            ActorDataAccessor.GetData(actor).id, nextTier, actor,
+                            suppressNotification: true,
+                            bumpGlobalCounter: false);
+                    }
                 }
                 catch (Exception e)
                 { Code.Core.Safe.Report("RealmJudge", e); }

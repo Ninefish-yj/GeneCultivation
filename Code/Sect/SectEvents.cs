@@ -49,38 +49,42 @@ namespace Code.Sect
             foreach (var sect in SectManager.GetAllSects())
             {
                 if (sect.MemberIds.Count < 2) continue;
+
+                // 本年度该组织存活成员缓存一次：避免逐高/低配对反复 FindActor。
+                var members = new List<(Actor Actor, int Tier)>();
+                foreach (long id in sect.MemberIds)
+                {
+                    Actor a = SectManager.FindActor(id);
+                    if (a == null || !a.isAlive()) continue;
+                    members.Add((a, CultivationData.GetRealmTier(a)));
+                }
+
                 int aidCount = 0;
-                foreach (long highId in sect.MemberIds)
+                foreach (var high in members)
                 {
                     if (aidCount >= MaxAidPerSect) break;
-                    Actor high = SectManager.FindActor(highId);
-                    if (high == null || !high.isAlive()) continue;
-                    int highTier = CultivationData.GetRealmTier(high);
-                    if (highTier < 4) continue;
+                    if (high.Tier < 4) continue;
 
-                    foreach (long lowId in sect.MemberIds)
+                    foreach (var low in members)
                     {
                         if (aidCount >= MaxAidPerSect) break;
-                        if (lowId == highId) continue;
-                        Actor low = SectManager.FindActor(lowId);
-                        if (low == null || !low.isAlive()) continue;
-                        int lowTier = CultivationData.GetRealmTier(low);
-                        if (lowTier <= 0 || lowTier >= highTier - 1) continue;
-                        if (!Nearby(high, low, AidRadius)) continue;
+                        if (low.Actor == high.Actor) continue;
+                        if (low.Tier <= 0 || low.Tier >= high.Tier - 1) continue;
+                        if (!Nearby(high.Actor, low.Actor, AidRadius)) continue;
                         if (UnityEngine.Random.value > AidChance) continue;
 
-                        int diff = highTier - lowTier;
+                        int diff = high.Tier - low.Tier;
                         float energyGain = 10f + diff * 5f;
-                        CultivationData.SetEnergy(low, CultivationData.GetEnergy(low) + energyGain);
-                        CultivationData.AddMastery(low, 5f);
+                        CultivationData.SetEnergy(low.Actor, CultivationData.GetEnergy(low.Actor) + energyGain);
+                        CultivationData.AddMastery(low.Actor, 5f);
                         aidCount++;
 
-                        DSDebug.Verbose($"[GeneCultivation] 互助：{high.getName()} 指点 {low.getName()}（组织 {sect.Name}）");
+                        DSDebug.Verbose($"[GeneCultivation] 互助：{high.Actor.getName()} 指点 {low.Actor.getName()}（组织 {sect.Name}）");
                         DSEventManager.RecordEvent(DSEventType.Faction,
                             string.Format(UILocalization.Get("sect_event_aid_title"), sect.Name),
                             string.Format(UILocalization.Get("sect_event_aid_desc"),
-                                TitleSuffixManager.GetBaseName(high), TitleSuffixManager.GetBaseName(low), sect.Name, energyGain.ToString("F0")),
-                            TitleSuffixManager.GetBaseName(low), low.getID(), lowTier, low);
+                                TitleSuffixManager.GetBaseName(high.Actor), TitleSuffixManager.GetBaseName(low.Actor), sect.Name, energyGain.ToString("F0")),
+                            TitleSuffixManager.GetBaseName(low.Actor), low.Actor.getID(), low.Tier, low.Actor);
                     }
                 }
             }
@@ -90,22 +94,36 @@ namespace Code.Sect
         private static void RecruitEvents()
         {
             if (World.world == null || World.world.units == null) return;
+
+            // 无组织候选空间：每年度 tick 构建一次，各组织遍历复用（不再逐组织扫全图）。
+            var candidates = new List<Actor>();
+            foreach (Actor u in World.world.units.units_only_alive)
+            {
+                if (u == null || !u.isAlive()) continue;
+                if (!CultivationData.IsAscended(u)) continue;
+                if (!string.IsNullOrEmpty(CultivationData.GetSectId(u))) continue;
+                if (CultivationData.GetRealmTier(u) < 3) continue;
+                candidates.Add(u);
+            }
+
             foreach (var sect in SectManager.GetAllSects())
             {
                 if (UnityEngine.Random.value > RecruitChance) continue;
 
-                Actor candidate = null;
-                foreach (Actor u in World.world.units.units_only_alive)
+                // 本组织存活成员缓存一次，避免逐候选重复 FindActor。
+                var members = new List<Actor>();
+                foreach (long mid in sect.MemberIds)
                 {
-                    if (u == null || !u.isAlive()) continue;
-                    if (!CultivationData.IsAscended(u)) continue;
-                    if (!string.IsNullOrEmpty(CultivationData.GetSectId(u))) continue;
-                    if (CultivationData.GetRealmTier(u) < 3) continue;
+                    Actor member = SectManager.FindActor(mid);
+                    if (member == null || !member.isAlive()) continue;
+                    members.Add(member);
+                }
 
-                    foreach (long mid in sect.MemberIds)
+                Actor candidate = null;
+                foreach (Actor u in candidates)
+                {
+                    foreach (Actor member in members)
                     {
-                        Actor member = SectManager.FindActor(mid);
-                        if (member == null || !member.isAlive()) continue;
                         if (Nearby(member, u, RecruitRadius)) { candidate = u; break; }
                     }
                     if (candidate != null) break;

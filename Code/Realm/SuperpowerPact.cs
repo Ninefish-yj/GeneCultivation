@@ -28,8 +28,9 @@ namespace Code.Realm
             {
                 var entry = Code.Realm.AbilityCodex.AbilityCodexIdentity.Get(actor);
                 if (entry == null) return 1;
-                // 战力乘区按当前阶位 Tier；潜力品质只影响成长斜率与进化，不直接放大当前战力。
-                return Mathf.Clamp(entry.Tier, 1, 9);
+                // 战力乘区按该单位这条超能的「当前阶位」（自进化原地 +1 后随单位持久化）；品质只影响成长斜率与封顶，不直接放大当前战力。
+                int tier = Code.Realm.AbilityCodex.AbilityCodexIdentity.GetTier(actor);
+                return Mathf.Clamp(tier, Code.Realm.AbilityCodex.AbilityQuality.MinTier, Code.Realm.AbilityCodex.AbilityQuality.MaxTier);
             }
             catch (System.Exception __safeEx) { Code.Core.Safe.Report("SuperpowerPact", __safeEx); return 1; }
         }
@@ -49,7 +50,7 @@ namespace Code.Realm
                     {
                         var slot = chrom.Loci[i];
                         if (slot.IsEmpty) continue;
-                        total += Mathf.Clamp(slot.ExprLevel, 0, 5);
+                        total += 1;
                     }
                 }
                 return total;

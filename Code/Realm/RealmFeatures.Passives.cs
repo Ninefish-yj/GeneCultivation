@@ -119,7 +119,7 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
                     float healAmount = maxHp * ratio;
                     try
                     {
-                        float healBonus = Code.Realm.GeneExpressionSystem.GetIndividualEffectSum(actor, Code.Realm.GeneEffectType.HealBonus, 0.5f);
+                        float healBonus = Code.Realm.GeneEffectAggregator.GetIndividualEffectSum(actor, Code.Realm.GeneEffectType.HealBonus, 0.5f);
                         if (healBonus > 0f) healAmount *= (1f + healBonus);
                     }
                     catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmFeatures", dsEx); }

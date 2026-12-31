@@ -1,28 +1,27 @@
-
 using System;
 using System.Collections.Generic;
 
 namespace Code.Realm.Genome
 {
+    /// <summary>染色体位点：只保存基因 id；空字符串代表空位（虚空位/扩增位不保留基因）。</summary>
     public struct LocusSlot
     {
         public string GeneId;
-        public int ExprLevel;
 
         public bool IsEmpty => string.IsNullOrEmpty(GeneId);
 
-        public LocusSlot(string geneId, int exprLevel)
+        public LocusSlot(string geneId)
         {
             GeneId = geneId ?? "";
-            ExprLevel = Math.Max(GenomeDef.MinExpressionLevel, Math.Min(GenomeDef.MaxExpressionLevel, exprLevel));
         }
 
-        public static LocusSlot Empty() => new LocusSlot("", 0);
+        public static LocusSlot Empty() => new LocusSlot("");
     }
 
     public partial class GenomeChromosome
     {
-        public string TypeCode;
+        /// <summary>原版染色体型别 id（如 chromosome_tiny/small/medium/big；旧档 m/s/b 代号由构造函数规范化）。</summary>
+        public string VanillaTypeId;
 
         public List<LocusSlot> Loci = new List<LocusSlot>();
 
@@ -30,18 +29,9 @@ namespace Code.Realm.Genome
 
         public List<int> VoidIndices = new List<int>();
 
-        public string VanillaType
+        public GenomeChromosome(string vanillaTypeId)
         {
-            get
-            {
-                if (GenomeDef.VanillaChromosomeType.TryGetValue(TypeCode, out var t)) return t;
-                return "chromosome_medium";
-            }
-        }
-
-        public GenomeChromosome(string typeCode)
-        {
-            TypeCode = GenomeDef.VanillaChromosomeType.ContainsKey(typeCode) ? typeCode : "m";
+            VanillaTypeId = GenomeDef.NormalizeVanillaType(vanillaTypeId) ?? GenomeDef.VanillaMedium;
         }
 
         public bool IsAmplifier(int index) => AmplifierIndices.Contains(index);
@@ -50,10 +40,7 @@ namespace Code.Realm.Genome
         public void SetLocusGene(int locusIndex, string geneId)
         {
             if (Loci == null || locusIndex < 0 || locusIndex >= Loci.Count) return;
-            var slot = Loci[locusIndex];
-            slot.GeneId = geneId ?? "";
-            if (string.IsNullOrEmpty(slot.GeneId)) slot.ExprLevel = 0;
-            Loci[locusIndex] = slot;
+            Loci[locusIndex] = new LocusSlot(geneId);
         }
     }
 }

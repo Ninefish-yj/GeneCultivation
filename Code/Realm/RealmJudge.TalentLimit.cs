@@ -19,15 +19,14 @@ namespace Code.Realm
             if (entry != null)
             {
                 string stored = AbilityCodexIdentity.GetQuality(actor);
-                IReadOnlyList<AbilityCodexEntry> chain = AbilityCodexDb.ByChain(entry.ChainKey);
-                grade = RealmTalentLimit.ResolveQualityGrade(entry, chain, stored);
+                grade = RealmTalentLimit.ResolveQualityGrade(entry, stored);
             }
 
             float intelligence = VanillaInteractionManager.GetIntelligence(actor);
-            int sourceGenes = GenomeEffects.GetGroupGeneCount(actor, 0, 0);
+            int geneCount = GenomeEffects.GetGeneCount(actor);
             float enlightExp = CultivationData.GetEnlightenmentExp(actor);
             bool resonance = actor.hasTrait(TraitManager.TIER_GENE_RESONANCE);
-            return RealmTalentLimit.Evaluate(grade, intelligence, sourceGenes, enlightExp, resonance);
+            return RealmTalentLimit.Evaluate(grade, intelligence, geneCount, enlightExp, resonance);
         }
 
         /// <summary>该人物可突破的最高境界（1~13，保底 6）。</summary>

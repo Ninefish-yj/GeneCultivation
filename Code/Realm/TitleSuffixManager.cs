@@ -120,9 +120,7 @@ namespace Code.Realm
         {
             try
             {
-                var field = typeof(Code.Core.AnnualTickManager).GetField("_activeCultivatorIds",
-                    System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
-                var activeIds = field != null ? (field.GetValue(null) as List<long>) ?? new List<long>() : new List<long>();
+                var activeIds = Code.Core.AnnualTickManager.GetActiveCultivatorIds() ?? new List<long>();
 
                 Dictionary<int, long> kingByTier = new Dictionary<int, long>();
                 Dictionary<int, float> powerByTier = new Dictionary<int, float>();
@@ -414,23 +412,11 @@ namespace Code.Realm
                     return "";
                 }
 
-                int[] groupCountForTitle = new int[8];
-                foreach (string eid in unlockedForTitle)
-                {
-                    var elem = ElementDef.GetById(eid);
-                    if (elem != null) groupCountForTitle[elem.Group]++;
-                }
-                int dominantGroupForTitle = 0, maxCountForTitle = 0;
-                for (int i = 0; i < 8; i++)
-                {
-                    if (groupCountForTitle[i] > maxCountForTitle) { maxCountForTitle = groupCountForTitle[i]; dominantGroupForTitle = i; }
-                }
-
+                // 单组口径：所有基因同属一池，从全部已解锁基因里抽取。
                 var pool = new List<string>();
                 foreach (string eid in unlockedForTitle)
                 {
-                    var elem = ElementDef.GetById(eid);
-                    if (elem != null && elem.Group == dominantGroupForTitle) pool.Add(eid);
+                    if (ElementDef.GetById(eid) != null) pool.Add(eid);
                 }
                 if (pool.Count == 0) pool.AddRange(unlockedForTitle);
 

@@ -180,7 +180,7 @@ namespace Code.Realm
         }
     }
 
-    [HarmonyPatch(typeof(Actor), "updateFall")]
+    [HarmonyPatch(typeof(Actor), nameof(Actor.updateFall))]
     public static class FlightFallPatch
     {
         [HarmonyPrefix]
@@ -208,7 +208,7 @@ namespace Code.Realm
         }
     }
 
-    [HarmonyPatch(typeof(Actor), "updateParallelChecks")]
+    [HarmonyPatch(typeof(Actor), nameof(Actor.updateParallelChecks))]
     public static class FlightParallelCheckPatch
     {
         [HarmonyPrefix]
@@ -231,7 +231,7 @@ namespace Code.Realm
         }
     }
 
-    [HarmonyPatch(typeof(ActorMove), "goTo")]
+    [HarmonyPatch(typeof(ActorMove), nameof(ActorMove.goTo))]
     public static class FlightGoToPatch
     {
         [HarmonyPrefix]
@@ -254,7 +254,7 @@ namespace Code.Realm
         }
     }
 
-    [HarmonyPatch(typeof(Actor), "isHovering")]
+    [HarmonyPatch(typeof(Actor), nameof(Actor.isHovering))]
     internal static class ActorHoverPatch
     {
         private static void Postfix(Actor __instance, ref bool __result)
@@ -270,7 +270,7 @@ namespace Code.Realm
         }
     }
 
-    [HarmonyPatch(typeof(Actor), "b1_checkUnderForce")]
+    [HarmonyPatch(typeof(Actor), nameof(Actor.b1_checkUnderForce))]
     public static class FlightBehaviourPatch
     {
         [HarmonyPrefix]
@@ -289,7 +289,7 @@ namespace Code.Realm
         }
     }
 
-    [HarmonyPatch(typeof(Actor), "tryToAttack")]
+    [HarmonyPatch(typeof(Actor), nameof(Actor.tryToAttack))]
     public static class FlightMeleeReachPatch
     {
         private const float ReachSlack = 0.4f;

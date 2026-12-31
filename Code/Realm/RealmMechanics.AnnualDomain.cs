@@ -429,22 +429,11 @@ namespace Code.Realm
 
         private static int GetDominantElementGroup(Actor actor)
         {
+            // 单组口径：有基因即归入唯一组 0，无基因沿用旧回退值 3。
             try
             {
                 var unlocked = CultivationData.GetUnlockedElements(actor);
-                if (unlocked == null || unlocked.Count == 0) return 3;
-                int[] groupCount = new int[8];
-                foreach (string eid in unlocked)
-                {
-                    var elem = ElementDef.GetById(eid);
-                    if (elem != null) groupCount[elem.Group]++;
-                }
-                int maxGroup = 0, maxCount = 0;
-                for (int i = 0; i < 8; i++)
-                {
-                    if (groupCount[i] > maxCount) { maxCount = groupCount[i]; maxGroup = i; }
-                }
-                return maxGroup;
+                return (unlocked != null && unlocked.Count > 0) ? 0 : 3;
             }
             catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmMechanics", __safeEx); return 3; }
         }

@@ -139,6 +139,8 @@ namespace Code.Sect
             Actor heir = SectManager.PickSuccessor(sect, oldLeader);
             if (heir == null) return false;
 
+            // 组织状态 JSON 随领袖移交，并保留继承顺序（指定继承者→副领袖→高贡献指挥官→竞争）
+            SectOrgState state = SectOrgSuccessionService.TransferOnSuccession(sect, oldLeader, heir);
             // 老首领留任创始人荣誉身份（Founder trait 与新首领 Leader trait 并存区分）
             CultivationData.SetSectRank(oldLeader, (int)SectRank.Founder);
             TraitManager.ApplySectTrait(oldLeader, (int)SectRank.Founder, true);
@@ -146,6 +148,7 @@ namespace Code.Sect
             CultivationData.SetSectRank(heir, (int)SectRank.Leader);
             TraitManager.ApplySectTrait(heir, (int)SectRank.Leader, false);
             sect.MasterId = heir.getID();
+            SectOrgSuccessionService.RefreshAll(sect, state);
 
             DSDebug.Verbose($"[GeneCultivation] {oldLeader.getName()} 禅让创始人荣誉身份，{heir.getName()} 继任组织 [{sect.Name}] 首领");
             DSEventManager.RecordEvent(DSEventType.Faction,
@@ -166,6 +169,7 @@ namespace Code.Sect
             SectRank oldRank = (SectRank)CultivationData.GetSectRank(actor);
             CultivationData.SetSectRank(actor, (int)req.Target);
             TraitManager.ApplySectTrait(actor, (int)req.Target, false);
+            SectOrgService.RefreshMemberTraits(actor, sect, SectOrgService.GetState(sect));
 
             DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 组织职位 {SectManager.GetRankName((int)oldRank)} → {SectManager.GetRankName((int)req.Target)}（消耗贡献 {req.PromotionCost:F0}）");
             DSEventManager.RecordEvent(DSEventType.Faction,
@@ -184,7 +188,11 @@ namespace Code.Sect
             var sect = SectManager.GetSect(sid);
             if (sect == null) return;
             Actor leader = SectManager.FindActor(sect.MasterId);
-            if (leader != null) CultivationData.AddSectTreasury(leader, 20f);
+            if (leader != null)
+            {
+                CultivationData.AddSectTreasury(leader, 20f);
+                sect.Treasury = CultivationData.GetSectTreasury(leader);
+            }
         }
 
         /// <summary>年度组织库藏回流：每名成员年度贡献的 20% 归入组织库。</summary>
@@ -195,7 +203,11 @@ namespace Code.Sect
             var sect = SectManager.GetSect(sid);
             if (sect == null) return;
             Actor leader = SectManager.FindActor(sect.MasterId);
-            if (leader != null) CultivationData.AddSectTreasury(leader, annualContribution * 0.20f);
+            if (leader != null)
+            {
+                CultivationData.AddSectTreasury(leader, annualContribution * 0.20f);
+                sect.Treasury = CultivationData.GetSectTreasury(leader);
+            }
         }
 
         /// <summary>
@@ -251,7 +263,11 @@ namespace Code.Sect
             if (!SectManager.Enabled || actor == null) return 0f;
             var sect = SectManager.GetSect(CultivationData.GetSectId(actor));
             if (sect == null) return 0f;
-            return SectLevel.GetBreakthroughBonus(SectManager.GetSectLevel(sect));
+            int level = SectManager.GetSectLevel(sect);
+            Actor leader = SectManager.FindActor(sect.MasterId);
+            if (leader == null) return SectLevel.GetBreakthroughBonus(level);
+            SectOrgState state = SectOrgService.GetState(sect);
+            return SectOrgBonusRules.GetBreakthroughBonus(state, level, CultivationData.GetSectRank(actor));
         }
 
         /// <summary>下一职级缺口描述（供单位面板展示贡献用途与差距）；已居高位返回 null。</summary>

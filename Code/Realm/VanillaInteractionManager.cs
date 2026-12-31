@@ -138,28 +138,8 @@ namespace Code.Realm
             var unlockedForCult = CultivationData.GetUnlockedElements(actor);
             if (unlockedForCult != null && unlockedForCult.Count > 0)
             {
-                int[] groupCountForCult = new int[8];
-                foreach (string eid in unlockedForCult)
-                {
-                    var elem = ElementDef.GetById(eid);
-                    if (elem != null) groupCountForCult[elem.Group]++;
-                }
-                int dominantGroupForCult = 0, maxCountForCult = 0;
-                for (int i = 0; i < 8; i++)
-                {
-                    if (groupCountForCult[i] > maxCountForCult) { maxCountForCult = groupCountForCult[i]; dominantGroupForCult = i; }
-                }
-                switch (dominantGroupForCult)
-                {
-                    case 0: mult += 0.05f; break;
-                    case 1: mult += 0.10f; break;
-                    case 2: mult += 0.15f; break;
-                    case 3: mult += 0.05f; break;
-                    case 4: mult += 0.00f; break;
-                    case 5: mult += 0.20f; break;
-                    case 6: mult += 0.10f; break;
-                    case 7: mult -= 0.10f; break;
-                }
+                // 单组口径：所有基因归入同一组，沿用原 0 组培养加成。
+                mult += 0.05f;
             }
 
             if (actor.hasTrait(V_BERSERKER)) mult -= 0.10f;

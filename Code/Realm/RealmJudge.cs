@@ -53,6 +53,12 @@ namespace Code.Realm
 
         private static bool CheckAndRecordPioneer(Actor actor, int tier) { return PioneerRegistry.TryRecord(actor, tier); }
 
+        /// <summary>风险失败一次性事件去重（同年同单位同后果只记一次）。</summary>
+        private static readonly RiskFailureDedupe _riskFailureDedupe = new RiskFailureDedupe();
+
+        /// <summary>新世界复位风险失败事件去重记录。</summary>
+        public static void ResetRiskFailureLog() { _riskFailureDedupe.Reset(); }
+
 
         public static void OnSkipTierPioneer(Actor actor, int tier, int fromTier)
         {

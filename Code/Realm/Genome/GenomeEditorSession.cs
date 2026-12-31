@@ -23,13 +23,15 @@ namespace Code.Realm.Genome
 
         public static bool SetTarget(Actor actor)
         {
-            Active = true;
             if (actor == null) return false;
+            Active = true;
             if (CurrentNucleus != null && _cachedActorId == actor.getID()) return true;
 
             try
             {
                 var chromosomes = GenomeData.GetChromosomes(actor);
+                try { PerfectLifeGrant.TryGrant(actor, chromosomes); }
+                catch (Exception gEx) { Code.Core.Safe.Report("GenomeEditorSession", gEx); }
                 var nucleus = new Nucleus();
                 if (chromosomes != null)
                 {
@@ -42,8 +44,12 @@ namespace Code.Realm.Genome
                 }
                 if (nucleus.chromosomes.Count == 0)
                 {
-                    nucleus.addChromosome(new Chromosome("chromosome_medium", true));
-                    Code.Core.DSDebug.Verbose("[GeneCultivation][P3] 空基因骨架：单位无基因数据");
+                    foreach (var fallback in GenomeLayout.BuildEmpty())
+                    {
+                        var vc = fallback.ToVanillaChromosome();
+                        if (vc != null) nucleus.addChromosome(vc);
+                    }
+                    Code.Core.DSDebug.Verbose("[GeneCultivation][P3] 空基因骨架：按原版随机型别生成");
                 }
                 CurrentNucleus = nucleus;
                 TargetActor = actor;
@@ -92,20 +98,28 @@ namespace Code.Realm.Genome
             var all = ElementDef.AllElements;
             if (all == null) return nucleus;
 
-            var essence = GenomeLayout.CreateChromosome(ElementDef.EssenceGroup);
-            var mechanism = GenomeLayout.CreateChromosome(ElementDef.MechanismGroup);
+            var carriers = GenomeLayout.BuildEmpty();
             foreach (var info in all)
             {
-                var carrier = info.Group == ElementDef.EssenceGroup ? essence : mechanism;
-                int idx = GenomeLayout.CanonicalLocusOf(info);
-                if (idx < 0 || idx >= carrier.Loci.Count || !carrier.Loci[idx].IsEmpty) continue;
-                carrier.Loci[idx] = new LocusSlot(info.Id, (idx % 3) + 1);
+                bool placed = false;
+                for (int c = 0; c < carriers.Count && !placed; c++)
+                {
+                    var carrier = carriers[c];
+                    for (int i = 0; i < carrier.Loci.Count; i++)
+                    {
+                        if (carrier.IsVoid(i) || carrier.IsAmplifier(i)) continue;
+                        if (!carrier.Loci[i].IsEmpty) continue;
+                        carrier.Loci[i] = new LocusSlot(info.Id);
+                        placed = true;
+                        break;
+                    }
+                }
             }
-
-            var vc1 = essence.ToVanillaChromosome();
-            if (vc1 != null) nucleus.addChromosome(vc1);
-            var vc2 = mechanism.ToVanillaChromosome();
-            if (vc2 != null) nucleus.addChromosome(vc2);
+            for (int c = 0; c < carriers.Count; c++)
+            {
+                var vc = carriers[c].ToVanillaChromosome();
+                if (vc != null) nucleus.addChromosome(vc);
+            }
             return nucleus;
         }
 

@@ -9,14 +9,23 @@ namespace Code.Realm.Genome
     {
         public Chromosome ToVanillaChromosome()
         {
-            var chrom = new Chromosome(VanillaType, true);
+            var chrom = new Chromosome(VanillaTypeId, true);
 
             SetField(chrom, "_loci_amplifiers", new List<int>(AmplifierIndices));
             SetField(chrom, "_loci_empty", new List<int>(VoidIndices));
 
             int lociCount = Math.Min(Loci.Count, chrom.genes.Count);
+            GeneAsset emptyGene = null;
             for (int i = 0; i < lociCount; i++)
             {
+                // 虚空位/扩增位绝不带出基因，避免原版链条与基因效果在特殊位点上渲染/生效。
+                if (VoidIndices.Contains(i) || AmplifierIndices.Contains(i))
+                {
+                    if (emptyGene == null && AssetManager.gene_library != null)
+                        emptyGene = AssetManager.gene_library.get("empty");
+                    if (emptyGene != null) chrom.genes[i] = emptyGene;
+                    continue;
+                }
                 var slot = Loci[i];
                 if (slot.IsEmpty) continue;
                 var proxy = GenomeProxyResolver.GetProxyGene(slot.GeneId);

@@ -53,31 +53,27 @@ namespace Code.Realm
 
                 if (!hasDsData) return;
 
-                if (_customIntField != null)
-                {
-                    object val = _customIntField.GetValue(parentData);
-                    if (val != null) _customIntField.SetValue(cloneData, val);
-                }
-                if (_customFloatField != null)
-                {
-                    object val = _customFloatField.GetValue(parentData);
-                    if (val != null) _customFloatField.SetValue(cloneData, val);
-                }
-                if (_customStringField != null)
-                {
-                    object val = _customStringField.GetValue(parentData);
-                    if (val != null) _customStringField.SetValue(cloneData, val);
-                }
-                if (_customBoolField != null)
-                {
-                    object val = _customBoolField.GetValue(parentData);
-                    if (val != null) _customBoolField.SetValue(cloneData, val);
-                }
+                // 四个容器逐项复制为同类型新实例，避免父子单位共享同一个字典互相回写污染；
+                // 克隆结果为 null（容器结构异常）时跳过赋值，不清空克隆体原有容器。
+                CopyContainerField(_customIntField, parentData, cloneData);
+                CopyContainerField(_customFloatField, parentData, cloneData);
+                CopyContainerField(_customStringField, parentData, cloneData);
+                CopyContainerField(_customBoolField, parentData, cloneData);
 
                 CultivationData.SyncFromTraits(pCloneTarget);
             }
             catch (Exception e)
             { Code.Core.Safe.Report("MetamorphosisCompatP", e); }
+        }
+
+        /// <summary>把父单位某容器逐项复制到克隆体的同名字段；源容器为空或副本构建失败时不覆盖克隆体原有容器。</summary>
+        private static void CopyContainerField(FieldInfo field, object parentData, object cloneData)
+        {
+            if (field == null) return;
+            object source = field.GetValue(parentData);
+            if (source == null) return;
+            object clone = MetamorphosisDataCopy.CloneContainer(source);
+            if (clone != null) field.SetValue(cloneData, clone);
         }
     }
 }

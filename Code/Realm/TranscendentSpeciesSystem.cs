@@ -81,7 +81,7 @@ namespace Code.Realm
             { Code.Core.Safe.Report("TranscendentSpecies", e); }
         }
 
-        [HarmonyPatch(typeof(UnitWindow), "checkMainTabTitle")]
+        [HarmonyPatch(typeof(UnitWindow), nameof(UnitWindow.checkMainTabTitle))]
         public static class TranscendentSpeciesNamePatch
         {
             static void Postfix(UnitWindow __instance)
@@ -167,10 +167,7 @@ namespace Code.Realm
                 if (actor.hasTrait(TRAIT_SPECIES_TRANSCENDENT)) return;
 
                 actor.addTrait(TRAIT_SPECIES_TRANSCENDENT, false);
-                if (!actor.hasTrait(TRAIT_PERFECT_LIFE))
-                {
-                    actor.addTrait(TRAIT_PERFECT_LIFE, false);
-                }
+                // 完美生命不再随 10 阶使徒级自动授予：只有基因组全部非虚空位点填满且相邻碱基正确配对时，由 PerfectLifeGrant 授予。
 
                 int transTier = CultivationData.GetRealmTier(actor);
                 string subspeciesTitle = null;
@@ -194,7 +191,7 @@ namespace Code.Realm
 
                 string geneticBoost = ScanAndApplyGeneticBoost(actor);
 
-                DSDebug.Verbose($"[GeneCultivation] {Code.Realm.TitleSuffixManager.GetBaseName(actor)} 突破登神级！脱离原种族成为独立种族（称号：{subspeciesTitle ?? "无"}），授予【完美生命】基因特质（突变分类、不可去除）。基因序列协调效应：{geneticBoost}");
+                DSDebug.Verbose($"[GeneCultivation] {Code.Realm.TitleSuffixManager.GetBaseName(actor)} 突破登神级！脱离原种族成为独立种族（称号：{subspeciesTitle ?? "无"}）；完美生命改由基因组碱基全部正确配对时授予。基因序列协调效应：{geneticBoost}");
             }
             catch (Exception e)
             { Code.Core.Safe.Report("TranscendentSpecies", e); }
@@ -254,6 +251,7 @@ namespace Code.Realm
 
                 try
                 {
+                    // 字面量例外：newSpecies 运行时子类（GetType()），编译期类型不固定，无法 nameof。
                     var nameSetter = AccessTools.Property(newSpecies.GetType(), "name")?.GetSetMethod(true);
                     if (nameSetter != null)
                         nameSetter.Invoke(newSpecies, new object[] { subspeciesName });
@@ -315,7 +313,6 @@ namespace Code.Realm
                     if (cur != null && !cur.is_empty) { skipped++; continue; }
 
                     var slot = source[c].Loci[i];
-                    int diluted = Mathf.Clamp(slot.ExprLevel - 1, 1, Code.Realm.Genome.GenomeDef.MaxExpressionLevel);
 
                     var proxy = Code.Realm.Genome.GenomeProxyResolver.GetProxyGene(slot.GeneId);
                     if (proxy == null) { skipped++; continue; }
@@ -323,7 +320,7 @@ namespace Code.Realm
                     vc.genes[i] = proxy;
                     written++;
                     if (detail.Length < 400)
-                        detail.Append(slot.GeneId).Append("→c").Append(c).Append('[').Append(i).Append("]L").Append(diluted).Append(' ');
+                        detail.Append(slot.GeneId).Append("→c").Append(c).Append('[').Append(i).Append("] ");
                 }
 
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 创族印刻：写入 {written} 个基因 / 跳过 {skipped} 个已占用位点 / 候选 {picks.Count}｜{detail}");
@@ -468,7 +465,7 @@ namespace Code.Realm
         }
     }
 
-    [HarmonyPatch(typeof(Actor), "checkTraitMutationGrowUp")]
+    [HarmonyPatch(typeof(Actor), nameof(Actor.checkTraitMutationGrowUp))]
     public static class TranscendentMutationGrowUpPatch
     {
         static bool Prefix(Actor __instance)
@@ -477,7 +474,7 @@ namespace Code.Realm
         }
     }
 
-    [HarmonyPatch(typeof(Actor), "checkTraitMutationOnBirth")]
+    [HarmonyPatch(typeof(Actor), nameof(Actor.checkTraitMutationOnBirth))]
     public static class TranscendentMutationBirthPatch
     {
         static bool Prefix(Actor __instance)
