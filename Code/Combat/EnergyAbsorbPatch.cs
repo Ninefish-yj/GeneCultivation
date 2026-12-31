@@ -17,18 +17,18 @@ namespace Code.Combat
         public const float MIN_ENERGY_COST = 0.5f;
 
         private static readonly FieldInfo _instanceActorField =
-            AccessTools.Field(typeof(BaseSimObject), "a");
+            AccessTools.Field(typeof(BaseSimObject), nameof(BaseSimObject.a));
 
         public static bool Prepare()
         {
-            return AccessTools.Method(typeof(Actor), "changeHealth", new[] { typeof(int) }) != null
-                || AccessTools.Method(typeof(BaseSimObject), "changeHealth", new[] { typeof(int) }) != null;
+            return AccessTools.Method(typeof(Actor), nameof(Actor.changeHealth), new[] { typeof(int) }) != null
+                || AccessTools.Method(typeof(BaseSimObject), nameof(BaseSimObject.changeHealth), new[] { typeof(int) }) != null;
         }
 
         public static MethodBase TargetMethod()
         {
-            return AccessTools.Method(typeof(Actor), "changeHealth", new[] { typeof(int) })
-                ?? AccessTools.Method(typeof(BaseSimObject), "changeHealth", new[] { typeof(int) });
+            return AccessTools.Method(typeof(Actor), nameof(Actor.changeHealth), new[] { typeof(int) })
+                ?? AccessTools.Method(typeof(BaseSimObject), nameof(BaseSimObject.changeHealth), new[] { typeof(int) });
         }
 
         [HarmonyPrefix]

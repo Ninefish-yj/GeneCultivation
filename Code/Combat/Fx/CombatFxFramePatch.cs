@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Code.Combat.Fx
 {
-    [HarmonyPatch(typeof(MapBox), "checkMainSimulationUpdate")]
+    [HarmonyPatch(typeof(MapBox), nameof(MapBox.checkMainSimulationUpdate))]
     public static class CombatFxFramePatch
     {
         internal static bool Skipped;
@@ -63,8 +63,13 @@ namespace Code.Combat.Fx
                     catch (System.Exception e) { Code.Core.Safe.Report("AbilitySystem", e); }
                     try { Code.Combat.Fx.PxStage.Tick(step); }
                     catch (System.Exception e) { Code.Core.Safe.Report("PxStage", e); }
+                    // 整屏演出能力层（长轨迹 / 浪弧 / 地形改写批处理）：与像素舞台同一帧拍推进，不另起轮询。
+                    Code.Combat.Fx.BigFx.BigFxStage.Tick(step);
+                    Code.Combat.TerrainRewrite.TerrainRewriteRuntime.Tick(step);
                     try { Code.Combat.Fx.PxPassiveFx.Tick(step); }
                     catch (System.Exception e) { Code.Core.Safe.Report("PxPassive", e); }
+                    try { Code.Combat.Moves.UltimateDirector.Tick(step); }
+                    catch (System.Exception e) { Code.Core.Safe.Report("UltimateDirector", e); }
                     finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxCore, fxT0); }
                 }
 
@@ -72,9 +77,15 @@ namespace Code.Combat.Fx
                 {
                     try { Code.Combat.Moves.ActorMotion.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("ActorMotion", e); }
                     try { Code.Combat.Moves.ActorPosture.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("ActorPosture", e); }
+                    try { Code.Combat.Moves.ActionShow.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("ActionShow", e); }
                     try { Code.Combat.Moves.CombatImpactPose.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("ImpactPose", e); }
                     try { Code.Combat.Moves.TechniqueDemo.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("TechniqueDemo", e); }
                 }
+
+                // 决斗台运行态（战斗手感升级 · 样板 A）：锁敌/收圈/裁决。只做两个单位的轻量检查，不跟高倍速门禁走。
+                try { Code.Combat.Duel.DuelArenaService.Tick(); }
+                catch (System.Exception e) { Code.Core.Safe.Report("DuelArena", e); }
+                
 
                 _frameCounter++;
                 if (!highSpeed && _frameCounter % 3 == 0)
@@ -117,7 +128,11 @@ namespace Code.Combat.Fx
                 {
                     Code.Combat.Moves.ActorMotion.ClearAll();
                     Code.Combat.Moves.ActorPosture.CancelAll();
+                    Code.Combat.Moves.ActionShow.CancelAll();
                     Code.Combat.Moves.TechniqueDemo.ClearAll();
+                    Code.Combat.Duel.DuelArenaService.ClearAll();
+                    Code.Combat.Fx.CombatHitStop.Clear();
+                    Code.Combat.Moves.UltimateDirector.Clear();
                 }
             }
             catch (Exception e)

@@ -215,13 +215,17 @@ namespace Code.Combat.Fx.PixelFx
         public static void Cycle(float t, float period, int count, int seed, Func<PxMath.Rng, float> life,
             Action<float, float, PxMath.Rng, int> fn)
         {
+            // g 流用于出生时刻/寿命，r 流用于回调；两个流实例在粒子间复用，按种子重置，
+            // 每颗粒子拿到的随机序列与逐粒子 new Rng 完全一致。
+            var g = new PxMath.Rng(1);
+            var r = new PxMath.Rng(1);
             for (int i = 0; i < count; i++)
             {
-                var g = new PxMath.Rng(unchecked((int)PxMath.Hash(seed, i, 911)));
+                g.Reset(unchecked((int)PxMath.Hash(seed, i, 911)));
                 float born = g.Next() * period;
                 float L = life(g);
                 float age = PxMath.Wrap(t - born, period);
-                var r = new PxMath.Rng(unchecked((int)PxMath.Hash(seed, i)));
+                r.Reset(unchecked((int)PxMath.Hash(seed, i)));
                 for (; age < L; age += period) fn(age, L, r, i);
             }
         }

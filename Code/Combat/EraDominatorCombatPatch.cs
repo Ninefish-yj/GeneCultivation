@@ -26,7 +26,7 @@ namespace Code.Combat
 
         private static MethodBase ResolveGetHit7()
         {
-            return AccessTools.Method(typeof(Actor), "getHit", new[]
+            return AccessTools.Method(typeof(Actor), nameof(Actor.getHit), new[]
             {
                 typeof(float), typeof(bool), typeof(AttackType), typeof(BaseSimObject),
                 typeof(bool), typeof(bool), typeof(bool)
@@ -35,7 +35,7 @@ namespace Code.Combat
 
         private static MethodBase ResolveGetHit5()
         {
-            return AccessTools.Method(typeof(Actor), "getHit", new[]
+            return AccessTools.Method(typeof(Actor), nameof(Actor.getHit), new[]
             {
                 typeof(float), typeof(bool), typeof(AttackType), typeof(BaseSimObject), typeof(bool)
             });

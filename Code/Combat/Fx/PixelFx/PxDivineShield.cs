@@ -15,6 +15,16 @@ namespace Code.Combat.Fx.PixelFx
     {
         public static readonly PxEffectMeta Meta = new PxEffectMeta("divine-shield", "神盾", 88, 84, 44, 68, 2.4f, 30, "ground");
 
+        /// <summary>火系配色变体色阶（暗炭→赭红→铜橙→暖金→白），结构对齐圣光金色阶。</summary>
+        public static readonly uint[] FirePalette =
+        {
+            PxColor.Hex("#2a100c"), PxColor.Hex("#6a2414"), PxColor.Hex("#a83818"), PxColor.Hex("#e86a28"),
+            PxColor.Hex("#ffa04a"), PxColor.Hex("#ffd28a"), PxColor.Hex("#fff0c8"), PxColor.Hex("#ffffff")
+        };
+
+        /// <summary>火系变体登记元数据（fire-shield）：球网经纬骨架不变，光膜/边线按余烬铜橙着色。</summary>
+        public static readonly PxEffectMeta FireMeta = new PxEffectMeta("fire-shield", "余烬护盾", 88, 84, 44, 68, 2.4f, 30, "ground");
+
         private const float Cy = -22f;
         private const float Tilt = 0.34f;
         private const int N = 4;

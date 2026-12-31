@@ -10,7 +10,7 @@ namespace Code.Combat.AI
     /// AI 仇恨与站位底座：识别敌我、为有身份单位维持环绕/控距姿态。
     /// 旧版通用招式编排（mv_ 选招/连招/擒拿/AoE/终极决策）已整层下线，
     /// 单位战斗回退原版普攻；现役招式接入：领域技由 <see cref="TechniqueDomainCast"/> 独立额度释放，
-    /// 其余 450 条名册技巧由 <see cref="TechniqueCombatCast"/> 按冷却/境界/消耗/目标战斗释放。
+    /// 其余 1444 条名册技巧由 <see cref="TechniqueCombatCast"/> 按冷却/境界/消耗/怒气/目标战斗释放。
     /// </summary>
     public static class CombatBrain
     {
@@ -43,7 +43,7 @@ namespace Code.Combat.AI
                 AdjustStances();
                 // 领域技战斗释放：修炼者 NPC 接敌时择机放自己的领域技（2~7 格内有敌、冷却已好、同域未在场）。
                 TechniqueDomainCast.Tick(dt);
-                // 450 条名册技巧（非领域）：独立额度，按冷却/境界/消耗/射程选招走 TechniqueCaster.Cast。
+                // 1444 条名册技巧（非领域）：独立额度，按冷却/境界/消耗/怒气/射程选招走 TechniqueCaster.Cast。
                 TechniqueCombatCast.Tick(dt);
                 CombatStanceAI.Prune();
             }

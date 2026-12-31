@@ -10,7 +10,7 @@ using Code.Realm;
 
 namespace Code.Combat
 {
-    [HarmonyPatch(typeof(Actor), "getHit")]
+    [HarmonyPatch(typeof(Actor), nameof(Actor.getHit))]
     public static class AbilityStatusPatch
     {
         [HarmonyPrefix]
@@ -22,7 +22,8 @@ namespace Code.Combat
             AttackType pAttackType,
             BaseSimObject pAttacker,
             bool pSkipIfShake,
-            bool pMetallicWeapon)
+            bool pMetallicWeapon,
+            ref bool pCheckDamageReduction)
         {
             if (pDamage <= 0f)
             {
@@ -78,7 +79,7 @@ namespace Code.Combat
                     {
                         float mul = Code.Combat.AI.CombatRead.TryBlock(__instance, from, damage,
                             __instance.getMaxHealth());
-                        if (mul < 1f) pDamage = damage * mul;
+                        damage = DamageChain.ApplyBlockMul(damage, mul);
                     }
                     catch (System.Exception dsExR) { Code.Core.Safe.Report("AbilityStatusPatch", dsExR); }
                 }
@@ -92,22 +93,11 @@ namespace Code.Combat
                 {
                     int attackerTier = CultivationData.GetRealmTier(from);
                     int defenderTier = CultivationData.GetRealmTier(__instance);
-                    int tierDiff = attackerTier - defenderTier;
-                    if (tierDiff > 0)
-                    {
-                        damage *= Mathf.Pow(2f, tierDiff / 2f);
-                        if (attackerTier >= 13 && defenderTier <= 12) damage *= 5f;
-                    }
-                    else if (tierDiff < 0)
-                    {
-                        damage *= Mathf.Max(0.01f, 1f - 0.2f * (-tierDiff));
-                        if (defenderTier >= 13 && attackerTier <= 12) damage *= 0.05f;
-                        try
-                        {
-                            float maxHp = __instance.getMaxHealth();
-                            if (maxHp > 0f && damage > maxHp * 0.005f) damage = maxHp * 0.005f;
-                        } catch (System.Exception __safeEx) { Code.Core.Safe.Report("AbilityStatusPatch", __safeEx); }
-                    }
+                    var realmScale = DamageChain.ApplyRealmSuppression(
+                        damage, attackerTier, defenderTier, true, __instance.getMaxHealth(),
+                        Code.Core.DSConfigManager.EnableRealmSuppression);
+                    damage = realmScale.Damage;
+                    if (realmScale.PiercingDamageReduction) pCheckDamageReduction = false;
                 }
 
                 float eraCombat = GeneEnergyCalculator.GetEraCombatBonus();
@@ -125,7 +115,7 @@ namespace Code.Combat
 
                     try
                     {
-                        float critChance = Code.Realm.GeneExpressionSystem.GetIndividualEffectSum(from, Code.Realm.GeneEffectType.CriticalChance, 0.5f);
+                        float critChance = Code.Realm.GeneEffectAggregator.GetIndividualEffectSum(from, Code.Realm.GeneEffectType.CriticalChance, 0.5f);
                         if (critChance > 0f && UnityEngine.Random.value < critChance)
                         {
                             damage *= 2f;
@@ -135,7 +125,7 @@ namespace Code.Combat
 
                     try
                     {
-                        int specialGenes = Code.Realm.GeneExpressionSystem.CountGenesOfType(from, Code.Realm.GeneEffectType.SpecialAbility);
+                        int specialGenes = Code.Realm.GeneEffectAggregator.CountGenesOfType(from, Code.Realm.GeneEffectType.SpecialAbility);
                         var fromData2 = ActorDataAccessor.GetData(from);
                         if (fromData2 != null && fromData2.custom_data_float != null &&
                             fromData2.custom_data_float.TryGetValue("ds_link_special", out float linkSpecial) && linkSpecial > 0f)
@@ -161,7 +151,7 @@ namespace Code.Combat
                     if (linkageArmor > 0f) damage *= Mathf.Max(0.1f, 1f - linkageArmor);
                     try
                     {
-                        float geneDmgRed = Code.Realm.GeneExpressionSystem.GetIndividualEffectSum(__instance, Code.Realm.GeneEffectType.DamageReduction, 0.5f);
+                        float geneDmgRed = Code.Realm.GeneEffectAggregator.GetIndividualEffectSum(__instance, Code.Realm.GeneEffectType.DamageReduction, 0.5f);
                         if (geneDmgRed > 0f) damage *= Mathf.Max(0.05f, 1f - geneDmgRed);
                     }
                     catch (System.Exception dsEx) { Code.Core.Safe.Report("AbilityStatusPatch", dsEx); }
@@ -171,7 +161,7 @@ namespace Code.Combat
                 if (from != null && CultivationData.IsAscended(from))
                 {
                     float geneLifesteal = 0f;
-                    try { geneLifesteal = Code.Realm.GeneExpressionSystem.GetIndividualEffectSum(from, Code.Realm.GeneEffectType.Lifesteal, 0.5f); }
+                    try { geneLifesteal = Code.Realm.GeneEffectAggregator.GetIndividualEffectSum(from, Code.Realm.GeneEffectType.Lifesteal, 0.5f); }
                     catch (System.Exception dsEx) { Code.Core.Safe.Report("AbilityStatusPatch", dsEx); }
                     if (geneLifesteal > 0f)
                     {
@@ -199,7 +189,7 @@ namespace Code.Combat
                     float virtualDamage = VirtualWeaponSystem.GetVirtualWeaponDamage(from);
                     if (virtualDamage > 0f)
                     {
-                        virtualDamage *= (1f + GeneExpressionSystem.GetSkillDamageBonus(from));
+                        virtualDamage *= (1f + GeneEffectAggregator.GetSkillDamageBonus(from));
                         if (CultivationData.IsAscended(from))
                         {
                             float geDamage = GeneEnergyCalculator.GetDamageBonus(from);
@@ -237,15 +227,37 @@ namespace Code.Combat
                 {
                     try { strkMul = Code.Realm.AbilityCodex.AbilitySystemManager.NotifyStruck(__instance, from, damage); }
                     catch (System.Exception dsExS) { Code.Core.Safe.Report("AbilityStatusPatch", dsExS); strkMul = 1f; }
-                    if (!float.IsNaN(strkMul) && !float.IsInfinity(strkMul))
+                    damage = DamageChain.ApplyStruckMul(damage, strkMul);
+                }
+
+                // 决斗台「点到为止」：决斗者的血量不破地板（12%），先钳伤害再交反馈，保证台上只分胜负不送命。
+                if (damage > 0f && __instance != null && Code.Combat.Duel.DuelArenaService.IsDuelist(__instance))
+                {
+                    try
                     {
-                        strkMul = Mathf.Clamp(strkMul, 0f, 1f);
-                        damage *= strkMul;
+                        float allowed = Code.Combat.Duel.DuelArenaRules.DamageAllowedToFloor(
+                            __instance.getHealth(), damage, __instance.getMaxHealth(),
+                            Code.Combat.Duel.DuelArenaRules.HpFloorRatio);
+                        if (float.IsNaN(allowed) || float.IsInfinity(allowed) || allowed < 0f) allowed = 0f;
+                        if (allowed < damage) damage = allowed;
                     }
+                    catch (System.Exception dsDuelEx) { Code.Core.Safe.Report("AbilityStatusPatch", dsDuelEx); }
                 }
 
                 if (damage <= 0f) DiagGetHit(__instance, pAttacker, damage, "内部乘算后伤害<=0");
                 pDamage = damage;
+
+                // 命中反馈统一入口（战斗手感升级 · 样板 C）：所有 getHit 路径（普攻/技巧/领域/反击）都在此接上
+                // 受击姿态 → 顿帧/震屏；受击闪光走双图层：身体层原版 startColorEffect(Red)，特效层 PxHitFlash（D 版口径，无频闪/连续白闪），
+                // 分级与门槛见 CombatHitFeedback / CombatHitStop。
+                if (damage > 0f && from != null && __instance != null && !ReferenceEquals(from, __instance))
+                {
+                    try
+                    {
+                        Code.Combat.Moves.CombatHitFeedback.OnLanded(__instance, from, damage, __instance.getMaxHealth());
+                    }
+                    catch (System.Exception dsFbEx) { Code.Core.Safe.Report("AbilityStatusPatch", dsFbEx); }
+                }
             }
             catch (Exception dsEx)
             { Code.Core.Safe.Report("AbilityStatusPatch", dsEx); }

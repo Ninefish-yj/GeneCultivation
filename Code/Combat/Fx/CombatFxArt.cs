@@ -70,7 +70,6 @@ namespace Code.Combat.Fx
                 _handEmber = MakeHandEmber(64, 64);
                 _handScorch = MakeHandScorch(64, 64);
                 _handEmbersFloat = MakeHandEmbersFloat(64, 64);
-                BakeRunes();
                 ApplyExternalOverrides();
                 FlushAtlas();
                 return true;

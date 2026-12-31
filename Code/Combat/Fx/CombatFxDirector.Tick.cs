@@ -48,6 +48,10 @@ namespace Code.Combat.Fx
             _scheduledAt.Clear();
             _dueBuf.Clear();
             CombatFxCore.Clear();
+            // 整屏演出能力层：换场/清场时摘掉长轨迹与浪弧瓦片、丢弃地形改写待还原本表（只丢运行态、不回写地形）。
+            Code.Combat.Fx.BigFx.BigFxStage.Clear();
+            Code.Combat.Fx.BigFx.BigFxCastHook.Reset();
+            Code.Combat.TerrainRewrite.TerrainRewriteRuntime.Clear();
             Code.Combat.DSTerrainDestruction.ClearRuntimeCaches();
             Code.Realm.AbilityCodex.AbilityCostLedger.Clear();
             Code.Realm.AbilityCodex.AbilityShift.Clear();
