@@ -3,14 +3,14 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 焚世·劫余焦土（px-tech-fenshi_jiaotu）：六阶域技·纯领域场（WorldBox 像素画风，384×288，96×72 逻辑格 ×4px）。
+    /// 焚世·劫余焦土（px-tech-dm_sprite_135）：六阶域技·纯领域场（WorldBox 像素画风，384×288，96×72 逻辑格 ×4px）。
     /// 主题：焚世·劫余焦土：焦土底上盘沿一圈裂口火口，环带 10 火口符 + 8 内场火口 + 8 道短裂纹，余烬 + 伏火 + 冲击环波；盘心余烬火口。
     /// 共用骨架见 <see cref="PxTechDomainField"/>（三段生命 / 常驻语义 / 盘面底纹 / 盘沿 / 徽记 / 追逐亮弧）。
     /// </summary>
     public sealed class PxTechFenshiJiaotu : PxTechDomainField
     {
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
-            "px-tech-fenshi_jiaotu", "焚世·劫余焦土", CanvasW, CanvasH, CenterX, CenterY, NominalDuration, Fps, "ground");
+            "px-tech-dm_sprite_135", "焚世·劫余焦土", CanvasW, CanvasH, CenterX, CenterY, NominalDuration, Fps, "ground");
 
         private static readonly uint[] Pal14 =
         {
