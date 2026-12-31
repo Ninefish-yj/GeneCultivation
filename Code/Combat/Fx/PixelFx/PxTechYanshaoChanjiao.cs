@@ -1,28 +1,16 @@
+// 由 tools/gen_pxfx_specs.py 从 tools/pxfx_data/*.json 确定性生成，勿手改。
+// 重构自 418 领域薄类 + 706 配方包装；数值 / 颜色 / 元数据与迁移前逐项一致，零行为变化。
+
 using System;
 
 namespace Code.Combat.Fx.PixelFx
 {
-    /// <summary>
-    /// 焰啸·缠脚（tq_yanshao_chanjiao）：sprite_107「焰啸」的变化技。
-    /// 母题 Chain#2；啸声贴着地面缠上脚腕，热气一截一截收紧，脚下发沉挪不动步子，耳里还嗡嗡作响。
-    /// </summary>
-    public sealed class PxTechYanshaoChanjiao : IPxEffect
+    /// <summary>焰啸·缠脚（px-tech-yanshao_chanjiao）：技巧配方薄类，规格见 <see cref="PxRecipeSpecTable.SYanshaoChanjiao"/>。</summary>
+    public sealed class PxTechYanshaoChanjiao : PxSkillRecipeWrapper
     {
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
             "px-tech-yanshao_chanjiao", "焰啸·缠脚", 204, 136, 102, 112, 2.2f, 30, "ground");
 
-        private readonly PxSkillRecipe _fx = new PxSkillRecipe(
-            PxMotif.Chain, 2, 7147,
-            204f, 136f, 102f, 112f, 2.2f,
-            0.4f, 50f, 0.5f, 0f, 6,
-            new uint[] { PxColor.Hex("#FFDCC2"), PxColor.Hex("#FFB483"), PxColor.Hex("#FF6218"), PxColor.Hex("#D04E14"), PxColor.Hex("#92340E"), PxColor.Hex("#531D09"), PxColor.Hex("#351407"), PxColor.Hex("#100402") },
-            new uint[] { PxColor.Hex("#FFDCC2"), PxColor.Hex("#FFA13C"), PxColor.Hex("#FF6218"), PxColor.Hex("#DA4A13") },
-            1, false);
-
-        public void Update(float dt) { _fx.Update(dt); }
-
-        public void DrawBack(PxPainter p) { _fx.DrawBack(p); }
-
-        public void Draw(PxPainter p) { _fx.Draw(p); }
+        public PxTechYanshaoChanjiao() : base(PxRecipeSpecTable.SYanshaoChanjiao) { }
     }
 }
