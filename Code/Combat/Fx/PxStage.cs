@@ -72,7 +72,7 @@ namespace Code.Combat.Fx
             float pHue, float pAlpha, float pDelay, float pLifeOverride, PxRenderLayer pLayer,
             bool pHighPriority, Actor pFollow = null,
             Actor pAimCaster = null, Actor pAimTarget = null, float pAimDirX = 1f, float pAimMaxRangePx = 0f,
-            bool pMirrorX = false, float pFitRadiusTiles = 0f)
+            bool pMirrorX = false, float pFitRadiusTiles = 0f, PxSealText pSeal = default(PxSealText))
         {
             HighPriority = pHighPriority;
             Layer = pLayer;
@@ -81,6 +81,9 @@ namespace Code.Combat.Fx
             _meta = PxEffects.MetaOf(pEffectId);
             if (_meta == null) throw new ArgumentException("unknown px effect: " + pEffectId);
             _fx = PxEffects.Create(pEffectId);
+            // 律名落印（law-seal）：宿主把本律的 2 字律名写进效果；不传文本走效果默认（不画字）。
+            var sealFx = _fx as IPxSealTextEffect;
+            if (sealFx != null && pSeal.HasValue) sealFx.SetSeal(pSeal.Text, pSeal.Water);
             _frame = new PxFrame(_meta.W, _meta.H);
             _painter = new PxPainter(_frame);
             // 锚点统一按离线预览的画家原点 (meta.Ox, meta.Oy)：Sprite pivot 的 y 自底往上量，所以是 1 - Oy/H；
@@ -340,7 +343,8 @@ namespace Code.Combat.Fx
         /// <summary>起一层。特效 id 未注册直接返回 false（调用方负责回退，不抛）。</summary>
         public static bool Play(string pEffectId, Vector2 pPos, float pScale, float pHue, float pAlpha,
             float pDelay, float pLifeOverride, PxRenderLayer pLayer, bool? pGroundAlign = null, bool pHighPriority = false,
-            Actor pFollow = null, bool pMirrorX = false, float pFitRadiusTiles = 0f)
+            Actor pFollow = null, bool pMirrorX = false, float pFitRadiusTiles = 0f,
+            PxSealText pSeal = default(PxSealText))
         {
             BindWorld();
             PxEffectMeta meta = PxEffects.MetaOf(pEffectId);
@@ -366,7 +370,7 @@ namespace Code.Combat.Fx
             {
                 var view = new PxLayerView(pEffectId, pPos, WorldTilesOf(meta, pScale),
                     pHue, pAlpha, pDelay, pLifeOverride, pLayer, pHighPriority, pFollow,
-                    null, null, 1f, 0f, pMirrorX, pFitRadiusTiles);
+                    null, null, 1f, 0f, pMirrorX, pFitRadiusTiles, pSeal);
                 Live.Add(view);
                 if (Live.Count > PeakCount) PeakCount = Live.Count;
                 return true;

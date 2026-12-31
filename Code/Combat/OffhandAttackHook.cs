@@ -5,7 +5,7 @@ using Code.Core;
 
 namespace Code.Combat
 {
-    [HarmonyPatch(typeof(CombatActionLibrary), "attackRangeAction")]
+    [HarmonyPatch(typeof(CombatActionLibrary), nameof(CombatActionLibrary.attackRangeAction))]
     public static class OffhandRangeFireHook
     {
         [HarmonyPostfix]
@@ -28,7 +28,7 @@ namespace Code.Combat
         }
     }
 
-    [HarmonyPatch(typeof(CombatActionLibrary), "attackMeleeAction")]
+    [HarmonyPatch(typeof(CombatActionLibrary), nameof(CombatActionLibrary.attackMeleeAction))]
     public static class OffhandMeleeFireHook
     {
         [HarmonyPostfix]

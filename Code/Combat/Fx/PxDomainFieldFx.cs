@@ -5,7 +5,7 @@ using Code.Realm.AbilityCodex;
 namespace Code.Combat.Fx
 {
     /// <summary>
-    /// 全 136 超能「纯领域场」常驻层接线（战斗释放口径 · 用户 2026-12-24 纠正「应该是战斗的时候释放领域技吧」）。
+    /// 全 435 条领域技「纯领域场」常驻层接线（战斗释放口径 · 用户 2026-12-24 纠正「应该是战斗的时候释放领域技吧」）。
     ///
     /// 领域技是战斗中主动释放的招式（玩家从技巧栏/技巧库施放；AI 由 <see cref="TechniqueDomainCast"/> 择机施放），
     /// 不再到六阶自动开域、不再无限常驻。一次释放的演出生命周期：
@@ -16,7 +16,7 @@ namespace Code.Combat.Fx
     ///   · <see cref="BeginCast"/>：同域层未在收尾时不叠开；在收尾的旧层先摘掉再起新层；层尺度按 TechniqueFieldSystem 同一口径的领域半径贴合；
     ///   · <see cref="Close"/>：发收尾信号，层演完「收域散尽」后由 PxStage 自行摘掉；
     ///   · <see cref="IsShowing"/>：该单位脚下是否挂着领域场层（旧图元符文节拍据此让位，避免两套叠着画）。
-    /// 接管实现 IPxPersistentEffect 的常驻纯领域场：全 136 超能领域（17 个条目沿用真域技行的 px-tech-&lt;术&gt;，119 个条目用注册表合成领域的 px-tech-dm_sprite_XXX）。
+    /// 接管实现 IPxPersistentEffect 的常驻纯领域场：全 290 超能领域，fx 一律 px-tech-dm_sprite_XXX（注册表合成领域）。
     /// </summary>
     internal static class PxDomainFieldFx
     {
@@ -29,7 +29,7 @@ namespace Code.Combat.Fx
             return Mathf.Max(pDef != null ? pDef.Radius : 0f, 1.4f);
         }
 
-        /// <summary>该技巧的常驻领域场 fx id：先查全 136 超能领域注册表（真域技 → px-tech-&lt;术&gt;；合成领域 → px-tech-dm_sprite_XXX），再回退演出表；查不到返回 null。</summary>
+        /// <summary>该技巧的常驻领域场 fx id：先查全 435 条领域技注册表（px-tech-dm_sprite_XXX），再回退演出表；查不到返回 null。</summary>
         internal static string FxOf(string pTechniqueId)
         {
             string regFx;
@@ -60,7 +60,8 @@ namespace Code.Combat.Fx
             // 同语义层（Field 地表层）有旧领域场（收尾中 / 换域）：立即摘掉再起新层，避免两套领域场叠着画。
             PxStage.StopFollowing(pCaster, LayerField);
             Vector2 foot = FxAnchors.GroundFootOf(pCaster, pCaster.current_position);
-            return PxStage.Play(fx, foot, 1f, 0f, 1f, 0f, 0f, LayerField, true, true, pCaster, false, FieldRadiusOf(pDef));
+            return PxStage.Play(fx, foot, 1f, 0f, 1f, 0f, 0f, LayerField, true, true, pCaster, false, FieldRadiusOf(pDef),
+                default(PxSealText));
         }
 
         /// <summary>收域：本技巧领域场层转入收尾（演完收域散尽自动摘层）；非常驻层直接摘。pTechniqueId 为空时只收常驻领域场层。</summary>

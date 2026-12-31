@@ -234,13 +234,22 @@ namespace Code.Combat
         }
 
 
+        [Serializable]
+        private class OffhandSaveData
+        {
+            public const int CurrentSchema = 1;
+            public int schema = CurrentSchema;
+            public Dictionary<string, string> entries = new Dictionary<string, string>();
+        }
+
         private static void SaveAll()
         {
             try
             {
                 if (!Directory.Exists(SaveRoot)) Directory.CreateDirectory(SaveRoot);
-                string json = JsonConvert.SerializeObject(_offhandByKey);
-                File.WriteAllText(SaveFile, json);
+                var data = new OffhandSaveData { schema = OffhandSaveData.CurrentSchema, entries = _offhandByKey };
+                string json = JsonConvert.SerializeObject(data);
+                AtomicFile.WriteAllText(SaveFile, json);
             }
             catch (Exception e)
             { Code.Core.Safe.Report("OffhandWeapon", e); }
@@ -252,7 +261,20 @@ namespace Code.Combat
             {
                 if (!File.Exists(SaveFile)) return;
                 string json = File.ReadAllText(SaveFile);
-                var loaded = JsonConvert.DeserializeObject<Dictionary<string, string>>(json);
+                Dictionary<string, string> loaded = null;
+                var dto = JsonConvert.DeserializeObject<OffhandSaveData>(json);
+                if (dto != null && dto.entries != null)
+                {
+                    int ver = SidecarSchema.Normalize(dto.schema);
+                    if (SidecarSchema.IsFuture(dto.schema, OffhandSaveData.CurrentSchema))
+                        DSDebug.Warning("[OffhandWeapon] offhand.json schema v" + ver + " 高于当前 v" + OffhandSaveData.CurrentSchema + "，按当前版本宽容读取");
+                    loaded = dto.entries;
+                }
+                else
+                {
+                    // 旧版（v1 之前）存档是裸 Dictionary<string,string>，缺 schema 字段按 v1 兼容读取。
+                    loaded = JsonConvert.DeserializeObject<Dictionary<string, string>>(json);
+                }
                 if (loaded == null) return;
                 foreach (var kv in loaded)
                 {

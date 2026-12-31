@@ -5,7 +5,7 @@ using Code.Data;
 
 namespace Code.Combat
 {
-    [HarmonyPatch(typeof(Actor), "restoreHealth")]
+    [HarmonyPatch(typeof(Actor), nameof(Actor.restoreHealth))]
     public static class HealthSuppressionIntPatch
     {
         static bool Prefix(Actor __instance, int pVal)
@@ -23,7 +23,7 @@ namespace Code.Combat
         }
     }
 
-    [HarmonyPatch(typeof(Actor), "restoreHealthPercent")]
+    [HarmonyPatch(typeof(Actor), nameof(Actor.restoreHealthPercent))]
     public static class HealthSuppressionPercentPatch
     {
         static bool Prefix(Actor __instance, float pVal)

@@ -1,5 +1,4 @@
 
-using System;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
 using UnityEngine;
@@ -15,7 +14,15 @@ namespace Code.Combat
         public AttackerContext(Actor attacker, float time) { Attacker = attacker; Time = time; }
     }
 
-    [HarmonyPatch(typeof(BaseSimObject), "addStatusEffect", new[] { typeof(string), typeof(float), typeof(bool) })]
+    /// <summary>
+    /// 状态抗性：拦截原版受控状态（定身 / 眩晕 / 冰冻）的挂载，按攻防境界差概率抵抗。
+    /// 原版重载链（反编译 BaseSimObject.cs:100-110）：
+    /// <c>addStatusEffect(string, float, bool)</c> 先经 AssetManager.status.get 解析出 StatusAsset，
+    /// 再调用虚拟的 <c>addStatusEffect(StatusAsset, float, bool)</c>；Actor 重写该重载后再 base 调用。
+    /// 因此前缀挂在 StatusAsset 重载上即可同时覆盖「字符串 id 入口」与「直接传资产入口」，
+    /// 一次挂载只做一次判定，不存在两个前缀对同一次调用双重随机判定。
+    /// </summary>
+    [HarmonyPatch(typeof(BaseSimObject), nameof(BaseSimObject.addStatusEffect), new[] { typeof(StatusAsset), typeof(float), typeof(bool) })]
     public static class StatusResistPatch
     {
         internal static readonly ConditionalWeakTable<Actor, AttackerContext> _lastAttacker =
@@ -25,7 +32,6 @@ namespace Code.Combat
         {
             public float Power;
             public float Time;
-            public PowerSnapshot() { }
         }
 
         private static readonly ConditionalWeakTable<Actor, PowerSnapshot> _powerCache =
@@ -53,9 +59,10 @@ namespace Code.Combat
         }
 
         [HarmonyPrefix]
-        public static bool Prefix(BaseSimObject __instance, string pID, float pOverrideTimer, bool pColorEffect)
+        public static bool Prefix(BaseSimObject __instance, StatusAsset pStatusAsset, float pOverrideTimer, bool pColorEffect)
         {
-            if (!IsControlStatus(pID)) return true;
+            string statusId = pStatusAsset != null ? pStatusAsset.id : null;
+            if (!StatusControlRules.IsControlStatus(statusId)) return true;
             Actor victim = __instance as Actor;
             if (victim == null) return true;
 
@@ -67,10 +74,7 @@ namespace Code.Combat
 
         internal static bool IsControlStatus(string pID)
         {
-            if (string.IsNullOrEmpty(pID)) return false;
-            return pID.StartsWith(Code.Core.DSStatusManager.STATUS_ROOTED, StringComparison.Ordinal)
-                || pID.IndexOf("stun", StringComparison.OrdinalIgnoreCase) >= 0
-                || pID.IndexOf("frozen", StringComparison.OrdinalIgnoreCase) >= 0;
+            return StatusControlRules.IsControlStatus(pID);
         }
 
         internal static bool ShouldResist(Actor attacker, Actor victim)

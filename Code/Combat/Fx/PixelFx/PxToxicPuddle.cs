@@ -10,8 +10,11 @@ namespace Code.Combat.Fx.PixelFx
     /// 焦油气泡改编自 Sprite Fusion 的开源毒液潭（MIT，© 2026 Hugo Duprez）。
     /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
-    public sealed class PxToxicPuddle : IPxEffect
+    public sealed class PxToxicPuddle : IPxEffect, IPxDomainFieldEffect
     {
+        /// <summary>泥潭水平半宽（px，构造参数 width）：按格拟合以本值为准。</summary>
+        public float DiskRadiusPx { get { return _w; } }
+
         public static readonly PxEffectMeta Meta = new PxEffectMeta("toxic-puddle", "毒潭",
             176, 100, 88, 86, 4f, 30, "ground");
 

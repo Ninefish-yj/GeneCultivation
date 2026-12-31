@@ -94,6 +94,7 @@ namespace Code.Combat.Moves
                 Code.Core.Safe.Run("TechniqueDemo", () => { ActorMotion.Cancel(_dummy); });
                 Code.Core.Safe.Run("TechniqueDemo", () => { ActorPosture.Cancel(_caster); });
                 Code.Core.Safe.Run("TechniqueDemo", () => { ActorPosture.Cancel(_dummy); });
+                Code.Core.Safe.Run("TechniqueDemo", () => { ActionShow.Cancel(_caster); });
             }
             _active = false;
             _caster = null;

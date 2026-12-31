@@ -22,7 +22,7 @@ namespace Code.Combat.Fx
                 ? pCtx.Entry.Id
                 : pDef.Id;
 
-            // 全 136 超能领域 · 战斗释放的纯领域场：先于演出表判定（合成领域 dm_sprite_XXX 不在 PxTechniqueTable 里，
+            // 全 290 超能领域 · 战斗释放的纯领域场：先于演出表判定（合成领域 dm_sprite_XXX 不在 PxTechniqueTable 里，
             // 其 fx 由 AbilityDomainRegistry 给出）；施放即起脚下领域场（展开 → 存续呼吸循环 → 收域散尽，4.2s 自动收尾；
             // 场域到期/单位死亡由 AbilitySystemManager 经 PxDomainFieldFx.Close 收域；见 PxDomainFieldFx）。同域在场不叠开。
             Actor casterEarly = pCtx.Caster;
@@ -49,21 +49,20 @@ namespace Code.Combat.Fx
             Actor caster = pCtx.Caster;
             Actor targetActor = pCtx.Target;
 
+            // 整屏演出能力层：雷系现役链技（连锁闪·串跳 / 麻索·缠筋）叠加目标连锁跨格轨迹（直接调用，不做运行时兜底）。
+            if (caster != null) Code.Combat.Fx.BigFx.BigFxCastHook.OnTechniqueCast(key, caster, targetActor);
+
             // 定向飞行类（一斩成龙等）：锚在施法者脚下、朝目标/朝向飞出并逐帧锁定目标，命中帧才炸开结算。
             if (PxTechniqueDirection.IsAimed(key) && layers.Length > 0 && caster != null)
             {
                 float dirX = 1f;
                 bool hasDir = false;
-                try
+                if (targetActor != null && targetActor.isAlive())
                 {
-                    if (targetActor != null && targetActor.isAlive())
-                    {
-                        float dx = targetActor.current_position.x - caster.current_position.x;
-                        if (Mathf.Abs(dx) >= 0.05f) { dirX = dx >= 0f ? 1f : -1f; hasDir = true; }
-                    }
-                    if (!hasDir) dirX = caster.flip ? 1f : -1f;
+                    float dx = targetActor.current_position.x - caster.current_position.x;
+                    if (Mathf.Abs(dx) >= 0.05f) { dirX = dx >= 0f ? 1f : -1f; hasDir = true; }
                 }
-                catch (System.Exception) { dirX = 1f; }
+                if (!hasDir) dirX = caster.flip ? 1f : -1f;
                 string aimFxId = PxTechniqueDirection.FxOf(key) ?? layers[0].Fx;
                 bool aimed = PxStage.PlayAimed(aimFxId, caster, targetActor, dirX,
                     PxTechniqueDirection.MaxRangePxOf(key), layers[0].Scale, layers[0].Hue, layers[0].Alpha,
@@ -85,19 +84,13 @@ namespace Code.Combat.Fx
                     case PxAnchor.Ground: pos = ground; layer = PxRenderLayer.UnitGround; follow = centerAtSelf ? caster : (targetActor ?? caster); break;
                     default: pos = target; layer = s.Main ? PxRenderLayer.Main : PxRenderLayer.Overlay; follow = targetActor ?? caster; break;
                 }
-                if (follow != null && !SafeAlive(follow)) follow = null;
+                if (follow != null && !follow.isAlive()) follow = null;
                 bool groundAlign = s.Anchor != PxAnchor.Hand;
                 // 朝左施放时把目标向像素层水平镜像，避免“人朝左、龙朝右”。
                 bool mirrorX = s.Anchor == PxAnchor.Target && caster != null && !caster.flip;
                 if (PxStage.Play(s.Fx, pos, s.Scale, s.Hue, s.Alpha, s.T, 0f, layer, groundAlign, true, follow, mirrorX)) started++;
             }
             return started > 0;
-        }
-
-        private static bool SafeAlive(Actor pActor)
-        {
-            try { return pActor != null && pActor.isAlive(); }
-            catch (System.Exception) { return false; }
         }
     }
 }

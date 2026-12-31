@@ -43,9 +43,13 @@ namespace Code.Combat.Moves
         }
 
 
-        public static void OnHit(Actor victim, Actor attacker, float damage, float maxHp)
+        /// <summary>
+        /// 受击姿态入口：按「伤害/最大血比例 + 阶位差」定级（轻颤/后仰/击飞）并做位移姿态。
+        /// 返回本次实际生效的等级（None = 没放姿态/被 0.07s 去抖挡住），供 <see cref="CombatHitFeedback"/> 续接顿帧/震屏。
+        /// </summary>
+        public static ImpactLevel OnHit(Actor victim, Actor attacker, float damage, float maxHp)
         {
-            if (victim == null || !victim.isAlive()) return;
+            if (victim == null || !victim.isAlive()) return ImpactLevel.None;
             int atk = attacker != null ? Code.Data.CultivationData.GetRealmTier(attacker) : 0;
             int def = Code.Data.CultivationData.GetRealmTier(victim);
             float hpPct = damage / Mathf.Max(1f, maxHp);
@@ -55,7 +59,7 @@ namespace Code.Combat.Moves
             if (hpPct >= 0.25f || diff >= 3) level = ImpactLevel.Launch;
             else if (hpPct >= 0.06f || diff >= 1) level = ImpactLevel.Stagger;
             else if (hpPct >= 0.012f) level = ImpactLevel.Fluster;
-            else return;
+            else return ImpactLevel.None;
 
             if (level == ImpactLevel.Launch && diff < 3)
             {
@@ -64,7 +68,7 @@ namespace Code.Combat.Moves
             }
 
             float now = Time.unscaledTime;
-            if (_lastHitAt.TryGetValue(victim, out float lastHit) && now - lastHit < HitDebounce) return;
+            if (_lastHitAt.TryGetValue(victim, out float lastHit) && now - lastHit < HitDebounce) return ImpactLevel.None;
             _lastHitAt[victim] = now;
 
             // 受击方向：从攻击者指向受害者，即往远离攻击者的一侧飞。
@@ -79,10 +83,11 @@ namespace Code.Combat.Moves
                 if (cur.AirChain < 2)
                 {
                     ApplyAirChain(victim, away, cur.AirChain + 1);
-                    return;
+                    return ImpactLevel.Launch;
                 }
             }
             Apply(victim, away, level);
+            return level;
         }
 
         private static void ApplyAirChain(Actor a, Vector2 awayDir, int chain)

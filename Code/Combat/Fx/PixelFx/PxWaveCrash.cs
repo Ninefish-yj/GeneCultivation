@@ -9,8 +9,11 @@ namespace Code.Combat.Fx.PixelFx
     /// 纯特效版本：无角色锚定层。浪唇（厚弧、外缘泛白、向下渐深、沿弧受光）改编自 Sprite Fusion
     /// 开源挥砍特效（MIT，© 2026 Hugo Duprez）。移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
-    public sealed class PxWaveCrash : IPxEffect
+    public sealed class PxWaveCrash : IPxEffect, IPxDomainFieldEffect
     {
+        /// <summary>拍岸浪缘半径（px）：按格拟合以本值为准。</summary>
+        public float DiskRadiusPx { get { return EDGE; } }
+
         public static readonly PxEffectMeta Meta = new PxEffectMeta("wave-crash", "破浪拍岸",
             224, 104, 112, 86, 3.2f, 30, "ground");
 

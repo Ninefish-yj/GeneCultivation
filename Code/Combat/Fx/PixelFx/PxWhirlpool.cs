@@ -8,8 +8,11 @@ namespace Code.Combat.Fx.PixelFx
     /// 纯特效版本：无角色锚定层。旋流纹理（沿差动卷绕流线布丝、最亮点受光）改编自
     /// Sprite Fusion 开源黑洞特效（MIT，© 2026 Hugo Duprez）。移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
-    public sealed class PxWhirlpool : IPxEffect
+    public sealed class PxWhirlpool : IPxEffect, IPxDomainFieldEffect
     {
+        /// <summary>漩涡半径（px）：按格拟合以本值为准。</summary>
+        public float DiskRadiusPx { get { return R; } }
+
         public static readonly PxEffectMeta Meta = new PxEffectMeta("whirlpool", "漩涡",
             128, 84, 64, 42, 3f, 30, "dark");
 
