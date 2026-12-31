@@ -1,7 +1,7 @@
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 留温·Lingering Heat（px-tech-liuwen）：六阶域技·纯领域场（引火「留温」样板，WorldBox 像素画风）。
+    /// 留温·Lingering Heat（px-tech-dm_sprite_001）：六阶域技·纯领域场（引火「留温」样板，WorldBox 像素画风）。
     /// 96×72 逻辑像素网格（1 格 = 4×4 画布像素，最近邻放大到 384×288）上全程序化硬边平涂的一片「余烬环」领域场：
     /// 焦土盘面底（深褐 3 阶块状拼花）→ 外沿焰墙（亮黄/琥珀/橙红三阶亮环 + 粗笔触台阶像素焰舌）→
     /// 12 个粗颗粒像素图腾（菱形钉 / 方块阵 / 十字星 / 符点阵 轮换）→ 内环线 → 8 根放射辐条（刻度）→
@@ -12,7 +12,7 @@ namespace Code.Combat.Fx.PixelFx
     public sealed class PxTechLiuwen : PxTechDomainField
     {
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
-            "px-tech-liuwen", "留温·Lingering Heat", CanvasW, CanvasH, CenterX, CenterY, NominalDuration, Fps, "ground");
+            "px-tech-dm_sprite_001", "留温·Lingering Heat", CanvasW, CanvasH, CenterX, CenterY, NominalDuration, Fps, "ground");
 
         /// <summary>余温 14 色同系色板（0 最深 → 13 白热；火属暖色，蓝通道恒不超红）。</summary>
         private static readonly uint[] Pal14 =
