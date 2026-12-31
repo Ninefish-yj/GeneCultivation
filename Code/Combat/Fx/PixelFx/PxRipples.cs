@@ -9,8 +9,11 @@ namespace Code.Combat.Fx.PixelFx
     /// 纯特效版本：无角色锚定层。
     /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
-    public sealed class PxRipples : IPxEffect
+    public sealed class PxRipples : IPxEffect, IPxDomainFieldEffect
     {
+        /// <summary>涟漪最大半径（px）：按格拟合以本值为准。</summary>
+        public float DiskRadiusPx { get { return RMAX; } }
+
         public static readonly PxEffectMeta Meta = new PxEffectMeta("ripples", "涟漪",
             136, 52, 68, 30, 2f, 30, "ground");
 
