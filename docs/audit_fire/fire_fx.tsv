@@ -1,0 +1,434 @@
+fx	cls	file	lines	users	motif	geom	placeholder	kit	atlas	png
+px-tech-bohui	PxTechBohui	Code/Combat/Fx/PixelFx/PxTechBohui.cs	202	tq_bohui	Flame,Tongue,Ash,Ember	Glow		False	False	False
+px-tech-bohuo	PxTechBohuo	Code/Combat/Fx/PixelFx/PxTechBohuo.cs	210	tq_bohuo	Flame,Tongue,Ember,Arc	Ellipse,Circle,Glow		False	False	False
+px-tech-canjin_buxiao	PxTechCanjinBuxiao	Code/Combat/Fx/PixelFx/PxTechCanjinBuxiao.cs	29	tq_canjin_buxiao				False	False	False
+px-tech-canjin_zhuoyin	PxTechCanjinZhuoyin	Code/Combat/Fx/PixelFx/PxTechCanjinZhuoyin.cs	29	tq_canjin_zhuoyin				False	False	False
+px-tech-canyan_cu	PxTechCanyanCu	Code/Combat/Fx/PixelFx/PxTechCanyanCu.cs	29	tq_canyan_cu				False	False	False
+px-tech-canyan_pu	PxTechCanyanPu	Code/Combat/Fx/PixelFx/PxTechCanyanPu.cs	29	tq_canyan_pu				False	False	False
+px-tech-changming_shouguang	PxTechChangmingShouguang	Code/Combat/Fx/PixelFx/PxTechChangmingShouguang.cs	48	tq_changming_shouguang		Ellipse		False	False	False
+px-tech-changming_yinran	PxTechChangmingYinran	Code/Combat/Fx/PixelFx/PxTechChangmingYinran.cs	29	tq_changming_yinran				False	False	False
+px-tech-chilian_lezhi	PxTechChilianLezhi	Code/Combat/Fx/PixelFx/PxTechChilianLezhi.cs	29	tq_chilian_lezhi				False	False	False
+px-tech-chilian_raochuan	PxTechChilianRaochuan	Code/Combat/Fx/PixelFx/PxTechChilianRaochuan.cs	29	tq_chilian_raochuan				False	False	False
+px-tech-chilian_shuaibian	PxTechChilianShuaibian	Code/Combat/Fx/PixelFx/PxTechChilianShuaibian.cs	29	tq_chilian_shuaibian				False	False	False
+px-tech-chimang_xianfan	PxTechChimangXianfan	Code/Combat/Fx/PixelFx/PxTechChimangXianfan.cs	114	tq_chimang_xianfan	Flame,Wave,Ember	Ellipse,Glow		True	False	False
+px-tech-chimang_zhalie	PxTechChimangZhalie	Code/Combat/Fx/PixelFx/PxTechChimangZhalie.cs	216	tq_chimang_zhalie	Flame,Ember	Ellipse,Circle,Glow		True	False	False
+px-tech-chimang_zhinian	PxTechChimangZhinian	Code/Combat/Fx/PixelFx/PxTechChimangZhinian.cs	196	tq_chimang_zhinian	Flame,Crack,Ember	Ellipse,Circle,Glow		True	False	False
+px-tech-chimu_fengmenqiang	PxTechChimuFengmenqiang	Code/Combat/Fx/PixelFx/PxTechChimuFengmenqiang.cs	29	tq_chimu_fengmenqiang				False	False	False
+px-tech-chimu_hengyanmu	PxTechChimuHengyanmu	Code/Combat/Fx/PixelFx/PxTechChimuHengyanmu.cs	29	tq_chimu_hengyanmu				False	False	False
+px-tech-chimu_lvemu	PxTechChimuLvemu	Code/Combat/Fx/PixelFx/PxTechChimuLvemu.cs	29	tq_chimu_lvemu				False	False	False
+px-tech-chimu_zhanghuopifeng	PxTechChimuZhanghuopifeng	Code/Combat/Fx/PixelFx/PxTechChimuZhanghuopifeng.cs	29	tq_chimu_zhanghuopifeng				False	False	False
+px-tech-chiyanguan_jiaguan	PxTechChiyanguanJiaguan	Code/Combat/Fx/PixelFx/PxTechChiyanguanJiaguan.cs	29	tq_chiyanguan_jiaguan				False	False	False
+px-tech-chiyanguan_mianguanghu	PxTechChiyanguanMianguanghu	Code/Combat/Fx/PixelFx/PxTechChiyanguanMianguanghu.cs	29	tq_chiyanguan_mianguanghu				False	False	False
+px-tech-chiyanguan_weiya	PxTechChiyanguanWeiya	Code/Combat/Fx/PixelFx/PxTechChiyanguanWeiya.cs	29	tq_chiyanguan_weiya				False	False	False
+px-tech-chiyanguan_zhuoji	PxTechChiyanguanZhuoji	Code/Combat/Fx/PixelFx/PxTechChiyanguanZhuoji.cs	29	tq_chiyanguan_zhuoji	Slash			False	False	False
+px-tech-chiyu_chizhan	PxTechChiyuChizhan	Code/Combat/Fx/PixelFx/PxTechChiyuChizhan.cs	48	tq_chiyu_chizhan	Slash	Ellipse		False	False	False
+px-tech-chiyu_linpi	PxTechChiyuLinpi	Code/Combat/Fx/PixelFx/PxTechChiyuLinpi.cs	29	tq_chiyu_linpi				False	False	False
+px-tech-chiyu_tiebei	PxTechChiyuTiebei	Code/Combat/Fx/PixelFx/PxTechChiyuTiebei.cs	29	tq_chiyu_tiebei				False	False	False
+px-tech-chiyu_yubian	PxTechChiyuYubian	Code/Combat/Fx/PixelFx/PxTechChiyuYubian.cs	29	tq_chiyu_yubian				False	False	False
+px-tech-chouxin	PxTechChouxin	Code/Combat/Fx/PixelFx/PxTechChouxin.cs	228	tq_chouxin	Flame,Tongue,Ember	Glow		False	False	False
+px-tech-chuyan_huochi	PxTechChuyanHuochi	Code/Combat/Fx/PixelFx/PxTechChuyanHuochi.cs	48	tq_chuyan_huochi		Ellipse		False	False	False
+px-tech-chuyan_jinguang	PxTechChuyanJinguang	Code/Combat/Fx/PixelFx/PxTechChuyanJinguang.cs	29	tq_chuyan_jinguang				False	False	False
+px-tech-chuyan_kuaishi	PxTechChuyanKuaishi	Code/Combat/Fx/PixelFx/PxTechChuyanKuaishi.cs	369	tq_chuyan_kuaishi	Flame,Ember	Ellipse,Circle,Ring,Glow,Blob		True	False	False
+px-tech-chuyan_suohe	PxTechChuyanSuohe	Code/Combat/Fx/PixelFx/PxTechChuyanSuohe.cs	29	tq_chuyan_suohe				False	False	False
+px-tech-chuyan_xuanzhang	PxTechChuyanXuanzhang	Code/Combat/Fx/PixelFx/PxTechChuyanXuanzhang.cs	29	tq_chuyan_xuanzhang				False	False	False
+px-tech-chuyu_nuanzhao	PxTechChuyuNuanzhao	Code/Combat/Fx/PixelFx/PxTechChuyuNuanzhao.cs	29	tq_chuyu_nuanzhao				False	False	False
+px-tech-chuyu_qibu	PxTechChuyuQibu	Code/Combat/Fx/PixelFx/PxTechChuyuQibu.cs	29	tq_chuyu_qibu				False	False	False
+px-tech-chuyu_rongguang	PxTechChuyuRongguang	Code/Combat/Fx/PixelFx/PxTechChuyuRongguang.cs	48	tq_chuyu_rongguang		Ellipse		False	False	False
+px-tech-chuyu_zhanyu	PxTechChuyuZhanyu	Code/Combat/Fx/PixelFx/PxTechChuyuZhanyu.cs	29	tq_chuyu_zhanyu				False	False	False
+px-tech-cuigu	PxTechCuigu	Code/Combat/Fx/PixelFx/PxTechCuigu.cs	182	tq_cuigu	Bone	Ellipse,Glow		False	False	False
+px-tech-cuihuo_bengxing	PxTechCuihuoBengxing	Code/Combat/Fx/PixelFx/PxTechCuihuoBengxing.cs	29	tq_cuihuo_bengxing				False	False	False
+px-tech-cuihuo_maimu	PxTechCuihuoMaimu	Code/Combat/Fx/PixelFx/PxTechCuihuoMaimu.cs	29	tq_cuihuo_maimu				False	False	False
+px-tech-cuihuo_zhuangqi	PxTechCuihuoZhuangqi	Code/Combat/Fx/PixelFx/PxTechCuihuoZhuangqi.cs	29	tq_cuihuo_zhuangqi				False	False	False
+px-tech-cuiyan_chanyou	PxTechCuiyanChanyou	Code/Combat/Fx/PixelFx/PxTechCuiyanChanyou.cs	29	tq_cuiyan_chanyou				False	False	False
+px-tech-cuiyan_cuijia	PxTechCuiyanCuijia	Code/Combat/Fx/PixelFx/PxTechCuiyanCuijia.cs	29	tq_cuiyan_cuijia				False	False	False
+px-tech-cuiyan_pafeng	PxTechCuiyanPafeng	Code/Combat/Fx/PixelFx/PxTechCuiyanPafeng.cs	29	tq_cuiyan_pafeng	Beam			False	False	False
+px-tech-denghua_jiehua	PxTechDenghuaJiehua	Code/Combat/Fx/PixelFx/PxTechDenghuaJiehua.cs	29	tq_denghua_jiehua				False	False	False
+px-tech-denghua_tiemei	PxTechDenghuaTiemei	Code/Combat/Fx/PixelFx/PxTechDenghuaTiemei.cs	29	tq_denghua_tiemei				False	False	False
+px-tech-dengxin_dianzhang	PxTechDengxinDianzhang	Code/Combat/Fx/PixelFx/PxTechDengxinDianzhang.cs	29	tq_dengxin_dianzhang				False	False	False
+px-tech-dengxin_pingzhang	PxTechDengxinPingzhang	Code/Combat/Fx/PixelFx/PxTechDengxinPingzhang.cs	29	tq_dengxin_pingzhang				False	False	False
+px-tech-dengyou_di	PxTechDengyouDi	Code/Combat/Fx/PixelFx/PxTechDengyouDi.cs	29	tq_dengyou_di				False	False	False
+px-tech-dengyou_huoxian	PxTechDengyouHuoxian	Code/Combat/Fx/PixelFx/PxTechDengyouHuoxian.cs	29	tq_dengyou_huoxian				False	False	False
+px-tech-dieyan_diehuochi	PxTechDieyanDiehuochi	Code/Combat/Fx/PixelFx/PxTechDieyanDiehuochi.cs	48	tq_dieyan_diehuochi		Ellipse		False	False	False
+px-tech-dieyan_jiaozuosuo	PxTechDieyanJiaozuosuo	Code/Combat/Fx/PixelFx/PxTechDieyanJiaozuosuo.cs	48	tq_dieyan_jiaozuosuo		Ellipse		False	False	False
+px-tech-dieyan_lvehuo	PxTechDieyanLvehuo	Code/Combat/Fx/PixelFx/PxTechDieyanLvehuo.cs	29	tq_dieyan_lvehuo				False	False	False
+px-tech-dieyan_sandiefenchang	PxTechDieyanSandiefenchang	Code/Combat/Fx/PixelFx/PxTechDieyanSandiefenchang.cs	48	tq_dieyan_sandiefenchang		Ellipse		False	False	False
+px-tech-douyan_chanshen	PxTechDouyanChanshen	Code/Combat/Fx/PixelFx/PxTechDouyanChanshen.cs	34	tq_douyan_chanshen		Ellipse		False	False	False
+px-tech-douyan_tanpi	PxTechDouyanTanpi	Code/Combat/Fx/PixelFx/PxTechDouyanTanpi.cs	34	tq_douyan_tanpi		Ellipse		False	False	False
+px-tech-douyan_zhahen	PxTechDouyanZhahen	Code/Combat/Fx/PixelFx/PxTechDouyanZhahen.cs	29	tq_douyan_zhahen				False	False	False
+px-tech-douyan_zheke	PxTechDouyanZheke	Code/Combat/Fx/PixelFx/PxTechDouyanZheke.cs	29	tq_douyan_zheke				False	False	False
+px-tech-duanhuo_guanxian	PxTechDuanhuoGuanxian	Code/Combat/Fx/PixelFx/PxTechDuanhuoGuanxian.cs	29	tq_duanhuo_guanxian	Beam			False	False	False
+px-tech-duanhuo_shijia	PxTechDuanhuoShijia	Code/Combat/Fx/PixelFx/PxTechDuanhuoShijia.cs	29	tq_duanhuo_shijia				False	False	False
+px-tech-duanhuo_tiezhang	PxTechDuanhuoTiezhang	Code/Combat/Fx/PixelFx/PxTechDuanhuoTiezhang.cs	52	tq_duanhuo_tiezhang		Ellipse		False	False	False
+px-tech-fenfeng	PxTechFenfeng	Code/Combat/Fx/PixelFx/PxTechFenfeng.cs	257	tq_fenfeng		Ring,Glow		False	False	False
+px-tech-fengkou	PxTechFengkou	Code/Combat/Fx/PixelFx/PxTechFengkou.cs	181	tq_fengkou		Ring,Glow		False	False	False
+px-tech-fengla_difeng	PxTechFenglaDifeng	Code/Combat/Fx/PixelFx/PxTechFenglaDifeng.cs	29	tq_fengla_difeng				False	False	False
+px-tech-fengla_roula	PxTechFenglaRoula	Code/Combat/Fx/PixelFx/PxTechFenglaRoula.cs	29	tq_fengla_roula				False	False	False
+px-tech-fenglie	PxTechFenglie	Code/Combat/Fx/PixelFx/PxTechFenglie.cs	159	tq_fenglie		Round		False	False	False
+px-tech-fengming_dianming	PxTechFengmingDianming	Code/Combat/Fx/PixelFx/PxTechFengmingDianming.cs	353	tq_fengming_dianming	Flame,FlameTongue,Tongue,Ember,Smoke,Arc,Phoenix	Ring,Orb,Round		False	True	False
+px-tech-fengming_huansheng	PxTechFengmingHuansheng	Code/Combat/Fx/PixelFx/PxTechFengmingHuansheng.cs	340	tq_fengming_huansheng	Flame,FlameTongue,Tongue,Wave,Ember,Smoke,Arc,Phoenix	Ring,Round		False	True	False
+px-tech-fengming_xianchan	PxTechFengmingXianchan	Code/Combat/Fx/PixelFx/PxTechFengmingXianchan.cs	346	tq_fengming_xianchan	Flame,Ember,Smoke,Arc,Phoenix	Ring,Round		False	True	False
+px-tech-fengming_xinmai	PxTechFengmingXinmai	Code/Combat/Fx/PixelFx/PxTechFengmingXinmai.cs	312	tq_fengming_xinmai	Flame,FlameTongue,Tongue,Ember,Smoke,Arc,Phoenix	Ring,Round		False	True	False
+px-tech-fengren	PxTechFengren	Code/Combat/Fx/PixelFx/PxTechFengren.cs	255	tq_fengren	Smoke,Arc	Ellipse,Circle,Ring,Glow,Round		False	False	False
+px-tech-fengyan_chong	PxTechFengyanChong	Code/Combat/Fx/PixelFx/PxTechFengyanChong.cs	29	tq_fengyan_chong				False	False	False
+px-tech-fengyan_shen	PxTechFengyanShen	Code/Combat/Fx/PixelFx/PxTechFengyanShen.cs	29	tq_fengyan_shen				False	False	False
+px-tech-fengyin	PxTechFengyin	Code/Combat/Fx/PixelFx/PxTechFengyin.cs	146	tq_fengyin		Ring,Glow		False	False	False
+px-tech-fenjie_dianhuo	PxTechFenjieDianhuo	Code/Combat/Fx/PixelFx/PxTechFenjieDianhuo.cs	29	tq_fenjie_dianhuo	Beam			False	False	False
+px-tech-fenjie_fengjie	PxTechFenjieFengjie	Code/Combat/Fx/PixelFx/PxTechFenjieFengjie.cs	41	tq_fenjie_fengjie		Ellipse		False	False	False
+px-tech-fenjie_shaojie	PxTechFenjieShaojie	Code/Combat/Fx/PixelFx/PxTechFenjieShaojie.cs	29	tq_fenjie_shaojie				False	False	False
+px-tech-fenjie_yijie	PxTechFenjieYijie	Code/Combat/Fx/PixelFx/PxTechFenjieYijie.cs	37	tq_fenjie_yijie		Ellipse		False	False	False
+px-tech-fennian	PxTechFennian	Code/Combat/Fx/PixelFx/PxTechFennian.cs	223	tq_fennian	Arc,Burn	Glow		False	False	False
+px-tech-fenquan_heihuquan	PxTechFenquanHeihuquan	Code/Combat/Fx/PixelFx/PxTechFenquanHeihuquan.cs	48	tq_fenquan_heihuquan		Ellipse		False	False	False
+px-tech-fenquan_quanbifenjin	PxTechFenquanQuanbifenjin	Code/Combat/Fx/PixelFx/PxTechFenquanQuanbifenjin.cs	29	tq_fenquan_quanbifenjin				False	False	False
+px-tech-fenquan_quanmang	PxTechFenquanQuanmang	Code/Combat/Fx/PixelFx/PxTechFenquanQuanmang.cs	29	tq_fenquan_quanmang				False	False	False
+px-tech-fenquan_suodi	PxTechFenquanSuodi	Code/Combat/Fx/PixelFx/PxTechFenquanSuodi.cs	48	tq_fenquan_suodi		Ellipse		False	False	False
+px-tech-fenshen	PxTechFenshen	Code/Combat/Fx/PixelFx/PxTechFenshen.cs	221	tq_fenshen	Flame,Tongue,Ember,Burn	Ellipse,Glow		False	False	False
+px-tech-fenshi_canwen	PxTechFenshiCanwen	Code/Combat/Fx/PixelFx/PxTechFenshiCanwen.cs	29	tq_fenshi_canwen				False	False	False
+px-tech-fenshi_guijin	PxTechFenshiGuijin	Code/Combat/Fx/PixelFx/PxTechFenshiGuijin.cs	401	tq_fenshi_guijin,tq_huozhu_wanhuo	Wave,Ash,Smoke,Arc,Blaze	Ellipse,Circle,Ring,Glow		False	False	False
+px-tech-fenshi_jinlong	PxTechFenshiJinlong	Code/Combat/Fx/PixelFx/PxTechFenshiJinlong.cs	41	tq_fenshi_jinlong		Ellipse		False	False	False
+px-tech-fenshi_yuhuo	PxTechFenshiYuhuo	Code/Combat/Fx/PixelFx/PxTechFenshiYuhuo.cs	29	tq_fenshi_yuhuo				False	False	False
+px-tech-fentian	PxTechFentian	Code/Combat/Fx/PixelFx/PxTechFentian.cs	305	tq_fentian	Flame,Crack,Tongue,Ember	Ring,Glow		False	False	False
+px-tech-furan	PxTechFuran	Code/Combat/Fx/PixelFx/PxTechFuran.cs	193	tq_furan	Ember	Ellipse,Glow		False	False	False
+px-tech-fuyan_bo	PxTechFuyanBo	Code/Combat/Fx/PixelFx/PxTechFuyanBo.cs	29	tq_fuyan_bo	Wave			False	False	False
+px-tech-fuyan_tui	PxTechFuyanTui	Code/Combat/Fx/PixelFx/PxTechFuyanTui.cs	29	tq_fuyan_tui	Wave			False	False	False
+px-tech-fuzhi_fei	PxTechFuzhiFei	Code/Combat/Fx/PixelFx/PxTechFuzhiFei.cs	292	tq_fuzhi_fei	Flame,Ash,Smoke	Ellipse,Circle,Ring,Glow		False	False	False
+px-tech-fuzhi_ran	PxTechFuzhiRan	Code/Combat/Fx/PixelFx/PxTechFuzhiRan.cs	29	tq_fuzhi_ran				False	False	False
+px-tech-hengsao	PxTechHengsaoAtlas	Code/Combat/Fx/PixelFx/PxTechHengsaoAtlas.cs	320	tq_hengsao	Flame,FlameTongue,Tongue,Ember,Smoke,Slash,Arc	Ring	临时	False	True	False
+px-tech-huibu	PxTechHuibu	Code/Combat/Fx/PixelFx/PxTechHuibu.cs	183	tq_huibu	Ash	Ellipse,Circle,Glow,Round		False	False	False
+px-tech-huisheng	PxTechHuisheng	Code/Combat/Fx/PixelFx/PxTechHuisheng.cs	215	tq_huisheng	Crack,Ash,Ember	Ellipse,Ring,Glow		False	False	False
+px-tech-huituran_ceishen	PxTechHuituranCeishen	Code/Combat/Fx/PixelFx/PxTechHuituranCeishen.cs	29	tq_huituran_ceishen				False	False	False
+px-tech-huituran_fanshaolu	PxTechHuituranFanshaolu	Code/Combat/Fx/PixelFx/PxTechHuituranFanshaolu.cs	48	tq_huituran_fanshaolu		Ellipse		False	False	False
+px-tech-huituran_qianhoujiashao	PxTechHuituranQianhoujiashao	Code/Combat/Fx/PixelFx/PxTechHuituranQianhoujiashao.cs	29	tq_huituran_qianhoujiashao	Wave			False	False	False
+px-tech-huituran_tuihuo	PxTechHuituranTuihuo	Code/Combat/Fx/PixelFx/PxTechHuituranTuihuo.cs	29	tq_huituran_tuihuo	Wave			False	False	False
+px-tech-huofenglin_fengfu	PxTechHuofenglinFengfu	Code/Combat/Fx/PixelFx/PxTechHuofenglinFengfu.cs	386	tq_huofenglin_fengfu	Flame,FlameTongue,Tongue,Ember,Smoke,Arc,Phoenix	Ring,Orb		False	True	False
+px-tech-huofenglin_fengyi	PxTechHuofenglinFengyi	Code/Combat/Fx/PixelFx/PxTechHuofenglinFengyi.cs	385	tq_huofenglin_fengyi	Flame,FlameTongue,Tongue,Ember,Smoke,Arc,Phoenix,Wing,Burn	Ring,Orb	临时	False	True	False
+px-tech-huofenglin_fengzhu	PxTechHuofenglinFengzhu	Code/Combat/Fx/PixelFx/PxTechHuofenglinFengzhu.cs	349	tq_huofenglin_fengzhu	Flame,FlameTongue,Tongue,Ember,Smoke,Pillar,Arc,Phoenix	Ring		False	True	False
+px-tech-huofenglin_yilve	PxTechHuofenglinYilve	Code/Combat/Fx/PixelFx/PxTechHuofenglinYilve.cs	321	tq_huofenglin_yilve	Flame,Ember,Smoke,Slash,Arc,Phoenix	Ring		False	True	False
+px-tech-huohuanyi_guoshen	PxTechHuohuanyiGuoshen	Code/Combat/Fx/PixelFx/PxTechHuohuanyiGuoshen.cs	29	tq_huohuanyi_guoshen				False	False	False
+px-tech-huohuanyi_saojin	PxTechHuohuanyiSaojin	Code/Combat/Fx/PixelFx/PxTechHuohuanyiSaojin.cs	29	tq_huohuanyi_saojin	Slash			False	False	False
+px-tech-huohuanyi_zhuojin	PxTechHuohuanyiZhuojin	Code/Combat/Fx/PixelFx/PxTechHuohuanyiZhuojin.cs	29	tq_huohuanyi_zhuojin				False	False	False
+px-tech-huolian_refeng	PxTechHuolianRefeng	Code/Combat/Fx/PixelFx/PxTechHuolianRefeng.cs	29	tq_huolian_refeng	Slash			False	False	False
+px-tech-huolian_yicuo	PxTechHuolianYicuo	Code/Combat/Fx/PixelFx/PxTechHuolianYicuo.cs	29	tq_huolian_yicuo	Slash			False	False	False
+px-tech-huopen_pen	PxTechHuopenPen	Code/Combat/Fx/PixelFx/PxTechHuopenPen.cs	52	tq_huopen_pen		Ellipse		False	False	False
+px-tech-huopen_wei	PxTechHuopenWei	Code/Combat/Fx/PixelFx/PxTechHuopenWei.cs	29	tq_huopen_wei				False	False	False
+px-tech-huorong_cuixue	PxTechHuorongCuixue	Code/Combat/Fx/PixelFx/PxTechHuorongCuixue.cs	48	tq_huorong_cuixue		Ellipse		False	False	False
+px-tech-huorong_tierou	PxTechHuorongTierou	Code/Combat/Fx/PixelFx/PxTechHuorongTierou.cs	29	tq_huorong_tierou				False	False	False
+px-tech-huoshe_chanban	PxTechHuosheChanban	Code/Combat/Fx/PixelFx/PxTechHuosheChanban.cs	136	tq_huoshe_chanban	Flame,Ember	Ellipse,Circle,Glow		True	False	False
+px-tech-huoshe_cuanyao	PxTechHuosheCuanyao	Code/Combat/Fx/PixelFx/PxTechHuosheCuanyao.cs	482	tq_huoshe_cuanyao	Smoke,Arc	Ellipse,Circle,Ring,Glow		False	False	False
+px-tech-huoshe_youwen	PxTechHuosheYouwen	Code/Combat/Fx/PixelFx/PxTechHuosheYouwen.cs	137	tq_huoshe_youwen	Flame,Ember	Ellipse,Circle,Orb,Glow		True	False	False
+px-tech-huoyi_liao	PxTechHuoyiLiao	Code/Combat/Fx/PixelFx/PxTechHuoyiLiao.cs	29	tq_huoyi_liao				False	False	False
+px-tech-huoyi_mo	PxTechHuoyiMo	Code/Combat/Fx/PixelFx/PxTechHuoyiMo.cs	271	tq_huoyi_mo	Flame,Ember,Smoke	Ellipse,Ring,Glow		False	False	False
+px-tech-huoyi_pi	PxTechHuoyiPi	Code/Combat/Fx/PixelFx/PxTechHuoyiPi.cs	29	tq_huoyi_pi				False	False	False
+px-tech-huoyin_sandian	PxTechHuoyinSandian	Code/Combat/Fx/PixelFx/PxTechHuoyinSandian.cs	29	tq_huoyin_sandian				False	False	False
+px-tech-huoyin_tanlian	PxTechHuoyinTanlian	Code/Combat/Fx/PixelFx/PxTechHuoyinTanlian.cs	29	tq_huoyin_tanlian				False	False	False
+px-tech-huoying_rao	PxTechHuoyingRao	Code/Combat/Fx/PixelFx/PxTechHuoyingRao.cs	29	tq_huoying_rao				False	False	False
+px-tech-huoying_san	PxTechHuoyingSan	Code/Combat/Fx/PixelFx/PxTechHuoyingSan.cs	29	tq_huoying_san	Wave			False	False	False
+px-tech-huoyu_luo	PxTechHuoyuLuo	Code/Combat/Fx/PixelFx/PxTechHuoyuLuo.cs	29	tq_huoyu_luo				False	False	False
+px-tech-huoyu_pang	PxTechHuoyuPang	Code/Combat/Fx/PixelFx/PxTechHuoyuPang.cs	29	tq_huoyu_pang				False	False	False
+px-tech-huozhao	PxTechHuozhao	Code/Combat/Fx/PixelFx/PxTechHuozhao.cs	290	tq_huozhao	Flame,Crack,Tongue,Ember	Ring,Glow		False	False	False
+px-tech-huozhe_danchui	PxTechHuozheDanchui	Code/Combat/Fx/PixelFx/PxTechHuozheDanchui.cs	29	tq_huozhe_danchui	Beam			False	False	False
+px-tech-huozhe_kaiyan	PxTechHuozheKaiyan	Code/Combat/Fx/PixelFx/PxTechHuozheKaiyan.cs	29	tq_huozhe_kaiyan				False	False	False
+px-tech-huozhong	PxTechHuozhong	Code/Combat/Fx/PixelFx/PxTechHuozhong.cs	275	tq_huozhong	Flame,Crack,Tongue,Ember,Cinder	Ellipse,Circle,Glow		False	False	False
+px-tech-huozhong_liaanyidian	PxTechHuozhongLiaanyidian	Code/Combat/Fx/PixelFx/PxTechHuozhongLiaanyidian.cs	29	tq_huozhong_liaanyidian				False	False	False
+px-tech-huozhong_maihuifuran	PxTechHuozhongMaihuifuran	Code/Combat/Fx/PixelFx/PxTechHuozhongMaihuifuran.cs	48	tq_huozhong_maihuifuran		Ellipse		False	False	False
+px-tech-huozhong_tanhui	PxTechHuozhongTanhui	Code/Combat/Fx/PixelFx/PxTechHuozhongTanhui.cs	29	tq_huozhong_tanhui				False	False	False
+px-tech-huozhong_yinrong	PxTechHuozhongYinrong	Code/Combat/Fx/PixelFx/PxTechHuozhongYinrong.cs	29	tq_huozhong_yinrong				False	False	False
+px-tech-jiaohen_anxia	PxTechJiaohenAnxia	Code/Combat/Fx/PixelFx/PxTechJiaohenAnxia.cs	29	tq_jiaohen_anxia				False	False	False
+px-tech-jiaohen_jiuchuang	PxTechJiaohenJiuchuang	Code/Combat/Fx/PixelFx/PxTechJiaohenJiuchuang.cs	29	tq_jiaohen_jiuchuang				False	False	False
+px-tech-jiaxian_huanquan	PxTechJiaxianHuanquan	Code/Combat/Fx/PixelFx/PxTechJiaxianHuanquan.cs	29	tq_jiaxian_huanquan				False	False	False
+px-tech-jiaxian_manbu	PxTechJiaxianManbu	Code/Combat/Fx/PixelFx/PxTechJiaxianManbu.cs	29	tq_jiaxian_manbu				False	False	False
+px-tech-jiaxian_shousuo	PxTechJiaxianShousuo	Code/Combat/Fx/PixelFx/PxTechJiaxianShousuo.cs	48	tq_jiaxian_shousuo		Ellipse		False	False	False
+px-tech-jiehui_huahui	PxTechJiehuiHuahui	Code/Combat/Fx/PixelFx/PxTechJiehuiHuahui.cs	43	tq_jiehui_huahui		Ellipse		False	False	False
+px-tech-jiehui_liewang	PxTechJiehuiLiewang	Code/Combat/Fx/PixelFx/PxTechJiehuiLiewang.cs	29	tq_jiehui_liewang				False	False	False
+px-tech-jiehui_longding	PxTechJiehuiLongding	Code/Combat/Fx/PixelFx/PxTechJiehuiLongding.cs	48	tq_jiehui_longding		Ellipse		False	False	False
+px-tech-jiehui_piaohui	PxTechJiehuiPiaohui	Code/Combat/Fx/PixelFx/PxTechJiehuiPiaohui.cs	29	tq_jiehui_piaohui				False	False	False
+px-tech-jieyan_baipan	PxTechJieyanBaipan	Code/Combat/Fx/PixelFx/PxTechJieyanBaipan.cs	29	tq_jieyan_baipan				False	False	False
+px-tech-jieyan_chanshi	PxTechJieyanChanshi	Code/Combat/Fx/PixelFx/PxTechJieyanChanshi.cs	29	tq_jieyan_chanshi				False	False	False
+px-tech-jieyan_pifeng	PxTechJieyanPifeng	Code/Combat/Fx/PixelFx/PxTechJieyanPifeng.cs	29	tq_jieyan_pifeng				False	False	False
+px-tech-jieyan_shiyan	PxTechJieyanShiyan	Code/Combat/Fx/PixelFx/PxTechJieyanShiyan.cs	29	tq_jieyan_shiyan				False	False	False
+px-tech-jieyanlinshi_baqi	PxTechJieyanlinshiBaqi	Code/Combat/Fx/PixelFx/PxTechJieyanlinshiBaqi.cs	43	tq_jieyanlinshi_baqi		Ellipse		False	False	False
+px-tech-jieyanlinshi_chendian	PxTechJieyanlinshiChendian	Code/Combat/Fx/PixelFx/PxTechJieyanlinshiChendian.cs	48	tq_jieyanlinshi_chendian		Ellipse		False	False	False
+px-tech-jieyanlinshi_tianlu	PxTechJieyanlinshiTianlu	Code/Combat/Fx/PixelFx/PxTechJieyanlinshiTianlu.cs	29	tq_jieyanlinshi_tianlu				False	False	False
+px-tech-jieyanlinshi_xishu	PxTechJieyanlinshiXishu	Code/Combat/Fx/PixelFx/PxTechJieyanlinshiXishu.cs	48	tq_jieyanlinshi_xishu	Beam	Ellipse		False	False	False
+px-tech-jinran_bailangre	PxTechJinranBailangre	Code/Combat/Fx/PixelFx/PxTechJinranBailangre.cs	29	tq_jinran_bailangre				False	False	False
+px-tech-jinran_ranshenhuozhu	PxTechJinranRanshenhuozhu	Code/Combat/Fx/PixelFx/PxTechJinranRanshenhuozhu.cs	29	tq_jinran_ranshenhuozhu				False	False	False
+px-tech-jinran_yujinzhi	PxTechJinranYujinzhi	Code/Combat/Fx/PixelFx/PxTechJinranYujinzhi.cs	29	tq_jinran_yujinzhi				False	False	False
+px-tech-jinran_yunuchenghui	PxTechJinranYunuchenghui	Code/Combat/Fx/PixelFx/PxTechJinranYunuchenghui.cs	29	tq_jinran_yunuchenghui				False	False	False
+px-tech-laju_litu	PxTechLajuLitu	Code/Combat/Fx/PixelFx/PxTechLajuLitu.cs	29	tq_laju_litu				False	False	False
+px-tech-laju_wengxin	PxTechLajuWengxin	Code/Combat/Fx/PixelFx/PxTechLajuWengxin.cs	52	tq_laju_wengxin		Ellipse		False	False	False
+px-tech-langyan_juan	PxTechLangyanJuan	Code/Combat/Fx/PixelFx/PxTechLangyanJuan.cs	29	tq_langyan_juan				False	False	False
+px-tech-langyan_man	PxTechLangyanMan	Code/Combat/Fx/PixelFx/PxTechLangyanMan.cs	52	tq_langyan_man		Ellipse		False	False	False
+px-tech-liaoren	PxTechLiaoren	Code/Combat/Fx/PixelFx/PxTechLiaoren.cs	131	tq_liaoren	Slash,Arc	Ellipse		False	False	False
+px-tech-liaoxin_caiwang	PxTechLiaoxinCaiwang	Code/Combat/Fx/PixelFx/PxTechLiaoxinCaiwang.cs	48	tq_liaoxin_caiwang		Ellipse		False	False	False
+px-tech-liaoxin_huolu	PxTechLiaoxinHuolu	Code/Combat/Fx/PixelFx/PxTechLiaoxinHuolu.cs	29	tq_liaoxin_huolu	Wave			False	False	False
+px-tech-liaoyu_bowen	PxTechLiaoyuBowen	Code/Combat/Fx/PixelFx/PxTechLiaoyuBowen.cs	29	tq_liaoyu_bowen	Wave			False	False	False
+px-tech-liaoyu_gaoyue	PxTechLiaoyuGaoyue	Code/Combat/Fx/PixelFx/PxTechLiaoyuGaoyue.cs	35	tq_liaoyu_gaoyue		Ellipse		False	False	False
+px-tech-liaoyu_huoqiang	PxTechLiaoyuHuoqiang	Code/Combat/Fx/PixelFx/PxTechLiaoyuHuoqiang.cs	41	tq_liaoyu_huoqiang,tq_huozhu_huoqiang		Ellipse		False	False	False
+px-tech-liaoyu_penkou	PxTechLiaoyuPenkou	Code/Combat/Fx/PixelFx/PxTechLiaoyuPenkou.cs	41	tq_liaoyu_penkou		Ellipse		False	False	False
+px-tech-liaoyu_yuwa	PxTechLiaoyuYuwa	Code/Combat/Fx/PixelFx/PxTechLiaoyuYuwa.cs	29	tq_liaoyu_yuwa				False	False	False
+px-tech-liaoyuan	PxTechLiaoyuan	Code/Combat/Fx/PixelFx/PxTechLiaoyuan.cs	291	tq_liaoyuan	Flame,Tongue,Ember,Arc	Circle,Ring,Glow		False	False	False
+px-tech-lieyang_guangya	PxTechLieyangGuangya	Code/Combat/Fx/PixelFx/PxTechLieyangGuangya.cs	48	tq_lieyang_guangya		Ellipse		False	False	False
+px-tech-lieyang_ripan	PxTechLieyangRipan	Code/Combat/Fx/PixelFx/PxTechLieyangRipan.cs	29	tq_lieyang_ripan				False	False	False
+px-tech-lieyang_rizhu	PxTechLieyangRizhu	Code/Combat/Fx/PixelFx/PxTechLieyangRizhu.cs	29	tq_lieyang_rizhu	Beam			False	False	False
+px-tech-liuhuo_cuirou	PxTechLiuhuoCuirou	Code/Combat/Fx/PixelFx/PxTechLiuhuoCuirou.cs	29	tq_liuhuo_cuirou				False	False	False
+px-tech-liuhuo_songjian	PxTechLiuhuoSongjian	Code/Combat/Fx/PixelFx/PxTechLiuhuoSongjian.cs	29	tq_liuhuo_songjian	Beam			False	False	False
+px-tech-liuhuo_xixian	PxTechLiuhuoXixian	Code/Combat/Fx/PixelFx/PxTechLiuhuoXixian.cs	29	tq_liuhuo_xixian	Beam			False	False	False
+px-tech-liushi	PxTechLiushi	Code/Combat/Fx/PixelFx/PxTechLiushi.cs	111	tq_liushi	Ember	Glow		False	False	False
+px-tech-longlin_chanbi	PxTechLonglinChanbi	Code/Combat/Fx/PixelFx/PxTechLonglinChanbi.cs	179	tq_longlin_chanbi	Ember	Ellipse,Circle		True	False	False
+px-tech-longlin_linchong	PxTechLonglinLinchong	Code/Combat/Fx/PixelFx/PxTechLonglinLinchong.cs	275	tq_longlin_linchong		Ellipse,Circle,Ring,Glow		True	False	False
+px-tech-longlin_linpu	PxTechLonglinLinpu	Code/Combat/Fx/PixelFx/PxTechLonglinLinpu.cs	250	tq_longlin_linpu	Flame,Ember	Ellipse,Glow,Round		True	False	False
+px-tech-longlin_shuangke	PxTechLonglinShuangke	Code/Combat/Fx/PixelFx/PxTechLonglinShuangke.cs	189	tq_longlin_shuangke	Ember	Ellipse,Circle,Glow		True	False	False
+px-tech-longnu_dilie	PxTechLongnuDilie	Code/Combat/Fx/PixelFx/PxTechLongnuDilie.cs	436	tq_longnu_dilie	Flame,Crack,Smoke,Arc	Ellipse,Circle,Ring,Glow,Round		True	False	False
+px-tech-longnu_fengfeng	PxTechLongnuFengfeng	Code/Combat/Fx/PixelFx/PxTechLongnuFengfeng.cs	175	tq_longnu_fengfeng	Flame,Tongue,Ember	Ellipse,Circle,Glow		True	False	False
+px-tech-longnu_guanjuan	PxTechLongnuGuanjuan	Code/Combat/Fx/PixelFx/PxTechLongnuGuanjuan.cs	194	tq_longnu_guanjuan	Flame,Wave,Ember	Ellipse,Circle,Glow		True	False	False
+px-tech-longnu_weisao	PxTechLongnuWeisao	Code/Combat/Fx/PixelFx/PxTechLongnuWeisao.cs	211	tq_longnu_weisao	Flame,Ember,Arc	Ellipse,Circle,Glow		True	False	False
+px-tech-longxi_chuxi	PxTechLongxiChuxi	Code/Combat/Fx/PixelFx/PxTechLongxiChuxi.cs	194	tq_longxi_chuxi	Flame,Ember,Arc	Ellipse,Circle,Glow		True	False	False
+px-tech-longxi_linwen	PxTechLongxiLinwen	Code/Combat/Fx/PixelFx/PxTechLongxiLinwen.cs	171	tq_longxi_linwen	Flame,Ember	Ellipse		True	False	False
+px-tech-longxi_rezhang	PxTechLongxiRezhang	Code/Combat/Fx/PixelFx/PxTechLongxiRezhang.cs	226	tq_longxi_rezhang	Flame,Ember,Arc	Ellipse,Glow		True	False	False
+px-tech-longxi_xixi	PxTechLongxiXixi	Code/Combat/Fx/PixelFx/PxTechLongxiXixi.cs	186	tq_longxi_xixi	Flame,Tongue,Ember	Ellipse,Circle,Spot,Glow,Blob		True	False	False
+px-tech-longyin_huanyin	PxTechLongyinHuanyin	Code/Combat/Fx/PixelFx/PxTechLongyinHuanyin.cs	200	tq_longyin_huanyin	Flame,Ember,Arc	Ellipse,Circle,Ring,Glow		True	False	False
+px-tech-longyin_linhu	PxTechLongyinLinhu	Code/Combat/Fx/PixelFx/PxTechLongyinLinhu.cs	204	tq_longyin_linhu	Flame,Wave,Ember,Arc	Ellipse,Ring,Glow		True	False	False
+px-tech-longyin_zhenxiong	PxTechLongyinZhenxiong	Code/Combat/Fx/PixelFx/PxTechLongyinZhenxiong.cs	190	tq_longyin_zhenxiong	Flame,Wave,Ember,Arc	Ellipse,Circle,Glow		True	False	False
+px-tech-longyin_zhenzu	PxTechLongyinZhenzu	Code/Combat/Fx/PixelFx/PxTechLongyinZhenzu.cs	306	tq_longyin_zhenzu	Flame,Crack,Ember,Pillar,Arc	Ellipse,Circle,Ring,Glow		True	False	False
+px-tech-lubi_hewei	PxTechLubiHewei	Code/Combat/Fx/PixelFx/PxTechLubiHewei.cs	29	tq_lubi_hewei				False	False	False
+px-tech-lubi_hongbi	PxTechLubiHongbi	Code/Combat/Fx/PixelFx/PxTechLubiHongbi.cs	29	tq_lubi_hongbi				False	False	False
+px-tech-lubi_jialu	PxTechLubiJialu	Code/Combat/Fx/PixelFx/PxTechLubiJialu.cs	48	tq_lubi_jialu		Ellipse		False	False	False
+px-tech-lubi_linjia	PxTechLubiLinjia	Code/Combat/Fx/PixelFx/PxTechLubiLinjia.cs	29	tq_lubi_linjia				False	False	False
+px-tech-lubi_tuibi	PxTechLubiTuibi	Code/Combat/Fx/PixelFx/PxTechLubiTuibi.cs	29	tq_lubi_tuibi				False	False	False
+px-tech-luchao_julang	PxTechLuchaoJulang	Code/Combat/Fx/PixelFx/PxTechLuchaoJulang.cs	62	tq_luchao_julang	Wave	Ellipse		False	False	False
+px-tech-luchao_pifeng	PxTechLuchaoPifeng	Code/Combat/Fx/PixelFx/PxTechLuchaoPifeng.cs	29	tq_luchao_pifeng				False	False	False
+px-tech-luchao_sanyong	PxTechLuchaoSanyong	Code/Combat/Fx/PixelFx/PxTechLuchaoSanyong.cs	29	tq_luchao_sanyong	Wave			False	False	False
+px-tech-luchao_yuebo	PxTechLuchaoYuebo	Code/Combat/Fx/PixelFx/PxTechLuchaoYuebo.cs	62	tq_luchao_yuebo	Wave	Ellipse		False	False	False
+px-tech-luchao_zhoushui	PxTechLuchaoZhoushui	Code/Combat/Fx/PixelFx/PxTechLuchaoZhoushui.cs	29	tq_luchao_zhoushui	Wave			False	False	False
+px-tech-luhou_hongliu	PxTechLuhouHongliu	Code/Combat/Fx/PixelFx/PxTechLuhouHongliu.cs	29	tq_luhou_hongliu	Beam			False	False	False
+px-tech-luhou_jianpen	PxTechLuhouJianpen	Code/Combat/Fx/PixelFx/PxTechLuhouJianpen.cs	29	tq_luhou_jianpen	Beam			False	False	False
+px-tech-luhou_shanxian	PxTechLuhouShanxian	Code/Combat/Fx/PixelFx/PxTechLuhouShanxian.cs	29	tq_luhou_shanxian				False	False	False
+px-tech-luhou_xili	PxTechLuhouXili	Code/Combat/Fx/PixelFx/PxTechLuhouXili.cs	29	tq_luhou_xili				False	False	False
+px-tech-luhou_xisu	PxTechLuhouXisu	Code/Combat/Fx/PixelFx/PxTechLuhouXisu.cs	29	tq_luhou_xisu	Beam			False	False	False
+px-tech-luming_diming	PxTechLumingDiming	Code/Combat/Fx/PixelFx/PxTechLumingDiming.cs	29	tq_luming_diming				False	False	False
+px-tech-luming_duanli	PxTechLumingDuanli	Code/Combat/Fx/PixelFx/PxTechLumingDuanli.cs	29	tq_luming_duanli				False	False	False
+px-tech-luming_xinmai	PxTechLumingXinmai	Code/Combat/Fx/PixelFx/PxTechLumingXinmai.cs	29	tq_luming_xinmai				False	False	False
+px-tech-luming_zhendi	PxTechLumingZhendi	Code/Combat/Fx/PixelFx/PxTechLumingZhendi.cs	29	tq_luming_zhendi				False	False	False
+px-tech-luming_zhongming	PxTechLumingZhongming	Code/Combat/Fx/PixelFx/PxTechLumingZhongming.cs	29	tq_luming_zhongming				False	False	False
+px-tech-lunyan_jiao	PxTechLunyanJiao	Code/Combat/Fx/PixelFx/PxTechLunyanJiao.cs	29	tq_lunyan_jiao				False	False	False
+px-tech-lunyan_lunren	PxTechLunyanLunren	Code/Combat/Fx/PixelFx/PxTechLunyanLunren.cs	29	tq_lunyan_lunren	Slash			False	False	False
+px-tech-lunyan_neiwai_tongchi	PxTechLunyanNeiwaiTongchi	Code/Combat/Fx/PixelFx/PxTechLunyanNeiwaiTongchi.cs	29	tq_lunyan_neiwai_tongchi				False	False	False
+px-tech-luqing_cengre	PxTechLuqingCengre	Code/Combat/Fx/PixelFx/PxTechLuqingCengre.cs	29	tq_luqing_cengre	Wave			False	False	False
+px-tech-luqing_daoguan	PxTechLuqingDaoguan	Code/Combat/Fx/PixelFx/PxTechLuqingDaoguan.cs	29	tq_luqing_daoguan				False	False	False
+px-tech-luqing_suolian	PxTechLuqingSuolian	Code/Combat/Fx/PixelFx/PxTechLuqingSuolian.cs	48	tq_luqing_suolian		Ellipse		False	False	False
+px-tech-luqing_xiebu	PxTechLuqingXiebu	Code/Combat/Fx/PixelFx/PxTechLuqingXiebu.cs	62	tq_luqing_xiebu		Ellipse		False	False	False
+px-tech-luqing_xiefu	PxTechLuqingXiefu	Code/Combat/Fx/PixelFx/PxTechLuqingXiefu.cs	48	tq_luqing_xiefu		Ellipse		False	False	False
+px-tech-luxin_anlu	PxTechLuxinAnlu	Code/Combat/Fx/PixelFx/PxTechLuxinAnlu.cs	29	tq_luxin_anlu				False	False	False
+px-tech-luxin_liepan	PxTechLuxinLiepan	Code/Combat/Fx/PixelFx/PxTechLuxinLiepan.cs	29	tq_luxin_liepan				False	False	False
+px-tech-luxin_xinzhan	PxTechLuxinXinzhan	Code/Combat/Fx/PixelFx/PxTechLuxinXinzhan.cs	29	tq_luxin_xinzhan	Slash			False	False	False
+px-tech-luxin_xuanhuan	PxTechLuxinXuanhuan	Code/Combat/Fx/PixelFx/PxTechLuxinXuanhuan.cs	29	tq_luxin_xuanhuan				False	False	False
+px-tech-luxin_zhendong	PxTechLuxinZhendong	Code/Combat/Fx/PixelFx/PxTechLuxinZhendong.cs	62	tq_luxin_zhendong		Ellipse		False	False	False
+px-tech-luxing_canying	PxTechLuxingCanying	Code/Combat/Fx/PixelFx/PxTechLuxingCanying.cs	29	tq_luxing_canying				False	False	False
+px-tech-luxing_chanshi	PxTechLuxingChanshi	Code/Combat/Fx/PixelFx/PxTechLuxingChanshi.cs	62	tq_luxing_chanshi		Ellipse		False	False	False
+px-tech-luxing_jiafeng	PxTechLuxingJiafeng	Code/Combat/Fx/PixelFx/PxTechLuxingJiafeng.cs	29	tq_luxing_jiafeng				False	False	False
+px-tech-luxing_jinbao	PxTechLuxingJinbao	Code/Combat/Fx/PixelFx/PxTechLuxingJinbao.cs	29	tq_luxing_jinbao				False	False	False
+px-tech-luxing_xingzhao	PxTechLuxingXingzhao	Code/Combat/Fx/PixelFx/PxTechLuxingXingzhao.cs	29	tq_luxing_xingzhao				False	False	False
+px-tech-luzha_sazha	PxTechLuzhaSazha	Code/Combat/Fx/PixelFx/PxTechLuzhaSazha.cs	29	tq_luzha_sazha	Wave			False	False	False
+px-tech-luzha_tuobu	PxTechLuzhaTuobu	Code/Combat/Fx/PixelFx/PxTechLuzhaTuobu.cs	48	tq_luzha_tuobu		Ellipse		False	False	False
+px-tech-maihui	PxTechMaihui	Code/Combat/Fx/PixelFx/PxTechMaihui.cs	139	tq_maihui	Ash,Ember	Spot,Glow		False	False	False
+px-tech-maitan_tangjiao	PxTechMaitanTangjiao	Code/Combat/Fx/PixelFx/PxTechMaitanTangjiao.cs	52	tq_maitan_tangjiao		Ellipse		False	False	False
+px-tech-maitan_yincang	PxTechMaitanYincang	Code/Combat/Fx/PixelFx/PxTechMaitanYincang.cs	29	tq_maitan_yincang				False	False	False
+px-tech-mangtun_fulong	PxTechMangtunFulong	Code/Combat/Fx/PixelFx/PxTechMangtunFulong.cs	150	tq_mangtun_fulong	Flame,Ember	Ellipse,Glow		True	False	False
+px-tech-mangtun_kunsuo	PxTechMangtunKunsuo	Code/Combat/Fx/PixelFx/PxTechMangtunKunsuo.cs	227	tq_mangtun_kunsuo	Flame,Ember	Ellipse,Circle,Glow		True	False	False
+px-tech-mangtun_zhangkou	PxTechMangtunZhangkou	Code/Combat/Fx/PixelFx/PxTechMangtunZhangkou.cs	178	tq_mangtun_zhangkou	Ember,Arc	Ellipse,Circle,Ring,Glow		True	False	False
+px-tech-mentan_mengai	PxTechMentanMengai	Code/Combat/Fx/PixelFx/PxTechMentanMengai.cs	52	tq_mentan_mengai		Ellipse		False	False	False
+px-tech-mentan_relang	PxTechMentanRelang	Code/Combat/Fx/PixelFx/PxTechMentanRelang.cs	29	tq_mentan_relang	Beam			False	False	False
+px-tech-niepan	PxTechNiepan	Code/Combat/Fx/PixelFx/PxTechNiepan.cs	241	tq_niepan	Flame,Crack,Tongue,Ember,Slash	Ring,Glow		False	False	False
+px-tech-nifeng	PxTechNifeng	Code/Combat/Fx/PixelFx/PxTechNifeng.cs	173	tq_nifeng	Mote	Ellipse,Ring,Round		False	False	False
+px-tech-nuanlu_lubi	PxTechNuanluLubi	Code/Combat/Fx/PixelFx/PxTechNuanluLubi.cs	29	tq_nuanlu_lubi				False	False	False
+px-tech-nuanlu_tiebi	PxTechNuanluTiebi	Code/Combat/Fx/PixelFx/PxTechNuanluTiebi.cs	29	tq_nuanlu_tiebi				False	False	False
+px-tech-pentan_sa	PxTechPentanSa	Code/Combat/Fx/PixelFx/PxTechPentanSa.cs	52	tq_pentan_sa		Ellipse		False	False	False
+px-tech-pentan_tan	PxTechPentanTan	Code/Combat/Fx/PixelFx/PxTechPentanTan.cs	52	tq_pentan_tan		Ellipse		False	False	False
+px-tech-pingxin	PxTechPingxin	Code/Combat/Fx/PixelFx/PxTechPingxin.cs	205	tq_pingxin	Ember	Disc,Ring,Orb,Glow		False	False	False
+px-tech-piyan_liaojin	PxTechPiyanLiaojin	Code/Combat/Fx/PixelFx/PxTechPiyanLiaojin.cs	29	tq_piyan_liaojin				False	False	False
+px-tech-piyan_tiaopao	PxTechPiyanTiaopao	Code/Combat/Fx/PixelFx/PxTechPiyanTiaopao.cs	29	tq_piyan_tiaopao	Slash			False	False	False
+px-tech-piyan_zhaopao	PxTechPiyanZhaopao	Code/Combat/Fx/PixelFx/PxTechPiyanZhaopao.cs	29	tq_piyan_zhaopao				False	False	False
+px-tech-qingyan_song	PxTechQingyanSong	Code/Combat/Fx/PixelFx/PxTechQingyanSong.cs	29	tq_qingyan_song				False	False	False
+px-tech-qingyan_xunmian	PxTechQingyanXunmian	Code/Combat/Fx/PixelFx/PxTechQingyanXunmian.cs	29	tq_qingyan_xunmian				False	False	False
+px-tech-randian_baomang	PxTechRandianBaomang	Code/Combat/Fx/PixelFx/PxTechRandianBaomang.cs	29	tq_randian_baomang				False	False	False
+px-tech-randian_jingzhuo	PxTechRandianJingzhuo	Code/Combat/Fx/PixelFx/PxTechRandianJingzhuo.cs	29	tq_randian_jingzhuo				False	False	False
+px-tech-randian_jizhao	PxTechRandianJizhao	Code/Combat/Fx/PixelFx/PxTechRandianJizhao.cs	29	tq_randian_jizhao				False	False	False
+px-tech-randian_mandianbao	PxTechRandianMandianbao	Code/Combat/Fx/PixelFx/PxTechRandianMandianbao.cs	29	tq_randian_mandianbao				False	False	False
+px-tech-ranfu_cengliao	PxTechRanfuCengliao	Code/Combat/Fx/PixelFx/PxTechRanfuCengliao.cs	29	tq_ranfu_cengliao	Slash			False	False	False
+px-tech-ranfu_liujiao	PxTechRanfuLiujiao	Code/Combat/Fx/PixelFx/PxTechRanfuLiujiao.cs	29	tq_ranfu_liujiao				False	False	False
+px-tech-ranfu_shenyou	PxTechRanfuShenyou	Code/Combat/Fx/PixelFx/PxTechRanfuShenyou.cs	29	tq_ranfu_shenyou				False	False	False
+px-tech-ranfu_tie	PxTechRanfuTie	Code/Combat/Fx/PixelFx/PxTechRanfuTie.cs	29	tq_ranfu_tie				False	False	False
+px-tech-ranfu_zhui	PxTechRanfuZhui	Code/Combat/Fx/PixelFx/PxTechRanfuZhui.cs	29	tq_ranfu_zhui				False	False	False
+px-tech-rangu_bizhi	PxTechRanguBizhi	Code/Combat/Fx/PixelFx/PxTechRanguBizhi.cs	29	tq_rangu_bizhi				False	False	False
+px-tech-rangu_suanruan	PxTechRanguSuanruan	Code/Combat/Fx/PixelFx/PxTechRanguSuanruan.cs	29	tq_rangu_suanruan				False	False	False
+px-tech-rangu_zuanfeng	PxTechRanguZuanfeng	Code/Combat/Fx/PixelFx/PxTechRanguZuanfeng.cs	29	tq_rangu_zuanfeng				False	False	False
+px-tech-ranqu_bitui	PxTechRanquBitui	Code/Combat/Fx/PixelFx/PxTechRanquBitui.cs	29	tq_ranqu_bitui	Wave			False	False	False
+px-tech-ranqu_juanfeng	PxTechRanquJuanfeng	Code/Combat/Fx/PixelFx/PxTechRanquJuanfeng.cs	29	tq_ranqu_juanfeng	Wave			False	False	False
+px-tech-ranqu_tatu	PxTechRanquTatu	Code/Combat/Fx/PixelFx/PxTechRanquTatu.cs	52	tq_ranqu_tatu		Ellipse		False	False	False
+px-tech-rehui_mentang	PxTechRehuiMentang	Code/Combat/Fx/PixelFx/PxTechRehuiMentang.cs	52	tq_rehui_mentang		Ellipse		False	False	False
+px-tech-rehui_yanghui	PxTechRehuiYanghui	Code/Combat/Fx/PixelFx/PxTechRehuiYanghui.cs	29	tq_rehui_yanghui	Wave			False	False	False
+px-tech-rizhuo	PxTechRizhuo	Code/Combat/Fx/PixelFx/PxTechRizhuo.cs	244	tq_rizhuo	Ember,Beam	Ellipse,Circle,Ring,Orb,Glow		False	False	False
+px-tech-rongdi_chenjia	PxTechRongdiChenjia	Code/Combat/Fx/PixelFx/PxTechRongdiChenjia.cs	29	tq_rongdi_chenjia				False	False	False
+px-tech-rongdi_ruanjia	PxTechRongdiRuanjia	Code/Combat/Fx/PixelFx/PxTechRongdiRuanjia.cs	29	tq_rongdi_ruanjia				False	False	False
+px-tech-rongdi_tanzhuo	PxTechRongdiTanzhuo	Code/Combat/Fx/PixelFx/PxTechRongdiTanzhuo.cs	334	tq_rongdi_tanzhuo	Flame	Ellipse,Circle,Glow		True	False	False
+px-tech-ronggu	PxTechRonggu	Code/Combat/Fx/PixelFx/PxTechRonggu.cs	240	tq_ronggu		Glow		False	False	False
+px-tech-ronghe_diechang	PxTechRongheDiechang	Code/Combat/Fx/PixelFx/PxTechRongheDiechang.cs	48	tq_ronghe_diechang		Ellipse		False	False	False
+px-tech-ronghe_tangkai	PxTechRongheTangkai	Code/Combat/Fx/PixelFx/PxTechRongheTangkai.cs	29	tq_ronghe_tangkai	Wave			False	False	False
+px-tech-ronghe_xuanwo	PxTechRongheXuanwo	Code/Combat/Fx/PixelFx/PxTechRongheXuanwo.cs	29	tq_ronghe_xuanwo				False	False	False
+px-tech-shaohuang	PxTechShaohuang	Code/Combat/Fx/PixelFx/PxTechShaohuang.cs	295	tq_shaohuang	Flame,Tongue,Ember,Smoke,Burn	Spot,Glow		False	False	False
+px-tech-shijin	PxTechShijin	Code/Combat/Fx/PixelFx/PxTechShijin.cs	162	tq_shijin	Ash,Mote	Glow		False	False	False
+px-tech-shouxin	PxTechShouxin	Code/Combat/Fx/PixelFx/PxTechShouxin.cs	177	tq_shouxin	Flame,Tongue,Arc	Spot,Ring,Glow		False	False	False
+px-tech-songming_juzhao	PxTechSongmingJuzhao	Code/Combat/Fx/PixelFx/PxTechSongmingJuzhao.cs	29	tq_songming_juzhao				False	False	False
+px-tech-songming_sanzhao	PxTechSongmingSanzhao	Code/Combat/Fx/PixelFx/PxTechSongmingSanzhao.cs	48	tq_songming_sanzhao		Ellipse		False	False	False
+px-tech-suishi_jianxing	PxTechSuishiJianxing	Code/Combat/Fx/PixelFx/PxTechSuishiJianxing.cs	29	tq_suishi_jianxing				False	False	False
+px-tech-suishi_zuansheng	PxTechSuishiZuansheng	Code/Combat/Fx/PixelFx/PxTechSuishiZuansheng.cs	29	tq_suishi_zuansheng				False	False	False
+px-tech-tanbao_cai	PxTechTanbaoCai	Code/Combat/Fx/PixelFx/PxTechTanbaoCai.cs	413	tq_tanbao_cai	Flame,Crack,Smoke,Coal	Circle,Glow		True	False	False
+px-tech-tanbao_shen	PxTechTanbaoShen	Code/Combat/Fx/PixelFx/PxTechTanbaoShen.cs	29	tq_tanbao_shen				False	False	False
+px-tech-tanhong_ba	PxTechTanhongBa	Code/Combat/Fx/PixelFx/PxTechTanhongBa.cs	52	tq_tanhong_ba		Ellipse		False	False	False
+px-tech-tanhong_huan	PxTechTanhongHuan	Code/Combat/Fx/PixelFx/PxTechTanhongHuan.cs	29	tq_tanhong_huan				False	False	False
+px-tech-tanhuo_an	PxTechTanhuoAn	Code/Combat/Fx/PixelFx/PxTechTanhuoAn.cs	29	tq_tanhuo_an				False	False	False
+px-tech-tanhuo_lao	PxTechTanhuoLao	Code/Combat/Fx/PixelFx/PxTechTanhuoLao.cs	29	tq_tanhuo_lao				False	False	False
+px-tech-tanxing_douxing	PxTechTanxingDouxing	Code/Combat/Fx/PixelFx/PxTechTanxingDouxing.cs	29	tq_tanxing_douxing				False	False	False
+px-tech-tanxing_xinghuo	PxTechTanxingXinghuo	Code/Combat/Fx/PixelFx/PxTechTanxingXinghuo.cs	48	tq_tanxing_xinghuo		Ellipse		False	False	False
+px-tech-tianchi_chonghuan	PxTechTianchiChonghuan	Code/Combat/Fx/PixelFx/PxTechTianchiChonghuan.cs	29	tq_tianchi_chonghuan				False	False	False
+px-tech-tianchi_dingbai	PxTechTianchiDingbai	Code/Combat/Fx/PixelFx/PxTechTianchiDingbai.cs	29	tq_tianchi_dingbai				False	False	False
+px-tech-tianchi_rewo	PxTechTianchiRewo	Code/Combat/Fx/PixelFx/PxTechTianchiRewo.cs	29	tq_tianchi_rewo				False	False	False
+px-tech-tianchi_riyan	PxTechTianchiRiyan	Code/Combat/Fx/PixelFx/PxTechTianchiRiyan.cs	29	tq_tianchi_riyan	Beam			False	False	False
+px-tech-tianfen	PxTechTianfen	Code/Combat/Fx/PixelFx/PxTechTianfen.cs	30	tq_tianfen	Burn			False	False	False
+px-tech-tianlujiangshi_fenglu	PxTechTianlujiangshiFenglu	Code/Combat/Fx/PixelFx/PxTechTianlujiangshiFenglu.cs	48	tq_tianlujiangshi_fenglu		Ellipse		False	False	False
+px-tech-tianlujiangshi_luoguang	PxTechTianlujiangshiLuoguang	Code/Combat/Fx/PixelFx/PxTechTianlujiangshiLuoguang.cs	29	tq_tianlujiangshi_luoguang				False	False	False
+px-tech-tianlujiangshi_shuangceng	PxTechTianlujiangshiShuangceng	Code/Combat/Fx/PixelFx/PxTechTianlujiangshiShuangceng.cs	29	tq_tianlujiangshi_shuangceng				False	False	False
+px-tech-tianlujiangshi_weiwei	PxTechTianlujiangshiWeiwei	Code/Combat/Fx/PixelFx/PxTechTianlujiangshiWeiwei.cs	479	tq_tianlujiangshi_weiwei	Flame,Smoke,Arc	Ellipse,Circle,Ring,Glow		False	False	False
+px-tech-tianxin	PxTechTianxin	Code/Combat/Fx/PixelFx/PxTechTianxin.cs	174	tq_tianxin	Flame,Tongue	Glow		False	False	False
+px-tech-tieshui	PxTechTieshui	Code/Combat/Fx/PixelFx/PxTechTieshui.cs	218	tq_tieshui	Ember,Slag	Ellipse,Circle,Glow,Bubble		False	False	False
+px-tech-tuihuo	PxTechTuihuo	Code/Combat/Fx/PixelFx/PxTechTuihuo.cs	170	tq_tuihuo	Ash,Ember,Arc,Mote	Glow		False	False	False
+px-tech-wanyan_chanxing	PxTechWanyanChanxing	Code/Combat/Fx/PixelFx/PxTechWanyanChanxing.cs	35	tq_wanyan_chanxing		Ellipse		False	False	False
+px-tech-wanyan_guiyu	PxTechWanyanGuiyu	Code/Combat/Fx/PixelFx/PxTechWanyanGuiyu.cs	29	tq_wanyan_guiyu				False	False	False
+px-tech-wanyan_guizong	PxTechWanyanGuizong	Code/Combat/Fx/PixelFx/PxTechWanyanGuizong.cs	29	tq_wanyan_guizong				False	False	False
+px-tech-wanyan_huanwei	PxTechWanyanHuanwei	Code/Combat/Fx/PixelFx/PxTechWanyanHuanwei.cs	35	tq_wanyan_huanwei		Ellipse		False	False	False
+px-tech-wanyan_sanxing	PxTechWanyanSanxing	Code/Combat/Fx/PixelFx/PxTechWanyanSanxing.cs	29	tq_wanyan_sanxing				False	False	False
+px-tech-wenyang	PxTechWenyang	Code/Combat/Fx/PixelFx/PxTechWenyang.cs	280	tq_wenyang	Ember	Ellipse,Glow		False	False	False
+px-tech-xiangtou_anyan	PxTechXiangtouAnyan	Code/Combat/Fx/PixelFx/PxTechXiangtouAnyan.cs	29	tq_xiangtou_anyan				False	False	False
+px-tech-xiangtou_toudong	PxTechXiangtouToudong	Code/Combat/Fx/PixelFx/PxTechXiangtouToudong.cs	29	tq_xiangtou_toudong				False	False	False
+px-tech-xiaogu	PxTechXiaogu	Code/Combat/Fx/PixelFx/PxTechXiaogu.cs	212	tq_xiaogu	Bone,Ember,Slag	Ellipse,Circle,Glow		False	False	False
+px-tech-xiaogu_cuijia	PxTechXiaoguCuijia	Code/Combat/Fx/PixelFx/PxTechXiaoguCuijia.cs	29	tq_xiaogu_cuijia				False	False	False
+px-tech-xiaogu_guanchuan	PxTechXiaoguGuanchuan	Code/Combat/Fx/PixelFx/PxTechXiaoguGuanchuan.cs	29	tq_xiaogu_guanchuan				False	False	False
+px-tech-xiaogu_shuanshu	PxTechXiaoguShuanshu	Code/Combat/Fx/PixelFx/PxTechXiaoguShuanshu.cs	29	tq_xiaogu_shuanshu	Beam			False	False	False
+px-tech-xiaotianyan_xiaoyu	PxTechXiaotianyanXiaoyu	Code/Combat/Fx/PixelFx/PxTechXiaotianyanXiaoyu.cs	29	tq_xiaotianyan_xiaoyu				False	False	False
+px-tech-xiaotianyan_xuanchang	PxTechXiaotianyanXuanchang	Code/Combat/Fx/PixelFx/PxTechXiaotianyanXuanchang.cs	48	tq_xiaotianyan_xuanchang		Ellipse		False	False	False
+px-tech-xiaotianyan_zhangbi	PxTechXiaotianyanZhangbi	Code/Combat/Fx/PixelFx/PxTechXiaotianyanZhangbi.cs	48	tq_xiaotianyan_zhangbi		Ellipse		False	False	False
+px-tech-xinghuo_cuocuan	PxTechXinghuoCuocuan	Code/Combat/Fx/PixelFx/PxTechXinghuoCuocuan.cs	29	tq_xinghuo_cuocuan				False	False	False
+px-tech-xinghuo_luoduo	PxTechXinghuoLuoduo	Code/Combat/Fx/PixelFx/PxTechXinghuoLuoduo.cs	48	tq_xinghuo_luoduo		Ellipse		False	False	False
+px-tech-xinhuo	PxTechXinhuo	Code/Combat/Fx/PixelFx/PxTechXinhuo.cs	213	tq_xinhuo	Ember	Ring,Glow		False	False	False
+px-tech-xinxie_zhashen	PxTechXinxieZhashen	Code/Combat/Fx/PixelFx/PxTechXinxieZhashen.cs	29	tq_xinxie_zhashen				False	False	False
+px-tech-xinxie_zuanxing	PxTechXinxieZuanxing	Code/Combat/Fx/PixelFx/PxTechXinxieZuanxing.cs	29	tq_xinxie_zuanxing				False	False	False
+px-tech-xinyan	PxTechXinyan	Code/Combat/Fx/PixelFx/PxTechXinyan.cs	186	tq_xinyan	Flame,Ember	Ellipse,Glow		False	False	False
+px-tech-xuanyan_juanchan	PxTechXuanyanJuanchan	Code/Combat/Fx/PixelFx/PxTechXuanyanJuanchan.cs	29	tq_xuanyan_juanchan				False	False	False
+px-tech-xuanyan_woxin	PxTechXuanyanWoxin	Code/Combat/Fx/PixelFx/PxTechXuanyanWoxin.cs	29	tq_xuanyan_woxin				False	False	False
+px-tech-xuanyan_xuanren	PxTechXuanyanXuanren	Code/Combat/Fx/PixelFx/PxTechXuanyanXuanren.cs	29	tq_xuanyan_xuanren	Slash			False	False	False
+px-tech-xuanyan_zhuanshenbu	PxTechXuanyanZhuanshenbu	Code/Combat/Fx/PixelFx/PxTechXuanyanZhuanshenbu.cs	29	tq_xuanyan_zhuanshenbu				False	False	False
+px-tech-xuefei	PxTechXuefei	Code/Combat/Fx/PixelFx/PxTechXuefei.cs	209	tq_xuefei	Ember	Disc,Glow		False	False	False
+px-tech-yanchi_chilve	PxTechYanchiChilve	Code/Combat/Fx/PixelFx/PxTechYanchiChilve.cs	196	tq_yanchi_chilve	Flame,Ember,Slash,Arc,Wing	Ellipse,Circle,Glow		True	False	False
+px-tech-yanchi_reyue	PxTechYanchiReyue	Code/Combat/Fx/PixelFx/PxTechYanchiReyue.cs	29	tq_yanchi_reyue				False	False	False
+px-tech-yanchi_yiguang	PxTechYanchiYiguang	Code/Combat/Fx/PixelFx/PxTechYanchiYiguang.cs	48	tq_yanchi_yiguang		Ellipse		False	False	False
+px-tech-yanchi_zhexian	PxTechYanchiZhexian	Code/Combat/Fx/PixelFx/PxTechYanchiZhexian.cs	29	tq_yanchi_zhexian				False	False	False
+px-tech-yanghuo	PxTechYanghuo	Code/Combat/Fx/PixelFx/PxTechYanghuo.cs	261	tq_yanghuo	Flame,Tongue,Ember,Arc	Circle,Ring,Glow		True	False	False
+px-tech-yanhe_chanmai	PxTechYanheChanmai	Code/Combat/Fx/PixelFx/PxTechYanheChanmai.cs	35	tq_yanhe_chanmai		Ellipse		False	False	False
+px-tech-yanhe_gunlun	PxTechYanheGunlun	Code/Combat/Fx/PixelFx/PxTechYanheGunlun.cs	29	tq_yanhe_gunlun				False	False	False
+px-tech-yanhe_langyong	PxTechYanheLangyong	Code/Combat/Fx/PixelFx/PxTechYanheLangyong.cs	29	tq_yanhe_langyong	Wave			False	False	False
+px-tech-yanhe_nuansheng	PxTechYanheNuansheng	Code/Combat/Fx/PixelFx/PxTechYanheNuansheng.cs	29	tq_yanhe_nuansheng				False	False	False
+px-tech-yanhe_yueya	PxTechYanheYueya	Code/Combat/Fx/PixelFx/PxTechYanheYueya.cs	29	tq_yanhe_yueya	Wave			False	False	False
+px-tech-yanhuang_diping	PxTechYanhuangDiping	Code/Combat/Fx/PixelFx/PxTechYanhuangDiping.cs	29	tq_yanhuang_diping				False	False	False
+px-tech-yanhuang_huangqi	PxTechYanhuangHuangqi	Code/Combat/Fx/PixelFx/PxTechYanhuangHuangqi.cs	29	tq_yanhuang_huangqi				False	False	False
+px-tech-yanhuang_yahuo	PxTechYanhuangYahuo	Code/Combat/Fx/PixelFx/PxTechYanhuangYahuo.cs	29	tq_yanhuang_yahuo				False	False	False
+px-tech-yanhuang_yuhuo	PxTechYanhuangYuhuo	Code/Combat/Fx/PixelFx/PxTechYanhuangYuhuo.cs	41	tq_yanhuang_yuhuo		Ellipse		False	False	False
+px-tech-yanlao_hewei	PxTechYanlaoHewei	Code/Combat/Fx/PixelFx/PxTechYanlaoHewei.cs	48	tq_yanlao_hewei		Ellipse		False	False	False
+px-tech-yanlao_humu	PxTechYanlaoHumu	Code/Combat/Fx/PixelFx/PxTechYanlaoHumu.cs	29	tq_yanlao_humu				False	False	False
+px-tech-yanlao_suolian	PxTechYanlaoSuolian	Code/Combat/Fx/PixelFx/PxTechYanlaoSuolian.cs	29	tq_yanlao_suolian,tq_huozhu_duohuo				False	False	False
+px-tech-yanlongjiang_longkou	PxTechYanlongjiangLongkou	Code/Combat/Fx/PixelFx/PxTechYanlongjiangLongkou.cs	156	tq_yanlongjiang_longkou	Ember	Ellipse		False	False	False
+px-tech-yanlongjiang_suoqiong	PxTechYanlongjiangSuoqiong	Code/Combat/Fx/PixelFx/PxTechYanlongjiangSuoqiong.cs	160	tq_yanlongjiang_suoqiong	Flame,Ember,Pillar	Ellipse,Ring,Glow		True	False	False
+px-tech-yanlongjiang_tianzhu	PxTechYanlongjiangTianzhu	Code/Combat/Fx/PixelFx/PxTechYanlongjiangTianzhu.cs	370	tq_yanlongjiang_tianzhu	Flame,FlameTongue,Tongue,Ember,Smoke,Pillar,Arc,Burn	Ring,Orb		False	True	False
+px-tech-yanlongjiang_zhuiying	PxTechYanlongjiangZhuiying	Code/Combat/Fx/PixelFx/PxTechYanlongjiangZhuiying.cs	274	tq_yanlongjiang_zhuiying	Flame,FlameTongue,Tongue,Ember,Smoke	Ellipse,Ring		False	True	False
+px-tech-yanlun_fusao	PxTechYanlunFusao	Code/Combat/Fx/PixelFx/PxTechYanlunFusao.cs	29	tq_yanlun_fusao	Slash			False	False	False
+px-tech-yanlun_huanzhuan	PxTechYanlunHuanzhuan	Code/Combat/Fx/PixelFx/PxTechYanlunHuanzhuan.cs	41	tq_yanlun_huanzhuan		Ellipse		False	False	False
+px-tech-yanlun_hulun	PxTechYanlunHulun	Code/Combat/Fx/PixelFx/PxTechYanlunHulun.cs	29	tq_yanlun_hulun				False	False	False
+px-tech-yanlun_huori	PxTechYanlunHuori	Code/Combat/Fx/PixelFx/PxTechYanlunHuori.cs	29	tq_yanlun_huori				False	False	False
+px-tech-yanlun_juanfu	PxTechYanlunJuanfu	Code/Combat/Fx/PixelFx/PxTechYanlunJuanfu.cs	29	tq_yanlun_juanfu				False	False	False
+px-tech-yanlun_nianhuolun	PxTechYanlunNianhuolun	Code/Combat/Fx/PixelFx/PxTechYanlunNianhuolun.cs	29	tq_yanlun_nianhuolun	Beam			False	False	False
+px-tech-yanlun_qiannian	PxTechYanlunQiannian	Code/Combat/Fx/PixelFx/PxTechYanlunQiannian.cs	29	tq_yanlun_qiannian				False	False	False
+px-tech-yanlun_suolun	PxTechYanlunSuolun	Code/Combat/Fx/PixelFx/PxTechYanlunSuolun.cs	41	tq_yanlun_suolun		Ellipse		False	False	False
+px-tech-yanlun_tuilun	PxTechYanlunTuilun	Code/Combat/Fx/PixelFx/PxTechYanlunTuilun.cs	29	tq_yanlun_tuilun,tq_huozhu_quhuo	Wave			False	False	False
+px-tech-yanluo_qian	PxTechYanluoQian	Code/Combat/Fx/PixelFx/PxTechYanluoQian.cs	29	tq_yanluo_qian	Beam			False	False	False
+px-tech-yanluo_shou	PxTechYanluoShou	Code/Combat/Fx/PixelFx/PxTechYanluoShou.cs	29	tq_yanluo_shou				False	False	False
+px-tech-yanmang_juanshen	PxTechYanmangJuanshen	Code/Combat/Fx/PixelFx/PxTechYanmangJuanshen.cs	124	tq_yanmang_juanshen	Flame,Ember	Ellipse,Circle,Glow		True	False	False
+px-tech-yanmang_puzhuang	PxTechYanmangPuzhuang	Code/Combat/Fx/PixelFx/PxTechYanmangPuzhuang.cs	153	tq_yanmang_puzhuang	Ember	Ellipse,Circle,Ring,Glow		True	False	False
+px-tech-yanmang_yazheng	PxTechYanmangYazheng	Code/Combat/Fx/PixelFx/PxTechYanmangYazheng.cs	127	tq_yanmang_yazheng	Crack,Ember	Ellipse,Circle,Glow		True	False	False
+px-tech-yanmei_heiyan	PxTechYanmeiHeiyan	Code/Combat/Fx/PixelFx/PxTechYanmeiHeiyan.cs	29	tq_yanmei_heiyan				False	False	False
+px-tech-yanmei_qiangren	PxTechYanmeiQiangren	Code/Combat/Fx/PixelFx/PxTechYanmeiQiangren.cs	29	tq_yanmei_qiangren				False	False	False
+px-tech-yanmu_pu	PxTechYanmuPu	Code/Combat/Fx/PixelFx/PxTechYanmuPu.cs	29	tq_yanmu_pu				False	False	False
+px-tech-yanmu_zhang	PxTechYanmuZhang	Code/Combat/Fx/PixelFx/PxTechYanmuZhang.cs	52	tq_yanmu_zhang		Ellipse		False	False	False
+px-tech-yanpei_chanpei	PxTechYanpeiChanpei	Code/Combat/Fx/PixelFx/PxTechYanpeiChanpei.cs	43	tq_yanpei_chanpei		Ellipse		False	False	False
+px-tech-yanpei_danpei	PxTechYanpeiDanpei	Code/Combat/Fx/PixelFx/PxTechYanpeiDanpei.cs	29	tq_yanpei_danpei				False	False	False
+px-tech-yanpei_jujin	PxTechYanpeiJujin	Code/Combat/Fx/PixelFx/PxTechYanpeiJujin.cs	29	tq_yanpei_jujin,tq_huozhu_juhuo				False	False	False
+px-tech-yanpei_kongbao	PxTechYanpeiKongbao	Code/Combat/Fx/PixelFx/PxTechYanpeiKongbao.cs	29	tq_yanpei_kongbao				False	False	False
+px-tech-yanpei_paozhao	PxTechYanpeiPaozhao	Code/Combat/Fx/PixelFx/PxTechYanpeiPaozhao.cs	29	tq_yanpei_paozhao				False	False	False
+px-tech-yanshao	PxTechYanshao	Code/Combat/Fx/PixelFx/PxTechYanshao.cs	263	tq_yanshao	Flame,Tongue,Ember,Smoke,Burn	Glow		False	False	False
+px-tech-yanshao_chanjiao	PxTechYanshaoChanjiao	Code/Combat/Fx/PixelFx/PxTechYanshaoChanjiao.cs	29	tq_yanshao_chanjiao				False	False	False
+px-tech-yanshao_dunxiao	PxTechYanshaoDunxiao	Code/Combat/Fx/PixelFx/PxTechYanshaoDunxiao.cs	29	tq_yanshao_dunxiao				False	False	False
+px-tech-yanshao_huanxiao	PxTechYanshaoHuanxiao	Code/Combat/Fx/PixelFx/PxTechYanshaoHuanxiao.cs	29	tq_yanshao_huanxiao				False	False	False
+px-tech-yanxiao_cuixiao	PxTechYanxiaoCuixiao	Code/Combat/Fx/PixelFx/PxTechYanxiaoCuixiao.cs	29	tq_yanxiao_cuixiao	Wave			False	False	False
+px-tech-yanxiao_duanchuan	PxTechYanxiaoDuanchuan	Code/Combat/Fx/PixelFx/PxTechYanxiaoDuanchuan.cs	29	tq_yanxiao_duanchuan				False	False	False
+px-tech-yanxiao_huanbo	PxTechYanxiaoHuanbo	Code/Combat/Fx/PixelFx/PxTechYanxiaoHuanbo.cs	29	tq_yanxiao_huanbo	Wave			False	False	False
+px-tech-yanyu_daoguan	PxTechYanyuDaoguan	Code/Combat/Fx/PixelFx/PxTechYanyuDaoguan.cs	29	tq_yanyu_daoguan				False	False	False
+px-tech-yanyu_soulong	PxTechYanyuSoulong	Code/Combat/Fx/PixelFx/PxTechYanyuSoulong.cs	48	tq_yanyu_soulong		Ellipse		False	False	False
+px-tech-yanyu_zhongyun	PxTechYanyuZhongyun	Code/Combat/Fx/PixelFx/PxTechYanyuZhongyun.cs	29	tq_yanyu_zhongyun				False	False	False
+px-tech-yaxin	PxTechYaxin	Code/Combat/Fx/PixelFx/PxTechYaxin.cs	166	tq_yaxin	Flame,Tongue,Ember	Ellipse,Glow		False	False	False
+px-tech-yehuo	PxTechYehuo	Code/Combat/Fx/PixelFx/PxTechYehuo.cs	272	tq_yehuo	Flame,Tongue,Ember	Ellipse,Ring,Glow		False	False	False
+px-tech-yinghuo_dian	PxTechYinghuoDian	Code/Combat/Fx/PixelFx/PxTechYinghuoDian.cs	29	tq_yinghuo_dian				False	False	False
+px-tech-yinghuo_zuanxi	PxTechYinghuoZuanxi	Code/Combat/Fx/PixelFx/PxTechYinghuoZuanxi.cs	29	tq_yinghuo_zuanxi				False	False	False
+px-tech-yinran	PxTechYinran	Code/Combat/Fx/PixelFx/PxTechYinran.cs	221	tq_yinran	Flame,Crack,Tongue,Ember	Spot,Glow		False	False	False
+px-tech-yinxin_chuandao	PxTechYinxinChuandao	Code/Combat/Fx/PixelFx/PxTechYinxinChuandao.cs	29	tq_yinxin_chuandao	Wave			False	False	False
+px-tech-yinxin_lianchuan	PxTechYinxinLianchuan	Code/Combat/Fx/PixelFx/PxTechYinxinLianchuan.cs	48	tq_yinxin_lianchuan		Ellipse		False	False	False
+px-tech-yinzhi_lianpian	PxTechYinzhiLianpian	Code/Combat/Fx/PixelFx/PxTechYinzhiLianpian.cs	29	tq_yinzhi_lianpian				False	False	False
+px-tech-yinzhi_zhifei	PxTechYinzhiZhifei	Code/Combat/Fx/PixelFx/PxTechYinzhiZhifei.cs	29	tq_yinzhi_zhifei	Wave			False	False	False
+px-tech-youdeng_boyan	PxTechYoudengBoyan	Code/Combat/Fx/PixelFx/PxTechYoudengBoyan.cs	29	tq_youdeng_boyan	Beam			False	False	False
+px-tech-youdeng_tianyan	PxTechYoudengTianyan	Code/Combat/Fx/PixelFx/PxTechYoudengTianyan.cs	29	tq_youdeng_tianyan				False	False	False
+px-tech-youyan_chanrao	PxTechYouyanChanrao	Code/Combat/Fx/PixelFx/PxTechYouyanChanrao.cs	29	tq_youyan_chanrao				False	False	False
+px-tech-youyan_gundao	PxTechYouyanGundao	Code/Combat/Fx/PixelFx/PxTechYouyanGundao.cs	29	tq_youyan_gundao				False	False	False
+px-tech-youyan_huishen	PxTechYouyanHuishen	Code/Combat/Fx/PixelFx/PxTechYouyanHuishen.cs	48	tq_youyan_huishen		Ellipse		False	False	False
+px-tech-youyan_raoxing	PxTechYouyanRaoxing	Code/Combat/Fx/PixelFx/PxTechYouyanRaoxing.cs	29	tq_youyan_raoxing				False	False	False
+px-tech-yuhuo_danduan	PxTechYuhuoDanduan	Code/Combat/Fx/PixelFx/PxTechYuhuoDanduan.cs	29	tq_yuhuo_danduan				False	False	False
+px-tech-yuhuo_yaqi	PxTechYuhuoYaqi	Code/Combat/Fx/PixelFx/PxTechYuhuoYaqi.cs	318	tq_yuhuo_yaqi	Flame,Ember,Arc	Ellipse,Circle,Glow		True	False	False
+px-tech-yuhuo_zhenshe	PxTechYuhuoZhenshe	Code/Combat/Fx/PixelFx/PxTechYuhuoZhenshe.cs	29	tq_yuhuo_zhenshe				False	False	False
+px-tech-yujin	PxTechYujin	Code/Combat/Fx/PixelFx/PxTechYujin.cs	295	tq_yujin	Crack,Ember	Ring,Glow		False	False	False
+px-tech-yumen_kailang	PxTechYumenKailang	Code/Combat/Fx/PixelFx/PxTechYumenKailang.cs	29	tq_yumen_kailang				False	False	False
+px-tech-yumen_repu	PxTechYumenRepu	Code/Combat/Fx/PixelFx/PxTechYumenRepu.cs	29	tq_yumen_repu				False	False	False
+px-tech-yumen_zhenshe	PxTechYumenZhenshe	Code/Combat/Fx/PixelFx/PxTechYumenZhenshe.cs	29	tq_yumen_zhenshe				False	False	False
+px-tech-yunfen	PxTechYunfen	Code/Combat/Fx/PixelFx/PxTechYunfen.cs	200	tq_yunfen	Flame,Tongue,Ember,Burn			False	False	False
+px-tech-yuwen	PxTechYuwen	Code/Combat/Fx/PixelFx/PxTechYuwen.cs	181	tq_yuwen	Ember	Ring,Glow		False	False	False
+px-tech-yuwen_anshang	PxTechYuwenAnshang	Code/Combat/Fx/PixelFx/PxTechYuwenAnshang.cs	29	tq_yuwen_anshang				False	False	False
+px-tech-yuwen_long	PxTechYuwenLong	Code/Combat/Fx/PixelFx/PxTechYuwenLong.cs	29	tq_yuwen_long				False	False	False
+px-tech-zaohuo_dianhong	PxTechZaohuoDianhong	Code/Combat/Fx/PixelFx/PxTechZaohuoDianhong.cs	29	tq_zaohuo_dianhong				False	False	False
+px-tech-zaohuo_wennuan	PxTechZaohuoWennuan	Code/Combat/Fx/PixelFx/PxTechZaohuoWennuan.cs	29	tq_zaohuo_wennuan				False	False	False
+px-tech-zaoxin_paichu	PxTechZaoxinPaichu	Code/Combat/Fx/PixelFx/PxTechZaoxinPaichu.cs	29	tq_zaoxin_paichu				False	False	False
+px-tech-zaoxin_taohong	PxTechZaoxinTaohong	Code/Combat/Fx/PixelFx/PxTechZaoxinTaohong.cs	29	tq_zaoxin_taohong				False	False	False
+px-tech-zhaotang_huoshe	PxTechZhaotangHuoshe	Code/Combat/Fx/PixelFx/PxTechZhaotangHuoshe.cs	52	tq_zhaotang_huoshe		Ellipse		False	False	False
+px-tech-zhaotang_tangmen	PxTechZhaotangTangmen	Code/Combat/Fx/PixelFx/PxTechZhaotangTangmen.cs	29	tq_zhaotang_tangmen				False	False	False
+px-tech-zhenyu_fengshan	PxTechZhenyuFengshan	Code/Combat/Fx/PixelFx/PxTechZhenyuFengshan.cs	29	tq_zhenyu_fengshan	Wave			False	False	False
+px-tech-zhenyu_huanzhang	PxTechZhenyuHuanzhang	Code/Combat/Fx/PixelFx/PxTechZhenyuHuanzhang.cs	29	tq_zhenyu_huanzhang				False	False	False
+px-tech-zhenyu_shuangzhen	PxTechZhenyuShuangzhen	Code/Combat/Fx/PixelFx/PxTechZhenyuShuangzhen.cs	29	tq_zhenyu_shuangzhen	Wave			False	False	False
+px-tech-zhenyu_xiebux	PxTechZhenyuXiebux	Code/Combat/Fx/PixelFx/PxTechZhenyuXiebux.cs	29	tq_zhenyu_xiebux				False	False	False
+px-tech-zhijin_miyan	PxTechZhijinMiyan	Code/Combat/Fx/PixelFx/PxTechZhijinMiyan.cs	29	tq_zhijin_miyan				False	False	False
+px-tech-zhijin_yanghui	PxTechZhijinYanghui	Code/Combat/Fx/PixelFx/PxTechZhijinYanghui.cs	29	tq_zhijin_yanghui	Wave			False	False	False
+px-tech-zhiyan_cheng	PxTechZhiyanCheng	Code/Combat/Fx/PixelFx/PxTechZhiyanCheng.cs	29	tq_zhiyan_cheng				False	False	False
+px-tech-zhiyan_jin	PxTechZhiyanJin	Code/Combat/Fx/PixelFx/PxTechZhiyanJin.cs	29	tq_zhiyan_jin				False	False	False
+px-tech-zhiyan_zhi	PxTechZhiyanZhi	Code/Combat/Fx/PixelFx/PxTechZhiyanZhi.cs	52	tq_zhiyan_zhi		Ellipse		False	False	False
+px-tech-zhongyan_fengbu	PxTechZhongyanFengbu	Code/Combat/Fx/PixelFx/PxTechZhongyanFengbu.cs	41	tq_zhongyan_fengbu		Ellipse		False	False	False
+px-tech-zhongyan_huojin	PxTechZhongyanHuojin	Code/Combat/Fx/PixelFx/PxTechZhongyanHuojin.cs	29	tq_zhongyan_huojin				False	False	False
+px-tech-zhongyan_yubai	PxTechZhongyanYubai	Code/Combat/Fx/PixelFx/PxTechZhongyanYubai.cs	29	tq_zhongyan_yubai				False	False	False
+px-tech-zhongyan_yuke	PxTechZhongyanYuke	Code/Combat/Fx/PixelFx/PxTechZhongyanYuke.cs	29	tq_zhongyan_yuke				False	False	False
+px-tech-zhulei_danlei	PxTechZhuleiDanlei	Code/Combat/Fx/PixelFx/PxTechZhuleiDanlei.cs	371	tq_zhulei_danlei	Flame,Smoke	Ellipse,Circle,Ring,Glow		False	False	False
+px-tech-zhulei_zhanjiao	PxTechZhuleiZhanjiao	Code/Combat/Fx/PixelFx/PxTechZhuleiZhanjiao.cs	29	tq_zhulei_zhanjiao				False	False	False
+px-tech-zhuohuan	PxTechZhuohuan	Code/Combat/Fx/PixelFx/PxTechZhuohuan.cs	383	tq_zhuohuan	Wave,Ember,Smoke,Arc	Ring,Round		False	True	False
+px-tech-zhutieyan_dingshen	PxTechZhutieyanDingshen	Code/Combat/Fx/PixelFx/PxTechZhutieyanDingshen.cs	52	tq_zhutieyan_dingshen		Ellipse		False	False	False
+px-tech-zhutieyan_guanliu	PxTechZhutieyanGuanliu	Code/Combat/Fx/PixelFx/PxTechZhutieyanGuanliu.cs	29	tq_zhutieyan_guanliu	Beam			False	False	False
+px-tech-zhutieyan_menchui	PxTechZhutieyanMenchui	Code/Combat/Fx/PixelFx/PxTechZhutieyanMenchui.cs	29	tq_zhutieyan_menchui				False	False	False
