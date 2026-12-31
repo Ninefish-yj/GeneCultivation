@@ -40,16 +40,6 @@ namespace Code.Realm.AbilityCodex
                 0.60f, 6.00f, 8.00f,
                 "rage", 8.0f, 20.0f),
 
-            // 归位：一圈金白的火从脚下摊开成盘，盘面亮而不烫，立于其中的人被一层薄壳护住。
-            new TechniqueRow(
-                "tq_guiwei", "归位", "Return to Place",
-                "一圈金白的火从脚下摊开成盘，盘面亮而不烫，立于其中的人被一层薄壳护住。",
-                TechniqueId.Field, "sprite_009", 6, 6,
-                AbilityCostKind.Health, 0.15f,
-                AbilityEffectKind.Heal, AbilityFxPattern.Field,
-                "HandRuneRing", "HandEmbersFloat", 0xFFD27A,
-                0.90f, 4.40f, 3.00f,
-                "shield", 3.0f, 36.0f),
 
 
         };

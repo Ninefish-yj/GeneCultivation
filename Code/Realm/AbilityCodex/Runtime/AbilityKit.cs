@@ -34,7 +34,8 @@ namespace Code.Realm.AbilityCodex
             AbilityCodexEntry pEntry = pCtx.Entry;
             if (pEntry == null) return;
 
-            AbilityResolutionPlan plan = AbilityResolutionPlan.Build(pEntry, CasterDamageBonus(pCaster));
+            int tier = pCaster != null ? AbilityCodexIdentity.GetTier(pCaster) : 0;
+            AbilityResolutionPlan plan = AbilityResolutionPlan.BuildAtTier(pEntry, tier, CasterDamageBonus(pCaster));
             if (plan == null) return;
             float radius = plan.Radius;
 
@@ -80,7 +81,13 @@ namespace Code.Realm.AbilityCodex
                     try
                     {
                         if (pTarget != null)
-                            Code.Realm.Prototype.SummonEngine.TrySummon(pCaster, pTarget, pEntry);
+                        {
+                            // 技巧/条目级映射显式作为 overrideAssetId 传入引擎；表未命中传 null，
+                            // 引擎内仍有映射表二次查询与系别随机兜底，缺省回退保留。
+                            string overrideAssetId;
+                            SummonAssetTable.TryGet(pEntry.Id, out overrideAssetId);
+                            Code.Realm.Prototype.SummonEngine.TrySummon(pCaster, pTarget, pEntry, overrideAssetId: overrideAssetId);
+                        }
                     }
                     catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
                     break;
@@ -151,7 +158,8 @@ namespace Code.Realm.AbilityCodex
 
         internal static float DamageOf(Actor pCaster, AbilityCodexEntry pEntry)
         {
-            return AbilityResolutionPlan.DamageOf(pEntry, CasterDamageBonus(pCaster));
+            int tier = pCaster != null ? AbilityCodexIdentity.GetTier(pCaster) : 0;
+            return AbilityResolutionPlan.DamageOfAtTier(pEntry, tier, CasterDamageBonus(pCaster));
         }
 
         internal static float CasterDamageBonus(Actor pCaster)
@@ -165,10 +173,10 @@ namespace Code.Realm.AbilityCodex
             return 0f;
         }
 
-        internal static void AreaDamage(Actor pCaster, Vector2 pCenter, float pRadius, float pDamage)
+        internal static void AreaDamage(Actor pCaster, Vector2 pCenter, float pRadius, float pDamage, float pMinDecay = 0f)
         {
             if (pDamage <= 0f) return;
-            try { DSAoEDamageManager.ApplyAreaDamage(pCaster, pCenter, pRadius, pDamage, 0, true, false); }
+            try { DSAoEDamageManager.ApplyAreaDamage(pCaster, pCenter, pRadius, pDamage, 0, true, false, pMinDecay); }
             catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
         }
 
@@ -191,6 +199,30 @@ namespace Code.Realm.AbilityCodex
             if (pActor == null || pAmount <= 0f || !pActor.isAlive()) return;
             if (float.IsNaN(pAmount) || float.IsInfinity(pAmount)) return;
             pActor.changeHealth(Mathf.RoundToInt(pAmount));
+        }
+
+        /// <summary>
+        /// 九律反噬自伤（火·反卷 / 水·倒灌）：失律斩断后把反卷一记记到承用者本人。
+        /// 走既有代价 / 状态管线：气血直扣（留 1 点不自杀），状态取条目自身；仅 <see cref="NineLawBacklashRules.IsEligible"/> 名册内条目生效。
+        /// 边界：施法者为空 / 已死 / 条目不在反噬名册时直接返回；不铺场、不波及敌方范围。
+        /// </summary>
+        internal static void ApplyBacklash(Actor pCaster, AbilityCodexEntry pEntry)
+        {
+            if (pCaster == null || pEntry == null || !pCaster.isAlive()) return;
+            if (!NineLawBacklashRules.IsEligible(pEntry.Id)) return;
+            try
+            {
+                float baseDamage = DamageOf(pCaster, pEntry);
+                NineLawBacklashRules.Plan plan = NineLawBacklashRules.PlanBacklash(baseDamage, pEntry.StatusId, pEntry.StatusDuration);
+                if (plan.HasDamage)
+                {
+                    int health = Mathf.RoundToInt(pCaster.getHealth());
+                    int loss = Mathf.Clamp(Mathf.RoundToInt(plan.Damage), 0, Mathf.Max(0, health - 1));
+                    if (loss > 0) pCaster.changeHealth(-loss);
+                }
+                if (plan.HasStatus) SelfStatus(pCaster, plan.StatusId, plan.StatusDuration);
+            }
+            catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
         }
 
         /// <summary>

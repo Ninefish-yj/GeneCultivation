@@ -11,8 +11,10 @@ namespace Code.Realm.AbilityCodex
         public const string KeyEvolveCount = "ds_codex_evolve_count";
         public const string KeyAwakenYear = "ds_codex_awaken_year";
         public const string KeyTechnique = "ds_codex_technique";
-        /// <summary>主超能觉醒时随机落定的品质（F..SSS/九律/主宰）；普通超能不写此键，缺省回落链顶派生。</summary>
+        /// <summary>主超能觉醒时随机落定的品质（F..SSS/九律/主宰）；普通超能品质恒取条目自带 Quality，不写此键。</summary>
         public const string KeyQuality = "ds_codex_quality";
+        /// <summary>单位持有这条超能的当前阶位（自进化原地 +1 后写回）；旧档缺此键时按条目初始阶位 Tier 迁移。</summary>
+        public const string KeyTier = "ds_codex_tier";
 
         public static string GetId(Actor pActor)
         {
@@ -62,12 +64,22 @@ namespace Code.Realm.AbilityCodex
             var data = ActorDataAccessor.GetData(pActor);
             if (data == null || data.custom_data_string == null) return;
 
+            string previous;
+            data.custom_data_string.TryGetValue(KeyAbility, out previous);
             if (string.IsNullOrEmpty(pId))
             {
                 data.custom_data_string.Remove(KeyAbility);
+                data.custom_data_string.Remove(KeyTier);
+                data.custom_data_string.Remove(KeyQuality);
             }
             else
             {
+                if (!string.Equals(previous, pId, System.StringComparison.Ordinal))
+                {
+                    // 换成另一条超能：新条目从自身初始阶位起算，清掉旧阶位与旧主超能品质（自进化不会走这里，只原地升阶）。
+                    data.custom_data_string.Remove(KeyTier);
+                    data.custom_data_string.Remove(KeyQuality);
+                }
                 string existingBase;
                 if (!data.custom_data_string.TryGetValue(KeyBase, out existingBase))
                     data.custom_data_string[KeyBase] = pId;
@@ -110,6 +122,43 @@ namespace Code.Realm.AbilityCodex
         {
             string origin = GetString(pActor, KeyOrigin);
             return origin == "evolved";
+        }
+
+        /// <summary>读取单位这条超能的当前阶位（自进化原地 +1）。旧档缺键/非法/越界时回落条目初始阶位并按品质封顶夹紧。</summary>
+        public static int GetTier(Actor pActor)
+        {
+            AbilityCodexEntry entry = Get(pActor);
+            if (entry == null) return 0;
+            return AbilityQuality.CurrentTier(entry, GetQuality(pActor), GetTierRaw(pActor));
+        }
+
+        /// <summary>原始持久化阶位（未写/非法返回 0，表示旧档缺省）。</summary>
+        public static int GetTierRaw(Actor pActor)
+        {
+            string raw = GetString(pActor, KeyTier);
+            int value;
+            return int.TryParse(raw, out value) && value > 0 ? value : 0;
+        }
+
+        /// <summary>写入单位当前阶位（由自进化流程原地 +1 使用，不换条目）。</summary>
+        public static void SetTier(Actor pActor, int pTier)
+        {
+            if (pActor == null) return;
+            SetRaw(pActor, KeyTier, pTier > 0 ? pTier.ToString() : null);
+            Version++;
+        }
+
+        /// <summary>
+        /// 旧档兼容迁移（幂等）：旧档只有 ds_codex_ability 时，按条目初始阶位补齐 ds_codex_tier 并落盘；返回迁移后的当前阶位。
+        /// </summary>
+        public static int EnsureTier(Actor pActor)
+        {
+            AbilityCodexEntry entry = Get(pActor);
+            if (entry == null) return 0;
+            int raw = GetTierRaw(pActor);
+            int current = AbilityQuality.CurrentTier(entry, GetQuality(pActor), raw);
+            if (raw != current) SetRaw(pActor, KeyTier, current.ToString());
+            return current;
         }
 
         public static int GetEvolveCount(Actor pActor)

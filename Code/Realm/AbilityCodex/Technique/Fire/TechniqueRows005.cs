@@ -62,16 +62,6 @@ namespace Code.Realm.AbilityCodex
                 1.10f, 3.60f, 3.00f,
                 "burning", 3.0f, 12.0f),
 
-            // 原火：一圈火从脚下推成整盘，火墙沿边立起，火头一浪接一浪往外压，整片同时烧。
-            new TechniqueRow(
-                "tq_yuanhuo", "原火", "Prairie Fire",
-                "一圈火从脚下推成整盘，火墙沿边立起，火头一浪接一浪往外压，整片同时烧。",
-                TechniqueId.Field, "sprite_005", 6, 6,
-                AbilityCostKind.None, 0.00f,
-                AbilityEffectKind.Damage, AbilityFxPattern.Field,
-                "HandRuneRing", "HandEmbersFloat", 0xFF8C42,
-                1.00f, 6.00f, 4.00f,
-                "burning", 4.0f, 34.0f),
 
 
         };

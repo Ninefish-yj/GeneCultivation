@@ -16,11 +16,16 @@ namespace Code.Realm.AbilityCodex
         {
             if (pCtx == null || pCtx.Caster == null || !pCtx.Caster.isAlive()) return;
             if (pVictim == null || !pVictim.isAlive()) return;
+            // 斩断闸先于冷却闸：斩断期直接返回，不触碰冷却计时（冷却照走、不暂停不重置）。
+            if (!SeverMayManifest(pCtx)) return;
             if (!PassiveReady(pCtx.State, TriggerCooldown)) return;
 
+            SeverRecord(pCtx);
             Actor caster = pCtx.Caster;
             Vector2 center = pVictim.current_position;
             float radius = Mathf.Clamp(pCtx.Entry.Radius, 2.5f, 4.5f);
+            float dmgMul = SeverDamageMul(pCtx);
+            float durMul = SeverDurationMul(pCtx);
             float damage = AbilityKit.DamageOf(caster, pCtx.Entry);
 
             AbilityKit.Terrain(caster, center, AbilityKit.ElementOf(pCtx.Entry.Series), 0.75f);
@@ -28,10 +33,10 @@ namespace Code.Realm.AbilityCodex
             var fieldCtx = new AbilityCastContext(
                 caster, pVictim, center,
                 pCtx.Entry, pCtx.System, pCtx.State, pCtx.Stage);
-            AbilityKit.SpawnField(fieldCtx, radius, FieldSeconds, TickEvery);
+            AbilityKit.SpawnField(fieldCtx, radius, FieldSeconds * durMul, TickEvery);
 
-            AbilityKit.AreaDamage(caster, center, radius, damage * 0.12f);
-            AbilityKit.AreaStatus(caster, center, radius, "burning", pCtx.Entry.StatusDuration);
+            AbilityKit.AreaDamage(caster, center, radius, damage * 0.12f * dmgMul);
+            AbilityKit.AreaStatus(caster, center, radius, "burning", pCtx.Entry.StatusDuration * durMul);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)

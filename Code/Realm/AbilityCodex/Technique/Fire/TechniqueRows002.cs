@@ -73,16 +73,6 @@ namespace Code.Realm.AbilityCodex
                 0.80f, 1.60f, 4.00f,
                 "weakened", 4.0f, 10.0f),
 
-            // 续薪：脚下焦土盘铺开，盘面火苗一簇簇往上抬，外圈火被往里续，站在里面的火势越来
-            new TechniqueRow(
-                "tq_xuxin", "续薪", "Feed the Fire",
-                "脚下焦土盘铺开，盘面火苗一簇簇往上抬，外圈火被往里续，站在里面的火势越来越旺。",
-                TechniqueId.Field, "sprite_002", 6, 6,
-                AbilityCostKind.None, 0.00f,
-                AbilityEffectKind.Damage, AbilityFxPattern.Field,
-                "HandRuneRing", "HandEmbersFloat", 0xFF7A18,
-                1.00f, 5.20f, 4.00f,
-                "burning", 3.0f, 32.0f),
 
 
         };

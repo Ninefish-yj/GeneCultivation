@@ -51,16 +51,6 @@ namespace Code.Realm.AbilityCodex
                 0.60f, 6.00f, 4.00f,
                 "shield", 4.0f, 12.0f),
 
-            // 不熄：盘面灰冷，一簇一簇地熄下去又从灰里冒回来，看着像灭了，其实一直在烧。
-            new TechniqueRow(
-                "tq_buxi", "不熄", "Unending Ember",
-                "盘面灰冷，一簇一簇地熄下去又从灰里冒回来，看着像灭了，其实一直在烧。",
-                TechniqueId.Field, "sprite_008", 6, 6,
-                AbilityCostKind.None, 0.00f,
-                AbilityEffectKind.Damage, AbilityFxPattern.Field,
-                "HandRuneRing", "HandEmbersFloat", 0xFFB05A,
-                1.00f, 5.00f, 4.00f,
-                "burning", 4.0f, 28.0f),
 
 
         };

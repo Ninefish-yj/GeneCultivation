@@ -13,6 +13,8 @@ namespace Code.Realm.AbilityCodex
 
         internal override float OnStruck(AbilityCastContext pCtx, Actor pAttacker, float pIncomingDamage)
         {
+            // 斩断闸先于冷却闸：斩断期内该系被动全禁，免死同样不触发；不触碰免死冷却（照走、不暂停不重置）。
+            if (!SeverMayManifest(pCtx)) return 1f;
             // 付不起就断：冷却期内不再承认这次承用。
             float mul = AbilityStruckKit.NegateLethal(pCtx, pIncomingDamage, TriggerCooldown, 1f);
             if (mul <= 0f && pCtx != null && pCtx.Caster != null && pCtx.Caster.isAlive())

@@ -17,14 +17,21 @@ namespace Code.Realm.AbilityCodex
         {
             if (pCtx == null || pCtx.Caster == null || !pCtx.Caster.isAlive()) return;
             if (pVictim == null || !pVictim.isAlive()) return;
+            // 斩断闸先于冷却闸：斩断期直接返回，不触碰冷却计时（冷却照走、不暂停不重置）。
+            if (!SeverMayManifest(pCtx)) return;
             if (!PassiveReady(pCtx.State, TriggerCooldown)) return;
+            // 付不起就断：气血（寿数折算）不足时不显化，斩断承用进入烬期。
+            if (!SeverTryPay(pCtx, SelfCostRatio)) return;
 
             PayPassiveCost(pCtx.Caster, SelfCostRatio);
+            SeverRecord(pCtx);
+            float dmgMul = SeverDamageMul(pCtx);
+            float durMul = SeverDurationMul(pCtx);
 
             Vector2 at = pVictim.current_position;
-            AbilityKit.AreaStatus(pCtx.Caster, at, 1.4f, "burning", HitBurnSeconds);
+            AbilityKit.AreaStatus(pCtx.Caster, at, 1.4f, "burning", HitBurnSeconds * durMul);
             AbilityKit.AreaDamage(pCtx.Caster, at, 1.4f,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * HitBurnMul);
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * HitBurnMul * dmgMul);
         }
     }
 }

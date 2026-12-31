@@ -62,16 +62,6 @@ namespace Code.Realm.AbilityCodex
                 0.90f, 1.80f, 4.00f,
                 "weakened", 4.0f, 14.0f),
 
-            // 心炉：深红的火收在盘心，一胀一缩像在跳，火簇都往中间聚，中间那团最亮，边上只剩
-            new TechniqueRow(
-                "tq_xinlu", "心炉", "Heart Furnace",
-                "深红的火收在盘心，一胀一缩像在跳，火簇都往中间聚，中间那团最亮，边上只剩零星。",
-                TechniqueId.Field, "sprite_006", 6, 6,
-                AbilityCostKind.Health, 0.12f,
-                AbilityEffectKind.Damage, AbilityFxPattern.Field,
-                "HandRuneRing", "HandEmbersFloat", 0xFF2E2E,
-                1.00f, 4.60f, 4.00f,
-                "burning", 3.5f, 30.0f),
 
 
         };

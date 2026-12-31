@@ -62,16 +62,6 @@ namespace Code.Realm.AbilityCodex
                 1.00f, 1.80f, 6.00f,
                 "burning", 6.0f, 9.0f),
 
-            // 熔窟：骨白的焦土盘铺开，盘面裂隙里渗出发亮的熔线，站在上面血像被一点点熔走。
-            new TechniqueRow(
-                "tq_rongku", "熔窟", "Molten Hollow",
-                "骨白的焦土盘铺开，盘面裂隙里渗出发亮的熔线，站在上面血像被一点点熔走。",
-                TechniqueId.Field, "sprite_004", 6, 6,
-                AbilityCostKind.Health, 0.10f,
-                AbilityEffectKind.Damage, AbilityFxPattern.Field,
-                "HandRuneRing", "HandEmbersFloat", 0xFF9500,
-                1.00f, 4.80f, 3.50f,
-                "burning", 3.5f, 30.0f),
 
 
         };

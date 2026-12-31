@@ -6,7 +6,7 @@ namespace Code.Realm.AbilityCodex
     /// 技巧/超能结算计划（纯逻辑，无 UnityEngine / Actor 依赖）：
     /// 把一条「效果类型 + 阶位 + 倍率 + 半径 + 状态 + 持续时间」换算成实际要落到
     /// DSAoEDamageManager / 状态系统 / 地形破坏 上的那份数值，供 <see cref="AbilityKit"/> 执行与无头单测共用同一公式。
-    /// 任何一条 450 技巧都必须产出非空 payload（伤害 / 恢复 / 状态 / 地形 / 净化至少一项）。
+    /// 任何一条 529 技巧都必须产出非空 payload（伤害 / 恢复 / 状态 / 地形 / 净化至少一项）。
     /// </summary>
     public sealed class AbilityResolutionPlan
     {
@@ -57,22 +57,34 @@ namespace Code.Realm.AbilityCodex
             }
         }
 
-        /// <summary>超能条目 → 结算计划；<paramref name="pCasterDamageBonus"/> 取施法者 stats["damage"]（无则 0）。</summary>
+        /// <summary>
+        /// 无单位上下文的条目结算兜底：按条目初始阶位 Tier。带单位施放必须走 <see cref="BuildAtTier"/>
+        /// 传该单位这条超能的当前阶位（自进化后的实际阶位）。
+        /// </summary>
         public static AbilityResolutionPlan Build(AbilityCodexEntry pEntry, float pCasterDamageBonus = 0f)
         {
             if (pEntry == null) return null;
-            return BuildCore(pEntry.EffectKind, pEntry.Pattern, pEntry.Series, pEntry.Tier, pEntry.Power,
+            return BuildAtTier(pEntry, pEntry.Tier, pCasterDamageBonus);
+        }
+
+        /// <summary>超能条目 → 结算计划（按给定当前阶位，如单位持久化的当前阶位）；<paramref name="pCasterDamageBonus"/> 取施法者 stats["damage"]（无则 0）。</summary>
+        public static AbilityResolutionPlan BuildAtTier(AbilityCodexEntry pEntry, int pTier, float pCasterDamageBonus = 0f)
+        {
+            if (pEntry == null) return null;
+            int tier = pTier > 0 ? pTier : pEntry.Tier;
+            return BuildCore(pEntry.EffectKind, pEntry.Pattern, pEntry.Series, tier, pEntry.Power,
                 pEntry.Radius, pEntry.Duration, pEntry.StatusId, pEntry.StatusDuration, pCasterDamageBonus,
                 ElementOf(pEntry));
         }
 
-        /// <summary>技巧名册行 → 结算计划（系列按 RequireEntryId 对应超能条目，不同技巧各带各的系别）。</summary>
-        public static AbilityResolutionPlan ForRow(TechniqueRow pRow, float pCasterDamageBonus = 0f)
+        /// <summary>技巧名册行 → 结算计划（系列按 RequireEntryId 对应超能条目，不同技巧各带各的系别）；pTierOverride&gt;0 时按单位当前阶位覆盖行自带阶位。</summary>
+        public static AbilityResolutionPlan ForRow(TechniqueRow pRow, float pCasterDamageBonus = 0f, int pTierOverride = 0)
         {
             if (string.IsNullOrEmpty(pRow.Id)) return null;
             AbilitySeries series = ResolveSeries(pRow.RequireEntryId);
             AbilityCodexEntry entry = AbilityCodexDb.Get(pRow.RequireEntryId);
-            return BuildCore(pRow.EffectKind, pRow.Pattern, series, pRow.Tier, pRow.Power,
+            int tier = pTierOverride > 0 ? pTierOverride : pRow.Tier;
+            return BuildCore(pRow.EffectKind, pRow.Pattern, series, tier, pRow.Power,
                 pRow.Radius, pRow.Duration, pRow.StatusId, pRow.StatusDuration, pCasterDamageBonus,
                 entry != null ? ElementOf(entry) : null);
         }
@@ -159,11 +171,19 @@ namespace Code.Realm.AbilityCodex
                 self, area, cleanse, terrain, terrainRadius, terrainChance, summon, pElementOverride);
         }
 
-        /// <summary>伤害公式单一事实源：当前强度只按当前阶位 Tier 结算（与潜力品质解耦）。</summary>
+        /// <summary>伤害公式单一事实源：当前强度只按当前阶位结算（与品质解耦）；无单位上下文时按条目初始阶位。</summary>
         public static float DamageOf(AbilityCodexEntry pEntry, float pCasterDamageBonus = 0f)
         {
             if (pEntry == null) return 1f;
             return DamageOf(pEntry.Series, pEntry.Tier, pEntry.Power, pCasterDamageBonus);
+        }
+
+        /// <summary>按单位当前阶位结算伤害基数。</summary>
+        public static float DamageOfAtTier(AbilityCodexEntry pEntry, int pTier, float pCasterDamageBonus = 0f)
+        {
+            if (pEntry == null) return 1f;
+            int tier = pTier > 0 ? pTier : pEntry.Tier;
+            return DamageOf(pEntry.Series, tier, pEntry.Power, pCasterDamageBonus);
         }
 
         public static float DamageOf(AbilitySeries pSeries, int pTier, float pPower, float pCasterDamageBonus)
@@ -182,11 +202,13 @@ namespace Code.Realm.AbilityCodex
             return entry != null ? entry.Series : AbilitySeries.Element;
         }
 
-        /// <summary>条目本源元素（按分支归口）：元素系火分支 → fire，水分支 → water，其余落 <see cref="ElementOf(AbilitySeries)"/>。</summary>
+        /// <summary>条目本源元素（按分支归口）：元素系火分支 → fire，水分支 → water，雷分支 → thunder，其余落 <see cref="ElementOf(AbilitySeries)"/>。</summary>
         public static string ElementOf(AbilityCodexEntry pEntry)
         {
             if (pEntry == null) return "spirit";
-            if (AbilityCodexBranches.BranchIdOf(pEntry) == "water") return "water";
+            string branch = AbilityCodexBranches.BranchIdOf(pEntry);
+            if (branch == "water") return "water";
+            if (branch == "thunder") return "thunder";
             return ElementOf(pEntry.Series);
         }
 

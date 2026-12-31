@@ -25,7 +25,7 @@ namespace Code.Realm.AbilityCodex
         internal float Remaining;
         internal float SinceTick;
 
-        // ---- 全 136 超能领域 · 运行时收域状态（见 DomainSustain / AbilitySystemManager；非领域场域不用）----
+        // ---- 全 290 超能领域 · 运行时收域状态（见 DomainSustain / AbilitySystemManager；非领域场域不用）----
         /// <summary>域维持预算剩余（秒，不固定；由 DomainSustain 按境界/门槛/品质/灵力初始化并逐拍消耗）。</summary>
         internal float DomainSustainLeft;
         /// <summary>已连续无敌人时长（秒，用于脱战宽限判收域）。</summary>

@@ -84,16 +84,6 @@ namespace Code.Realm.AbilityCodex
                 0.60f, 1.60f, 2.00f,
                 "dodge", 2.0f, 12.0f),
 
-            // 焦风：一片地皮被抽干压实，火贴地矮伏全被吹向一侧，尘与烬屑横着抽走，进去的人脚
-            new TechniqueRow(
-                "tq_jiaofeng", "焦风", "Searing Wind",
-                "一片地皮被抽干压实，火贴地矮伏全被吹向一侧，尘与烬屑横着抽走，进去的人脚下发涩。",
-                TechniqueId.Field, "sprite_003", 6, 6,
-                AbilityCostKind.None, 0.00f,
-                AbilityEffectKind.Damage, AbilityFxPattern.Field,
-                "HandRuneRing", "HandEmbersFloat", 0xFF5E1A,
-                1.00f, 5.60f, 3.50f,
-                "slowness", 3.0f, 30.0f),
 
 
         };

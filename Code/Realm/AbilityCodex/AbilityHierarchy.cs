@@ -4,19 +4,19 @@ using System.Collections.Generic;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>
-    /// 超能上下位关系（纯逻辑、无 UnityEngine 依赖，可单测）。
-    /// 规则（全部由现有数据 ChainId/Tier 推导，不编造跨链关系）：
-    ///   1) 每系每个分支可有一条「主超能」根：传承链 Id 形如 &lt;branch&gt;_lord_01（如 fire_lord_01 火主、water_lord_01 水主），
-    ///      本系本分支其余全部超能（含该支九律 9 条）都是它的传递下位；主超能自身无上位。
-    ///   2) 同一传承链（ChainId）内：Tier 越高越是上位；直接上下位 = 相邻 Tier（Tier+1 / Tier-1）。
-    ///   3) 同链链顶（最高 Tier，或无后继的同链末条）的直接上位 = 同分支主超能（若存在；该分支暂无主超能时不挂根，如当前水系样板）。
-    /// 关系恒为无环、无自反；每条链的上位只在本分支内汇集，不跨分支挂根。
-    /// 新增其他系/分支主超能时只需在数据里加一行 ChainId=&lt;branch&gt;_lord_01、Potential=主宰、Series=该系，
+    /// 超能统辖关系（纯逻辑、无 UnityEngine 依赖，可单测）。
+    /// 口径（自进化）：每条超能永久独立，同 ChainId 的条目只是同源并列，不再互为上下位；
+    /// 唯一保留的关系是「主超能统辖本系本分支全部超能」：
+    ///   1) 每系每个分支可有一条「主超能」根：ChainId 形如 &lt;branch&gt;_lord_01（如 fire_lord_01 火主、water_lord_01 水主），
+    ///      本系本分支其余全部超能（含该支九律 9 条、各同源组）都归它统辖；主超能自身无上级。
+    ///   2) 普通超能的上级只有本分支主超能（若存在；该分支暂无主超能时无上级）；普通超能不统辖任何条目。
+    /// 关系恒为无环、无自反；不跨分支挂根。
+    /// 新增其他系/分支主超能时只需在数据里加一行 ChainId=&lt;branch&gt;_lord_01、Quality=主宰、Series=该系，
     /// 本类自动把它识别为该系该分支 root，无需改代码。
     /// </summary>
     public static class AbilityHierarchy
     {
-        /// <summary>主超能传承链命名约定：Id 以 _lord_01 结尾（fire_lord_01 / water_lord_01 / ...）。</summary>
+        /// <summary>主超能同源标签命名约定：ChainId 以 _lord_01 结尾（fire_lord_01 / water_lord_01 / ...）。</summary>
         public const string LordChainSuffix = "_lord_01";
 
         private static readonly object _lock = new object();
@@ -47,7 +47,7 @@ namespace Code.Realm.AbilityCodex
             public override int GetHashCode() { return ((int)Series * 397) ^ (Branch != null ? Branch.GetHashCode() : 0); }
         }
 
-        /// <summary>是否主超能传承链（命名约定 ..._lord_01）。</summary>
+        /// <summary>是否主超能（命名约定 ..._lord_01）。</summary>
         public static bool IsLordChain(string pChainId)
         {
             return !string.IsNullOrEmpty(pChainId)
@@ -75,7 +75,7 @@ namespace Code.Realm.AbilityCodex
             return RootOf(pSeries, branchId);
         }
 
-        /// <summary>某系某分支的主超能根（没有或该分支暂无主超能则 null，如当前水系样板）。</summary>
+        /// <summary>某系某分支的主超能根（没有或该分支暂无主超能则 null；火系=火主、水系=水主）。</summary>
         public static AbilityCodexEntry RootOf(AbilitySeries pSeries, string pBranchId)
         {
             EnsureBuilt();
@@ -83,28 +83,28 @@ namespace Code.Realm.AbilityCodex
             return _roots.TryGetValue(new AbilityBranchKey(pSeries, pBranchId), out root) ? root : null;
         }
 
-        /// <summary>直接上位（同链 Tier+1，链顶则为本系主超能）；主超能为空。</summary>
+        /// <summary>上级（统辖本条目的主超能）：普通超能 = 本分支主超能；主超能为空。</summary>
         public static IReadOnlyList<AbilityCodexEntry> DirectSuperiors(string pId)
         {
             EnsureBuilt();
             return Lookup(_directSuperiors, pId);
         }
 
-        /// <summary>传递上位（沿直接上位逐级向上，不含自身；主超能为空）。</summary>
+        /// <summary>传递上级（与 <see cref="DirectSuperiors"/> 同集合：统辖链只有一层，不含自身）。</summary>
         public static IReadOnlyList<AbilityCodexEntry> Superiors(string pId)
         {
             EnsureBuilt();
             return Lookup(_superiors, pId);
         }
 
-        /// <summary>直接下位（同链 Tier-1；主超能的直接下位 = 各链链顶与九律 9 条）。</summary>
+        /// <summary>直接统辖（主超能 = 本系本分支其余全部超能；普通超能为空）。</summary>
         public static IReadOnlyList<AbilityCodexEntry> DirectSubordinates(string pId)
         {
             EnsureBuilt();
             return Lookup(_directSubordinates, pId);
         }
 
-        /// <summary>传递下位（全体下级，不含自身；火主 = 其余 135 条火系超能）。</summary>
+        /// <summary>传递统辖（与 <see cref="DirectSubordinates"/> 同集合；火主 = 其余 135 条火系超能，水主 = 其余 15 条水系超能）。</summary>
         public static IReadOnlyList<AbilityCodexEntry> Subordinates(string pId)
         {
             EnsureBuilt();
@@ -128,13 +128,13 @@ namespace Code.Realm.AbilityCodex
             return IsDirectSuperior(pSuperiorId, pSubordinateId);
         }
 
-        /// <summary>传递下位判定（pSuperiorId 是 pSubordinateId 的任一上级；不含自身）。</summary>
+        /// <summary>统辖判定（pSuperiorId 是否统辖 pSubordinateId；不含自身）。</summary>
         public static bool IsSubordinate(string pSuperiorId, string pSubordinateId)
         {
             return IsSuperior(pSuperiorId, pSubordinateId);
         }
 
-        /// <summary>图鉴/详情展示行：「上位：X ｜ 下位：N 条」（上位显示直接上级；主超能上位为「无」）。</summary>
+        /// <summary>图鉴/详情展示行：主超能显示「统辖：N 条本系超能」，普通超能显示「所属：主超能名」（无主超能显示「无」）。</summary>
         public static string SummaryLine(AbilityCodexEntry pEntry)
         {
             if (pEntry == null) return string.Empty;
@@ -144,12 +144,9 @@ namespace Code.Realm.AbilityCodex
         public static string SummaryLine(string pId)
         {
             if (string.IsNullOrEmpty(pId)) return string.Empty;
-            var sup = DirectSuperiors(pId);
-            var sub = Subordinates(pId);
             bool en = Code.UI.UILocalization.IsEnglishUI;
-            string supText;
-            if (sup.Count == 0) supText = en ? "none" : "无";
-            else
+            var sup = DirectSuperiors(pId);
+            if (sup.Count > 0)
             {
                 var sb = new System.Text.StringBuilder();
                 for (int i = 0; i < sup.Count; i++)
@@ -157,11 +154,12 @@ namespace Code.Realm.AbilityCodex
                     if (i > 0) sb.Append(en ? ", " : "、");
                     sb.Append(en && !string.IsNullOrEmpty(sup[i].NameEn) ? sup[i].NameEn : sup[i].Name);
                 }
-                supText = sb.ToString();
+                return en ? "Under: " + sb : "所属：" + sb;
             }
-            return en
-                ? "Superior: " + supText + " | Subordinate: " + sub.Count
-                : "上位：" + supText + " ｜ 下位：" + sub.Count + " 条";
+            var sub = DirectSubordinates(pId);
+            if (sub.Count > 0)
+                return en ? "Commands: " + sub.Count + " branch abilities" : "统辖：" + sub.Count + " 条本系超能";
+            return en ? "Under: none" : "所属：无";
         }
 
         /// <summary>供校验：世界表是否已构建。</summary>
@@ -200,6 +198,8 @@ namespace Code.Realm.AbilityCodex
             var byId = new Dictionary<string, AbilityCodexEntry>(StringComparer.Ordinal);
             var directSup = new Dictionary<string, List<AbilityCodexEntry>>(StringComparer.Ordinal);
             var directSub = new Dictionary<string, List<AbilityCodexEntry>>(StringComparer.Ordinal);
+            var supClosure = new Dictionary<string, List<AbilityCodexEntry>>(StringComparer.Ordinal);
+            var subClosure = new Dictionary<string, List<AbilityCodexEntry>>(StringComparer.Ordinal);
             var roots = new Dictionary<AbilityBranchKey, AbilityCodexEntry>();
 
             IReadOnlyList<AbilityCodexEntry> all = AbilityCodexDb.All;
@@ -210,76 +210,23 @@ namespace Code.Realm.AbilityCodex
                 byId[e.Id] = e;
                 directSup[e.Id] = new List<AbilityCodexEntry>(1);
                 directSub[e.Id] = new List<AbilityCodexEntry>();
+                supClosure[e.Id] = new List<AbilityCodexEntry>(1);
+                subClosure[e.Id] = new List<AbilityCodexEntry>();
                 var key = new AbilityBranchKey(e.Series, AbilityCodexBranches.BranchIdOf(e));
                 if (IsLordEntry(e) && !roots.ContainsKey(key)) roots[key] = e;
             }
 
-            // 同链相邻 Tier：Tier 高者为上位。
-            var byChain = new Dictionary<string, List<AbilityCodexEntry>>(StringComparer.Ordinal);
+            // 统辖关系只有一层：普通超能归本分支主超能统辖（同 ChainId 的同源条目彼此并列，不互挂）。
             foreach (AbilityCodexEntry e in byId.Values)
             {
-                string chain = e.ChainKey ?? string.Empty;
-                List<AbilityCodexEntry> list;
-                if (!byChain.TryGetValue(chain, out list)) { list = new List<AbilityCodexEntry>(); byChain[chain] = list; }
-                list.Add(e);
-            }
-            foreach (var kv in byChain)
-            {
-                List<AbilityCodexEntry> list = kv.Value;
-                list.Sort((a, b) => a.Tier.CompareTo(b.Tier));
-                for (int i = 0; i < list.Count; i++)
-                {
-                    AbilityCodexEntry lower = list[i];
-                    if (IsLordEntry(lower)) continue;
-                    AbilityCodexEntry upper = null;
-                    for (int j = i + 1; j < list.Count; j++)
-                        if (list[j].Tier > lower.Tier) { upper = list[j]; break; }
-                    if (upper == null)
-                    {
-                        AbilityCodexEntry root;
-                        var key = new AbilityBranchKey(lower.Series, AbilityCodexBranches.BranchIdOf(lower));
-                        if (roots.TryGetValue(key, out root) && !ReferenceEquals(root, lower)) upper = root;
-                    }
-                    if (upper == null || ReferenceEquals(upper, lower)) continue;
-                    if (!directSup[lower.Id].Contains(upper)) directSup[lower.Id].Add(upper);
-                    if (!directSub[upper.Id].Contains(lower)) directSub[upper.Id].Add(lower);
-                }
-            }
-
-            // 传递闭包（带访问集合防环；结构本身 Tier 严格递增无环）。
-            var supClosure = new Dictionary<string, List<AbilityCodexEntry>>(StringComparer.Ordinal);
-            var subClosure = new Dictionary<string, List<AbilityCodexEntry>>(StringComparer.Ordinal);
-            foreach (string id in byId.Keys)
-            {
-                var visited = new HashSet<string>(StringComparer.Ordinal);
-                var queue = new Queue<AbilityCodexEntry>();
-                foreach (AbilityCodexEntry s in directSup[id]) queue.Enqueue(s);
-                var supList = new List<AbilityCodexEntry>();
-                while (queue.Count > 0)
-                {
-                    AbilityCodexEntry cur = queue.Dequeue();
-                    if (cur == null || cur.Id == id || !visited.Add(cur.Id)) continue;
-                    supList.Add(cur);
-                    List<AbilityCodexEntry> next;
-                    if (directSup.TryGetValue(cur.Id, out next))
-                        for (int i = 0; i < next.Count; i++) queue.Enqueue(next[i]);
-                }
-                supClosure[id] = supList;
-
-                visited.Clear();
-                queue.Clear();
-                foreach (AbilityCodexEntry s in directSub[id]) queue.Enqueue(s);
-                var subList = new List<AbilityCodexEntry>();
-                while (queue.Count > 0)
-                {
-                    AbilityCodexEntry cur = queue.Dequeue();
-                    if (cur == null || cur.Id == id || !visited.Add(cur.Id)) continue;
-                    subList.Add(cur);
-                    List<AbilityCodexEntry> next;
-                    if (directSub.TryGetValue(cur.Id, out next))
-                        for (int i = 0; i < next.Count; i++) queue.Enqueue(next[i]);
-                }
-                subClosure[id] = subList;
+                if (IsLordEntry(e)) continue;
+                AbilityCodexEntry root;
+                var key = new AbilityBranchKey(e.Series, AbilityCodexBranches.BranchIdOf(e));
+                if (!roots.TryGetValue(key, out root) || root == null || ReferenceEquals(root, e)) continue;
+                if (!directSup[e.Id].Contains(root)) directSup[e.Id].Add(root);
+                if (!subClosure[e.Id].Contains(root)) supClosure[e.Id].Add(root);
+                if (!directSub[root.Id].Contains(e)) directSub[root.Id].Add(e);
+                if (!subClosure[root.Id].Contains(e)) subClosure[root.Id].Add(e);
             }
 
             _roots = roots;

@@ -79,5 +79,43 @@ namespace Code.Realm.AbilityCodex
             cost = Mathf.Clamp(cost, 0, floor);
             if (cost > 0) pCaster.changeHealth(-cost);
         }
+
+        // —— 九律失律 / 烬期 / 涸期接线（规则与阈值见 NineLawSeverRules，状态隔离见 NineLawSeverRegistry） ——
+
+        /// <summary>失律斩断闸：斩断期内返回 false（本次不显化）；放行后调用方继续冷却 / 代价 / 结算。</summary>
+        protected bool SeverMayManifest(AbilityCastContext pCtx)
+        {
+            return NineLawSeverRegistry.MayManifest(pCtx);
+        }
+
+        /// <summary>
+        /// 气血代价闸：付得起返回 true；付不起则登记失律（斩断承用进入烬期 / 涸期）并返回 false。
+        /// 非气血类代价（ratio ≤ 0）直接放行。
+        /// </summary>
+        protected bool SeverTryPay(AbilityCastContext pCtx, float pCostRatio)
+        {
+            NineLawSeverBranch branch = NineLawSeverRegistry.BranchOf(pCtx.Entry);
+            if (NineLawSeverRegistry.CanPay(pCtx.Caster, branch, pCostRatio)) return true;
+            NineLawSeverRegistry.RegisterBreak(pCtx.Caster, branch);
+            return false;
+        }
+
+        /// <summary>一次成功显化记账：重度承用计数，达到阈值进入虚弱期。</summary>
+        protected void SeverRecord(AbilityCastContext pCtx)
+        {
+            NineLawSeverRegistry.RecordManifestation(pCtx.Caster, NineLawSeverRegistry.BranchOf(pCtx.Entry));
+        }
+
+        /// <summary>虚弱期伤害系数（正常 1，虚弱期按规则衰减）。</summary>
+        protected float SeverDamageMul(AbilityCastContext pCtx)
+        {
+            return NineLawSeverRegistry.DamageMul(pCtx.Caster, NineLawSeverRegistry.BranchOf(pCtx.Entry));
+        }
+
+        /// <summary>虚弱期时长系数（正常 1，虚弱期按规则衰减）。</summary>
+        protected float SeverDurationMul(AbilityCastContext pCtx)
+        {
+            return NineLawSeverRegistry.DurationMul(pCtx.Caster, NineLawSeverRegistry.BranchOf(pCtx.Entry));
+        }
     }
 }

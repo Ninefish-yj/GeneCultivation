@@ -23,9 +23,11 @@ namespace Code.Realm.AbilityCodex
             _boundWorld = current;
             Fields.Clear();
             AbilityRuntimeState.Reset();
+            NineLawSeverRegistry.ClearAll();
             AbilityCastLifecycle.ClearAll();
             Prototype.TemporaryMorph.ClearAll();
             Prototype.CustomUnitRegistry.ClearAll();
+            Prototype.UnitFrames.UnitFrameRegistry.ClearAll();
         }
 
         internal static void AddField(AbilityField pField)
@@ -77,8 +79,8 @@ namespace Code.Realm.AbilityCodex
         }
 
         /// <summary>
-        /// 施法者品质档位（1~11）：主超能用持久化品质，普通超能按身份条目走链顶派生品质；
-        /// 与单位面板 / 天赋上限同一口径（AbilityQuality.GradeOf(entry, chain, stored)），无身份时按 F 档位 1。
+        /// 施法者品质档位（1~11）：主超能用持久化品质，普通超能用条目自带品质；
+        /// 与单位面板 / 天赋上限同一口径（AbilityQuality.GradeOf(entry, stored)），无身份时按 F 档位 1。
         /// </summary>
         private static int ResolveQualityGradeIndex(Actor caster)
         {
@@ -86,8 +88,7 @@ namespace Code.Realm.AbilityCodex
             AbilityCodexEntry entry = AbilityCodexIdentity.Get(caster);
             if (entry == null) return 1;
             string stored = AbilityCodexIdentity.GetQuality(caster);
-            IReadOnlyList<AbilityCodexEntry> chain = AbilityCodexDb.ByChain(entry.ChainKey);
-            string grade = RealmTalentLimit.ResolveQualityGrade(entry, chain, stored);
+            string grade = RealmTalentLimit.ResolveQualityGrade(entry, stored);
             int index = AbilityQuality.GradeIndexOf(grade);
             return index > 0 ? index : 1;
         }
@@ -130,7 +131,7 @@ namespace Code.Realm.AbilityCodex
             return RemoveFieldsOf(pCaster);
         }
 
-        /// <summary>该场域是否属于全 136 超能领域（真域技行 tq_* 或合成领域 dm_sprite_XXX）。</summary>
+        /// <summary>该场域是否属于全 290 超能领域（注册表合成领域 dm_sprite_XXX）。</summary>
         private static bool IsDomainField(AbilityField pField)
         {
             return pField != null && pField.Ctx != null && pField.Ctx.Entry != null
@@ -279,8 +280,13 @@ namespace Code.Realm.AbilityCodex
                 catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
             }
 
-            try { system.OnTick(pField.Ctx, pStep); }
-            catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
+            // 九律断供闸：失律斩断期内既有场域也停驻留结算（不造成被动伤害 / 状态 / 铺场）；
+            // 场域剩余时长照常走，不被挂起延长；斩断结束后恢复节拍。非九律条目不受影响。
+            if (!NineLawSeverRegistry.TickSuppressed(pField.Ctx.Caster, id))
+            {
+                try { system.OnTick(pField.Ctx, pStep); }
+                catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
+            }
 
             IReadOnlyList<Actor> left = pField.Left;
             for (int i = 0; i < left.Count; i++)
@@ -370,13 +376,28 @@ namespace Code.Realm.AbilityCodex
 
             if (system != null)
             {
+                bool prepareResult;
+                System.Exception prepareError = null;
                 try
                 {
-                    if (!system.OnPrepare(ctx))
-                    { pReason = Code.UI.UILocalization.Tr("施法条件不足", "Cast conditions not met"); return false; }
+                    prepareResult = system.OnPrepare(ctx);
                 }
                 catch (System.Exception ex)
-                { Code.Core.Safe.Report("AbilitySystem", ex); }
+                {
+                    prepareError = ex;
+                    prepareResult = false;
+                }
+
+                AbilityPrepareGate.Verdict verdict = AbilityPrepareGate.Evaluate(prepareResult, prepareError);
+                if (verdict.Reject)
+                {
+                    // 否决施法：上报异常（不静默吞掉），给出玩家可见失败原因；不扣费、不进入释放 / 蓄力流程。
+                    if (prepareError != null) Code.Core.Safe.Report("AbilitySystem", prepareError);
+                    pReason = verdict.Reason == PrepareRejectReason.PrepareFailed
+                        ? Code.UI.UILocalization.Tr("施法准备失败", "Failed to prepare ability")
+                        : Code.UI.UILocalization.Tr("施法条件不足", "Cast conditions not met");
+                    return false;
+                }
             }
 
             AbilityCostEngine.Pay(pCaster, e);
@@ -415,7 +436,7 @@ namespace Code.Realm.AbilityCodex
         {
             Actor caster = pCtx != null ? pCtx.Caster : null;
 
-            // 超能自身不单独出施放特效：只走结算（OnRelease / Move / state），演出由领域场与 450 条技巧像素特效承担。
+            // 超能自身不单独出施放特效：只走结算（OnRelease / Move / state），演出由领域场与 529 条技巧像素特效承担。
             try
             {
                 if (pSystem != null) pSystem.OnRelease(pCtx);

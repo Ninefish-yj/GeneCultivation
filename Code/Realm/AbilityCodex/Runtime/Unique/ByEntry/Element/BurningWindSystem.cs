@@ -17,15 +17,20 @@ namespace Code.Realm.AbilityCodex
         {
             if (pCtx == null || pCtx.Caster == null || !pCtx.Caster.isAlive()) return;
             if (pVictim == null || !pVictim.isAlive()) return;
+            // 斩断闸先于冷却闸：斩断期直接返回，不触碰冷却计时（冷却照走、不暂停不重置）。
+            if (!SeverMayManifest(pCtx)) return;
             if (!PassiveReady(pCtx.State, TriggerCooldown)) return;
 
+            SeverRecord(pCtx);
             Actor caster = pCtx.Caster;
             Vector2 center = pVictim.current_position;
+            float dmgMul = SeverDamageMul(pCtx);
+            float durMul = SeverDurationMul(pCtx);
             float damage = AbilityKit.DamageOf(caster, pCtx.Entry);
 
-            AbilityKit.AreaDamage(caster, center, TriggerRadius, damage * 0.15f);
-            AbilityKit.AreaStatus(caster, center, TriggerRadius, "burning", pCtx.Entry.StatusDuration);
-            AbilityKit.AreaStatus(caster, center, TriggerRadius, "weakened", WeakSeconds);
+            AbilityKit.AreaDamage(caster, center, TriggerRadius, damage * 0.15f * dmgMul);
+            AbilityKit.AreaStatus(caster, center, TriggerRadius, "burning", pCtx.Entry.StatusDuration * durMul);
+            AbilityKit.AreaStatus(caster, center, TriggerRadius, "weakened", WeakSeconds * durMul);
             AbilityKit.Knockback(caster, center, TriggerRadius, PushCells);
         }
     }

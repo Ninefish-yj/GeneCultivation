@@ -5,11 +5,11 @@ namespace Code.Realm.AbilityCodex
 {
     public static class AbilityCodexGenes
     {
-        public static string EssenceGeneOf(AbilityCodexEntry pEntry)
+        public static string PrimaryGeneOf(AbilityCodexEntry pEntry)
         {
             if (pEntry == null) return "gene_ess_nature_2";
             string sourceEss;
-            if (AbilityCodexGeneDesign.TrySourceEssence(pEntry.Id, out sourceEss)) return sourceEss;
+            if (AbilityCodexGeneDesign.TryChapterGene(pEntry.Id, out sourceEss)) return sourceEss;
             string designEss;
             if (TryDesignGenes(pEntry, out designEss)) return designEss;
             string art = pEntry.Art ?? string.Empty;
@@ -57,16 +57,16 @@ namespace Code.Realm.AbilityCodex
             }
         }
 
-        private static bool TryDesignGenes(AbilityCodexEntry pEntry, out string pEssence)
+        private static bool TryDesignGenes(AbilityCodexEntry pEntry, out string pGeneId)
         {
-            pEssence = null;
+            pGeneId = null;
             string id = pEntry != null ? pEntry.Id : null;
             if (string.IsNullOrEmpty(id) || id.Length <= 7) return false;
             int num;
             if (!int.TryParse(id.Substring(7), out num)) return false;
-            if (num <= 0 || num >= AbilityCodexGeneDesign.Essence.Length) return false;
-            pEssence = AbilityCodexGeneDesign.Essence[num];
-            return !string.IsNullOrEmpty(pEssence);
+            if (num <= 0 || num >= AbilityCodexGeneDesign.PrimaryGeneByNumber.Length) return false;
+            pGeneId = AbilityCodexGeneDesign.PrimaryGeneByNumber[num];
+            return !string.IsNullOrEmpty(pGeneId);
         }
 
         private static bool Has(string pText, params string[] pKeywords)

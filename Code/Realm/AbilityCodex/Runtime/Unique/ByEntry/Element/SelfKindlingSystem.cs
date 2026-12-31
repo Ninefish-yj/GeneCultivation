@@ -16,9 +16,20 @@ namespace Code.Realm.AbilityCodex
         {
             if (pCtx == null || pCtx.Caster == null || !pCtx.Caster.isAlive()) return;
             Actor caster = pCtx.Caster;
+            // 斩断闸先于冷却闸：斩断期直接返回，不触碰冷却计时（冷却照走、不暂停不重置）。
+            if (!SeverMayManifest(pCtx)) return;
             if (!PassiveReady(pCtx.State, TriggerCooldown)) return;
+            // 付不起就断：气血不足时不显化，斩断承用进入烬期；反噬口径「体温扣空，火场反卷，先烧自己」：斩断同时反卷一记到本人。
+            if (!SeverTryPay(pCtx, SelfCostRatio))
+            {
+                AbilityKit.ApplyBacklash(caster, pCtx.Entry);
+                return;
+            }
 
             PayPassiveCost(caster, SelfCostRatio);
+            SeverRecord(pCtx);
+            float dmgMul = SeverDamageMul(pCtx);
+            float durMul = SeverDurationMul(pCtx);
 
             // 火场以承用者为心铺开（六阶以下不构成领域，只是较大的落点）。
             var selfCtx = new AbilityCastContext(
@@ -26,13 +37,13 @@ namespace Code.Realm.AbilityCodex
                 pCtx.Entry, pCtx.System, pCtx.State, pCtx.Stage);
             AbilityKit.SpawnField(selfCtx,
                 Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 3.0f),
-                3.0f,
+                3.0f * durMul,
                 TickEvery);
 
             AbilityKit.AreaDamage(caster, selfCtx.Center, 3.0f,
-                AbilityKit.DamageOf(caster, pCtx.Entry) * 0.08f);
+                AbilityKit.DamageOf(caster, pCtx.Entry) * 0.08f * dmgMul);
             AbilityKit.AreaStatus(caster, selfCtx.Center, 3.0f,
-                "burning", pCtx.Entry.StatusDuration * 0.6f);
+                "burning", pCtx.Entry.StatusDuration * 0.6f * durMul);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
