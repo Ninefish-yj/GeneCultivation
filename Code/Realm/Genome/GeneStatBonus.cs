@@ -26,11 +26,6 @@ namespace Code.Realm.Genome
             }
         }
 
-        public static float ExpressionScale(int pLevel)
-        {
-            return 0.40f + 0.15f * Mathf.Clamp(pLevel, 0, 5);
-        }
-
         internal static readonly Dictionary<long, Dictionary<string, float>> _applied
             = new Dictionary<long, Dictionary<string, float>>();
 
@@ -96,60 +91,103 @@ namespace Code.Realm.Genome
             }
         }
 
+        private static Dictionary<string, float> BuildCaps()
+        {
+            return new Dictionary<string, float>
+            {
+                { "damage", CapDamage },
+                { "armor", CapArmor },
+                { "health", CapHealth },
+                { "speed", CapSpeed },
+                { "intelligence", CapIntelligence },
+            };
+        }
+
+        private static readonly Dictionary<string, float> _caps = BuildCaps();
         private static readonly Dictionary<string, float> _desiredBuf = new Dictionary<string, float>();
         private static readonly Dictionary<string, float> _oneBuf = new Dictionary<string, float>();
 
+        /// <summary>
+        /// 年度重算基因加成：按本轮已挂载基因重算期望加成，与上一轮已落地记录比较出差量，
+        /// 上升项加正增量、下降 / 卸载项加负增量回退；基因全部卸载时按已落地记录全量回退。
+        /// </summary>
         public static void ApplyAnnual(Actor pActor)
         {
             if (pActor == null || !pActor.isAlive()) return;
-            var genes = CultivationData.GetUnlockedElements(pActor);
-            if (genes == null || genes.Count == 0) return;
+            long aid = pActor.getID();
 
             var desired = _desiredBuf;
             desired.Clear();
-            for (int i = 0; i < genes.Count; i++)
+
+            var genes = CultivationData.GetUnlockedElements(pActor);
+            if (genes != null)
             {
-                string id = genes[i];
-                if (!GenomeEffects.IsGeneMounted(pActor, id)) continue;
-                var one = _oneBuf;
-                one.Clear();
-                BaseOf(id, one);
-                if (one.Count == 0) continue;
-                float scale = ExpressionScale(GenomeEffects.GetExpressionLevel(pActor, id));
-                foreach (var kv in one)
+                for (int i = 0; i < genes.Count; i++)
                 {
-                    float cap = CapOf(kv.Key);
-                    float cur;
-                    desired.TryGetValue(kv.Key, out cur);
-                    float next = cur + kv.Value * scale;
-                    desired[kv.Key] = cap > 0f ? Mathf.Min(next, cap) : next;
+                    string id = genes[i];
+                    if (!GenomeEffects.IsGeneMounted(pActor, id)) continue;
+                    var one = _oneBuf;
+                    one.Clear();
+                    BaseOf(id, one);
+                    if (one.Count == 0) continue;
+                    // 固定基础值 100% 结算；满协同基因 ×2。
+                    float synergy = GenomeEffects.GetSynergyMultiplier(pActor, id);
+                    foreach (var kv in one)
+                    {
+                        float cap = CapOf(kv.Key);
+                        float cur;
+                        desired.TryGetValue(kv.Key, out cur);
+                        float next = cur + kv.Value * synergy;
+                        desired[kv.Key] = cap > 0f ? Mathf.Min(next, cap) : next;
+                    }
                 }
             }
-            if (desired.Count == 0) return;
 
-            long aid = pActor.getID();
             Dictionary<string, float> had;
             if (!_applied.TryGetValue(aid, out had))
             {
                 had = new Dictionary<string, float>();
                 _applied[aid] = had;
             }
-            foreach (var kv in desired)
+
+            var deltas = GeneStatBonusCore.ComputeDeltas(desired, had, _caps);
+            foreach (var kv in deltas)
             {
-                float prev;
-                had.TryGetValue(kv.Key, out prev);
-                float delta = kv.Value - prev;
-                if (Mathf.Abs(delta) < 0.01f) continue;
-                float after;
-                if (SimObjectAccess.TryAddStat(pActor, kv.Key, delta, out after))
-                    had[kv.Key] = kv.Value;
+                if (SimObjectAccess.TryAddStat(pActor, kv.Key, kv.Value, out _))
+                {
+                    float newValue;
+                    desired.TryGetValue(kv.Key, out newValue);
+                    had[kv.Key] = newValue;
+                }
             }
         }
 
+        /// <summary>
+        /// 移除单位的基因加成记录。单位存活时先按已落地记录回退自身加成；
+        /// 单位已死亡 / 跨世界（属性已无意义）或记录不存在时，直接清记录，不对失效 actor 写属性。
+        /// </summary>
         public static void Forget(Actor pActor)
         {
             if (pActor == null) return;
-            _applied.Remove(pActor.getID());
+            long aid = pActor.getID();
+
+            Dictionary<string, float> had;
+            if (!_applied.TryGetValue(aid, out had) || had.Count == 0)
+            {
+                _applied.Remove(aid);
+                return;
+            }
+
+            if (pActor.isAlive())
+            {
+                foreach (var kv in had)
+                {
+                    float delta = -kv.Value;
+                    if (System.Math.Abs(delta) < GeneStatBonusCore.DeltaEpsilon) continue;
+                    SimObjectAccess.TryAddStat(pActor, kv.Key, delta, out _);
+                }
+            }
+            _applied.Remove(aid);
         }
 
         public static void ClearAll()

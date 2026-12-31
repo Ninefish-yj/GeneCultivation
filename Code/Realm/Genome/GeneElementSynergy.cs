@@ -76,7 +76,7 @@ namespace Code.Realm.Genome
             {
                 var entry = Code.Realm.AbilityCodex.AbilityCodexIdentity.Get(attacker);
                 if (entry == null) return 1f;
-                string protoGene = Code.Realm.AbilityCodex.AbilityCodexGenes.EssenceGeneOf(entry);
+                string protoGene = Code.Realm.AbilityCodex.AbilityCodexGenes.PrimaryGeneOf(entry);
                 if (string.IsNullOrEmpty(protoGene)) return 1f;
                 if (protoGene.StartsWith(baseGeneId + "_"))
                     return 1.5f;

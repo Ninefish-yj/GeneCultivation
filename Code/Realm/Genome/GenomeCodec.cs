@@ -34,7 +34,6 @@ namespace Code.Realm.Genome
                     var chrom = DecodeChromosome(block);
                     if (chrom == null) continue;
                     result.Add(chrom);
-                    if (result.Count >= GenomeDef.MaxChromosomeCount) break;
                 }
             }
             catch (Exception e)
@@ -51,11 +50,11 @@ namespace Code.Realm.Genome
             foreach (var slot in c.Loci)
             {
                 if (slot.IsEmpty) loci.Add("empty");
-                else loci.Add(slot.GeneId + ":" + slot.ExprLevel);
+                else loci.Add(slot.GeneId);
             }
             string amps = string.Join(";", c.AmplifierIndices);
             string voids = string.Join(";", c.VoidIndices);
-            return c.TypeCode + "@" + string.Join(",", loci) + "@" + amps + "@" + voids;
+            return c.VanillaTypeId + "@" + string.Join(",", loci) + "@" + amps + "@" + voids;
         }
 
         private static GenomeChromosome DecodeChromosome(string block)
@@ -65,10 +64,10 @@ namespace Code.Realm.Genome
                 string[] fields = block.Split('@');
                 if (fields.Length < 2) return null;
 
-                string typeCode = fields[0];
-                if (!GenomeDef.VanillaChromosomeType.ContainsKey(typeCode)) return null;
+                string vanillaTypeId = GenomeDef.NormalizeVanillaType(fields[0]);
+                if (string.IsNullOrEmpty(vanillaTypeId)) return null;
 
-                var chrom = new GenomeChromosome(typeCode);
+                var chrom = new GenomeChromosome(vanillaTypeId);
 
                 string[] lociTokens = fields[1].Split(',');
                 if (lociTokens.Length > GenomeDef.MaxLociPerChromosome) return null;
@@ -76,13 +75,11 @@ namespace Code.Realm.Genome
                 {
                     if (string.IsNullOrEmpty(tok)) { chrom.Loci.Add(LocusSlot.Empty()); continue; }
                     if (tok == "empty") { chrom.Loci.Add(LocusSlot.Empty()); continue; }
+                    // 新格式只有 geneId；旧档 geneId:数字 仍解析，数字忽略不报错。
                     int atIdx = tok.IndexOf(':');
-                    if (atIdx <= 0) return null;
-                    string geneId = tok.Substring(0, atIdx);
-                    int level;
-                    if (!int.TryParse(tok.Substring(atIdx + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out level))
-                        return null;
-                    chrom.Loci.Add(new LocusSlot(geneId, level));
+                    string geneId = atIdx >= 0 ? tok.Substring(0, atIdx) : tok;
+                    if (string.IsNullOrEmpty(geneId)) { chrom.Loci.Add(LocusSlot.Empty()); continue; }
+                    chrom.Loci.Add(new LocusSlot(geneId));
                 }
 
                 if (fields.Length >= 3) ParseIndices(fields[2], chrom.AmplifierIndices);
@@ -117,15 +114,18 @@ namespace Code.Realm.Genome
             public int UnlockedCount;
             public float FillProgress;
             public int Seed;
+            public string ShapeSig;
 
-            public static GenomeMeta Default() => new GenomeMeta { UnlockedCount = 1, FillProgress = 0f, Seed = 0 };
+            public static GenomeMeta Default() => new GenomeMeta { UnlockedCount = 1, FillProgress = 0f, Seed = 0, ShapeSig = "" };
         }
 
         public static string EncodeMeta(GenomeMeta meta)
         {
-            return meta.UnlockedCount + GenomeDef.MetaSeparator +
+            string baseMeta = meta.UnlockedCount + GenomeDef.MetaSeparator +
                    meta.FillProgress.ToString("0.###", CultureInfo.InvariantCulture) + GenomeDef.MetaSeparator +
                    meta.Seed;
+            if (string.IsNullOrEmpty(meta.ShapeSig)) return baseMeta;
+            return baseMeta + GenomeDef.MetaSeparator + meta.ShapeSig;
         }
 
         public static GenomeMeta DecodeMeta(string raw)
@@ -139,7 +139,7 @@ namespace Code.Realm.Genome
                 {
                     int count;
                     if (int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out count))
-                        meta.UnlockedCount = Math.Max(1, Math.Min(GenomeDef.MaxChromosomeCount, count));
+                        meta.UnlockedCount = Math.Max(1, count);
                 }
                 if (parts.Length >= 2)
                 {
@@ -152,6 +152,15 @@ namespace Code.Realm.Genome
                     int seed;
                     if (int.TryParse(parts[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out seed))
                         meta.Seed = seed;
+                }
+                if (parts.Length >= 4)
+                {
+                    meta.ShapeSig = "";
+                    for (int i = 3; i < parts.Length; i++)
+                    {
+                        if (i > 3) meta.ShapeSig += GenomeDef.MetaSeparator;
+                        meta.ShapeSig += parts[i];
+                    }
                 }
             }
             catch (Exception e)

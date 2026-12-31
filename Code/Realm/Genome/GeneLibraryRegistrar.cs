@@ -108,7 +108,7 @@ namespace Code.Realm.Genome
             if (sprite == null) return;
             try
             {
-                var field = AccessTools.Field(typeof(GeneAsset), "cached_sprite");
+                var field = AccessTools.Field(typeof(GeneAsset), nameof(GeneAsset.cached_sprite));
                 if (field != null) field.SetValue(gene, sprite);
             }
             catch (Exception e)
@@ -160,7 +160,7 @@ namespace Code.Realm.Genome
                     return;
                 }
 
-                string elem = EssenceElementOf(info.Id);
+                string elem = ElementOfGene(info.Id);
                 if (string.IsNullOrEmpty(elem)) return;
                 if (_essenceStatic.TryGetValue(elem, out var sv))
                 {
@@ -171,7 +171,7 @@ namespace Code.Realm.Genome
             { Code.Core.Safe.Report("GeneLibraryRegistrar", e); }
         }
 
-        private static string EssenceElementOf(string id)
+        private static string ElementOfGene(string id)
         {
             const string prefix = "gene_ess_";
             if (string.IsNullOrEmpty(id) || !id.StartsWith(prefix)) return null;

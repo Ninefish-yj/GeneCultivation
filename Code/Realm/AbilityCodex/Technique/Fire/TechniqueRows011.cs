@@ -359,16 +359,6 @@ namespace Code.Realm.AbilityCodex
                 1.35f, 4.5f, 1.6f,
                 "burning", 2.5f, 4f),
 
-            // 特征技 · 轮焰·环内转：轮在圈里转，圈跟着轮收，轨道上的火一层层压向同一个方向。
-            new TechniqueRow(
-                "tq_lunyan_huanneizhuan", "轮焰·环内转", "Turning Blaze: Inner Orbit",
-                "轮在圈里转，圈跟着轮收，轨道上的火一层层压向同一个方向。",
-                TechniqueId.Field, "sprite_036", 6, 6,
-                AbilityCostKind.Lifespan, 0.04f,
-                AbilityEffectKind.Damage, AbilityFxPattern.Field,
-                "DetailedFireVortex", "HandDivineCircle", 0xFF5C08,
-                1.4f, 5.3f, 3.8f,
-                "burning", 3f, 11f),
 
             // 控制技 · 轮焰·绞：折线火索来回绞紧，对面被缠得一滞，连脚步都跟不上轮转。
             new TechniqueRow(

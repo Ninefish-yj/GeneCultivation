@@ -22,6 +22,8 @@ namespace Code.Realm.AbilityCodex
 
         public readonly AbilityCostKind CostKind;
         public readonly float CostValue;
+        /// <summary>怒气代价（0 = 不消耗怒气）。独立于气血/寿数等代价，施放时由 RageSystem 扣减。</summary>
+        public readonly float RageCost;
 
         public readonly AbilityEffectKind EffectKind;
         public readonly AbilityFxPattern Pattern;
@@ -45,7 +47,8 @@ namespace Code.Realm.AbilityCodex
             AbilityEffectKind pEffectKind, AbilityFxPattern pPattern,
             string pArt, string pSecondaryArt, uint pRgb,
             float pPower, float pRadius, float pDuration,
-            string pStatusId, float pStatusDuration, float pCooldown)
+            string pStatusId, float pStatusDuration, float pCooldown,
+            float pRageCost = 0f)
         {
             Id = pId;
             NameZh = pNameZh;
@@ -57,6 +60,7 @@ namespace Code.Realm.AbilityCodex
             Tier = pTier;
             CostKind = pCostKind;
             CostValue = pCostValue;
+            RageCost = pRageCost;
             EffectKind = pEffectKind;
             Pattern = pPattern;
             Art = pArt;
@@ -71,14 +75,12 @@ namespace Code.Realm.AbilityCodex
         }
 
         /// <summary>
-        /// 六阶「域技」严格认定（2026-12-24 口径纠正后）：必须是持续留场的一片领域——
-        /// Kind = Field（排除 Hex 控制阵/困阵等，与 TechniqueCaster.isField 同口径）+ Pattern = Field + RequireRealmTier ≥ 6 + Duration &gt; 0，
-        /// 再过语义剔除表（天降打击 / 一次性爆发不算领域，见 <see cref="TechniqueDomainScope.NonFieldSemanticIds"/>）。
-        /// 它不占技巧栏（TechniqueBar 按此剔除）；只在技巧库里可查，施放走 TechniqueCaster（六阶起留场开域）。
+        /// 六阶「域技」认定：435 条注册表合成领域技白名单，唯一入口 <see cref="TechniqueDomainScope.IsDomain"/>。
+        /// 名册 1444 行 Id 均不在白名单内，IsDomain 恒为 false；领域技不占技巧栏（TechniqueBar 按此剔除），只在技巧库里可查，施放走 TechniqueCaster（六阶起留场开域）。
         /// </summary>
         public bool IsDomain
         {
-            get { return TechniqueDomainScope.IsDomain(Id, Kind, Pattern, RequireRealmTier, Duration); }
+            get { return TechniqueDomainScope.IsDomain(Id); }
         }
     }
 }

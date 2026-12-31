@@ -205,16 +205,6 @@ namespace Code.Realm.AbilityCodex
                 1.48f, 4.1f, 1.8f,
                 "burning", 3f, 4f),
 
-            // 特征技 · 劫灰·叠场：热意摊成三层叠场，灰薄一层压一层，地上的人像过了许多年，旧皮旧甲一同崩离。
-            new TechniqueRow(
-                "tq_jiehui_diechang", "劫灰·叠场", "Kalpa Ash: Layered Field",
-                "热意摊成三层叠场，灰薄一层压一层，地上的人像过了许多年，旧皮旧甲一同崩离。",
-                TechniqueId.Field, "sprite_123", 6, 6,
-                AbilityCostKind.Lifespan, 0.05f,
-                AbilityEffectKind.Terrain, AbilityFxPattern.Field,
-                "HandAsh", "DetailedFireVortex", 0xC08A6A,
-                1.44f, 4.9f, 4f,
-                "burning", 3.5f, 10f),
 
             // 控制技 · 劫灰·笼顶：劫灰收拢成穹顶网格罩住敌手，灰屑黏身，步子沉得迈不动，像被岁月慢慢压住。
             new TechniqueRow(
@@ -260,16 +250,6 @@ namespace Code.Realm.AbilityCodex
                 1.72f, 4.9f, 1.5f,
                 "burning", 3f, 4f),
 
-            // 特征技 · 劫焰·环火：劫焰摊成外环火舌，不分昼夜地烧着，焰里的人和物都在褪色，火不见旺，柴却在尽。
-            new TechniqueRow(
-                "tq_jieyan_huohuo", "劫焰·环火", "Kalpa Flame: Ring Blaze",
-                "劫焰摊成外环火舌，不分昼夜地烧着，焰里的人和物都在褪色，火不见旺，柴却在尽。",
-                TechniqueId.Field, "sprite_124", 7, 6,
-                AbilityCostKind.Soul, 0.06f,
-                AbilityEffectKind.Damage, AbilityFxPattern.Field,
-                "DetailedFireVortex", "HandDivineCircle", 0xE06A2A,
-                1.68f, 5.7f, 3.5f,
-                "burning", 3.5f, 10f),
 
             // 控制技 · 劫焰·缠时：焰蛇般缠上敌手，收束间把对方的动作往快里催，闪转腾挪都被这火赶着走。
             new TechniqueRow(
@@ -315,16 +295,6 @@ namespace Code.Realm.AbilityCodex
                 2.05f, 5.9f, 1.6f,
                 "burning", 3f, 4f),
 
-            // 特征技 · 劫炎临世·三环：一整个纪元浓缩成三重赤红环场，环环相压，光里万物都被推着往终局那边走。
-            new TechniqueRow(
-                "tq_jieyanlinshi_sanhuan", "劫炎临世·三环", "Kalpa Descends: Triple Ring",
-                "一整个纪元浓缩成三重赤红环场，环环相压，光里万物都被推着往终局那边走。",
-                TechniqueId.Field, "sprite_125", 8, 6,
-                AbilityCostKind.Soul, 0.07f,
-                AbilityEffectKind.Damage, AbilityFxPattern.Field,
-                "HandDivineCircle", "DetailedFireVortex", 0xFF3E00,
-                2f, 6.7f, 3.5f,
-                "burning", 3.5f, 10f),
 
             // 控制技 · 劫炎临世·沉点：光往一个点沉落，锁链柱般把敌手钉在原地，周遭一切都在向那点聚拢靠拢。
             new TechniqueRow(

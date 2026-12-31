@@ -35,37 +35,11 @@ namespace Code
 			public string Category;
 		}
 
-		private static readonly string[] GroupNamesZh = { "力量", "敏捷", "体质", "智力", "感知", "意志", "超能", "潜能" };
-		private static readonly string[] GroupNamesEn = { "Strength", "Agility", "Constitution", "Intelligence", "Perception", "Will", "Ability", "Potential" };
-
-		private static readonly LinkageEffectType[] GroupEffectTypes = {
-			LinkageEffectType.DamageBonus,
-			LinkageEffectType.SpeedBonus,
-			LinkageEffectType.HealthBonus,
-			LinkageEffectType.CultivationBonus,
-			LinkageEffectType.SpeedBonus,
-			LinkageEffectType.DefenseBonus,
-			LinkageEffectType.EnergyBonus,
-			LinkageEffectType.SpecialAbility,
-		};
-
 		private static readonly (int MinGenes, string SuffixZh, string SuffixEn, float Bonus, int Tier)[] ChromosomeLinkageLevels = {
 			(2, "超能者", "Superpowered", 0.05f, 1),
 			(4, "掌控者", "Master", 0.15f, 2),
 			(6, "主宰者", "Dominator", 0.30f, 3),
-			(7, "本源觉醒", "Source Awakening", 0.50f, 4),
-		};
-
-		private static readonly (int MinChromosomes, int MinGenesPerChromosome, string NameZh, string NameEn, float Bonus, int Tier)[] CrossChromosomeLinkageLevels = {
-			(2, 3, "双组协同", "Dual Group Synergy", 0.10f, 2),
-			(4, 3, "四象掌控者", "Four Symbols Master", 0.25f, 3),
-			(8, 3, "全知全能者", "Omniscient Almighty", 0.50f, 4),
-		};
-
-		private static readonly (int MinGenes, int MinExpressionLevel, string NameZh, string NameEn, float Bonus, int Tier)[] ExpressionLinkageLevels = {
-			(3, 3, "基因高表达者", "Gene High Expressor", 0.15f, 2),
-			(3, 4, "基因过表达者", "Gene Over Expressor", 0.30f, 3),
-			(1, 5, "基因突变者", "Gene Mutant", 0.50f, 4),
+			(7, "基因圆满", "Gene Mastery", 0.50f, 4),
 		};
 
 		public static List<DynamicLinkage> CheckAllLinkages(Actor actor)
@@ -78,10 +52,6 @@ namespace Code
 			if (unlockedGenes == null || unlockedGenes.Count == 0) return result;
 
 			result.AddRange(CheckChromosomeLinkages(actor, unlockedGenes));
-
-			result.AddRange(CheckCrossChromosomeLinkages(actor, unlockedGenes));
-
-			result.AddRange(CheckExpressionLinkages(actor, unlockedGenes));
 
 			ApplyLinkageBonuses(actor, result);
 
@@ -150,131 +120,30 @@ namespace Code
 		{
 			var result = new List<DynamicLinkage>();
 
-			var chromosomeGeneCounts = new int[8];
+			// 单组口径：所有基因同属唯一基因池，按已解锁基因总数触发同池连锁。
+			int geneCount = 0;
 			foreach (var geneId in unlockedGenes)
 			{
-				var geneInfo = ElementDef.GetById(geneId);
-				if (geneInfo != null)
-				{
-					chromosomeGeneCounts[geneInfo.Group]++;
-				}
+				if (ElementDef.GetById(geneId) != null) geneCount++;
 			}
+			if (geneCount < 2) return result;
 
-			for (int chromosome = 0; chromosome < 8; chromosome++)
+			for (int i = ChromosomeLinkageLevels.Length - 1; i >= 0; i--)
 			{
-				int geneCount = chromosomeGeneCounts[chromosome];
-				if (geneCount < 2) continue;
-
-				for (int i = ChromosomeLinkageLevels.Length - 1; i >= 0; i--)
-				{
-					var level = ChromosomeLinkageLevels[i];
-					if (geneCount >= level.MinGenes)
-					{
-						var linkage = new DynamicLinkage
-						{
-							Id = $"linkage_chromosome_{chromosome}_{level.MinGenes}",
-							NameZh = $"{GroupNamesZh[chromosome]}{level.SuffixZh}",
-							NameEn = $"{GroupNamesEn[chromosome]} {level.SuffixEn}",
-							EffectType = GroupEffectTypes[chromosome],
-							EffectValue = level.Bonus,
-							DescZh = $"{GroupNamesZh[chromosome]}组拥有{geneCount}个基因，{level.SuffixZh}，+{level.Bonus * 100:F0}%对应属性",
-							DescEn = $"{GroupNamesEn[chromosome]} chromosome has {geneCount} genes, {level.SuffixEn}, +{level.Bonus * 100:F0}% corresponding attributes",
-							Tier = level.Tier,
-							Category = "同组"
-						};
-						result.Add(linkage);
-						break;
-					}
-				}
-			}
-
-			return result;
-		}
-
-		private static List<DynamicLinkage> CheckCrossChromosomeLinkages(Actor actor, List<string> unlockedGenes)
-		{
-			var result = new List<DynamicLinkage>();
-
-			var chromosomeGeneCounts = new int[8];
-			foreach (var geneId in unlockedGenes)
-			{
-				var geneInfo = ElementDef.GetById(geneId);
-				if (geneInfo != null)
-				{
-					chromosomeGeneCounts[geneInfo.Group]++;
-				}
-			}
-
-			for (int i = CrossChromosomeLinkageLevels.Length - 1; i >= 0; i--)
-			{
-				var level = CrossChromosomeLinkageLevels[i];
-				int qualifiedChromosomes = 0;
-				for (int chromosome = 0; chromosome < 8; chromosome++)
-				{
-					if (chromosomeGeneCounts[chromosome] >= level.MinGenesPerChromosome)
-					{
-						qualifiedChromosomes++;
-					}
-				}
-
-				if (qualifiedChromosomes >= level.MinChromosomes)
+				var level = ChromosomeLinkageLevels[i];
+				if (geneCount >= level.MinGenes)
 				{
 					var linkage = new DynamicLinkage
 					{
-						Id = $"linkage_cross_{level.MinChromosomes}",
-						NameZh = level.NameZh,
-						NameEn = level.NameEn,
-						EffectType = LinkageEffectType.AllAttributeBonus,
+						Id = $"linkage_chromosome_0_{level.MinGenes}",
+						NameZh = $"基因{level.SuffixZh}",
+						NameEn = $"Gene {level.SuffixEn}",
+						EffectType = LinkageEffectType.DamageBonus,
 						EffectValue = level.Bonus,
-						DescZh = $"{qualifiedChromosomes}个组各拥有{level.MinGenesPerChromosome}+基因，{level.NameZh}，+{level.Bonus * 100:F0}%全属性",
-						DescEn = $"{qualifiedChromosomes} chromosomes each have {level.MinGenesPerChromosome}+ genes, {level.NameEn}, +{level.Bonus * 100:F0}% all attributes",
+						DescZh = $"拥有{geneCount}个基因，{level.SuffixZh}，+{level.Bonus * 100:F0}%伤害",
+						DescEn = $"Has {geneCount} genes, {level.SuffixEn}, +{level.Bonus * 100:F0}% damage",
 						Tier = level.Tier,
-						Category = "跨组"
-					};
-					result.Add(linkage);
-					break;
-				}
-			}
-
-			return result;
-		}
-
-		private static List<DynamicLinkage> CheckExpressionLinkages(Actor actor, List<string> unlockedGenes)
-		{
-			var result = new List<DynamicLinkage>();
-
-			var expressionLevelCounts = new int[6];
-			foreach (var geneId in unlockedGenes)
-			{
-				int exprLevel = CultivationData.GetGeneExpressionLevel(actor, geneId);
-				if (exprLevel >= 0 && exprLevel <= 5)
-				{
-					expressionLevelCounts[exprLevel]++;
-				}
-			}
-
-			for (int i = ExpressionLinkageLevels.Length - 1; i >= 0; i--)
-			{
-				var level = ExpressionLinkageLevels[i];
-				int qualifiedGenes = 0;
-				for (int exprLevel = level.MinExpressionLevel; exprLevel <= 5; exprLevel++)
-				{
-					qualifiedGenes += expressionLevelCounts[exprLevel];
-				}
-
-				if (qualifiedGenes >= level.MinGenes)
-				{
-					var linkage = new DynamicLinkage
-					{
-						Id = $"linkage_expression_{level.MinExpressionLevel}",
-						NameZh = level.NameZh,
-						NameEn = level.NameEn,
-						EffectType = LinkageEffectType.SkillDamageBonus,
-						EffectValue = level.Bonus,
-						DescZh = $"{qualifiedGenes}个基因达到{level.MinExpressionLevel}级表达，{level.NameZh}，+{level.Bonus * 100:F0}%技能伤害",
-						DescEn = $"{qualifiedGenes} genes reach level {level.MinExpressionLevel} expression, {level.NameEn}, +{level.Bonus * 100:F0}% skill damage",
-						Tier = level.Tier,
-						Category = "表达层级"
+						Category = "同池"
 					};
 					result.Add(linkage);
 					break;
@@ -411,10 +280,7 @@ namespace Code
 			var geneInfo = ElementDef.GetById(geneId);
 			if (geneInfo == null) return result;
 
-			int chromosome = geneInfo.Group;
-			result.Add($"同组连锁：{GroupNamesZh[chromosome]}组拥有更多基因可触发连锁（2/4/6/7个基因）");
-			result.Add($"跨组连锁：多个组各拥有3+基因可触发协同效果");
-			result.Add($"表达层级连锁：多个基因达到高表达层级可触发技能伤害加成");
+			result.Add("同池连锁：拥有更多基因可触发连锁（2/4/6/7个基因）");
 
 			return result;
 		}

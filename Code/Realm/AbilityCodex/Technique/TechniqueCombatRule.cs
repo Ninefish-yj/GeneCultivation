@@ -4,9 +4,8 @@ using System.Collections.Generic;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>
-    /// 战斗 AI 选招（450 条名册技巧的非领域部分）· 纯逻辑：不碰 Unity / Actor，供 TechniqueCombatCast 与无头单测共用。
-    /// 领域技（17 条名册真领域 + 119 条合成领域）由 <see cref="TechniqueDomainCast"/> 独立额度释放，这里只选其余 433 条；
-    /// 两边合起来覆盖全部 450 条名册技巧。
+    /// 战斗 AI 选招（名册 1444 条一般技巧）· 纯逻辑：不碰 Unity / Actor，供 TechniqueCombatCast 与无头单测共用。
+    /// 领域技（435 条注册表合成领域）由 <see cref="TechniqueDomainCast"/> 独立额度释放，这里只选名册 1444 条一般技巧。
     /// </summary>
     public static class TechniqueCombatRule
     {

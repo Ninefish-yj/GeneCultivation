@@ -73,16 +73,6 @@ namespace Code.Realm.AbilityCodex
                 1.82f, 4.9f, 1.8f,
                 "burning", 2.5f, 4f),
 
-            // 特征技 · 焚界·火界：火意铺开成一片火界，目光所及皆在燃烧之内，地界一层层烘烫，远山轮廓都在火里轻晃。
-            new TechniqueRow(
-                "tq_fenjie_huojie", "焚界·火界", "Realm Burn: Fire Realm",
-                "火意铺开成一片火界，目光所及皆在燃烧之内，地界一层层烘烫，远山轮廓都在火里轻晃。",
-                TechniqueId.Field, "sprite_131", 6, 6,
-                AbilityCostKind.Lifespan, 0.05f,
-                AbilityEffectKind.Damage, AbilityFxPattern.Field,
-                "HandDivineCircle", "DetailedFireVortex", 0xFF7E2E,
-                1.84f, 5.8f, 4.5f,
-                "burning", 3.5f, 10f),
 
             // 控制技 · 焚界·封界：火界收拢成牢笼般的四边火墙，封死窜逃的方向，困在界内的人只觉四面皆火。
             new TechniqueRow(
@@ -161,16 +151,6 @@ namespace Code.Realm.AbilityCodex
                 1.45f, 5f, 3.5f,
                 "shield", 4f, 14f),
 
-            // 终结技 · 炎皇·万火俯首：皇气铺开成一片御火之场，万火俯首，自身火气一时臻于极盛，场中再无火焰敢与之争高。
-            new TechniqueRow(
-                "tq_yanhuang_wanfu", "炎皇·万火俯首", "Sovereign Flame: Submission",
-                "皇气铺开成一片御火之场，万火俯首，自身火气一时臻于极盛，场中再无火焰敢与之争高。",
-                TechniqueId.Field, "sprite_132", 7, 6,
-                AbilityCostKind.Soul, 0.08f,
-                AbilityEffectKind.Buff, AbilityFxPattern.Field,
-                "HandDivineCircle", "HandRuneGlow", 0xFFF6D8,
-                2.71f, 6.2f, 4.5f,
-                "rage", 4f, 20f),
 
             // 普攻起手 · 万炎·散星：一点火意散成万点星火，碎芒破空落向前方，看着轻，沾上皮肉便先烫出白点。
             new TechniqueRow(
@@ -238,16 +218,6 @@ namespace Code.Realm.AbilityCodex
                 2.51f, 5.7f, 1.8f,
                 "burning", 2.5f, 4f),
 
-            // 特征技 · 终炎·尽路：余白铺成一片尽路之场，三重环光一层层压过，场中可烧之物皆已烧到尽头。
-            new TechniqueRow(
-                "tq_zhongyan_jinlu", "终炎·尽路", "Last Flame: End Road",
-                "余白铺成一片尽路之场，三重环光一层层压过，场中可烧之物皆已烧到尽头。",
-                TechniqueId.Field, "sprite_134", 9, 6,
-                AbilityCostKind.Soul, 0.09f,
-                AbilityEffectKind.Damage, AbilityFxPattern.Field,
-                "HandDivineCircle", "HandRuneGlow", 0xFFF8E8,
-                2.54f, 6.6f, 4.5f,
-                "burning", 3.5f, 10f),
 
             // 控制技 · 终炎·封步：余白织成穹顶火笼罩落，封死上下逃路，笼中人半步也越不过这道尽头。
             new TechniqueRow(
@@ -293,16 +263,6 @@ namespace Code.Realm.AbilityCodex
                 2.4f, 4.6f, 3f,
                 "burning", 3f, 4f),
 
-            // 特征技 · 焚世·劫余焦土：把余温按进地面，焦土裂开一圈火口，踩上去的都要替这轮火世再烧一遍。
-            new TechniqueRow(
-                "tq_fenshi_jiaotu", "焚世·劫余焦土", "World-Burning: Scorched Remnant",
-                "把余温按进地面，焦土裂开一圈火口，踩上去的都要替这轮火世再烧一遍。",
-                TechniqueId.Field, "sprite_135", 9, 6,
-                AbilityCostKind.Lifespan, 0.07f,
-                AbilityEffectKind.Dot, AbilityFxPattern.Field,
-                "HandDivineCircle", "DetailedFireVortex", 0xFFB868,
-                2.1f, 5.8f, 4f,
-                "burning", 3f, 10f),
 
             // 控制技 · 焚世·烬笼：四角火柱拔地而起，把逃路钉死成一座还在发红的笼子。
             new TechniqueRow(
@@ -335,7 +295,7 @@ namespace Code.Realm.AbilityCodex
                 AbilityEffectKind.Damage, AbilityFxPattern.Burst,
                 "HandDivineCircle", "DetailedFireVortex", 0xFFEED0,
                 3.3f, 6.4f, 4f,
-                "burning", 4f, 20f),
+                "burning", 4f, 20f, 40f),
         };
     }
 }

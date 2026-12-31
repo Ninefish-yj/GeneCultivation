@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>
-    /// 全 136 超能领域 · 战斗释放（AI 侧）与玩家侧共用入口。
+    /// 全 290 超能领域 · 战斗释放（AI 侧）与玩家侧共用入口。
     ///
     /// 用户 2026-12-24 口径纠正：「应该是战斗的时候释放领域技吧」——领域技是战斗中主动释放的招式，
     /// 不再由境界自动开域/常驻。本类只做两件事：
@@ -38,7 +38,7 @@ namespace Code.Realm.AbilityCodex
 
         /// <summary>
         /// 尝试让该单位在战斗中释放自己的领域技。返回 true = 本拍已成功起域。
-        /// 条件：存活、境界 ≥ 领域门槛、持有可用领域技（真域技行或合成领域）、冷却已好、同域未在场、最近敌人 2~7 格。
+        /// 条件：存活、境界 ≥ 领域门槛、持有可用领域技（注册表合成领域）、冷却已好、同域未在场、最近敌人 2~7 格。
         /// </summary>
         internal static bool TryCast(Actor pCaster)
         {
@@ -79,6 +79,13 @@ namespace Code.Realm.AbilityCodex
         {
             pDist = float.MaxValue;
             if (pCaster == null || World.world == null) return null;
+            // 决斗台（战斗手感升级 · 样板 A）：台上只认对手——旁观者更近也不换目标。
+            Actor duelOpponent;
+            if (Code.Combat.Duel.DuelArenaService.OpponentOf(pCaster, out duelOpponent))
+            {
+                pDist = Vector2.Distance(pCaster.current_position, duelOpponent.current_position);
+                return duelOpponent;
+            }
             WorldTile tile = World.world.GetTileSimple((int)pCaster.current_position.x, (int)pCaster.current_position.y);
             if (tile == null) return null;
             var nearby = Code.Core.WorldQuery.SnapshotNearby(tile, 8, 9f, false);

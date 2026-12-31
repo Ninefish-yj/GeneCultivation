@@ -78,6 +78,8 @@ namespace Code.Realm
 		[Serializable]
 		public class RegistryData
 		{
+			public const int CurrentSchema = 1;
+			public int Schema = CurrentSchema;
 			public Dictionary<string, DivineNameEntry> Names = new Dictionary<string, DivineNameEntry>();
 			public int TotalTaken = 0;
 		}
@@ -104,21 +106,19 @@ namespace Code.Realm
 			{
 				if (_loaded) return;
 				_loaded = true;
-				try
+				// 损坏 / 空文件 / 反序列化 null 一律走 SidecarJson 公共重建：坏文件备份为 .corrupt，返回干净空表，_data 永不为 null。
+				_data = SidecarJson.LoadOrRebuild(FilePath, "DivineNameRegistry",
+					json => JsonConvert.DeserializeObject<RegistryData>(json),
+					d => JsonConvert.SerializeObject(d, Formatting.Indented));
+				if (_data.Names == null)
 				{
-					if (File.Exists(FilePath))
-					{
-						string json = File.ReadAllText(FilePath);
-						_data = JsonConvert.DeserializeObject<RegistryData>(json);
-					}
-					if (_data == null || _data.Names == null)
-					{
-						_data = new RegistryData();
-					}
-					_data.TotalTaken = _data.Names.Count;
+					_data.Names = new Dictionary<string, DivineNameEntry>();
 				}
-				catch (Exception e)
-				{ Code.Core.Safe.Report("DivineNameRegistry", e); }
+				int ver = SidecarSchema.Normalize(_data.Schema);
+				if (SidecarSchema.IsFuture(_data.Schema, RegistryData.CurrentSchema))
+					DSDebug.Warning("[GeneCultivation] divine_names.json schema v" + ver + " 高于当前 v" + RegistryData.CurrentSchema + "，按当前版本宽容读取");
+				_data.Schema = ver;
+				_data.TotalTaken = _data.Names.Count;
 			}
 		}
 
@@ -129,7 +129,8 @@ namespace Code.Realm
 				try
 				{
 					_data.TotalTaken = _data.Names.Count;
-					File.WriteAllText(FilePath, JsonConvert.SerializeObject(_data, Formatting.Indented));
+					_data.Schema = RegistryData.CurrentSchema;
+					AtomicFile.WriteAllText(FilePath, JsonConvert.SerializeObject(_data, Formatting.Indented));
 				}
 				catch (Exception e)
 				{ Code.Core.Safe.Report("DivineNameRegistry", e); }

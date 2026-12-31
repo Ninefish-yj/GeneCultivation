@@ -3,7 +3,7 @@ using HarmonyLib;
 
 namespace Code.Realm.Genome
 {
-    [HarmonyPatch(typeof(Chromosome), "getNotConnectedText")]
+    [HarmonyPatch(typeof(Chromosome), nameof(Chromosome.getNotConnectedText))]
     public static class ChromosomeNotConnectedTextPatch
     {
         private const string Placeholder = "<color=#444444>???????</color>";

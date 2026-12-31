@@ -22,6 +22,8 @@ namespace Code.Realm.AbilityCodex
 
         public readonly AbilityCostKind CostKind;
         public readonly float CostValue;
+        /// <summary>怒气代价（0 = 不消耗怒气）。独立于气血/寿数等代价，施放时由 RageSystem 扣减。</summary>
+        public readonly float RageCost;
         public readonly AbilityEffectKind EffectKind;
         public readonly AbilityFxPattern Pattern;
 
@@ -46,7 +48,8 @@ namespace Code.Realm.AbilityCodex
             AbilityEffectKind pEffectKind, AbilityFxPattern pPattern,
             string pArt, string pSecondaryArt, uint pRgb,
             float pPower, float pRadius, float pDuration,
-            string pStatusId, float pStatusDuration, float pCooldown, int pTier)
+            string pStatusId, float pStatusDuration, float pCooldown, int pTier,
+            float pRageCost = 0f)
         {
             Id = pId;
             NameZh = pNameZh;
@@ -57,6 +60,7 @@ namespace Code.Realm.AbilityCodex
             RequireRealmTier = pRequireRealmTier;
             CostKind = pCostKind;
             CostValue = pCostValue;
+            RageCost = pRageCost;
             EffectKind = pEffectKind;
             Pattern = pPattern;
             Art = pArt;
@@ -88,6 +92,18 @@ namespace Code.Realm.AbilityCodex
                     default: return CostKind.ToString();
                 }
             }
+        }
+
+        /// <summary>怒气代价文案（无怒气代价返回空串）；与气血等代价并列展示。</summary>
+        internal string RageCostText
+        {
+            get { return RageCost > 0f ? "怒气 " + Mathf.RoundToInt(RageCost) : string.Empty; }
+        }
+
+        /// <summary>非中文界面的怒气代价文案；无代价返回空串。</summary>
+        internal string RageCostTextEn
+        {
+            get { return RageCost > 0f ? "Rage " + Mathf.RoundToInt(RageCost) : string.Empty; }
         }
 
         /// <summary>非中文界面使用的英文代价文案；与 <see cref="CostText"/> 数值一致。</summary>

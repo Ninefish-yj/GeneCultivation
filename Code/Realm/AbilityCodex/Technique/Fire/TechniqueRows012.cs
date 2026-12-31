@@ -260,16 +260,6 @@ namespace Code.Realm.AbilityCodex
                 2f, 6.2f, 1.5f,
                 "burning", 3f, 5f),
 
-            // 特征技 · 天炉降世·扣界：一座无形天炉自天上扣下，炉身即为边界，炉内自成火界。
-            new TechniqueRow(
-                "tq_tianlujiangshi_koujie", "天炉降世·扣界", "Descent of the Sky Furnace: Bound Dome",
-                "一座无形天炉自天上扣下，炉身即为边界，炉内自成火界。",
-                TechniqueId.Field, "sprite_045", 8, 6,
-                AbilityCostKind.Soul, 0.08f,
-                AbilityEffectKind.Damage, AbilityFxPattern.Field,
-                "HandDivineCircle", "DetailedFireVortex", 0xFF4400,
-                2.12f, 6.9f, 4f,
-                "burning", 3.5f, 11f),
 
             // 控制技 · 天炉降世·封路：炉柱环立成圈，把围住的人封在炉底，无路可穿出这一圈。
             new TechniqueRow(
