@@ -52,6 +52,7 @@
     <Compile Include="../Code/Dimension/DimensionPromotionRules.cs" Link="Source/DimensionPromotionRules.cs" />
     <Compile Include="../Code/Dimension/DimensionRealMapModels.cs" Link="Source/DimensionRealMapModels.cs" />
     <Compile Include="../Code/Dimension/DimensionLayout.cs" Link="Source/DimensionLayout.cs" />
+    <Compile Include="../Code/Dimension/DimensionOverviewTerrain.cs" Link="Source/DimensionOverviewTerrain.cs" />
     <Compile Include="../Code/Dimension/DimensionTraveler.cs" Link="Source/DimensionTraveler.cs" />
     <Compile Include="../Code/Dimension/DimensionWorldArchiveIO.cs" Link="Source/DimensionWorldArchiveIO.cs" />
     <Compile Include="../Code/Dimension/DimensionRealMapRules.cs" Link="Source/DimensionRealMapRules.cs" />
@@ -113,6 +114,7 @@
     <Compile Include="../Code/Realm/AbilityCodex/Runtime/AbilityResolutionPlan.cs" Link="Source/AbilityResolutionPlan.cs" />
     <Compile Include="../Code/UI/OrgTabLayout.cs" Link="Source/OrgTabLayout.cs" />
     <Compile Include="../Code/UI/DimensionRealmLayout.cs" Link="Source/DimensionRealmLayout.cs" />
+    <Compile Include="../Code/UI/DimensionExteriorLayout.cs" Link="Source/DimensionExteriorLayout.cs" />
     <Compile Include="../Code/UI/AbilityTreeWindow.Layout.cs" Link="Source/AbilityTreeWindow.Layout.cs" />
     <Compile Include="../Code/UI/PactCodexWindow.Geometry.cs" Link="Source/PactCodexWindow.Geometry.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Runtime/AbilityPrepareGate.cs" Link="Source/AbilityPrepareGate.cs" />

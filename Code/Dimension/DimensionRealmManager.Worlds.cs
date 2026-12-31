@@ -45,6 +45,13 @@ namespace Code.Dimension
             map.tileAmounts = terrain.TileAmounts;
         }
 
+        /// <summary>预览和进入使用相同的生成规则，尺寸未变时保留玩家修改后的地形。</summary>
+        private static DimensionRleTerrainMap DestinationTerrain(DimensionSpaceRegion region, DimensionRleTerrainMap old)
+        {
+            if (old != null && old.WidthTiles == region.Width && old.HeightTiles == region.Height) return old;
+            return DimensionLayout.BuildTerrain(region, ResolveRuntimePalette(), old);
+        }
+
         /// <summary>首次进入时按种子生成。后续仅在维度自身升级时扩建它的独立快照。</summary>
         private static SavedMap OpenDestination(UnitDimensionSpace space, SavedMap home, DimensionWorldFiles files)
         {
@@ -52,14 +59,14 @@ namespace Code.Dimension
             if (space.WorldArchive == null)
             {
                 var fresh = NewWorld(space, home.mapStats);
-                SetTerrain(fresh, DimensionLayout.BuildTerrain(region, ResolveRuntimePalette(), null));
+                SetTerrain(fresh, DestinationTerrain(region, null));
                 return fresh;
             }
 
             SavedMap map = files.Restore(space.WorldArchive);
             var old = ReadTerrain(map);
-            if (old.WidthTiles == region.Width && old.HeightTiles == region.Height) return map;
-            DimensionRleTerrainMap terrain = DimensionLayout.BuildTerrain(region, ResolveRuntimePalette(), old);
+            DimensionRleTerrainMap terrain = DestinationTerrain(region, old);
+            if (ReferenceEquals(terrain, old)) return map;
             int w = old.WidthTiles, h = old.HeightTiles, next = terrain.WidthTiles;
             map.fire = DimensionLayout.RemapIndices(map.fire, w, h, next);
             map.frozen_tiles = DimensionLayout.RemapIndices(map.frozen_tiles, w, h, next);

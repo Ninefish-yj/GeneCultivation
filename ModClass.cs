@@ -333,25 +333,18 @@ namespace Code
                     CultivationConfig.CultivationRateMultiplier = Mathf.Clamp(rate, 0.1f, 100f);
                 }
 
-                try
+                // 只校准现役滑块。旧版觉醒比例由 DSConfigManager 迁移到预设。
+                System.Action<string, float, float, float> fixRange = (id, min, max, def) =>
                 {
-                    System.Action<string, float, float, float> fixRange = (id, min, max, def) =>
-                    {
-                        var item = defaultSection[id];
-                        if (item == null) return;
-                        bool stale = item.MaxFloatVal <= 1f && max > 1f;
-                        item.SetFloatRange(min, max);
-                        if (stale) item.SetValue(def, false);
-                    };
-                    fixRange("UiFontScale", 1f, GeneCultivationConfig.MaxFontScale, 1f);
-                    fixRange("CultivationRateMultiplier", 0.5f, 10f, 3f);
-                    fixRange("MaxAwakenedRatio", 0f, 1f, 0.1f);
-                    DSDebug.Verbose("[基因修炼] 配置滑块范围已按代码口径校准（修旧缓存 0..1 问题）");
-                }
-                catch (System.Exception fx)
-                {
-                    DSDebug.Warning("[基因修炼] 配置滑块范围校准失败: " + fx.Message);
-                }
+                    var item = defaultSection[id];
+                    if (item == null) return;
+                    bool stale = item.MaxFloatVal <= 1f && max > 1f;
+                    item.SetFloatRange(min, max);
+                    if (stale) item.SetValue(def, false);
+                };
+                fixRange("UiFontScale", 1f, GeneCultivationConfig.MaxFontScale, 1f);
+                fixRange("CultivationRateMultiplier", 0.5f, 10f, 3f);
+                DSDebug.Verbose("[基因修炼] 配置滑块范围已按代码口径校准（修旧缓存 0..1 问题）");
                 GeneCultivationConfig.UiFontScale = Mathf.Clamp(
                     GeneCultivationConfig.UiFontScale, 1f, GeneCultivationConfig.MaxFontScale);
 

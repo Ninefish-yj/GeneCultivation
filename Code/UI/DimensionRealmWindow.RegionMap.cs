@@ -51,9 +51,10 @@ namespace Code.UI
             float bw = fit * region.Width, bh = fit * region.Height;
             Rect overview = new Rect(mapBox.center.x - bw * 0.5f, mapBox.center.y - bh * 0.5f, bw, bh);
 
-            // 只绘制所选世界的地标。格线按本地坐标等分，不依赖当前活动地图的尺寸。
+            // 地形与地标使用同一套本地坐标。访问期间展示原版正在绘制的地图。
             DSUIRoundArt.DrawFrame(overview, DSUITheme.WindowBg, SpaceStateColor(pSpace), 4f);
-            Color line = Alpha(DSUITheme.AccentBlue, 0.25f);
+            DrawTint(overview, DimensionTerrainTextures.Get(pSpace), Color.white);
+            Color line = Alpha(DSUITheme.WindowBg, 0.25f);
             for (int i = 1; i < 4; ++i)
             {
                 DrawTint(new Rect(overview.x + bw * i / 4f, overview.y, 1f, bh), Texture2D.whiteTexture, line);

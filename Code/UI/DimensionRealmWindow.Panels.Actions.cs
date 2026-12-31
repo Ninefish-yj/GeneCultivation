@@ -65,7 +65,7 @@ namespace Code.UI
                 Action = () => DimensionRealmManager.CreateLifeform(space.OwnerId)
             });
 
-            // 5) 进入独立世界：优先当前选中单位；未选中则用空间之主。
+            // 外侧地图点击后直达操作页，进入操作始终放在首屏。
             Actor target = GetSelectedActor();
             if (target == null || (target.getID() != space.OwnerId
                 && (space.Residents == null || !space.Residents.Contains(target.getID()))))
@@ -73,7 +73,7 @@ namespace Code.UI
             bool canTravel = !DimensionRealmManager.IsTravelPending && DimensionRealmManager.CanEnter(space, target);
             string targetName = target != null ? Code.Realm.TitleSuffixManager.GetBaseName(target) : owner;
             long targetId = target != null ? target.getID() : -1;
-            cards.Add(new ActionCardSpec
+            cards.Insert(0, new ActionCardSpec
             {
                 Title = UILocalization.Get("dim_window_enter_space"),
                 Desc = string.Format(UILocalization.Get("dim_window_enter_space_desc"), targetName),

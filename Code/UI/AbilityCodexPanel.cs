@@ -182,6 +182,11 @@ public partial class AbilityCodexPanel : MonoBehaviour
 		}
 	}
 
+	private void OnDestroy()
+	{
+		DimensionTerrainTextures.Clear();
+	}
+
 	private void Update()
 	{
 		if (Input.GetKeyDown(KeyCode.Escape) && _visible)

@@ -27,12 +27,14 @@ namespace Code.UI
 	private void OnGUICore()
 	{
             Code.UI.DSUIScroll.CloseAll();
+		if (Event.current.type == EventType.Repaint) DimensionTerrainTextures.Prune();
 		if (Code.UI.DimensionRealmWindow.IsVisible())
 		{
 			Code.Core.Safe.Run("AbilityCodexPanel", () => { Code.UI.DimensionRealmWindow.Instance.OnGUI(); });
 			return;
 		}
 		Code.UI.DimensionRealmWindow.DrawTravelHud();
+		if (!_visible) DimensionRealmWindow.Instance.DrawExteriorMaps();
 
 		if (_visible)
 		{
