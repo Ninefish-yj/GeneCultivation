@@ -118,11 +118,14 @@ namespace Code.Events
 
             Code.Sect.SectManager.Init();
             Code.Disaster.DisasterManager.Init();
+            // 屏障读档快照在 Init 之后应用（loadWorld Postfix 只挂起 pending，不在此之前写管理器）。
+            Code.Disaster.BarrierSavePatcher.ApplyLoadedAfterInit();
             Code.Dimension.DimensionRealmManager.ReloadForWorld();
             Code.Combat.VirtualWeaponSystem.Init();
             LifecycleRegistry.RunWorldLoaded();
 
             int count = 0;
+            Code.Core.Safe.Run("EventHooks", () => { Code.Realm.Genome.PerfectLifeGrant.CheckAllLoadedActors(); });
             foreach (var actor in World.world.units.units_only_alive)
             {
                 if (actor != null && HookActorDeath(actor))
@@ -348,11 +351,7 @@ namespace Code.Events
 
         private static List<long> GetActiveCultivatorIds()
         {
-            var field = typeof(AnnualTickManager).GetField("_activeCultivatorIds",
-                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
-            if (field != null)
-                return field.GetValue(null) as List<long> ?? new List<long>();
-            return new List<long>();
+            return AnnualTickManager.GetActiveCultivatorIds() ?? new List<long>();
         }
 
         private static Actor FindActorById(long id) { return SystemManagerExtensions.FindActorById(id); }

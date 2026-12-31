@@ -2,8 +2,9 @@ namespace Code.Realm.AbilityCodex
 {
     public static partial class AbilityCodexDb
     {
-        // 火本源论篇章·火之九律（一阶一律，构成一条完整承用链）。
-        // 阶是"本源承认的深浅"，与修行境界（1-13）是两条线，只决定显化方式。
+        // 火本源论篇章·火之九律。
+        // 九律彼此并列独立、各为独立单条目链、互不进化；条目自带品质皆为「九律」，Tier 1~9 只是初始强度档位，不代表承用先后，与修行境界（1-13）是两条线。
+        // 自进化口径：每条超能永久独立，品质显式落在条目上（F~SSS/九律/主宰），单位持有后可在该品质封顶内原地逐阶 +1。
         // 六阶以下无领域：本篇九条全部只落点，不含场域展开判定。
         internal static readonly AbilityCodexEntry[] Element =
         {
@@ -133,7 +134,7 @@ namespace Code.Realm.AbilityCodex
                 "不可连用，连用者本源不再承认其存在",
                 "火之尽头非灭，乃重来；九律圆成，其潜已尽，其光始明。", "九律", "fire_law_09"),
 
-            // ---- 火系第二传承链·灯芯（fire_lampwick）：低上限短链，链顶 Tier2 → 整链潜力 E 级，与九律 SSS 形成对照 ----
+            // ---- 火系第二同源组·灯芯（fire_lampwick）：低上限短组，各条自带品质 E 级（封顶 2 阶），与九律/SSS 形成对照 ----
             new AbilityCodexEntry(
                 "sprite_010", "灯芯", "Lamp Wick", AbilitySeries.Element, 1,
                 AbilityCostKind.BodyHeat, 0.02f,
@@ -146,8 +147,7 @@ namespace Code.Realm.AbilityCodex
                 "体温（按小时计）",
                 "熄灯的风、彻底的无光处",
                 "灯芯只照方寸，不照远",
-                "芯小而焰稳，守一隅足矣；欲照千里，则非其器。",
-                null, "fire_lampwick"),
+                "芯小而焰稳，守一隅足矣；欲照千里，则非其器。", "E", "fire_lampwick"),
 
             new AbilityCodexEntry(
                 "sprite_011", "长明", "Everlasting Glow", AbilitySeries.Element, 2,
@@ -161,10 +161,9 @@ namespace Code.Realm.AbilityCodex
                 "环境：灯油、木料与一处遮风地",
                 "暴雨、开阔荒原、无物可燃处",
                 "光域固定，离室即散；止于此室，再不外扩",
-                "此火不争炽烈，只争久长；器成则止，然一室之内，风雨不侵。",
-                null, "fire_lampwick"),
+                "此火不争炽烈，只争久长；器成则止，然一室之内，风雨不侵。", "E", "fire_lampwick"),
 
-            // ---- 火系第三链·残烬（fire_ash）：封顶 Tier1 单条 → 潜力 F 级（余温/灼痕） ----
+            // ---- 火系第三同源组·残烬（fire_ash）：单条自带品质 F 级（封顶 1 阶，无升阶空间） ----
             new AbilityCodexEntry(
                 "sprite_012", "残烬", "Dying Embers", AbilitySeries.Element, 1,
                 AbilityCostKind.None, 0f,
@@ -177,10 +176,9 @@ namespace Code.Realm.AbilityCodex
                 "无（仅限现成余烬）",
                 "水浇、冷土掩埋、无灰之处",
                 "灼痕只留一道，旧痕未消不能叠新痕",
-                "余温有限，只够烙下一道痕；天不假年，器成则止。",
-                null, "fire_ash"),
+                "余温有限，只够烙下一道痕；天不假年，器成则止。", "F", "fire_ash"),
 
-            // ---- 火系第四链·燧火（fire_flint）：Tier1~3 → 潜力 D 级（引燃/火花） ----
+            // ---- 火系第四同源组·燧火（fire_flint）：三条各自独立（燧石/引薪/燎薪），自带品质 D 级（封顶 3 阶） ----
             new AbilityCodexEntry(
                 "sprite_013", "燧石", "Flint Spark", AbilitySeries.Element, 1,
                 AbilityCostKind.None, 0f,
@@ -193,8 +191,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "湿透的衣甲、水中、光滑石面",
                 "只溅一点，不溅第二点",
-                "一错即燃，起手最易；然石火易尽，只堪点物，不堪久燃。",
-                null, "fire_flint"),
+                "一错即燃，起手最易；然石火易尽，只堪点物，不堪久燃。", "D", "fire_flint"),
 
             new AbilityCodexEntry(
                 "sprite_014", "引薪", "Kindle Trail", AbilitySeries.Element, 2,
@@ -208,8 +205,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：干草、木料与风",
                 "雨雪、空地、无可燃之物",
                 "引燃需现成燃料，燃料尽则止",
-                "借物传势，一处生两处；所欠者，只是一场大风。",
-                null, "fire_flint"),
+                "借物传势，一处生两处；所欠者，只是一场大风。", "D", "fire_flint"),
 
             new AbilityCodexEntry(
                 "sprite_015", "燎薪", "Firepath", AbilitySeries.Element, 3,
@@ -223,10 +219,9 @@ namespace Code.Realm.AbilityCodex
                 "体温与行动力",
                 "高处、石地、雨中",
                 "路只向前铺，不回头烧",
-                "三折而后成径，火随人走；惜其势止于野，不入堂奥。",
-                null, "fire_flint"),
+                "三折而后成径，火随人走；惜其势止于野，不入堂奥。", "D", "fire_flint"),
 
-            // ---- 火系第五链·熔流（fire_molten）：Tier1~4 → 潜力 C 级（灼烧/穿甲） ----
+            // ---- 火系第五同源组·熔流（fire_molten）：四条各自独立，自带品质 C 级（封顶 4 阶） ----
             new AbilityCodexEntry(
                 "sprite_016", "熔滴", "Molten Drop", AbilitySeries.Element, 1,
                 AbilityCostKind.BodyHeat, 0.02f,
@@ -239,8 +234,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "厚土、流动的水、大幅闪避",
                 "一滴只蚀一处，蚀口不大",
-                "一滴之势，足以蚀甲；然只及一处，难成大局。",
-                null, "fire_molten"),
+                "一滴之势，足以蚀甲；然只及一处，难成大局。", "C", "fire_molten"),
 
             new AbilityCodexEntry(
                 "sprite_017", "流火", "Flowing Flame", AbilitySeries.Element, 2,
@@ -254,8 +248,7 @@ namespace Code.Realm.AbilityCodex
                 "血",
                 "重甲抗热、宽面分散、远程隔断",
                 "线走甲缝，无甲可附则威力减半",
-                "由点成线，始有流势；再往上，便是不可按之力。",
-                null, "fire_molten"),
+                "由点成线，始有流势；再往上，便是不可按之力。", "C", "fire_molten"),
 
             new AbilityCodexEntry(
                 "sprite_018", "熔河", "Molten River", AbilitySeries.Element, 3,
@@ -269,8 +262,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：一片地界的承受力",
                 "高寒、水域、空中",
                 "河行有迹，只沿低处流",
-                "漫地成河，所过皆蚀；然河行有迹，智者尚可避。",
-                null, "fire_molten"),
+                "漫地成河，所过皆蚀；然河行有迹，智者尚可避。", "C", "fire_molten"),
 
             new AbilityCodexEntry(
                 "sprite_019", "销骨熔流", "Bonewarm Torrent", AbilitySeries.Element, 4,
@@ -284,10 +276,9 @@ namespace Code.Realm.AbilityCodex
                 "寿数（按年计）",
                 "极寒、深渊、绕背近身",
                 "束成一线后不留余地，一击定去留",
-                "四进而束，锐不可挡；惜到此已极，前路无门。",
-                null, "fire_molten"),
+                "四进而束，锐不可挡；惜到此已极，前路无门。", "C", "fire_molten"),
 
-            // ---- 火系第六链·炎狱（fire_hell）：Tier1~5 → 潜力 B 级（爆发/压制） ----
+            // ---- 火系第六同源组·炎狱（fire_hell）：五条各自独立，自带品质 B 级（封顶 5 阶） ----
             new AbilityCodexEntry(
                 "sprite_020", "狱火", "Hell Ember", AbilitySeries.Element, 1,
                 AbilityCostKind.Health, 0.03f,
@@ -300,8 +291,7 @@ namespace Code.Realm.AbilityCodex
                 "血（少量）",
                 "净化、圣光、远距离消耗",
                 "只压气力，不伤筋骨",
-                "初焰不烈，已带狱气；此链一开，步步皆不只是火。",
-                null, "fire_hell"),
+                "初焰不烈，已带狱气；此链一开，步步皆不只是火。", "B", "fire_hell"),
 
             new AbilityCodexEntry(
                 "sprite_021", "枷焰", "Shackle Flame", AbilitySeries.Element, 2,
@@ -315,8 +305,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：空气与地气",
                 "位移技能、破阵、水中",
                 "环形束缚，出圈即散",
-                "以焰为枷，困人于方寸；势虽未成，已见城府。",
-                null, "fire_hell"),
+                "以焰为枷，困人于方寸；势虽未成，已见城府。", "B", "fire_hell"),
 
             new AbilityCodexEntry(
                 "sprite_022", "炎牢", "Hell Cage", AbilitySeries.Element, 3,
@@ -330,8 +319,7 @@ namespace Code.Realm.AbilityCodex
                 "血",
                 "穿透、远程破墙、瞬移",
                 "四面合围，墙根是弱点",
-                "三焚为牢，内外皆逼；守有余而攻未极。",
-                null, "fire_hell"),
+                "三焚为牢，内外皆逼；守有余而攻未极。", "B", "fire_hell"),
 
             new AbilityCodexEntry(
                 "sprite_023", "狱门", "Gate of Thirst", AbilitySeries.Element, 4,
@@ -345,8 +333,7 @@ namespace Code.Realm.AbilityCodex
                 "寿数（按年计）",
                 "侧移、背后袭击、强驱散",
                 "放而不收，门开之后自身也受余热",
-                "四阶开狱，气象渐成；然放而不收，易伤己身。",
-                null, "fire_hell"),
+                "四阶开狱，气象渐成；然放而不收，易伤己身。", "B", "fire_hell"),
 
             new AbilityCodexEntry(
                 "sprite_024", "炎狱降临", "Hell Descent", AbilitySeries.Element, 5,
@@ -360,10 +347,9 @@ namespace Code.Realm.AbilityCodex
                 "魂（每次开狱折损一段记忆）",
                 "高远逃遁、强驱散、持续拉开距离",
                 "炉壁封死，开狱期间承用者也不能离场",
-                "五阶圆满，火已成狱；可惜炉壁到此封死，再炼也再难出笼。",
-                null, "fire_hell"),
+                "五阶圆满，火已成狱；可惜炉壁到此封死，再炼也再难出笼。", "B", "fire_hell"),
 
-            // ---- 高品质三链：炽焰 fire_blaze(Tier1~6→A)、焚轮 fire_pyre(Tier1~7→S)、天炉 fire_crucible(Tier1~8→SS) ----
+            // ---- 高品质三组：炽焰 fire_blaze(品质 A，封顶6)、焚轮 fire_pyre(品质 S，封顶7)、天炉 fire_crucible(品质 SS，封顶8) ----
             new AbilityCodexEntry(
                 "sprite_025", "豆焰", "Bean Flame", AbilitySeries.Element, 1,
                 AbilityCostKind.None, 0.0f,
@@ -376,8 +362,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "水、沙土、隔着甲",
                 "豆焰不灭，可作后续引燃的底火",
-                "一星豆焰，看似柔弱；然其焰不熄，其势终成燎天之姿。",
-                null, "fire_blaze"),
+                "一星豆焰，看似柔弱；然其焰不熄，其势终成燎天之姿。", "A", "fire_blaze"),
             new AbilityCodexEntry(
                 "sprite_026", "游焰", "Wandering Flame", AbilitySeries.Element, 2,
                 AbilityCostKind.BodyHeat, 0.02f,
@@ -390,8 +375,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "潮湿的雨天、光滑石壁、快速换位",
                 "游焰不打死点，追最近的一个",
-                "游走无定，避实就虚；火虽小，已得其形。",
-                null, "fire_blaze"),
+                "游走无定，避实就虚；火虽小，已得其形。", "A", "fire_blaze"),
             new AbilityCodexEntry(
                 "sprite_027", "叠焰", "Stacking Flame", AbilitySeries.Element, 3,
                 AbilityCostKind.Environment, 0.03f,
@@ -404,8 +388,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：空气与可燃物",
                 "雨雪、空地、频繁位移",
                 "叠焰只叠三层，层数看站了多久",
-                "一叠再叠，热可累加；惜层数有限，未及化境。",
-                null, "fire_blaze"),
+                "一叠再叠，热可累加；惜层数有限，未及化境。", "A", "fire_blaze"),
             new AbilityCodexEntry(
                 "sprite_028", "旋焰", "Whirl Flame", AbilitySeries.Element, 4,
                 AbilityCostKind.Blood, 0.04f,
@@ -418,8 +401,7 @@ namespace Code.Realm.AbilityCodex
                 "血",
                 "重甲抗热、远距离打断、漩涡外站定",
                 "旋焰以自身为涡心，自行也不能轻易脱出",
-                "旋而成势，气随焰转；再多一步，便可称尊。",
-                null, "fire_blaze"),
+                "旋而成势，气随焰转；再多一步，便可称尊。", "A", "fire_blaze"),
             new AbilityCodexEntry(
                 "sprite_029", "炽幕", "Blaze Curtain", AbilitySeries.Element, 5,
                 AbilityCostKind.Environment, 0.05f,
@@ -432,8 +414,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：地气与天光",
                 "地下、暴雨、高处飞跃",
                 "幕成不退，幕主离开则渐熄",
-                "幕起遮天，声势已足；然幕终有边，未能无量。",
-                null, "fire_blaze"),
+                "幕起遮天，声势已足；然幕终有边，未能无量。", "A", "fire_blaze"),
             new AbilityCodexEntry(
                 "sprite_030", "炽焰冠", "Corona of Blaze", AbilitySeries.Element, 6,
                 AbilityCostKind.Lifespan, 0.06f,
@@ -446,8 +427,7 @@ namespace Code.Realm.AbilityCodex
                 "寿数（按年计）",
                 "冷地、断律、持久消耗战",
                 "冠成之后不轻易摘，摘则热退人虚",
-                "六阶成冠，炽焰加身；惜冠冕已定，不复再有高蹈。",
-                null, "fire_blaze"),
+                "六阶成冠，炽焰加身；惜冠冕已定，不复再有高蹈。", "A", "fire_blaze"),
             new AbilityCodexEntry(
                 "sprite_031", "火种", "Kindling Seed", AbilitySeries.Element, 1,
                 AbilityCostKind.None, 0.0f,
@@ -460,8 +440,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "彻底浇透、深埋、无物可燃",
                 "火种埋下之后不主动追人",
-                "一星火种，埋于灰下；来日之焰，皆自此起。",
-                null, "fire_pyre"),
+                "一星火种，埋于灰下；来日之焰，皆自此起。", "S", "fire_pyre"),
             new AbilityCodexEntry(
                 "sprite_032", "燃点", "Flashpoint", AbilitySeries.Element, 2,
                 AbilityCostKind.Health, 0.02f,
@@ -474,8 +453,7 @@ namespace Code.Realm.AbilityCodex
                 "血（少量）",
                 "湿冷、厚甲、远距离",
                 "燃点只在出手那一下，过了就熄",
-                "一点即着，最燃人急；急则易折，尚欠沉稳。",
-                null, "fire_pyre"),
+                "一点即着，最燃人急；急则易折，尚欠沉稳。", "S", "fire_pyre"),
             new AbilityCodexEntry(
                 "sprite_033", "回燃", "Backburn", AbilitySeries.Element, 3,
                 AbilityCostKind.BodyHeat, 0.03f,
@@ -488,8 +466,7 @@ namespace Code.Realm.AbilityCodex
                 "体温与行动力",
                 "开阔无遮挡、原地不动、水边",
                 "回燃只回一次，回头之后不再折返",
-                "回身再燃，热从后至；能出人意，未能出天。",
-                null, "fire_pyre"),
+                "回身再燃，热从后至；能出人意，未能出天。", "S", "fire_pyre"),
             new AbilityCodexEntry(
                 "sprite_034", "焰轮", "Flame Wheel", AbilitySeries.Element, 4,
                 AbilityCostKind.Blood, 0.04f,
@@ -502,8 +479,7 @@ namespace Code.Realm.AbilityCodex
                 "血",
                 "高墙、壕沟、远距离破轮",
                 "轮只往前，不拐弯",
-                "轮转不止，热随轮走；至此已令常人却步。",
-                null, "fire_pyre"),
+                "轮转不止，热随轮走；至此已令常人却步。", "S", "fire_pyre"),
             new AbilityCodexEntry(
                 "sprite_035", "焚圈", "Pyre Ring", AbilitySeries.Element, 5,
                 AbilityCostKind.Environment, 0.05f,
@@ -516,8 +492,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：地气",
                 "空中、高速突围、强破阵",
                 "圈只缩不放，出圈者不再被追",
-                "一圈焚尽，近者难逃；然圈外天地，犹未可及。",
-                null, "fire_pyre"),
+                "一圈焚尽，近者难逃；然圈外天地，犹未可及。", "S", "fire_pyre"),
             new AbilityCodexEntry(
                 "sprite_036", "轮焰", "Turning Blaze", AbilitySeries.Element, 6,
                 AbilityCostKind.Lifespan, 0.06f,
@@ -530,8 +505,7 @@ namespace Code.Realm.AbilityCodex
                 "寿数（按年计）",
                 "极寒、断律、绕到远处等待",
                 "轮焰两层同时存在，任何一层破则另一层也随之减弱",
-                "轮焰成轮，进退皆炽；距极处只余一阶。",
-                null, "fire_pyre"),
+                "轮焰成轮，进退皆炽；距极处只余一阶。", "S", "fire_pyre"),
             new AbilityCodexEntry(
                 "sprite_037", "尽燃", "Full Burn", AbilitySeries.Element, 7,
                 AbilityCostKind.Soul, 0.07f,
@@ -544,8 +518,7 @@ namespace Code.Realm.AbilityCodex
                 "魂（每次折损一段记忆）",
                 "高远逃遁、强驱散、持续拉开距离",
                 "尽燃之后进入长冷期，冷期内再也点不着火",
-                "七阶尽燃，一怒成灰；可惜火尽于此，上界无阶。",
-                null, "fire_pyre"),
+                "七阶尽燃，一怒成灰；可惜火尽于此，上界无阶。", "S", "fire_pyre"),
             new AbilityCodexEntry(
                 "sprite_038", "炉星", "Furnace Spark", AbilitySeries.Element, 1,
                 AbilityCostKind.None, 0.0f,
@@ -558,8 +531,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "水浇、沙掩、彻底隔绝",
                 "炉星只钻缝，无缝可钻则自熄",
-                "炉中一星，藏天火之胚；虽微，已非人间凡焰。",
-                null, "fire_crucible"),
+                "炉中一星，藏天火之胚；虽微，已非人间凡焰。", "SS", "fire_crucible"),
             new AbilityCodexEntry(
                 "sprite_039", "炉壁", "Furnace Wall", AbilitySeries.Element, 2,
                 AbilityCostKind.BodyHeat, 0.03f,
@@ -572,8 +544,7 @@ namespace Code.Realm.AbilityCodex
                 "体温与环境",
                 "高空绕后、破壁重击、远离",
                 "炉壁立在原地，人走壁留",
-                "立壁为界，隔热于内；守成有余，开疆不足。",
-                null, "fire_crucible"),
+                "立壁为界，隔热于内；守成有余，开疆不足。", "SS", "fire_crucible"),
             new AbilityCodexEntry(
                 "sprite_040", "炉喉", "Furnace Throat", AbilitySeries.Element, 3,
                 AbilityCostKind.Environment, 0.04f,
@@ -586,8 +557,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：空气与水汽",
                 "极寒、无处引气、高速脱身",
                 "炉喉吸气时是空门，需先护住自己",
-                "炉喉一开，热要有路；路已通而炉未成。",
-                null, "fire_crucible"),
+                "炉喉一开，热要有路；路已通而炉未成。", "SS", "fire_crucible"),
             new AbilityCodexEntry(
                 "sprite_041", "炉潮", "Crucible Tide", AbilitySeries.Element, 4,
                 AbilityCostKind.Blood, 0.05f,
@@ -600,8 +570,7 @@ namespace Code.Realm.AbilityCodex
                 "血与环境",
                 "高处、坑洞、抗热重甲",
                 "潮有涨落，退潮时是唯一空窗",
-                "炉潮一涌，四面皆烫；此焰已具宗师之相。",
-                null, "fire_crucible"),
+                "炉潮一涌，四面皆烫；此焰已具宗师之相。", "SS", "fire_crucible"),
             new AbilityCodexEntry(
                 "sprite_042", "炉心", "Crucible Heart", AbilitySeries.Element, 5,
                 AbilityCostKind.Lifespan, 0.06f,
@@ -614,8 +583,7 @@ namespace Code.Realm.AbilityCodex
                 "寿数（按年计）",
                 "极寒、断律、持续消耗",
                 "炉心一燃便不轻易熄，熄则寿数再折一截",
-                "炉心既固，火不复散；所欠者，唯余天垂。",
-                null, "fire_crucible"),
+                "炉心既固，火不复散；所欠者，唯余天垂。", "SS", "fire_crucible"),
             new AbilityCodexEntry(
                 "sprite_043", "炉鸣", "Furnace Roar", AbilitySeries.Element, 6,
                 AbilityCostKind.Soul, 0.06f,
@@ -628,8 +596,7 @@ namespace Code.Realm.AbilityCodex
                 "魂（每次折损一段记忆）",
                 "远距离、强守心、高处",
                 "炉鸣无火，却比火更伤肺腑",
-                "炉鸣一起，远者胆寒；火已近道，尚差半步。",
-                null, "fire_crucible"),
+                "炉鸣一起，远者胆寒；火已近道，尚差半步。", "SS", "fire_crucible"),
             new AbilityCodexEntry(
                 "sprite_044", "炉倾", "Furnace Tilt", AbilitySeries.Element, 7,
                 AbilityCostKind.Environment, 0.08f,
@@ -642,8 +609,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：地界与天光",
                 "深地、重压、空间封锁",
                 "炉倾只倾一次，倾完须重新立炉",
-                "炉身一倾，地成砧板；八阶之下，难寻敌手。",
-                null, "fire_crucible"),
+                "炉身一倾，地成砧板；八阶之下，难寻敌手。", "SS", "fire_crucible"),
             new AbilityCodexEntry(
                 "sprite_045", "天炉降世", "Descent of the Sky Furnace", AbilitySeries.Element, 8,
                 AbilityCostKind.Soul, 0.1f,
@@ -656,8 +622,7 @@ namespace Code.Realm.AbilityCodex
                 "魂（每次开炉折损一段记忆）",
                 "高远逃遁、强驱散、破界",
                 "炉身一落便封界，开炉期间承用者亦不得离场",
-                "天炉降世，万物为薪；惜其止于天，未及九律。",
-                null, "fire_crucible"),
+                "天炉降世，万物为薪；惜其止于天，未及九律。", "SS", "fire_crucible"),
         };
     }
 }

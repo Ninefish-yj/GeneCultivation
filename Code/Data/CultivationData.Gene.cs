@@ -123,23 +123,6 @@ namespace Code.Data
 
         public static int GetBreakthroughCount(Actor actor) { return GetCustomInt(actor, K_BREAKTHROUGH_CNT); }
         public static void AddBreakthrough(Actor actor) { SetCustomInt(actor, K_BREAKTHROUGH_CNT, GetBreakthroughCount(actor) + 1); }
-        private const string K_GENE_EXPR_PREFIX = "gene_expr_";
-
-        public static int GetGeneExpressionLevel(Actor actor, string geneId)
-        {
-            if (actor == null || string.IsNullOrEmpty(geneId)) return 0;
-            if (!IsElementUnlocked(actor, geneId)) return 0;
-            int level = GetCustomInt(actor, K_GENE_EXPR_PREFIX + geneId);
-            if (level <= 0) level = 1;
-            return Mathf.Clamp(level, 0, 5);
-        }
-
-        public static void SetGeneExpressionLevel(Actor actor, string geneId, int level)
-        {
-            if (actor == null || string.IsNullOrEmpty(geneId)) return;
-            SetCustomInt(actor, K_GENE_EXPR_PREFIX + geneId, Mathf.Clamp(level, 0, 5));
-        }
-
         public static float GetMaxTurbulenceReached(Actor actor) { return GetCustomFloat(actor, K_MAX_TURB); }
         public static void UpdateMaxTurbulence(Actor actor)
         {
@@ -234,7 +217,7 @@ namespace Code.Data
 
         /// <summary>
         /// 基因等阶升阶：把已解锁列表中的 oldId 原位替换为 newId（若 newId 已存在则去掉 oldId 去重）。
-        /// 旧键 gene_expr_{oldId} 保留不删，新键由调用方另行写入。
+        /// 仅维护解锁列表（无其它附加键）。
         /// </summary>
         public static bool ReplaceUnlockedElement(Actor actor, string oldId, string newId)
         {

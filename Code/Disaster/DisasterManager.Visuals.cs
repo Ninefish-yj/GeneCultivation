@@ -236,6 +236,19 @@ namespace Code.Disaster
         public static bool IsBarrierBrokenApplied() { return _barrierBrokenApplied; }
         public static void SetBarrierBrokenApplied(bool value) { _barrierBrokenApplied = value; }
         public static float GetBarrierDecayRate() { return _barrierDecayRate; }
+        public static void SetBarrierDecayRate(float value) { _barrierDecayRate = Mathf.Max(0f, value); }
+
+        /// <summary>
+        /// 读档恢复：把存档快照（完整度 / 年度衰减率 / 破碎标记）一次性写回管理器，
+        /// 并标记恢复当年跳过一次年度衰减重算（见 <see cref="_deferDecayRecalcOnce"/>）。
+        /// </summary>
+        public static void RestoreFromSave(float pIntegrity, float pDecayRate, bool pBrokenApplied)
+        {
+            SetBarrierIntegrity(pIntegrity);
+            SetBarrierDecayRate(pDecayRate);
+            SetBarrierBrokenApplied(pBrokenApplied);
+            _deferDecayRecalcOnce = true;
+        }
         public static List<VoidRift> GetActiveRifts() { return new List<VoidRift>(_rifts); }
         public static int GetRiftCount() { return _rifts.Count; }
 
@@ -251,11 +264,7 @@ namespace Code.Disaster
 
         private static List<long> GetActiveCultivatorIds()
         {
-            var field = typeof(AnnualTickManager).GetField("_activeCultivatorIds",
-                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
-            if (field != null)
-                return field.GetValue(null) as List<long> ?? new List<long>();
-            return new List<long>();
+            return AnnualTickManager.GetActiveCultivatorIds() ?? new List<long>();
         }
 
         private static void ApplyDamage(Actor actor, float damage)

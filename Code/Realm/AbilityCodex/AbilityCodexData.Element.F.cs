@@ -17,8 +17,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "水泼、风箱猛抽",
                 "灶火只暖物，不主动伤人",
-                "灶火守一隅，暖得了碗筷，暖不了江山；器成则止。",
-                null, "f_f_b_cook"),
+                "灶火守一隅，暖得了碗筷，暖不了江山；器成则止。", "F", "f_f_b_cook"),
             new AbilityCodexEntry(
                 "sprite_047", "烛泪", "Candle Tears", AbilitySeries.Element, 1,
                 AbilityCostKind.BodyHeat, 0.01f,
@@ -31,8 +30,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "抖落、水气、厚布隔开",
                 "只黏着烫，不炸开",
-                "蜡泪一点，烫得着衣角，烫不透铁甲；此器小成。",
-                null, "f_f_b_candle"),
+                "蜡泪一点，烫得着衣角，烫不透铁甲；此器小成。", "F", "f_f_b_candle"),
             new AbilityCodexEntry(
                 "sprite_048", "炭星", "Charcoal Spark", AbilitySeries.Element, 1,
                 AbilityCostKind.None, 0.0f,
@@ -45,8 +43,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "雨水、沙土、无灰处",
                 "炭星只溅一次，落地即小",
-                "炭星虽小，转瞬即灭；好在点火够用，再高就难为它了。",
-                null, "f_f_b_charstar"),
+                "炭星虽小，转瞬即灭；好在点火够用，再高就难为它了。", "F", "f_f_b_charstar"),
             new AbilityCodexEntry(
                 "sprite_049", "火镰", "Flint Strike", AbilitySeries.Element, 1,
                 AbilityCostKind.None, 0.0f,
@@ -59,8 +56,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "湿手、软甲、近身缠斗",
                 "只擦一线，无后续",
-                "火镰一击，取了点火星的巧；再往前，它自己也不知道怎么走了。",
-                null, "f_f_b_flint"),
+                "火镰一击，取了点火星的巧；再往前，它自己也不知道怎么走了。", "F", "f_f_b_flint"),
             new AbilityCodexEntry(
                 "sprite_050", "松明", "Pine Torch", AbilitySeries.Element, 1,
                 AbilityCostKind.BodyHeat, 0.01f,
@@ -73,8 +69,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "风、雨、湿木",
                 "光域只照方寸，不伤远处",
-                "松明三尺，照得清脚下的路，照不见去处；上限如此。",
-                null, "f_f_b_pine"),
+                "松明三尺，照得清脚下的路，照不见去处；上限如此。", "F", "f_f_b_pine"),
             new AbilityCodexEntry(
                 "sprite_051", "纸烬", "Paper Ash", AbilitySeries.Element, 1,
                 AbilityCostKind.None, 0.0f,
@@ -87,8 +82,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "风、面甲、闭气",
                 "只迷眼呛喉，无实伤",
-                "纸烬一扬便散，迷眼有余，伤人是它力所不及。",
-                null, "f_f_b_paper"),
+                "纸烬一扬便散，迷眼有余，伤人是它力所不及。", "F", "f_f_b_paper"),
             new AbilityCodexEntry(
                 "sprite_052", "灯花", "Lamp Bloom", AbilitySeries.Element, 1,
                 AbilityCostKind.Lifespan, 0.01f,
@@ -101,8 +95,7 @@ namespace Code.Realm.AbilityCodex
                 "寿数（按日计）",
                 "风、黑暗、强光",
                 "灯花只开一瞬，过了即枯",
-                "灯花一现，亮到极处便是尽头；此火生来只够照一灯。",
-                null, "f_f_b_lampbloom"),
+                "灯花一现，亮到极处便是尽头；此火生来只够照一灯。", "F", "f_f_b_lampbloom"),
             new AbilityCodexEntry(
                 "sprite_053", "暖炉", "Warm Stove", AbilitySeries.Element, 1,
                 AbilityCostKind.BodyHeat, 0.02f,
@@ -115,8 +108,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "天寒地冻、湿衣贴身",
                 "只暖器物与近身一人",
-                "暖炉一怀，暖得一夜好眠，成不了大火；器中之上而已。",
-                null, "f_f_b_stove"),
+                "暖炉一怀，暖得一夜好眠，成不了大火；器中之上而已。", "F", "f_f_b_stove"),
             new AbilityCodexEntry(
                 "sprite_054", "火折", "Fire Striker", AbilitySeries.Element, 1,
                 AbilityCostKind.None, 0.0f,
@@ -129,8 +121,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "风、厚甲、两丈之外",
                 "火折只一口，吹完即冷",
-                "火折一口，够点灯，够吓人；再多便不是它了。",
-                null, "f_f_b_tinder"),
+                "火折一口，够点灯，够吓人；再多便不是它了。", "F", "f_f_b_tinder"),
             new AbilityCodexEntry(
                 "sprite_055", "香头", "Incense Tip", AbilitySeries.Element, 1,
                 AbilityCostKind.None, 0.0f,
@@ -143,8 +134,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "水、隔衣太厚、久置",
                 "只烫不知，不知才怕",
-                "香头一点，暗里烫人；案上之物，登不得大雅之堂。",
-                null, "f_f_b_incense"),
+                "香头一点，暗里烫人；案上之物，登不得大雅之堂。", "F", "f_f_b_incense"),
             new AbilityCodexEntry(
                 "sprite_056", "炉渣", "Cinder Slag", AbilitySeries.Element, 1,
                 AbilityCostKind.BodyHeat, 0.02f,
@@ -157,8 +147,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "风、高处、长靴",
                 "只拖慢，不灼人",
-                "炉渣一地，拖得了脚步，拦不住去路；已是它的尽头。",
-                null, "f_f_b_slag"),
+                "炉渣一地，拖得了脚步，拦不住去路；已是它的尽头。", "F", "f_f_b_slag"),
             new AbilityCodexEntry(
                 "sprite_057", "火绒", "Char Cloth", AbilitySeries.Element, 1,
                 AbilityCostKind.None, 0.0f,
@@ -171,8 +160,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "冷水、长时间",
                 "热度只一阵，退后发冷",
-                "火绒一揣，催得一时血气；气短而尽，难负大风。",
-                null, "f_f_b_charcloth"),
+                "火绒一揣，催得一时血气；气短而尽，难负大风。", "F", "f_f_b_charcloth"),
             new AbilityCodexEntry(
                 "sprite_058", "薪屑", "Splinter", AbilitySeries.Element, 1,
                 AbilityCostKind.None, 0.0f,
@@ -185,8 +173,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "光滑甲面、水中",
                 "细屑只挠皮，不伤骨",
-                "薪屑一把，挠人最痒，也最轻；此物只合这般用。",
-                null, "f_f_b_splinter"),
+                "薪屑一把，挠人最痒，也最轻；此物只合这般用。", "F", "f_f_b_splinter"),
             new AbilityCodexEntry(
                 "sprite_059", "烟煤", "Coal Smoke", AbilitySeries.Element, 1,
                 AbilityCostKind.Environment, 0.02f,
@@ -199,8 +186,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：风与烟火",
                 "大风、水面、闭气之人",
                 "烟只能顺风，掉头便无用",
-                "烟煤一滚，呛人一阵；风过即散，终究成不了气候。",
-                null, "f_f_b_coal"),
+                "烟煤一滚，呛人一阵；风过即散，终究成不了气候。", "F", "f_f_b_coal"),
             new AbilityCodexEntry(
                 "sprite_060", "焦痕", "Scorch Mark", AbilitySeries.Element, 1,
                 AbilityCostKind.None, 0.0f,
@@ -213,8 +199,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "洗去、新皮再生、水泡",
                 "只留一痕，不扩散",
-                "焦痕一道，旧伤难消；痕在人在，痕尽了便无话可说。",
-                null, "f_f_b_scorch"),
+                "焦痕一道，旧伤难消；痕在人在，痕尽了便无话可说。", "F", "f_f_b_scorch"),
             new AbilityCodexEntry(
                 "sprite_061", "星火", "Tiny Spark", AbilitySeries.Element, 1,
                 AbilityCostKind.None, 0.0f,
@@ -227,8 +212,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "雨、压实的地面",
                 "星火只点一点，不连片",
-                "星火虽亮，不成燎原之势；它自己也知道。",
-                null, "f_f_b_spark"),
+                "星火虽亮，不成燎原之势；它自己也知道。", "F", "f_f_b_spark"),
             new AbilityCodexEntry(
                 "sprite_062", "热灰", "Warm Ash", AbilitySeries.Element, 1,
                 AbilityCostKind.BodyHeat, 0.01f,
@@ -241,8 +225,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "风、雨中、屏息",
                 "热灰易散，抖开即弱",
-                "热灰一把，闷得人一时焦躁；须臾便冷，再无余力。",
-                null, "f_f_b_hotash"),
+                "热灰一把，闷得人一时焦躁；须臾便冷，再无余力。", "F", "f_f_b_hotash"),
         };
     }
 }

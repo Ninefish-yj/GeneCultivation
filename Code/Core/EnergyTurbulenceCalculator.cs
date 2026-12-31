@@ -118,9 +118,9 @@ namespace Code.Core
 
             try
             {
-                float geneCult = Code.Realm.GeneExpressionSystem.GetIndividualEffectSum(actor, Code.Realm.GeneEffectType.CultivationBonus, 0.5f);
+                float geneCult = Code.Realm.GeneEffectAggregator.GetIndividualEffectSum(actor, Code.Realm.GeneEffectType.CultivationBonus, 0.5f);
                 if (geneCult > 0f) gain *= (1f + geneCult);
-                float geneEnRec = Code.Realm.GeneExpressionSystem.GetIndividualEffectSum(actor, Code.Realm.GeneEffectType.EnergyRegenBonus, 0.5f);
+                float geneEnRec = Code.Realm.GeneEffectAggregator.GetIndividualEffectSum(actor, Code.Realm.GeneEffectType.EnergyRegenBonus, 0.5f);
                 if (geneEnRec > 0f) gain *= (1f + geneEnRec);
             } catch (System.Exception dsEx) { Code.Core.Safe.Report("EnergyTurbulenceCalc", dsEx); }
 
@@ -203,7 +203,15 @@ namespace Code.Core
 
                 // 组织等级给全员叠加的超能能量获取加成
                 var sect = SectManager.GetSect(CultivationData.GetSectId(actor));
-                if (sect != null) boost += SectLevel.GetEnergyBonus(SectManager.GetSectLevel(sect));
+                if (sect != null)
+                {
+                    int orgLevel = SectManager.GetSectLevel(sect);
+                    Actor orgLeader = SectManager.FindActor(sect.MasterId);
+                    if (orgLeader != null)
+                        boost += SectOrgBonusRules.GetEnergyBonus(SectOrgService.GetState(sect), orgLevel, CultivationData.GetSectRank(actor));
+                    else
+                        boost += SectLevel.GetEnergyBonus(orgLevel);
+                }
             }
             catch (System.Exception ex) { Code.Core.Safe.Report("EnergyTurbulenceCalc", ex); }
             return boost;
@@ -234,7 +242,7 @@ namespace Code.Core
 
             try
             {
-                float geneStab = Code.Realm.GeneExpressionSystem.GetIndividualEffectSum(actor, Code.Realm.GeneEffectType.CorruptionReduction, 30f);
+                float geneStab = Code.Realm.GeneEffectAggregator.GetIndividualEffectSum(actor, Code.Realm.GeneEffectType.CorruptionReduction, 30f);
                 if (geneStab > 0f) gain = Mathf.Max(0f, gain - geneStab);
             } catch (System.Exception dsEx) { Code.Core.Safe.Report("EnergyTurbulenceCalc", dsEx); }
 

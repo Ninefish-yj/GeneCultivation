@@ -43,6 +43,8 @@ namespace Code.Disaster
         private static int _riftIdCounter = 0;
         private static bool _initialized = false;
         private static bool _barrierBrokenApplied = false;
+        /// <summary>读档恢复后当年跳过一次年度衰减重算（一次性标记）：存档衰减率是上一年结算快照，当年不被当前单位重算覆盖。</summary>
+        private static bool _deferDecayRecalcOnce = false;
 
         private const float RIFT_SPAWN_THRESHOLD = 80f;
         private const float RIFT_CRITICAL_THRESHOLD = 30f;
@@ -53,6 +55,7 @@ namespace Code.Disaster
             _barrierIntegrity = 100f;
             _barrierDecayRate = 0f;
             _barrierBrokenApplied = false;
+            _deferDecayRecalcOnce = false;
             _rifts.Clear();
             _riftIdCounter = 0;
             _initialized = true;
@@ -65,7 +68,15 @@ namespace Code.Disaster
         {
             if (!_initialized) Init();
 
-            CalculateBarrierDecay();
+            // 读档恢复的当年：跳过一次年度衰减重算，保留存档衰减率；下一年起按当前单位重新结算。
+            if (_deferDecayRecalcOnce)
+            {
+                _deferDecayRecalcOnce = false;
+            }
+            else
+            {
+                CalculateBarrierDecay();
+            }
 
             _barrierIntegrity = Mathf.Clamp(_barrierIntegrity - _barrierDecayRate, 0f, 100f);
 
@@ -268,6 +279,81 @@ namespace Code.Disaster
             }
         }
 
+        /// <summary>
+        /// 读档恢复：把存档快照中的裂隙清单与地块原始记录一次性写回管理器（须在 <see cref="Init"/> 之后调用）。
+        /// 只还原内存状态与地块原始标识，不再改写当前地形——存档时地形已是裂隙后状态；
+        /// 地块原始类型 id 解析失败时留空，到期回滚时跳过该格，沿用 <see cref="RestoreRiftVisualEffect"/> 判空逻辑。
+        /// </summary>
+        public static void RestoreRifts(BarrierSaveCore.RiftSaveSnapshot pSnapshot)
+        {
+            _rifts.Clear();
+            if (pSnapshot == null)
+            {
+                _riftIdCounter = 0;
+                return;
+            }
+
+            foreach (var rec in pSnapshot.Rifts)
+            {
+                if (rec == null) continue;
+                var rift = new VoidRift
+                {
+                    Id = rec.Id,
+                    X = rec.X,
+                    Y = rec.Y,
+                    Power = rec.Power,
+                    BirthYear = rec.BirthYear,
+                    Duration = rec.Duration,
+                    IsActive = rec.IsActive,
+                    VisualScale = rec.VisualScale,
+                    NextPulseTime = rec.NextPulseTime,
+                    ModifiedTiles = new List<RiftModifiedTile>(),
+                };
+
+                foreach (var tile in rec.ModifiedTiles)
+                {
+                    if (tile == null) continue;
+                    rift.ModifiedTiles.Add(new RiftModifiedTile
+                    {
+                        X = tile.X,
+                        Y = tile.Y,
+                        OriginalType = ResolveSavedTileType(tile.OriginalType),
+                        OriginalTop = ResolveSavedTopTileType(tile.OriginalTop),
+                    });
+                }
+                _rifts.Add(rift);
+            }
+
+            // 计数器优先取存档值；存档缺失（<=0）时由清单最大 Id 恢复，避免新裂隙 Id 与旧档撞号。
+            _riftIdCounter = Mathf.Max(pSnapshot.RiftIdCounter, GetRecoveredRiftIdCounter());
+        }
+
+        private static int GetRecoveredRiftIdCounter()
+        {
+            int max = 0;
+            foreach (var rift in _rifts)
+            {
+                if (rift != null && rift.Id > max) max = rift.Id;
+            }
+            return max;
+        }
+
+        private static TileType ResolveSavedTileType(string pId)
+        {
+            if (string.IsNullOrEmpty(pId)) return null;
+            try { return AssetManager.tiles.get(pId); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("Disaster", ex); return null; }
+        }
+
+        private static TopTileType ResolveSavedTopTileType(string pId)
+        {
+            if (string.IsNullOrEmpty(pId)) return null;
+            try { return AssetManager.top_tiles.get(pId); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("Disaster", ex); return null; }
+        }
+
+        public static int GetRiftIdCounter() { return _riftIdCounter; }
+
         private static void UpdateRifts()
         {
             int currentYear = GetCurrentYear();
@@ -357,7 +443,6 @@ namespace Code.Disaster
 
                         float geArmorBonus = Code.Core.GeneEnergyCalculator.GetArmorBonus(actor);
                         damage *= Mathf.Max(0.1f, 1f - geArmorBonus * 0.5f);
-
                         if (damage > 1f)
                         {
                             ApplyDamage(actor, damage);

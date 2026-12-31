@@ -253,7 +253,7 @@ namespace Code.Combat
         }
     }
 
-    [HarmonyPatch(typeof(Actor), "die")]
+    [HarmonyPatch(typeof(Actor), nameof(Actor.die))]
     internal static class EnergyBladeDeathPatch
     {
         [HarmonyPrefix]

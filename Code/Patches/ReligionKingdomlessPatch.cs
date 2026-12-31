@@ -40,9 +40,9 @@ namespace Code.Patches
                 }
 
                 if (_generateMeta == null)
-                    _generateMeta = AccessTools.Method(typeof(Religion), "generateNewMetaObject", new[] { typeof(bool) });
+                    _generateMeta = AccessTools.Method(typeof(Religion), nameof(Religion.generateNewMetaObject), new[] { typeof(bool) });
                 if (_generateName == null)
-                    _generateName = AccessTools.Method(typeof(Religion), "generateName", new[] { typeof(Actor) });
+                    _generateName = AccessTools.Method(typeof(Religion), nameof(Religion.generateName), new[] { typeof(Actor) });
 
                 _generateMeta?.Invoke(__instance, new object[] { pAddDefaultTraits });
                 _generateName?.Invoke(__instance, new object[] { pActor });

@@ -79,7 +79,7 @@ namespace Code.Core
                     {
                         Code.Core.Safe.Run("UnitSettleQueue", () => { Code.Sect.SectManager.EnsureSectMembership(actor); });
                         Code.Core.Safe.Run("UnitSettleQueue", () => { Code.Core.AutoFavoriteManager.CheckAndAutoFavorite(actor); });
-                        Code.Core.Safe.Run("UnitSettleQueue", () => { CultivationData.UnlockGene(actor, ElementDef.SuperSourceGeneId); });
+                        Code.Core.Safe.Run("UnitSettleQueue", () => { CultivationData.UnlockGene(actor, ElementDef.SuperGeneId); });
                         try
                         {
                             if (!Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(actor))

@@ -11,10 +11,16 @@ namespace Code.Patches
 	/// 条件逐项评估由 <see cref="Code.Realm.PantheonRitual"/> 负责，仪式流程由
 	/// <see cref="Code.Realm.PantheonRiteService"/> 负责，本补丁只做 UI 接线。
 	/// </summary>
-	[HarmonyPatch(typeof(ReligionWindow), "showStatsRows")]
+	[HarmonyPatch(typeof(ReligionWindow), nameof(ReligionWindow.showStatsRows))]
 	internal static class ReligionDeityRowPatch
 	{
 		private const string DeityRowName = "[KV] deity";
+
+		/// <summary>
+		/// 原回调登记表：接管前先记下原版 / 其他模组挂的回调，包装时先跑原回调再跑念诵；
+		/// 不可点击时恢复原回调，不再无条件置空。
+		/// </summary>
+		private static readonly DeityRowCallbackRegistry _callbacks = new DeityRowCallbackRegistry();
 
 		private static void Postfix(ReligionWindow __instance)
 		{
@@ -45,11 +51,17 @@ namespace Code.Patches
 				if (clickable)
 				{
 					Code.Realm.TrueGodManager.TrueGodData godRef = god;
-					row.on_click_value = new UnityAction(() => PerformRecallRitual(religion, godRef));
+					UnityAction original = _callbacks.RecordOriginal(row, row.on_click_value);
+					row.on_click_value = new UnityAction(() =>
+					{
+						if (original != null) original.Invoke();
+						PerformRecallRitual(religion, godRef);
+					});
 				}
 				else
 				{
-					row.on_click_value = null;
+					// 恢复接管前记录的原回调；从未接管过时为 null，不抹掉其他来源已挂的回调。
+					row.on_click_value = _callbacks.Restore<UnityAction>(row);
 				}
 			}
 			catch (Exception e)

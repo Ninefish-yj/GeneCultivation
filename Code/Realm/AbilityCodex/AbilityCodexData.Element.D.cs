@@ -17,8 +17,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "大风、高处、闭气",
                 "轻烟只呛眼，不伤肺",
-                "轻烟一缕，迷得了一双眼；风一过，便什么也不剩。",
-                null, "d_smoke"),
+                "轻烟一缕，迷得了一双眼；风一过，便什么也不剩。", "D", "d_smoke"),
             new AbilityCodexEntry(
                 "sprite_079", "烟幕", "Smoke Screen", AbilitySeries.Element, 2,
                 AbilityCostKind.Environment, 0.02f,
@@ -31,8 +30,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：湿柴与无风处",
                 "大风、开阔地、高处",
                 "烟幕遮眼也遮己，不辨敌我",
-                "烟幕一片，遮得住阵脚，遮不住一时半刻；风起即散。",
-                null, "d_smoke"),
+                "烟幕一片，遮得住阵脚，遮不住一时半刻；风起即散。", "D", "d_smoke"),
             new AbilityCodexEntry(
                 "sprite_080", "烟罗", "Smoke Weave", AbilitySeries.Element, 3,
                 AbilityCostKind.Blood, 0.04f,
@@ -45,8 +43,7 @@ namespace Code.Realm.AbilityCodex
                 "血",
                 "狂风、水湿、重刃破网",
                 "烟罗怕风，遇水则散",
-                "烟罗一张，缠得人一时；丝断网破，终非能承大器之物。",
-                null, "d_smoke"),
+                "烟罗一张，缠得人一时；丝断网破，终非能承大器之物。", "D", "d_smoke"),
             new AbilityCodexEntry(
                 "sprite_081", "萤火", "Firefly Glow", AbilitySeries.Element, 1,
                 AbilityCostKind.None, 0.0f,
@@ -59,8 +56,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "护甲、狂风、雨中",
                 "萤火只追一个，不连片",
-                "萤火一点，飘忽可爱，也只够扎人一下；器小易尽。",
-                null, "d_firefly"),
+                "萤火一点，飘忽可爱，也只够扎人一下；器小易尽。", "D", "d_firefly"),
             new AbilityCodexEntry(
                 "sprite_082", "火萤", "Ember Swarm", AbilitySeries.Element, 2,
                 AbilityCostKind.BodyHeat, 0.02f,
@@ -73,8 +69,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "烟熏、网罩、水中",
                 "火萤散而不齐，每人只沾几只",
-                "火萤成群，扰得人不得安宁；亮到天尽头，也还是萤火。",
-                null, "d_firefly"),
+                "火萤成群，扰得人不得安宁；亮到天尽头，也还是萤火。", "D", "d_firefly"),
             new AbilityCodexEntry(
                 "sprite_083", "火雨", "Spark Shower", AbilitySeries.Element, 3,
                 AbilityCostKind.Environment, 0.03f,
@@ -87,8 +82,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：空气与风",
                 "屋檐、深洞、雨云",
                 "火雨只落一片天，不追人",
-                "火雨一落，遮得下三五丈屋檐；到得的也就是这三五丈。",
-                null, "d_firefly"),
+                "火雨一落，遮得下三五丈屋檐；到得的也就是这三五丈。", "D", "d_firefly"),
             new AbilityCodexEntry(
                 "sprite_084", "炭火", "Charcoal Fire", AbilitySeries.Element, 1,
                 AbilityCostKind.BodyHeat, 0.01f,
@@ -101,8 +95,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "水浇、隔厚布、快速脱衣",
                 "炭火闷而不炸，按下才烫",
-                "炭火一块，闷得出一个焦印；印在，火就该熄了。",
-                null, "d_char"),
+                "炭火一块，闷得出一个焦印；印在，火就该熄了。", "D", "d_char"),
             new AbilityCodexEntry(
                 "sprite_085", "炭红", "Glowing Coal", AbilitySeries.Element, 2,
                 AbilityCostKind.Environment, 0.02f,
@@ -115,8 +108,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：炭与地气",
                 "雨水、灭火、跳跃",
                 "炭红只围一圈，不缩不扩",
-                "炭红一圈，烤得人不敢迈脚；炭烬冷透，便只是一圈黑印。",
-                null, "d_char"),
+                "炭红一圈，烤得人不敢迈脚；炭烬冷透，便只是一圈黑印。", "D", "d_char"),
             new AbilityCodexEntry(
                 "sprite_086", "炭爆", "Coal Burst", AbilitySeries.Element, 3,
                 AbilityCostKind.Health, 0.04f,
@@ -129,8 +121,7 @@ namespace Code.Realm.AbilityCodex
                 "血（少量）",
                 "先把炭浇透、远距离、高护甲",
                 "炭爆只有一下，踩裂即止",
-                "炭爆一声，响得了一瞬；炸完的灰，再也点不着。",
-                null, "d_char"),
+                "炭爆一声，响得了一瞬；炸完的灰，再也点不着。", "D", "d_char"),
             new AbilityCodexEntry(
                 "sprite_087", "符纸", "Charm Paper", AbilitySeries.Element, 1,
                 AbilityCostKind.None, 0.0f,
@@ -143,8 +134,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "水湿、狂风、硬甲",
                 "符纸一燃即尽，不追不炸",
-                "符纸一张，借的是一点符料；料尽纸灰，成不了大器。",
-                null, "d_talisman"),
+                "符纸一张，借的是一点符料；料尽纸灰，成不了大器。", "D", "d_talisman"),
             new AbilityCodexEntry(
                 "sprite_088", "燃符", "Burning Talisman", AbilitySeries.Element, 2,
                 AbilityCostKind.Lifespan, 0.02f,
@@ -157,8 +147,7 @@ namespace Code.Realm.AbilityCodex
                 "寿数（按日计）",
                 "隔断、水、远距离",
                 "符追一人，追到即燃",
-                "燃符一张，追得上人也只一张；烧尽了，便再没下笔的力气。",
-                null, "d_talisman"),
+                "燃符一张，追得上人也只一张；烧尽了，便再没下笔的力气。", "D", "d_talisman"),
             new AbilityCodexEntry(
                 "sprite_089", "符焰", "Talisman Flame", AbilitySeries.Element, 3,
                 AbilityCostKind.Environment, 0.04f,
@@ -171,8 +160,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：符料与纸",
                 "雨、湿手、画出圈外",
                 "符焰只推一遍，推完符碎",
-                "符焰一推，画得出半轮红；符是借来的，它知道自己的底。",
-                null, "d_talisman"),
+                "符焰一推，画得出半轮红；符是借来的，它知道自己的底。", "D", "d_talisman"),
             new AbilityCodexEntry(
                 "sprite_090", "残焰", "Fading Flame", AbilitySeries.Element, 3,
                 AbilityCostKind.BodyHeat, 0.03f,
@@ -185,8 +173,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "水、熄灭、久候",
                 "残焰只够出手一次，无后续",
-                "残焰一簇，火势已去了一半；能烧到这一下，已是它最后的余力。",
-                null, "d_remnant"),
+                "残焰一簇，火势已去了一半；能烧到这一下，已是它最后的余力。", "D", "d_remnant"),
         };
     }
 }

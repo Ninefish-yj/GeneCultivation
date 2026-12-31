@@ -2,10 +2,13 @@ namespace Code.Realm.AbilityCodex
 {
     public static partial class AbilityCodexDb
     {
-        // 水之本源论篇章·水之九律（一阶一律，构成一条完整承用链；元素系第二支「水系」样板）。
-        // 阶是"本源承认的深浅"，与修行境界（1-13）是两条线，只决定显化方式。
+        // 水之本源论篇章·水之九律（元素系第二支「水系」九律样板）。
+        // 九律彼此并列、无先后高下：本源只把其中一条放到承用者身上，九条各自独立成条、互不进化（各为独立单条目链），
+        // 不能从一条律进化成另一条律；条目自带品质皆为「九律」（封顶 10 阶），Tier 1~9 只是初始强度档位，不代表承用先后。
+        // 与修行境界（1-13）是两条线，只决定显化方式。
         // 六阶以下无领域：本篇九条全部只落点/只凭条目自身显化，领域场由 AbilityDomainRegistry 统一补齐（dm_sprite_137..145）。
-        // 暂只做九律 9 条样板：126 条水系传承链与 1 条水主留待样板验收后再扩。
+        // 自进化口径：每条超能皆可自身在品质封顶内原地逐阶 +1；同源组（water_spring 等）只是并列独立超能，不互为进化阶段。
+        // 水系其余同源组与 1 条水主已按样板分批展开：水主（sprite_146）+ 泉脉组（sprite_147..152）见 .Water.Sample.cs，其余 120 条待逐组补齐。
         internal static readonly AbilityCodexEntry[] ElementWater =
         {
             new AbilityCodexEntry(

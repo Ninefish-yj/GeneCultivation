@@ -17,8 +17,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "寒水、强压、过时",
                 "绒光只护自身，不展翼",
-                "雏羽初生，绒光只够暖一暖自己的背；离飞天还远。",
-                null, "a_phoenix"),
+                "雏羽初生，绒光只够暖一暖自己的背；离飞天还远。", "A", "a_phoenix"),
             new AbilityCodexEntry(
                 "sprite_112", "振羽", "First Flap", AbilitySeries.Element, 2,
                 AbilityCostKind.BodyHeat, 0.03f,
@@ -31,8 +30,7 @@ namespace Code.Realm.AbilityCodex
                 "体温与环境",
                 "高处、强风、连续压迫",
                 "振羽只护方寸，不载人",
-                "振羽一下，扇得开三尺寒风；翅未成，路也只在三尺之内。",
-                null, "a_phoenix"),
+                "振羽一下，扇得开三尺寒风；翅未成，路也只在三尺之内。", "A", "a_phoenix"),
             new AbilityCodexEntry(
                 "sprite_113", "赤羽", "Scarlet Plumes", AbilitySeries.Element, 3,
                 AbilityCostKind.Blood, 0.04f,
@@ -45,8 +43,7 @@ namespace Code.Realm.AbilityCodex
                 "血",
                 "冷水、断羽、持续消耗",
                 "赤羽增强力道，不增加速度",
-                "赤羽一背，烧得人热血上头；羽未长齐，成不了凤。",
-                null, "a_phoenix"),
+                "赤羽一背，烧得人热血上头；羽未长齐，成不了凤。", "A", "a_phoenix"),
             new AbilityCodexEntry(
                 "sprite_114", "焰翅", "Flame Wings", AbilitySeries.Element, 4,
                 AbilityCostKind.Lifespan, 0.05f,
@@ -59,8 +56,7 @@ namespace Code.Realm.AbilityCodex
                 "寿数（按年计）",
                 "重雨、铁索、高空缺氧",
                 "焰翅只滑翔，不能久悬",
-                "焰翅一展，掠过山岗有余；翅骨未成，飞得再远也要落地。",
-                null, "a_phoenix"),
+                "焰翅一展，掠过山岗有余；翅骨未成，飞得再远也要落地。", "A", "a_phoenix"),
             new AbilityCodexEntry(
                 "sprite_115", "凤鸣", "Phoenix Cry", AbilitySeries.Element, 5,
                 AbilityCostKind.Soul, 0.06f,
@@ -73,8 +69,7 @@ namespace Code.Realm.AbilityCodex
                 "魂（每次折损一段记忆）",
                 "隔空、守心、远遁",
                 "凤鸣只压气势，不直接伤人",
-                "凤鸣一声，听得人心里发怯；声散之后，羽翼尚在，火候却差一分。",
-                null, "a_phoenix"),
+                "凤鸣一声，听得人心里发怯；声散之后，羽翼尚在，火候却差一分。", "A", "a_phoenix"),
             new AbilityCodexEntry(
                 "sprite_116", "火凤临", "Phoenix Descends", AbilitySeries.Element, 6,
                 AbilityCostKind.Lifespan, 0.08f,
@@ -87,8 +82,7 @@ namespace Code.Realm.AbilityCodex
                 "寿数（按年计）",
                 "高远遁走、深水、破势",
                 "火凤临只落一次，落完焰翅自焚",
-                "火凤临了一次，已见凤之形；惜双翅俱在，却仍只是借来的火，不是凤身。",
-                null, "a_phoenix"),
+                "火凤临了一次，已见凤之形；惜双翅俱在，却仍只是借来的火，不是凤身。", "A", "a_phoenix"),
             new AbilityCodexEntry(
                 "sprite_117", "天炽", "Zenith Blaze", AbilitySeries.Element, 6,
                 AbilityCostKind.Soul, 0.08f,
@@ -101,8 +95,7 @@ namespace Code.Realm.AbilityCodex
                 "魂（每次折损一段记忆）",
                 "夜色、高远、极寒",
                 "天炽只炽一瞬，过时即退",
-                "天炽一轮，照到头顶已是极处；再往上的天，它够不着。",
-                null, "a_zenith"),
+                "天炽一轮，照到头顶已是极处；再往上的天，它够不着。", "A", "a_zenith"),
             new AbilityCodexEntry(
                 "sprite_118", "龙鳞", "Dragon Scales", AbilitySeries.Element, 3,
                 AbilityCostKind.BodyHeat, 0.04f,
@@ -115,8 +108,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "龙鳞只护一面，翻身便露背",
                 "鳞片生于肺腑，强褪则伤本元",
-                "龙鳞一排，护得住半身皮肉；鳞未尽覆，也还不是龙。",
-                null, "s_dragon"),
+                "龙鳞一排，护得住半身皮肉；鳞未尽覆，也还不是龙。", "S", "s_dragon"),
             new AbilityCodexEntry(
                 "sprite_119", "龙息", "Dragon Breath", AbilitySeries.Element, 4,
                 AbilityCostKind.Environment, 0.05f,
@@ -129,8 +121,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：空气与地气",
                 "龙息慢，避得开，也追不上",
                 "吐息自肺腑温热处来，无火可烧时亦能成雾",
-                "龙息一口，罩得下一片雾；雾散了，鳞还是那副鳞。",
-                null, "s_dragon"),
+                "龙息一口，罩得下一片雾；雾散了，鳞还是那副鳞。", "S", "s_dragon"),
             new AbilityCodexEntry(
                 "sprite_120", "龙吟", "Dragon Croon", AbilitySeries.Element, 5,
                 AbilityCostKind.Soul, 0.06f,
@@ -143,8 +134,7 @@ namespace Code.Realm.AbilityCodex
                 "魂（每次折损一段记忆）",
                 "高寒、守静、远遁",
                 "龙吟只压一人心气，不连续",
-                "龙吟一声，震得住一腔血气；龙身未全，这声吟也只能到此。",
-                null, "s_dragon"),
+                "龙吟一声，震得住一腔血气；龙身未全，这声吟也只能到此。", "S", "s_dragon"),
             new AbilityCodexEntry(
                 "sprite_121", "龙怒", "Dragon Wrath", AbilitySeries.Element, 6,
                 AbilityCostKind.Lifespan, 0.07f,
@@ -157,8 +147,7 @@ namespace Code.Realm.AbilityCodex
                 "寿数（按年计）",
                 "远距离、极寒、强守",
                 "龙怒只发一次，发完鳞落",
-                "龙怒一发，扫得开一圈人；鳞落之后，余怒也就散了。",
-                null, "s_dragon"),
+                "龙怒一发，扫得开一圈人；鳞落之后，余怒也就散了。", "S", "s_dragon"),
             new AbilityCodexEntry(
                 "sprite_122", "炎龙降", "Dragon Descent", AbilitySeries.Element, 7,
                 AbilityCostKind.Soul, 0.09f,
@@ -171,8 +160,7 @@ namespace Code.Realm.AbilityCodex
                 "魂（每次折损一段记忆）",
                 "高远逃遁、深海、破界",
                 "炎龙降只镇一次，龙散即终",
-                "炎龙一降，已是龙形毕现；可惜龙角未生，再往上便不认它了。",
-                null, "s_dragon"),
+                "炎龙一降，已是龙形毕现；可惜龙角未生，再往上便不认它了。", "S", "s_dragon"),
             new AbilityCodexEntry(
                 "sprite_123", "劫灰", "Kalpa Ash", AbilitySeries.Element, 6,
                 AbilityCostKind.Lifespan, 0.07f,
@@ -185,8 +173,7 @@ namespace Code.Realm.AbilityCodex
                 "寿数（按年计）",
                 "深水、高处、远遁",
                 "劫灰只落一域，不追人",
-                "劫灰一落，已经看得见终局的模样；可惜终局未到，它自己先散了。",
-                null, "ss_kalpa"),
+                "劫灰一落，已经看得见终局的模样；可惜终局未到，它自己先散了。", "SS", "ss_kalpa"),
             new AbilityCodexEntry(
                 "sprite_124", "劫焰", "Kalpa Flame", AbilitySeries.Element, 7,
                 AbilityCostKind.Soul, 0.08f,
@@ -199,8 +186,7 @@ namespace Code.Realm.AbilityCodex
                 "魂（每次折损一段记忆）",
                 "高远、隔绝、强撑",
                 "劫焰只烧一时，时尽即息",
-                "劫焰一燃，烧得却是年月；年月烧完，这火也就没有柴了。",
-                null, "ss_kalpa"),
+                "劫焰一燃，烧得却是年月；年月烧完，这火也就没有柴了。", "SS", "ss_kalpa"),
             new AbilityCodexEntry(
                 "sprite_125", "劫炎临世", "Kalpa Descends", AbilitySeries.Element, 8,
                 AbilityCostKind.Soul, 0.1f,
@@ -213,8 +199,7 @@ namespace Code.Realm.AbilityCodex
                 "魂（每次开劫折损一段记忆）",
                 "高远、逃出劫域、强守心",
                 "劫炎临世只一次，开劫后承用者亦在劫中",
-                "劫炎临世，一劫既尽便自收敛；它已是此世尽头，却还未触到那更上的九律。",
-                null, "ss_kalpa"),
+                "劫炎临世，一劫既尽便自收敛；它已是此世尽头，却还未触到那更上的九律。", "SS", "ss_kalpa"),
             new AbilityCodexEntry(
                 "sprite_126", "焰胚", "Flame Embryo", AbilitySeries.Element, 1,
                 AbilityCostKind.BodyHeat, 0.02f,
@@ -227,8 +212,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "寒毒、深伤、禁火之地",
                 "焰胚只自养本体，不攻外物",
-                "焰胚一点，先天之火初萌；它自己也不晓得最后能长成什么模样。",
-                null, "sss_prime"),
+                "焰胚一点，先天之火初萌；它自己也不晓得最后能长成什么模样。", "SSS", "sss_prime"),
             new AbilityCodexEntry(
                 "sprite_127", "初炎", "First Flame", AbilitySeries.Element, 2,
                 AbilityCostKind.BodyHeat, 0.03f,
@@ -241,8 +225,7 @@ namespace Code.Realm.AbilityCodex
                 "体温，寿数轻微折损",
                 "厚土、深水、隔空消耗",
                 "初炎只留一粒火核，不连片",
-                "初炎一团，亮得干净；往后九重之路，还一步未走。",
-                null, "sss_prime"),
+                "初炎一团，亮得干净；往后九重之路，还一步未走。", "SSS", "sss_prime"),
             new AbilityCodexEntry(
                 "sprite_128", "燎宇", "Roof Blaze", AbilitySeries.Element, 3,
                 AbilityCostKind.Environment, 0.04f,
@@ -255,8 +238,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：空气与木石",
                 "深洞、水泽、高空压制",
                 "燎宇只向上铺，不回头烧地",
-                "燎宇一片，已能照红半面的天；可惜它只知向上，忘了脚下的路也长。",
-                null, "sss_prime"),
+                "燎宇一片，已能照红半面的天；可惜它只知向上，忘了脚下的路也长。", "SSS", "sss_prime"),
             new AbilityCodexEntry(
                 "sprite_129", "焰河", "River of Flame", AbilitySeries.Element, 4,
                 AbilityCostKind.Blood, 0.05f,
@@ -269,8 +251,7 @@ namespace Code.Realm.AbilityCodex
                 "血与环境",
                 "极寒、断脉、深渊",
                 "焰河只滋养本体所及，不渡外人",
-                "焰河一脉，走遍周身还嫌不够；它知道前面还有几重门。",
-                null, "sss_prime"),
+                "焰河一脉，走遍周身还嫌不够；它知道前面还有几重门。", "SSS", "sss_prime"),
             new AbilityCodexEntry(
                 "sprite_130", "炎轮", "Wheel of Flame", AbilitySeries.Element, 5,
                 AbilityCostKind.Lifespan, 0.06f,
@@ -283,8 +264,7 @@ namespace Code.Realm.AbilityCodex
                 "寿数（按年计）",
                 "强断、寒渊、远距离",
                 "炎轮只转不追，转满九周自散",
-                "炎轮一轮，转得出半城暑气；九重之路行至此处，尚有余地。",
-                null, "sss_prime"),
+                "炎轮一轮，转得出半城暑气；九重之路行至此处，尚有余地。", "SSS", "sss_prime"),
             new AbilityCodexEntry(
                 "sprite_131", "焚界", "Realm Burn", AbilitySeries.Element, 6,
                 AbilityCostKind.Lifespan, 0.07f,
@@ -297,8 +277,7 @@ namespace Code.Realm.AbilityCodex
                 "寿数（按年计）",
                 "高远逃遁、隔绝地域、深水",
                 "焚界只开一域，界外不问",
-                "焚界一开，已是一方天地的格局；可天之外尚有一层更高的天。",
-                null, "sss_prime"),
+                "焚界一开，已是一方天地的格局；可天之外尚有一层更高的天。", "SSS", "sss_prime"),
             new AbilityCodexEntry(
                 "sprite_132", "炎皇", "Sovereign Flame", AbilitySeries.Element, 7,
                 AbilityCostKind.Soul, 0.08f,
@@ -311,8 +290,7 @@ namespace Code.Realm.AbilityCodex
                 "魂（每次显化折损一段记忆）",
                 "断道、寒绝、强守",
                 "炎皇只加己身，不外放伤人",
-                "炎皇加身，已御万火；离圆满只差最后两步，也正因如此，才最忌半途。",
-                null, "sss_prime"),
+                "炎皇加身，已御万火；离圆满只差最后两步，也正因如此，才最忌半途。", "SSS", "sss_prime"),
             new AbilityCodexEntry(
                 "sprite_133", "万炎", "Myriad Flames", AbilitySeries.Element, 8,
                 AbilityCostKind.Lifespan, 0.09f,
@@ -325,8 +303,7 @@ namespace Code.Realm.AbilityCodex
                 "寿数（按年计）",
                 "极深、极远、强守",
                 "万炎只归一次，归来即终",
-                "万炎归宗，离尽头只差一步；一步之外，是连它也要仰望的所在。",
-                null, "sss_prime"),
+                "万炎归宗，离尽头只差一步；一步之外，是连它也要仰望的所在。", "SSS", "sss_prime"),
             new AbilityCodexEntry(
                 "sprite_134", "终炎", "Last Flame", AbilitySeries.Element, 9,
                 AbilityCostKind.Soul, 0.12f,
@@ -339,8 +316,7 @@ namespace Code.Realm.AbilityCodex
                 "魂（每次显化折损一段记忆）",
                 "无物可克，唯自守",
                 "终炎之后无火可学，它是此路最后的证",
-                "终炎既尽，火之九重圆满；可再往上，还有更高一层的九律在等。",
-                null, "sss_prime"),
+                "终炎既尽，火之九重圆满；可再往上，还有更高一层的九律在等。", "SSS", "sss_prime"),
             new AbilityCodexEntry(
                 "sprite_135", "焚世", "World-Burning", AbilitySeries.Element, 9,
                 AbilityCostKind.Soul, 0.13f,
@@ -353,8 +329,7 @@ namespace Code.Realm.AbilityCodex
                 "魂（每次显化折损一段记忆）",
                 "远遁、深水、守静",
                 "焚世只余回响，不再长高，也不再回头",
-                "焚世已是顶尖火种；可惜形已定死，前面再无可长得更高的一步。",
-                null, "sss_lone"),
+                "焚世已是顶尖火种；可惜形已定死，前面再无可长得更高的一步。", "SSS", "sss_lone"),
             new AbilityCodexEntry(
                 "sprite_136", "火主", "Fire Lord", AbilitySeries.Element, 9,
                 AbilityCostKind.Soul, 0.10f,
@@ -362,7 +337,7 @@ namespace Code.Realm.AbilityCodex
                 "HandDivineCircle", "DetailedFireVortex", 0xFFE2A0,
                 3.30f, 6.5f, 6.0f,
                 "burning", 10.0f, false,
-                "万火之主：一切火系超能皆为它的下位，觉醒时品质自行显化（F级至SSS级、九律或主宰），并总揽全部火系超能的技巧为己所用。",
+                "万火之主：一切火系超能皆归其统辖，觉醒时品质自行显化（F级至SSS级、九律或主宰），并总揽全部火系超能的技巧为己所用；另自持一组「御火」直控技巧：聚火、驱火、夺火、火墙、万火听令。",
                 "他不执一火，而万火自朝；举手之间，百链同燃，如百川归海，尽奉一主。",
                 "魂（统领万火，耗神最巨）",
                 "无物可克，唯以高境压制",

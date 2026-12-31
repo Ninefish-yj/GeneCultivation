@@ -23,6 +23,10 @@ namespace Code.Data
         // 入会年份（用于年资评定）；组织库藏（记在首领 actor 身上，随存档持久化）
         private const string K_SECT_JOIN_YEAR = "ds_sect_join_year";
         private const string K_SECT_TREASURY = "ds_sect_treasury";
+        // 新组织系统：领袖持有的组织状态 JSON；成员持有的忠诚与小隊归属
+        private const string K_ORG_STATE = "ds_sect_org_state";
+        private const string K_SECT_LOYALTY = "ds_sect_loyalty";
+        private const string K_SECT_SQUAD = "ds_sect_squad";
 
         public static string GetSectId(Actor actor)
         {
@@ -221,5 +225,49 @@ namespace Code.Data
             SetSectTreasury(actor, GetSectTreasury(actor) + amount);
         }
 
+
+        public static string GetOrgStateJson(Actor actor)
+        {
+            if (actor == null) return "";
+            var d0 = ActorDataAccessor.GetData(actor);
+            if (d0 == null || d0.custom_data_string == null) return "";
+            d0.custom_data_string.TryGetValue(K_ORG_STATE, out string val);
+            return val ?? "";
+        }
+        public static void SetOrgStateJson(Actor actor, string json)
+        {
+            if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
+            ActorDataAccessor.GetData(actor).custom_data_string[K_ORG_STATE] = json ?? "";
+        }
+        public static float GetSectLoyalty(Actor actor)
+        {
+            if (actor == null) return SectOrgMigration.DefaultLoyalty;
+            var d0 = ActorDataAccessor.GetData(actor);
+            if (d0 == null) return SectOrgMigration.DefaultLoyalty;
+            if (!d0.custom_data_float.TryGetValue(K_SECT_LOYALTY, out float val))
+                return SectOrgMigration.DefaultLoyalty;
+            return val;
+        }
+        public static void SetSectLoyalty(Actor actor, float v)
+        {
+            if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
+            ActorDataAccessor.GetData(actor).custom_data_float[K_SECT_LOYALTY] = Mathf.Clamp(v, 0f, 100f);
+        }
+        public static int GetSectSquad(Actor actor)
+        {
+            if (actor == null) return 0;
+            var d0 = ActorDataAccessor.GetData(actor);
+            if (d0 == null) return 0;
+            d0.custom_data_int.TryGetValue(K_SECT_SQUAD, out int val);
+            return val;
+        }
+        public static void SetSectSquad(Actor actor, int v)
+        {
+            if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
+            ActorDataAccessor.GetData(actor).custom_data_int[K_SECT_SQUAD] = v < 0 ? 0 : v;
+        }
     }
 }

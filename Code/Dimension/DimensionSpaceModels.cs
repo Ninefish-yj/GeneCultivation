@@ -14,8 +14,9 @@ namespace Code.Dimension
         public string OwnerName = "";
         /// <summary>
         /// 空间主人（开辟者）的主超能 id（如 "sprite_037"，来自 AbilityCodexIdentity.GetId）。
-        /// 星盘节点/详情页的图标 = 该超能对应的「维度空间图标」ui/dimension_icons/&lt;id&gt;。
-        /// 持久化保存，主人陨落/无主遗迹时仍沿用原主人的超能 id；为空时兜底 ui/ds_dimension_space。
+        /// 仅表示空间主人的主超能归属（业务字段）；空间图标已改为按「阶段+状态」共用 12 张通用图，不再由本字段选图。
+        /// 源头写入、无回退兜底：开辟/承继/年度刷新/读档时直接落盘合法 id；主人陨落/无主遗迹时
+        /// 沿用被继承人（原主人）的超能 id，不清空、不在 UI 显示时懒查回退。
         /// </summary>
         public string OwnerAbilityId = "";
         /// <summary>(int)DimensionSpaceStage：1 雏形 / 2 投影 / 3 固化。</summary>
@@ -42,6 +43,19 @@ namespace Code.Dimension
         public int HeirlessYears = 0;
         public int OpenedYear = 0;
 
+        // ===== v3 旧轻量网格小地图（仅用于旧档迁移读取，v4 起不再写入/模拟） =====
+        /// <summary>旧 v3 虚拟小地图 DTO；v4 读档迁移后清空，不再作为空间载体。</summary>
+        public DimensionSpaceMap Map = null;
+        // ===== v4 真实地图区域：该空间在唯一扩大 MapBox 上占据的矩形与真实地标坐标 =====
+        /// <summary>虚空坐标上开辟的真实地图矩形；null 表示待布局分配。</summary>
+        public DimensionSpaceRegion Region = null;
+        public int PromotionPhase = 0;
+        public int PromotionTargetStage = 0;
+        public int PromotionPreparedYear = 0;
+        public int PromotionLockedEnergy = 0;
+        public int PromotionCooldownUntilYear = 0;
+        public bool LegacyStageGranted = false;
+
         public DimensionSpaceStage StageEnum
         {
             get { return (DimensionSpaceStage)Stage; }
@@ -59,6 +73,10 @@ namespace Code.Dimension
         public float VeilIntegrity = DimensionRealmRules.VeilMax;
         public bool VeilThinNotified = false;
         public int LastWorldEventYear = 0;
+        // ===== v4 真实地图总画布：主世界矩形（tile 坐标）与已扩到的 MapBox 尺寸（zone 对齐） =====
+        public DimensionMapRect MainRegion = null;
+        public int CanvasZonesX = 0;
+        public int CanvasZonesY = 0;
     }
 
     /// <summary>维度空间窗口展示用的居民快照。</summary>
@@ -98,7 +116,7 @@ namespace Code.Dimension
     public static class DimensionSpaceMigration
     {
         /// <summary>把旧 v1 快照迁成归属 owner 的一份次级空间；owner 的阶位决定阶段，等级/能量/倍率/封禁/居民全部保留。</summary>
-        public static UnitDimensionSpace MigrateV1(DimensionV1Snapshot pV1, DimensionActorInfo pOwner, int pCurrentYear = 0)
+        public static UnitDimensionSpace MigrateV1(DimensionV1Snapshot pV1, DimensionActorInfo pOwner, int pCurrentYear = 0, string pOwnerAbilityId = "")
         {
             var space = new UnitDimensionSpace();
             if (pV1 == null) return space;
@@ -109,7 +127,8 @@ namespace Code.Dimension
 
             space.OwnerId = pOwner.Id;
             space.OwnerName = "";
-            space.OwnerAbilityId = "";
+            // v1 快照不记录超能 id；由读档层（MigrateV1OnLoad）在迁移当场传入主人合法主超能 id 直接写入。
+            space.OwnerAbilityId = pOwnerAbilityId ?? "";
             space.StageEnum = stage;
             space.Level = level;
             space.Energy = pV1.Energy < 0f ? 0f : pV1.Energy;

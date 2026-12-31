@@ -125,6 +125,9 @@ namespace Code.Core
             try { TechniqueBarHost.Ensure(); }
             catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
 
+            try { Code.UI.UltimateBarHost.Ensure(); }
+            catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
+
             double worldTime = (double)World.world.getCurWorldTime();
             if (!_initialized)
             {
@@ -141,6 +144,8 @@ namespace Code.Core
                 return;
             }
             _accumulatedTime += timeDiff;
+
+            Code.Core.Safe.Run("AnnualTickDriver", () => { Code.Dimension.DimensionRealmManager.OnRealtimeWorldTick(worldTime); });
 
             try
             {

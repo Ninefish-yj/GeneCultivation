@@ -17,8 +17,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "高热、水湿、利器直刺",
                 "热膜只护皮，不护脏腑",
-                "火衣一层，贴着皮肉取暖；织得再密，也只这一层。",
-                null, "c_weave"),
+                "火衣一层，贴着皮肉取暖；织得再密，也只这一层。", "C", "c_weave"),
             new AbilityCodexEntry(
                 "sprite_092", "织焰", "Weaving Flame", AbilitySeries.Element, 2,
                 AbilityCostKind.BodyHeat, 0.03f,
@@ -31,8 +30,7 @@ namespace Code.Realm.AbilityCodex
                 "体温与环境",
                 "水浇、强断、过时",
                 "织焰只护一人，不推及旁人",
-                "织焰成幅，韧得了一时；幅面有限，容不下更大的造化。",
-                null, "c_weave"),
+                "织焰成幅，韧得了一时；幅面有限，容不下更大的造化。", "C", "c_weave"),
             new AbilityCodexEntry(
                 "sprite_093", "披炎", "Mantle of Flame", AbilitySeries.Element, 3,
                 AbilityCostKind.Blood, 0.04f,
@@ -45,8 +43,7 @@ namespace Code.Realm.AbilityCodex
                 "血",
                 "血冷、雨水、长时消耗",
                 "披炎不自知，燃得凶也耗得快",
-                "披炎一件，披得出片刻威风；炎色一褪，还是原来的身板。",
-                null, "c_weave"),
+                "披炎一件，披得出片刻威风；炎色一褪，还是原来的身板。", "C", "c_weave"),
             new AbilityCodexEntry(
                 "sprite_094", "火浣衣", "Fire-Rinsed Robe", AbilitySeries.Element, 4,
                 AbilityCostKind.Environment, 0.05f,
@@ -59,8 +56,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：空气与衣料",
                 "衣袍燃尽、水阵、隔空",
                 "袍成即定形，不再生长",
-                "火浣衣成，浣得一路风尘；可惜衣已成款，任你火再旺也裁不出新样。",
-                null, "c_weave"),
+                "火浣衣成，浣得一路风尘；可惜衣已成款，任你火再旺也裁不出新样。", "C", "c_weave"),
             new AbilityCodexEntry(
                 "sprite_095", "锻火", "Forge Heat", AbilitySeries.Element, 1,
                 AbilityCostKind.BodyHeat, 0.02f,
@@ -73,8 +69,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "水冷、隔空、厚甲",
                 "只传一点热，熔不了整块",
-                "锻火一点，烧得红一块铁；铁成器，它也就在了。",
-                null, "c_forge"),
+                "锻火一点，烧得红一块铁；铁成器，它也就在了。", "C", "c_forge"),
             new AbilityCodexEntry(
                 "sprite_096", "淬火", "Quenching Flash", AbilitySeries.Element, 2,
                 AbilityCostKind.Blood, 0.03f,
@@ -87,8 +82,7 @@ namespace Code.Realm.AbilityCodex
                 "血",
                 "整块厚甲、隔空、湿冷",
                 "淬火只炸一层皮，不穿心",
-                "淬火一响，借的是冷热相激；响过之后，掌还是那只掌。",
-                null, "c_forge"),
+                "淬火一响，借的是冷热相激；响过之后，掌还是那只掌。", "C", "c_forge"),
             new AbilityCodexEntry(
                 "sprite_097", "淬焰", "Tempered Flame", AbilitySeries.Element, 3,
                 AbilityCostKind.Blood, 0.04f,
@@ -101,8 +95,7 @@ namespace Code.Realm.AbilityCodex
                 "血与环境",
                 "柔甲、湿布、隔断",
                 "线走甲缝，无甲则弱",
-                "淬焰一线，专治硬物；遇到软的去处，它反倒不知如何是好。",
-                null, "c_forge"),
+                "淬焰一线，专治硬物；遇到软的去处，它反倒不知如何是好。", "C", "c_forge"),
             new AbilityCodexEntry(
                 "sprite_098", "铸铁焰", "Cast Flame", AbilitySeries.Element, 4,
                 AbilityCostKind.Lifespan, 0.05f,
@@ -115,8 +108,7 @@ namespace Code.Realm.AbilityCodex
                 "寿数（按年计）",
                 "柔软身法、隔空、高寒",
                 "铸铁焰只能定住一处，不能连片",
-                "铸铁焰成，有一锤定音之相；惜一锤之后，再无第二锤。",
-                null, "c_forge"),
+                "铸铁焰成，有一锤定音之相；惜一锤之后，再无第二锤。", "C", "c_forge"),
             new AbilityCodexEntry(
                 "sprite_099", "燃肤", "Skin Ignite", AbilitySeries.Element, 2,
                 AbilityCostKind.BodyHeat, 0.03f,
@@ -129,8 +121,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "水泼、油尽、隔衣厚",
                 "只烧皮面，不伤筋骨",
-                "燃肤一层，浑身都是引火之物；火起得快，也烧不出多远。",
-                null, "c_skin"),
+                "燃肤一层，浑身都是引火之物；火起得快，也烧不出多远。", "C", "c_skin"),
             new AbilityCodexEntry(
                 "sprite_100", "燃骨", "Bone Burn", AbilitySeries.Element, 3,
                 AbilityCostKind.Blood, 0.04f,
@@ -143,8 +134,7 @@ namespace Code.Realm.AbilityCodex
                 "血与环境",
                 "冷泉、缓行、隔断",
                 "热入骨而不出表，只在一人",
-                "燃骨一层，里头烧得旺，外头看不出；气一泄，也就熄了。",
-                null, "c_skin"),
+                "燃骨一层，里头烧得旺，外头看不出；气一泄，也就熄了。", "C", "c_skin"),
             new AbilityCodexEntry(
                 "sprite_101", "燃躯", "Frame Ablaze", AbilitySeries.Element, 4,
                 AbilityCostKind.Lifespan, 0.06f,
@@ -157,8 +147,7 @@ namespace Code.Realm.AbilityCodex
                 "寿数（按年计）",
                 "深水、极高处、隔空压制",
                 "燃躯只及身周三丈，不追不延",
-                "燃躯一具，走过的地方皆成焦土；躯有尽，火也便尽。",
-                null, "c_skin"),
+                "燃躯一具，走过的地方皆成焦土；躯有尽，火也便尽。", "C", "c_skin"),
             new AbilityCodexEntry(
                 "sprite_102", "火蛇", "Fire Serpent", AbilitySeries.Element, 1,
                 AbilityCostKind.BodyHeat, 0.02f,
@@ -171,8 +160,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "水、寒、断纹",
                 "火蛇只咬一口，不缠不爆",
-                "火蛇一条，游得出半丈；咬过便退，是一条尚幼的蛇。",
-                null, "b_serpent"),
+                "火蛇一条，游得出半丈；咬过便退，是一条尚幼的蛇。", "B", "b_serpent"),
             new AbilityCodexEntry(
                 "sprite_103", "赤练", "Chain of Scarlet", AbilitySeries.Element, 2,
                 AbilityCostKind.Blood, 0.03f,
@@ -185,8 +173,7 @@ namespace Code.Realm.AbilityCodex
                 "血",
                 "刀斩、寒水、缩身",
                 "赤练缠人，两圈即松",
-                "赤练加身，绕得两圈人；蛇身不长，再远也够不着。",
-                null, "b_serpent"),
+                "赤练加身，绕得两圈人；蛇身不长，再远也够不着。", "B", "b_serpent"),
             new AbilityCodexEntry(
                 "sprite_104", "炎蟒", "Flame Python", AbilitySeries.Element, 3,
                 AbilityCostKind.Blood, 0.04f,
@@ -199,8 +186,7 @@ namespace Code.Realm.AbilityCodex
                 "血与环境",
                 "极寒、巨力、水泽",
                 "炎蟒只卷一段，不吞不放",
-                "炎蟒盘身，卷得住一段人腰；再往上，便是它皮囊装不下的势。",
-                null, "b_serpent"),
+                "炎蟒盘身，卷得住一段人腰；再往上，便是它皮囊装不下的势。", "B", "b_serpent"),
             new AbilityCodexEntry(
                 "sprite_105", "炽蟒", "Blazing Python", AbilitySeries.Element, 4,
                 AbilityCostKind.Lifespan, 0.05f,
@@ -213,8 +199,7 @@ namespace Code.Realm.AbilityCodex
                 "寿数（按年计）",
                 "高处、远遁、弯折地形",
                 "炽蟒只直走，不回头",
-                "炽蟒横行，一路皆焦；它不会拐弯，也快到了自己这条道的尽头。",
-                null, "b_serpent"),
+                "炽蟒横行，一路皆焦；它不会拐弯，也快到了自己这条道的尽头。", "B", "b_serpent"),
             new AbilityCodexEntry(
                 "sprite_106", "蟒吞", "Serpent Devour", AbilitySeries.Element, 5,
                 AbilityCostKind.Soul, 0.07f,
@@ -227,8 +212,7 @@ namespace Code.Realm.AbilityCodex
                 "魂（每次折损一段记忆）",
                 "远遁、分兵、强破",
                 "蟒吞只合一次，合完即僵",
-                "蟒吞一次，吞得下一条街；腹满则僵，蛇终究不是龙。",
-                null, "b_serpent"),
+                "蟒吞一次，吞得下一条街；腹满则僵，蛇终究不是龙。", "B", "b_serpent"),
             new AbilityCodexEntry(
                 "sprite_107", "焰啸", "Flame Howl", AbilitySeries.Element, 3,
                 AbilityCostKind.BodyHeat, 0.04f,
@@ -241,8 +225,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "屏息、耳塞、远距离",
                 "焰啸不伤人，只夺人气势",
-                "焰啸一声，震得人一时失神；声落气散，还是那副嗓子。",
-                null, "b_roar"),
+                "焰啸一声，震得人一时失神；声落气散，还是那副嗓子。", "B", "b_roar"),
             new AbilityCodexEntry(
                 "sprite_108", "炎啸", "Blaze Howl", AbilitySeries.Element, 4,
                 AbilityCostKind.Blood, 0.04f,
@@ -255,8 +238,7 @@ namespace Code.Realm.AbilityCodex
                 "血",
                 "抵耳、远攻、高寒",
                 "炎啸只有一波，不叠",
-                "炎啸一重，推得开一排人的脚步；再远，它就只是一阵耳鸣。",
-                null, "b_roar"),
+                "炎啸一重，推得开一排人的脚步；再远，它就只是一阵耳鸣。", "B", "b_roar"),
             new AbilityCodexEntry(
                 "sprite_109", "啸天炎", "Skyhowl Flame", AbilitySeries.Element, 5,
                 AbilityCostKind.Lifespan, 0.06f,
@@ -269,8 +251,7 @@ namespace Code.Realm.AbilityCodex
                 "寿数（按年计）",
                 "深地、高远遁走、强守心",
                 "啸天炎只压一重，压完即空",
-                "啸天炎压得下一片天；可惜吼完这一声，再也吼不出第二声。",
-                null, "b_roar"),
+                "啸天炎压得下一片天；可惜吼完这一声，再也吼不出第二声。", "B", "b_roar"),
             new AbilityCodexEntry(
                 "sprite_110", "烈阳", "Blazing Sun", AbilitySeries.Element, 5,
                 AbilityCostKind.Soul, 0.07f,
@@ -283,8 +264,7 @@ namespace Code.Realm.AbilityCodex
                 "魂（每次折损一段记忆）",
                 "夜色、深远、强守",
                 "烈阳只照一时，照不到第二时",
-                "烈阳一轮，照得人不敢仰头；日落之后，它也就没有故事了。",
-                null, "b_sun"),
+                "烈阳一轮，照得人不敢仰头；日落之后，它也就没有故事了。", "B", "b_sun"),
         };
     }
 }

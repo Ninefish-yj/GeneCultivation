@@ -33,15 +33,15 @@ namespace Code.Realm.AbilityCodex
             }
 
             AbilityCodexIdentity.Set(pActor, picked);
-            // 主超能（各系 *_lord_01）：觉醒时品质随机落定（F..SSS/九律/主宰），随单位存档；普通超能维持链顶派生。
+            // 主超能（各系 *_lord_01）：觉醒时品质随机落定（F..SSS/九律/主宰），随单位存档；普通超能品质恒取条目自带 Quality。
             if (AbilityHierarchy.IsLordEntry(picked))
                 AbilityCodexIdentity.SetQuality(pActor, AbilityQuality.RollAwakenGrade(UnityEngine.Random.value));
             AbilityCodexIdentity.RecordOrigin(pActor, false);
             UnlockGenes(pActor, picked);
 
-            string grade = AbilityQuality.GradeOf(picked, AbilityCodexDb.ByChain(picked.ChainKey), AbilityCodexIdentity.GetQuality(pActor));
+            string grade = AbilityQuality.GradeOf(picked, AbilityCodexIdentity.GetQuality(pActor));
             Code.Core.DSDebug.Verbose("[GeneCultivation] " + pActor.getName() + " 觉醒超能=" + picked.Name
-                + "（" + picked.Series + "·" + picked.Tier + "阶·潜力" + grade + "）");
+                + "（" + picked.Series + "·" + picked.Tier + "阶·品质" + grade + "）");
             return picked;
         }
 
@@ -100,8 +100,8 @@ namespace Code.Realm.AbilityCodex
         {
             try
             {
-                string essence = AbilityCodexGenes.EssenceGeneOf(pEntry);
-                if (!string.IsNullOrEmpty(essence)) CultivationData.UnlockElement(pActor, essence);
+                string geneId = AbilityCodexGenes.PrimaryGeneOf(pEntry);
+                if (!string.IsNullOrEmpty(geneId)) CultivationData.UnlockElement(pActor, geneId);
             }
             catch (System.Exception e) { Code.Core.Safe.Report("AbilityCodexAffinity", e); }
 

@@ -104,12 +104,8 @@ namespace Code.Core
                 float totalBonus = 0f;
                 foreach (var geneId in elements)
                 {
-                    int exprLevel = CultivationData.GetGeneExpressionLevel(actor, geneId);
-                    float[] levelBonus = { 0f, 0.01f, 0.02f, 0.04f, 0.06f, 0.10f };
-                    if (exprLevel >= 0 && exprLevel < levelBonus.Length)
-                    {
-                        totalBonus += levelBonus[exprLevel];
-                    }
+                    // 每个已解锁基因按固定基础值 0.01 计入。
+                    if (!string.IsNullOrEmpty(geneId)) totalBonus += 0.01f;
                 }
 
                 return Mathf.Min(1.5f, totalBonus);

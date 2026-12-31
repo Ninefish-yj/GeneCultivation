@@ -22,6 +22,7 @@ namespace Code.Core
 
             try
             {
+                Code.Core.Safe.Run("AnnualTick", () => { Code.Realm.Genome.PerfectLifeGrant.TryGrant(actor); });
                 if (CultivationData.IsAscended(actor))
                 {
                     SettleSingleCultivator(actor);
@@ -380,7 +381,6 @@ namespace Code.Core
 
                 try { GeneMutationSystem.AnnualMutationCheck(actor); } catch (Exception e) { Code.Core.Safe.Report("AnnualTick", e); }
                 try { Code.Realm.Genome.GenomeMutation.SyncAfterMutation(actor); } catch (Exception e) { Code.Core.Safe.Report("AnnualTick", e); }
-                try { Code.Realm.GeneExpressionSystem.CultivationExpressionUpgrade(actor); } catch (Exception e) { Code.Core.Safe.Report("AnnualTick", e); }
             }
             catch (Exception e)
             { Code.Core.Safe.Report("AnnualTick", e); }
@@ -396,7 +396,7 @@ namespace Code.Core
 
             for (int p = 1; p <= 5; p++)
             {
-                var prev = ElementDef.GetByGroupPeriod(elem.Group, p);
+                var prev = ElementDef.GetByPeriod(p);
                 if (prev == null) continue;
                 if (!unlocked.Contains(prev.Id)) return false;
             }

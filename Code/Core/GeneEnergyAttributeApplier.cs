@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Code.Core
 {
-    [HarmonyPatch(typeof(Actor), "updateStats")]
+    [HarmonyPatch(typeof(Actor), nameof(Actor.updateStats))]
     public static class GeneEnergyAttributeApplier
     {
         public const float MAX_ATTACK_SPEED = AttackSpeedUtil.MAX_ATTACK_SPEED;
@@ -126,15 +126,15 @@ namespace Code.Core
 
                 try
                 {
-                    float geneAtk = GeneExpressionSystem.GetIndividualEffectSum(actor, GeneEffectType.AttackBonus);
+                    float geneAtk = GeneEffectAggregator.GetIndividualEffectSum(actor, GeneEffectType.AttackBonus);
                     if (geneAtk > 0f) stats["damage"] = stats["damage"] * (1f + geneAtk);
-                    float geneDef = GeneExpressionSystem.GetIndividualEffectSum(actor, GeneEffectType.DefenseBonus);
+                    float geneDef = GeneEffectAggregator.GetIndividualEffectSum(actor, GeneEffectType.DefenseBonus);
                     if (geneDef > 0f) stats["armor"] = stats["armor"] * (1f + geneDef);
-                    float geneSpd = GeneExpressionSystem.GetIndividualEffectSum(actor, GeneEffectType.SpeedBonus);
+                    float geneSpd = GeneEffectAggregator.GetIndividualEffectSum(actor, GeneEffectType.SpeedBonus);
                     if (geneSpd > 0f) stats["speed"] = stats["speed"] * (1f + geneSpd);
-                    float geneHp = GeneExpressionSystem.GetIndividualEffectSum(actor, GeneEffectType.HealthBonus);
+                    float geneHp = GeneEffectAggregator.GetIndividualEffectSum(actor, GeneEffectType.HealthBonus);
                     if (geneHp > 0f) stats["health"] = stats["health"] * (1f + geneHp);
-                    float geneEn = GeneExpressionSystem.GetIndividualEffectSum(actor, GeneEffectType.EnergyMaxBonus);
+                    float geneEn = GeneEffectAggregator.GetIndividualEffectSum(actor, GeneEffectType.EnergyMaxBonus);
                     if (geneEn > 0f) stats["mana"] = stats["mana"] * (1f + geneEn);
                 }
                 catch (System.Exception dsEx) { Code.Core.Safe.Report("GeneEnergyAttributeA", dsEx); }

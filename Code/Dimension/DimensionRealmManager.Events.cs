@@ -56,28 +56,32 @@ namespace Code.Dimension
             }
         }
 
+        /// <summary>事件落点取所属空间真实矩形内的绝对 tile 坐标（域内事件只在域内真实地形执行）。</summary>
         private static Vector2 PickSpectaclePoint(UnitDimensionSpace pSpace)
         {
-            Vector2 anchor = new Vector2(MapBox.width * 0.5f, MapBox.height * 0.5f);
+            if (pSpace != null && (pSpace.Region == null || !pSpace.Region.IsValid)) EnsureWorldRegions();
+            if (pSpace == null || pSpace.Region == null || !pSpace.Region.IsValid)
+                throw new InvalidOperationException("PickSpectaclePoint: 空间无真实区域 owner=" + (pSpace != null ? pSpace.OwnerId : -1));
+            DimensionSpaceRegion r = pSpace.Region;
+            int x = UnityEngine.Random.Range(r.X + 2, r.X + r.Width - 2);
+            int y = UnityEngine.Random.Range(r.Y + 2, r.Y + r.Height - 2);
+            if (DimensionRealMapRules.IsPassableAt(r, x, y)) return new Vector2(x, y);
+            return new Vector2(r.AnchorX, r.AnchorY);
+        }
+
+        private static Vector2 GetOwnerWorldVisualPoint(UnitDimensionSpace pSpace)
+        {
             try
             {
                 Actor owner = GetOwnerActor(pSpace);
-                if (owner != null) anchor = owner.current_position;
-                else
-                {
-                    List<Actor> residents = GetResidents(pSpace);
-                    if (residents.Count > 0) anchor = residents[0].current_position;
-                }
+                if (owner != null && owner.current_position.x > -10000f && owner.current_position.y > -10000f)
+                    return owner.current_position;
+                List<Actor> residents = GetResidents(pSpace);
+                if (residents.Count > 0 && residents[0].current_position.x > -10000f)
+                    return residents[0].current_position;
             }
             catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
-
-            float x = anchor.x + UnityEngine.Random.Range(-8f, 8f);
-            float y = anchor.y + UnityEngine.Random.Range(-8f, 8f);
-            int w = Math.Max(1, MapBox.width);
-            int h = Math.Max(1, MapBox.height);
-            x = Mathf.Clamp(x, 1f, w - 2f);
-            y = Mathf.Clamp(y, 1f, h - 2f);
-            return new Vector2(x, y);
+            return new Vector2(Math.Max(1, MapBox.width) * 0.5f, Math.Max(1, MapBox.height) * 0.5f);
         }
 
         private static void TriggerOmen(UnitDimensionSpace pSpace, DimensionPendingEvent pEvt, Vector2 pPos)
@@ -85,8 +89,9 @@ namespace Code.Dimension
             string ownerName = GetOwnerDisplayName(pSpace);
             string stageName = GetStageName(pSpace);
             bool rift = pEvt == DimensionPendingEvent.SpaceRift;
-            if (rift) DimensionSpectacle.PlayRiftOmen(pPos, pSpace.StageEnum);
-            else DimensionSpectacle.PlayInvasionOmen(pPos, pSpace.StageEnum);
+            Vector2 visual = GetOwnerWorldVisualPoint(pSpace);
+            if (rift) DimensionSpectacle.PlayRiftOmen(visual, pSpace.StageEnum);
+            else DimensionSpectacle.PlayInvasionOmen(visual, pSpace.StageEnum);
 
             NotifyRecord(DSEventType.Warning,
                 rift ? "dim_evt_rift_omen_title" : "dim_evt_invasion_omen_title",
@@ -101,9 +106,12 @@ namespace Code.Dimension
             string ownerName = GetOwnerDisplayName(pSpace);
             string stageName = GetStageName(pSpace);
             var pos = new Vector2(pX, pY);
+            int mapX = Mathf.RoundToInt(pX);
+            int mapY = Mathf.RoundToInt(pY);
+            ApplyMapEventAndProcessDeaths(pSpace, DimensionPendingEvent.SpaceRift, mapX, mapY);
 
             bool opened = false;
-            try { opened = DimensionSpectacle.OpenRiftAt(pos, pSpace.Level); }
+            try { opened = DimensionSpectacle.OpenRiftAt(GetOwnerWorldVisualPoint(pSpace), pSpace.Level); }
             catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
 
             int lost = DimensionRealmRules.RiftEnergyLoss(pSpace.Energy, pSpace.StageEnum);
@@ -140,6 +148,8 @@ namespace Code.Dimension
             string ownerName = GetOwnerDisplayName(pSpace);
             string stageName = GetStageName(pSpace);
             var pos = new Vector2(pX, pY);
+            ApplyMapEventAndProcessDeaths(pSpace, DimensionPendingEvent.VoidInvasion,
+                Mathf.RoundToInt(pX), Mathf.RoundToInt(pY));
 
             List<Actor> dwellers = GetDwellers(pSpace);
             var tiers = new List<int>(dwellers.Count);
@@ -156,7 +166,7 @@ namespace Code.Dimension
             int spawned = invaderCount;
             try
             {
-                int n = DimensionSpectacle.SpawnInvaders(pos, invaderCount, anchor, repelled);
+                int n = DimensionSpectacle.SpawnInvaders(GetOwnerWorldVisualPoint(pSpace), invaderCount, anchor, repelled);
                 if (n > 0) spawned = n;
             }
             catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
@@ -290,7 +300,7 @@ namespace Code.Dimension
             }
 
             Vector2 pos = PickSpectaclePoint(pSpace);
-            if (pSpace.StageEnum >= DimensionSpaceStage.Projection) DimensionSpectacle.PlayTide(pos);
+            if (pSpace.StageEnum >= DimensionSpaceStage.Projection) DimensionSpectacle.PlayTide(GetOwnerWorldVisualPoint(pSpace));
 
             string ownerName = GetOwnerDisplayName(pSpace);
             NotifyRecord(DSEventType.Divine, "dim_evt_tide_title", "dim_evt_tide_desc",

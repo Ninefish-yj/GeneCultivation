@@ -19,6 +19,7 @@ namespace Code.Data
         public static void SetName(object target, string value)
         {
             if (target == null) return;
+            // 字面量例外：target 是运行期任意类型（GetType()），编译期无具体类型可 nameof。
             var setter = AccessTools.Property(target.GetType(), "name")?.GetSetMethod(true);
             if (setter != null)
             {

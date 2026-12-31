@@ -46,12 +46,23 @@ namespace Code.Dimension
                 string path = DimensionWorldManager.MetaFilePath;
                 if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
                 string json = File.ReadAllText(path);
-                var file = Newtonsoft.Json.JsonConvert.DeserializeObject<DimensionMetaFile>(json);
+                Newtonsoft.Json.Linq.JObject root = Newtonsoft.Json.Linq.JObject.Parse(json);
+                MigrateLegacyMiniMapJson(root);
+                var file = root.ToObject<DimensionMetaFile>();
                 if (file == null) return;
 
                 if (file.SchemaVersion >= DimensionRealmRules.SchemaVersion)
                 {
+                    LoadCurrent(file);
+                }
+                else if (file.SchemaVersion == 3)
+                {
+                    LoadV3LegacyAndMigrate(file);
+                }
+                else if (file.SchemaVersion == 2)
+                {
                     LoadV2(file);
+                    MigrateV2ToV4OnLoad();
                 }
                 else
                 {
@@ -60,9 +71,56 @@ namespace Code.Dimension
                     if (hasV1) MigrateV1OnLoad(file, path);
                 }
 
-                DSDebug.Verbose($"[维度空间] v2 元数据已载入: 空间 {_spaces.Count} 处 · 天幕 {_world.VeilIntegrity:F0}");
+                // 读档解析并落盘每个空间的主人主超能 id（源头写入，无 UI 懒查兜底），随后持久化回写。
+                ResolveOwnerAbilityIdsOnLoad();
+                SaveMetaToDisk();
+
+                DSDebug.Verbose($"[维度空间] v4 元数据已载入: 空间 {_spaces.Count} 处 · 天幕 {_world.VeilIntegrity:F0}");
             }
             catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
+        }
+
+        /// <summary>
+        /// 旧 v3 虚拟小地图 JSON 字段兼容：只重命名旧字段（保留坐标/能量/累计值），虚拟地形字节会在
+        /// LoadV3LegacyAndMigrate 中并入空间钱包并整体清空，v4 不再读取小地图网格。
+        /// </summary>
+        private static void MigrateLegacyMiniMapJson(Newtonsoft.Json.Linq.JObject pRoot)
+        {
+            if (pRoot == null) return;
+            Newtonsoft.Json.Linq.JArray spaces = pRoot["Spaces"] as Newtonsoft.Json.Linq.JArray;
+            if (spaces == null) return;
+            for (int i = 0; i < spaces.Count; i++)
+            {
+                Newtonsoft.Json.Linq.JObject space = spaces[i] as Newtonsoft.Json.Linq.JObject;
+                if (space == null) continue;
+                Newtonsoft.Json.Linq.JObject map = space["Map"] as Newtonsoft.Json.Linq.JObject;
+                if (map == null) continue;
+                RenameLegacyMapProp(map, "GateX", "PortalX");
+                RenameLegacyMapProp(map, "GateY", "PortalY");
+                RenameLegacyMapProp(map, "CoreX", "AnchorX");
+                RenameLegacyMapProp(map, "CoreY", "AnchorY");
+                RenameLegacyMapProp(map, "Resource", "EnergyYield");
+                RenameLegacyMapProp(map, "StoredResources", "StoredEnergy");
+                RenameLegacyMapProp(map, "TotalGathered", "TotalEnergyGathered");
+                RenameLegacyMapProp(map, "TotalDeposited", "TotalEnergyDeposited");
+                Newtonsoft.Json.Linq.JArray units = map["Units"] as Newtonsoft.Json.Linq.JArray;
+                if (units != null)
+                {
+                    for (int u = 0; u < units.Count; u++)
+                    {
+                        Newtonsoft.Json.Linq.JObject unit = units[u] as Newtonsoft.Json.Linq.JObject;
+                        if (unit != null) RenameLegacyMapProp(unit, "CarryResource", "CarryEnergy");
+                    }
+                }
+                map.Remove("Buildings");
+            }
+        }
+
+        private static void RenameLegacyMapProp(Newtonsoft.Json.Linq.JObject pObj, string pLegacy, string pCurrent)
+        {
+            if (pObj == null || !pObj.ContainsKey(pLegacy)) return;
+            if (!pObj.ContainsKey(pCurrent)) pObj[pCurrent] = pObj[pLegacy];
+            pObj.Remove(pLegacy);
         }
 
         private static void LoadV2(DimensionMetaFile pFile)
@@ -80,11 +138,90 @@ namespace Code.Dimension
             }
         }
 
+        /// <summary>v4 当前 schema：直接读取空间与真实区域（Region）；旧 Map 字段若仍残留必须迁移清空。</summary>
+        private static void LoadCurrent(DimensionMetaFile pFile)
+        {
+            _spaces.Clear();
+            _world = NormalizeWorld(pFile.World);
+            if (pFile.Spaces != null)
+            {
+                for (int i = 0; i < pFile.Spaces.Count; i++)
+                {
+                    UnitDimensionSpace s = NormalizeSpace(pFile.Spaces[i]);
+                    if (s == null || s.OwnerId <= 0) continue;
+                    if (s.Map != null) DimensionRealMapRules.MigrateLegacyMiniMap(s);
+                    _spaces[s.OwnerId] = s;
+                }
+            }
+        }
+
+        /// <summary>v3 → v4：虚拟小地图并入空间能量钱包后清空，保留全部 v2/v3 数值与晋升状态；真实区域在运行时由 LayoutWorld 分配。</summary>
+        private static void LoadV3LegacyAndMigrate(DimensionMetaFile pFile)
+        {
+            LoadV2(pFile);
+            var snapshot = new List<UnitDimensionSpace>(_spaces.Values);
+            for (int i = 0; i < snapshot.Count; i++)
+            {
+                UnitDimensionSpace s = snapshot[i];
+                DimensionRealMapRules.MigrateLegacyMiniMap(s);
+                s.Region = null;
+            }
+            SaveMetaToDisk();
+            DSDebug.Verbose($"[维度空间] 旧 v3 虚拟小地图已迁移到 v4 真实地图区域: {_spaces.Count} 处（数值与晋升状态保留）");
+        }
+
+        /// <summary>旧 v2 数值空间 → v4：保留全部 v2 字段，旧档已达标阶段标记 LegacyStageGranted，不降级、不补当阶仪式。</summary>
+        private static void MigrateV2ToV4OnLoad()
+        {
+            var snapshot = new List<UnitDimensionSpace>(_spaces.Values);
+            for (int i = 0; i < snapshot.Count; i++)
+            {
+                UnitDimensionSpace s = snapshot[i];
+                s.Map = null;
+                s.Region = null;
+                s.PromotionPhase = (int)DimensionPromotionPhase.None;
+                s.PromotionTargetStage = 0;
+                s.PromotionPreparedYear = 0;
+                s.PromotionLockedEnergy = 0;
+                s.PromotionCooldownUntilYear = 0;
+                s.LegacyStageGranted = true;
+            }
+            // 立刻写回 v4，后续读取不再触发 v2 迁移（幂等）。
+            SaveMetaToDisk();
+            DSDebug.Verbose($"[维度空间] 旧 v2 空间已迁移到 v4 真实地图区域: {_spaces.Count} 处（旧阶段保留）");
+        }
+
+        /// <summary>
+        /// 读档后逐空间直接落盘 OwnerAbilityId（源头写入，无 UI 懒查兜底）：
+        /// 主人存活 → 写入当前合法主超能 id（无则当场唤醒补齐）；主人已死/无主遗迹 → 沿用存档原主人合法 id；
+        /// 两者都拿不到合法 id 属于旧档源头损坏，显式报错并抛异常，不写占位/不静默留空。
+        /// </summary>
+        private static void ResolveOwnerAbilityIdsOnLoad()
+        {
+            foreach (UnitDimensionSpace s in _spaces.Values)
+            {
+                Actor owner = ActorLookup.ById(s.OwnerId);
+                if (owner != null && owner.isAlive())
+                {
+                    RefreshOwnerAbility(s, owner);
+                    continue;
+                }
+                if (string.IsNullOrEmpty(s.OwnerAbilityId) || !Code.Realm.AbilityCodex.AbilityIconDb.Has(s.OwnerAbilityId))
+                {
+                    DSDebug.Error("[DimensionRealm] 旧档空间 " + s.OwnerId + " 主人已陨落/无主遗迹，且存档缺失合法 OwnerAbilityId");
+                    throw new InvalidOperationException("旧档空间缺少合法 OwnerAbilityId: owner=" + s.OwnerId);
+                }
+            }
+        }
+
         private static WorldDimensionMeta NormalizeWorld(WorldDimensionMeta pWorld)
         {
             var w = pWorld ?? new WorldDimensionMeta();
             if (float.IsNaN(w.VeilIntegrity) || w.VeilIntegrity < 0f) w.VeilIntegrity = 0f;
             if (w.VeilIntegrity > DimensionRealmRules.VeilMax) w.VeilIntegrity = DimensionRealmRules.VeilMax;
+            if (w.MainRegion != null && !w.MainRegion.IsValid) w.MainRegion = null;
+            if (w.CanvasZonesX < 0) w.CanvasZonesX = 0;
+            if (w.CanvasZonesY < 0) w.CanvasZonesY = 0;
             return w;
         }
 
@@ -105,8 +242,20 @@ namespace Code.Dimension
             int pe = pSpace.PendingEventType;
             if (pe != (int)DimensionPendingEvent.SpaceRift && pe != (int)DimensionPendingEvent.VoidInvasion) pSpace.PendingEventType = 0;
             if (pSpace.OwnerName == null) pSpace.OwnerName = "";
+            if (pSpace.Region != null && !pSpace.Region.IsValid) pSpace.Region = null;
             pSpace.Residents = CleanIdList(pSpace.Residents, pSpace.OwnerId);
             pSpace.Banned = CleanIdList(pSpace.Banned, pSpace.OwnerId);
+            // v3 晋升字段归一化（旧档缺省按未准备处理）
+            if (pSpace.PromotionPhase < 0 || pSpace.PromotionPhase > (int)DimensionPromotionPhase.Resolved)
+                pSpace.PromotionPhase = (int)DimensionPromotionPhase.None;
+            if (pSpace.PromotionLockedEnergy < 0) pSpace.PromotionLockedEnergy = 0;
+            if (pSpace.PromotionCooldownUntilYear < 0) pSpace.PromotionCooldownUntilYear = 0;
+            if (pSpace.PromotionPhase != (int)DimensionPromotionPhase.Preparing)
+            {
+                pSpace.PromotionTargetStage = 0;
+                pSpace.PromotionPreparedYear = 0;
+                pSpace.PromotionLockedEnergy = 0;
+            }
             return pSpace;
         }
 
@@ -187,10 +336,14 @@ namespace Code.Dimension
                 {
                     if (candidates[i].Id == ownerId) { ownerInfo = candidates[i]; break; }
                 }
-                UnitDimensionSpace migrated = DimensionSpaceMigration.MigrateV1(snapshot, ownerInfo, year);
                 Actor ownerActor = ActorLookup.ById(ownerId);
-                if (ownerActor != null) migrated.OwnerName = Code.Realm.TitleSuffixManager.GetBaseName(ownerActor);
+                if (ownerActor == null || !ownerActor.isAlive())
+                    throw new InvalidOperationException("MigrateV1OnLoad: 迁移主人单位不存在或已陨落 owner=" + ownerId);
+                string ownerAbilityId = EnsureOwnerAbilityId(ownerActor);
+                UnitDimensionSpace migrated = DimensionSpaceMigration.MigrateV1(snapshot, ownerInfo, year, ownerAbilityId);
+                migrated.OwnerName = Code.Realm.TitleSuffixManager.GetBaseName(ownerActor);
                 if (!anyMemberFlag) migrated.Residents.Clear();
+                migrated.LegacyStageGranted = true;
                 _spaces[ownerId] = migrated;
                 DSDebug.Verbose($"[维度空间] 旧 v1 单空间已迁移给 {migrated.OwnerName}（{migrated.StageEnum} Lv.{migrated.Level}）");
             }
@@ -218,7 +371,7 @@ namespace Code.Dimension
                     World = _world ?? new WorldDimensionMeta(),
                     Spaces = list
                 };
-                File.WriteAllText(path, Newtonsoft.Json.JsonConvert.SerializeObject(file, Newtonsoft.Json.Formatting.Indented));
+                AtomicFile.WriteAllText(path, Newtonsoft.Json.JsonConvert.SerializeObject(file, Newtonsoft.Json.Formatting.Indented));
             }
             catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
         }

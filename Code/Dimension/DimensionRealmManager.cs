@@ -31,8 +31,7 @@ namespace Code.Dimension
             DimensionWorldManager.Init();
             LoadMetaFromDisk();
             EnsureStagesForEligible(false);
-            RebuildInhabitants();
-            DSDebug.Verbose("[维度空间] 世界主维度空间系统初始化完成");
+            DSDebug.Verbose("[维度空间] 世界主维度空间数据初始化完成（等待 OnWorldLoaded 后再布局真实地图区域）");
         }
 
         /// <summary>读档/新世界加载：清空上一世界的运行态，再从本存档的 meta.json 载入。</summary>
@@ -41,6 +40,9 @@ namespace Code.Dimension
             ResetStateToDefaults();
             _initialized = false;
             Init();
+            // 地图尺寸与 AssetManager.tiles 此时已就绪，才允许做真实地图区域布局/扩图。
+            RebuildInhabitants();
+            SyncRegionPresenceAfterLoad();
         }
 
         private static void ResetStateToDefaults()
@@ -80,6 +82,12 @@ namespace Code.Dimension
         // ===================== 查询 API =====================
 
         public static int GetSpaceCount() { return _spaces.Count; }
+
+        /// <summary>主世界在唯一真实地图上的矩形（tile 坐标；未初始化时返回 null）。</summary>
+        public static DimensionMapRect GetMainWorldRegion()
+        {
+            return _world != null ? _world.MainRegion : null;
+        }
 
         public static float GetVeilIntegrity() { return _world.VeilIntegrity; }
 

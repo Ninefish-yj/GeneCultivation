@@ -27,7 +27,7 @@ namespace Code.Core
         public float AverageTurbulence;
     }
 
-    [HarmonyPatch(typeof(Actor), "updateAge")]
+    [HarmonyPatch(typeof(Actor), nameof(Actor.updateAge))]
     public static class ActorUpdateAgePatch
     {
         private static int _patchCallCount = 0;

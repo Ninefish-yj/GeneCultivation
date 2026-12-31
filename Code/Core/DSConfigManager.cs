@@ -35,7 +35,9 @@ namespace Code.Core
 
         public static bool EnableMonolithEffect = true;
 
-        public const float MaxFontScale = 2f;
+        /// <summary>界面字体倍率上限：配置滑块、各钳制点（回调 / UIScale.Factor / 读档 / 皮肤池等）统一引用。
+        /// 超过可用性上限的档位布局体系撑不住，配置层直接不给，而不是让玩家拖到必然重叠的倍率。</summary>
+        public const float MaxFontScale = 3f;
 
         public static float UiFontScale = 1f;
 
@@ -362,7 +364,7 @@ namespace Code.Core
             catch (System.Exception e) { Safe.Report("DSConfig", e); }
         }
 
-        /// <summary>唯一字号真源：基准字号先抬到至少 12，再乘 UiFontScale（Clamp 1..2）取整。</summary>
+        /// <summary>唯一字号真源：基准字号先抬到至少 12，再乘 UiFontScale（Clamp 1..MaxFontScale）取整。</summary>
         public static int ScaleFont(int fontSize)
         {
             if (fontSize <= 0) return fontSize;

@@ -17,8 +17,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "高温、水泡",
                 "只护手不护身",
-                "蜂蜡一团，暖得住指头，暖不到骨头；成器不过如此。",
-                null, "e_e_bee"),
+                "蜂蜡一团，暖得住指头，暖不到骨头；成器不过如此。", "E", "e_e_bee"),
             new AbilityCodexEntry(
                 "sprite_064", "蜡炬", "Wax Torch", AbilitySeries.Element, 2,
                 AbilityCostKind.BodyHeat, 0.02f,
@@ -31,8 +30,7 @@ namespace Code.Realm.AbilityCodex
                 "体温与环境",
                 "风、雨、离炬太远",
                 "炬只照一隅，人走光留",
-                "蜡炬一亮，守得方寸安稳；炬尽则暗，前途止于此间。",
-                null, "e_e_bee"),
+                "蜡炬一亮，守得方寸安稳；炬尽则暗，前途止于此间。", "E", "e_e_bee"),
             new AbilityCodexEntry(
                 "sprite_065", "埋炭", "Buried Ember", AbilitySeries.Element, 1,
                 AbilityCostKind.None, 0.0f,
@@ -45,8 +43,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "厚土、雨水、高处",
                 "只埋不爆，踩到才烫",
-                "埋炭一坑，藏得住一点红；埋得深了，自己也会忘。",
-                null, "e_coal"),
+                "埋炭一坑，藏得住一点红；埋得深了，自己也会忘。", "E", "e_coal"),
             new AbilityCodexEntry(
                 "sprite_066", "闷炭", "Smothered Coal", AbilitySeries.Element, 2,
                 AbilityCostKind.Environment, 0.02f,
@@ -59,8 +56,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：空气与炭",
                 "无炭处、雨水、高空",
                 "闷得越久，掀盖越猛",
-                "闷炭一炉，憋得了一时热；盖开气散，器量到底有限。",
-                null, "e_coal"),
+                "闷炭一炉，憋得了一时热；盖开气散，器量到底有限。", "E", "e_coal"),
             new AbilityCodexEntry(
                 "sprite_067", "火引", "Lit Dispatch", AbilitySeries.Element, 1,
                 AbilityCostKind.None, 0.0f,
@@ -73,8 +69,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "风、远距离、雨",
                 "火引散花，只撩衣角",
-                "火引一飞，送得到一点热；点不着大窑，成不了大器。",
-                null, "e_e_kindle"),
+                "火引一飞，送得到一点热；点不着大窑，成不了大器。", "E", "e_e_kindle"),
             new AbilityCodexEntry(
                 "sprite_068", "引纸", "Paper Lure", AbilitySeries.Element, 2,
                 AbilityCostKind.Environment, 0.02f,
@@ -87,8 +82,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：纸张与风",
                 "湿地、金属面、大风",
                 "纸未燃尽，火便不止",
-                "引纸一路，烧得轻巧；纸尽火休，终究是行走江湖的小手段。",
-                null, "e_e_kindle"),
+                "引纸一路，烧得轻巧；纸尽火休，终究是行走江湖的小手段。", "E", "e_e_kindle"),
             new AbilityCodexEntry(
                 "sprite_069", "灶心", "Stove Core", AbilitySeries.Element, 1,
                 AbilityCostKind.BodyHeat, 0.02f,
@@ -101,8 +95,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "水、沙、厚甲",
                 "一拍即散，只此一下",
-                "灶心一块，够逼开一人；也就能逼开这一人。",
-                null, "e_e_stove"),
+                "灶心一块，够逼开一人；也就能逼开这一人。", "E", "e_e_stove"),
             new AbilityCodexEntry(
                 "sprite_070", "灶膛", "Stove Chamber", AbilitySeries.Element, 2,
                 AbilityCostKind.Environment, 0.03f,
@@ -115,8 +108,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：柴灶与风",
                 "室外无功、雨、远距离",
                 "火舌只横三尺，不拐弯",
-                "灶膛三尺，烧得了一屋；院墙之外，就只余烟了。",
-                null, "e_e_stove"),
+                "灶膛三尺，烧得了一屋；院墙之外，就只余烟了。", "E", "e_e_stove"),
             new AbilityCodexEntry(
                 "sprite_071", "灯油", "Lamp Oil", AbilitySeries.Element, 1,
                 AbilityCostKind.None, 0.0f,
@@ -129,8 +121,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "隔油之处、水中、陡坡",
                 "油尽火止，只一条线",
-                "灯油一缕，烧得出一条线；油净灯枯，它本来就只这一滴。",
-                null, "e_e_oil"),
+                "灯油一缕，烧得出一条线；油净灯枯，它本来就只这一滴。", "E", "e_e_oil"),
             new AbilityCodexEntry(
                 "sprite_072", "油灯", "Filling Lamp", AbilitySeries.Element, 2,
                 AbilityCostKind.Lifespan, 0.01f,
@@ -143,8 +134,7 @@ namespace Code.Realm.AbilityCodex
                 "寿数（按月计）",
                 "大风、水浇、灯台翻倒",
                 "灯在域在，灯灭域散",
-                "油灯一盏，添得出片刻光明；油总有尽的时候。",
-                null, "e_e_oil"),
+                "油灯一盏，添得出片刻光明；油总有尽的时候。", "E", "e_e_oil"),
             new AbilityCodexEntry(
                 "sprite_073", "火盆", "Brazier", AbilitySeries.Element, 1,
                 AbilityCostKind.BodyHeat, 0.02f,
@@ -157,8 +147,7 @@ namespace Code.Realm.AbilityCodex
                 "体温",
                 "无盆无炭、雨雪",
                 "盆火只暖不攻，太近才灼",
-                "火盆一项，围得一圈热；圈外的人，它管不着。",
-                null, "e_e_brazier"),
+                "火盆一项，围得一圈热；圈外的人，它管不着。", "E", "e_e_brazier"),
             new AbilityCodexEntry(
                 "sprite_074", "盆炭", "Brazier Coal", AbilitySeries.Element, 2,
                 AbilityCostKind.Environment, 0.02f,
@@ -171,8 +160,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：炭与地",
                 "雨水、石地、远逃",
                 "盆炭泼地，散而无力",
-                "盆炭一泼，铺得出满地红点；成不了火海，成器也就这般。",
-                null, "e_e_brazier"),
+                "盆炭一泼，铺得出满地红点；成不了火海，成器也就这般。", "E", "e_e_brazier"),
             new AbilityCodexEntry(
                 "sprite_075", "烽烟", "Beacon Smoke", AbilitySeries.Element, 1,
                 AbilityCostKind.None, 0.0f,
@@ -185,8 +173,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "大风、高处、雨中",
                 "烟只呛人，不灼人",
-                "烽烟一道，传得出讯息，迷得了眼；烟散信绝，不过如此。",
-                null, "e_e_beacon"),
+                "烽烟一道，传得出讯息，迷得了眼；烟散信绝，不过如此。", "E", "e_e_beacon"),
             new AbilityCodexEntry(
                 "sprite_076", "狼烟", "Wolf Smoke", AbilitySeries.Element, 2,
                 AbilityCostKind.Environment, 0.03f,
@@ -199,8 +186,7 @@ namespace Code.Realm.AbilityCodex
                 "环境：湿柴与油",
                 "大风、高处、湿布掩鼻",
                 "烟压得低，但不持久",
-                "狼烟一起，遮得住一片地界；风一起，它也只好散。",
-                null, "e_e_beacon"),
+                "狼烟一起，遮得住一片地界；风一起，它也只好散。", "E", "e_e_beacon"),
             new AbilityCodexEntry(
                 "sprite_077", "余温", "Lingering Warmth", AbilitySeries.Element, 2,
                 AbilityCostKind.None, 0.0f,
@@ -213,8 +199,7 @@ namespace Code.Realm.AbilityCodex
                 "无",
                 "重伤、断骨、寒毒",
                 "只缓一线疼，不能续命",
-                "余温一拢，只有这么一小团；慰得了旧伤，慰不了命数。",
-                null, "e_e_residual"),
+                "余温一拢，只有这么一小团；慰得了旧伤，慰不了命数。", "E", "e_e_residual"),
         };
     }
 }

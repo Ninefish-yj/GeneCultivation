@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Code.Realm;
 using Code.Data;
+using Code.Realm.Genome;
 
 namespace Code.Core
 {
@@ -44,7 +45,6 @@ namespace Code.Core
 					{
 						if (CultivationData.UnlockElement(actor, geneId))
 						{
-							GeneExpressionSystem.SetExpressionLevel(actor, geneId, GeneExpressionSystem.ExpressionLevel.Low);
 							mutatedGenes.Add(geneId);
 							var gene = ElementDef.GetById(geneId);
 							DSDebug.Verbose($"[基因突变] {actor.getName()} 突破突变激活新基因: {gene?.NameZh}({geneId})");
@@ -56,11 +56,11 @@ namespace Code.Core
 					string geneId = SelectRandomGeneForUpgrade(actor);
 					if (geneId != null && !mutatedGenes.Contains(geneId))
 					{
-						if (GeneExpressionSystem.UpgradeExpressionLevel(actor, geneId))
+						if (TryUpgradeGeneGrade(actor, geneId))
 						{
 							mutatedGenes.Add(geneId);
 							var gene = ElementDef.GetById(geneId);
-							DSDebug.Verbose($"[基因突变] {actor.getName()} 突破突变提升基因表达: {gene?.NameZh}({geneId})");
+							DSDebug.Verbose($"[基因突变] {actor.getName()} 突破突变提升基因等阶: {gene?.NameZh}({geneId})");
 						}
 					}
 				}
@@ -121,7 +121,6 @@ namespace Code.Core
 				{
 					if (CultivationData.UnlockElement(actor, geneId))
 					{
-						GeneExpressionSystem.SetExpressionLevel(actor, geneId, GeneExpressionSystem.ExpressionLevel.Low);
 						var gene = ElementDef.GetById(geneId);
 						DSDebug.Verbose($"[基因突变] {actor.getName()} 年度突变激活新基因: {gene?.NameZh}({geneId})，消耗寿命{lifespanCost:F1}年");
 						Code.Core.Safe.Run("GeneMutation", () => { GeneLinkageSystem.CheckAllLinkages(actor); });
@@ -133,10 +132,10 @@ namespace Code.Core
 				string geneId = SelectRandomGeneForUpgrade(actor);
 				if (geneId != null)
 				{
-					if (GeneExpressionSystem.UpgradeExpressionLevel(actor, geneId))
+					if (TryUpgradeGeneGrade(actor, geneId))
 					{
 						var gene = ElementDef.GetById(geneId);
-						DSDebug.Verbose($"[基因突变] {actor.getName()} 年度突变提升基因表达: {gene?.NameZh}({geneId})，消耗寿命{lifespanCost:F1}年");
+						DSDebug.Verbose($"[基因突变] {actor.getName()} 年度突变提升基因等阶: {gene?.NameZh}({geneId})，消耗寿命{lifespanCost:F1}年");
 						Code.Core.Safe.Run("GeneMutation", () => { GeneLinkageSystem.CheckAllLinkages(actor); });
 					}
 				}
@@ -168,10 +167,10 @@ namespace Code.Core
 			string geneId = SelectRandomGeneForUpgrade(actor);
 			if (geneId != null)
 			{
-				if (GeneExpressionSystem.UpgradeExpressionLevel(actor, geneId))
+				if (TryUpgradeGeneGrade(actor, geneId))
 				{
 					var gene = ElementDef.GetById(geneId);
-					DSDebug.Verbose($"[基因突变] {actor.getName()} 战斗中突变提升基因表达: {gene?.NameZh}({geneId})");
+					DSDebug.Verbose($"[基因突变] {actor.getName()} 战斗中突变提升基因等阶: {gene?.NameZh}({geneId})");
 					Code.Core.Safe.Run("GeneMutation", () => { GeneLinkageSystem.CheckAllLinkages(actor); });
 				}
 			}
@@ -250,6 +249,38 @@ namespace Code.Core
 			}
 		}
 
+		/// <summary>基因等阶升阶：解锁列表与已挂载位点中的旧基因原位替换为下一阶（Ⅰ→Ⅵ）。</summary>
+		private static bool TryUpgradeGeneGrade(Actor actor, string geneId)
+		{
+			if (actor == null || string.IsNullOrEmpty(geneId)) return false;
+			string kind;
+			int grade;
+			if (!GeneRegulationCore.TryParseGrade(geneId, out kind, out grade)) return false;
+			if (grade >= GeneRegulationCore.MaxGeneGrade) return false;
+			string nextId = GeneRegulationCore.WithGrade(kind, grade + 1);
+			if (ElementDef.GetById(nextId) == null) return false;
+			if (!CultivationData.ReplaceUnlockedElement(actor, geneId, nextId)) return false;
+
+			var chroms = GenomeData.GetChromosomes(actor);
+			bool mountedChanged = false;
+			if (chroms != null)
+			{
+				foreach (var chrom in chroms)
+				{
+					if (chrom == null || chrom.Loci == null) continue;
+					for (int i = 0; i < chrom.Loci.Count; i++)
+					{
+						if (chrom.Loci[i].GeneId != geneId) continue;
+						chrom.Loci[i] = new LocusSlot(nextId);
+						mountedChanged = true;
+					}
+				}
+				if (mountedChanged) GenomeData.SaveChromosomes(actor, chroms);
+			}
+			GenomeEffects.InvalidateCache(actor);
+			return true;
+		}
+
 		private static string SelectRandomGeneForUpgrade(Actor actor)
 		{
 			var unlockedElements = CultivationData.GetUnlockedElements(actor);
@@ -261,10 +292,13 @@ namespace Code.Core
 
 			foreach (var geneId in unlockedElements)
 			{
-				GeneExpressionSystem.ExpressionLevel level = GeneExpressionSystem.GetExpressionLevel(actor, geneId);
-				if (level >= GeneExpressionSystem.ExpressionLevel.Mutant) continue;
+				string kind;
+				int grade;
+				if (!GeneRegulationCore.TryParseGrade(geneId, out kind, out grade)) continue;
+				if (grade >= GeneRegulationCore.MaxGeneGrade) continue;
+				if (ElementDef.GetById(GeneRegulationCore.WithGrade(kind, grade + 1)) == null) continue;
 
-				float weight = Mathf.Pow(0.6f, (int)level);
+				float weight = Mathf.Pow(0.6f, grade - 1);
 				upgradeableGenes.Add(geneId);
 				weights.Add(weight);
 				totalWeight += weight;

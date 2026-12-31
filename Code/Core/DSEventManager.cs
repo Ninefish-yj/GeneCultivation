@@ -46,7 +46,7 @@ namespace Code.Core
             DSDebug.Verbose("事件管理器初始化完成");
         }
 
-        public static void RecordEvent(DSEventType type, string title, string description, string actorName = null, long actorId = 0, int tier = 0, Actor actor = null, bool suppressNotification = false)
+        public static void RecordEvent(DSEventType type, string title, string description, string actorName = null, long actorId = 0, int tier = 0, Actor actor = null, bool suppressNotification = false, string historyCategory = null, bool bumpGlobalCounter = true)
         {
             string eventColor = null;
             if (actor != null)
@@ -76,22 +76,25 @@ namespace Code.Core
                 _events.RemoveRange(0, _events.Count - MAX_EVENTS);
             }
 
-            try
+            if (bumpGlobalCounter)
             {
-                switch (type)
+                try
                 {
-                    case DSEventType.Breakthrough:
-                        DSGlobalStats.IncrementBreakthroughCount();
-                        break;
-                    case DSEventType.Disaster:
-                        DSGlobalStats.IncrementDisasterCount();
-                        break;
-                    case DSEventType.Awakening:
-                        DSGlobalStats.IncrementAwakeningCount();
-                        break;
+                    switch (type)
+                    {
+                        case DSEventType.Breakthrough:
+                            DSGlobalStats.IncrementBreakthroughCount();
+                            break;
+                        case DSEventType.Disaster:
+                            DSGlobalStats.IncrementDisasterCount();
+                            break;
+                        case DSEventType.Awakening:
+                            DSGlobalStats.IncrementAwakeningCount();
+                            break;
+                    }
                 }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("DSEvent", dsEx); }
             }
-            catch (System.Exception dsEx) { Code.Core.Safe.Report("DSEvent", dsEx); }
 
             if (_logToConsole && ShouldLogToConsole(type, tier))
             {
@@ -99,19 +102,23 @@ namespace Code.Core
                 DSDebug.Verbose($"{prefix} [第{year}年] {title}: {description}");
             }
 
-            WriteToHistory(type, title, description, actorName, tier, actor, eventColor);
+            WriteToHistory(type, title, description, actorName, tier, actor, eventColor, historyCategory);
 
             TriggerNotification(type, title, description, tier, suppressNotification, eventColor);
         }
 
-        private static void WriteToHistory(DSEventType type, string title, string description, string actorName, int tier, Actor actor = null, string color = null)
+        private static void WriteToHistory(DSEventType type, string title, string description, string actorName, int tier, Actor actor = null, string color = null, string historyCategory = null)
         {
             try
             {
-                string category = EventTypeToHistoryCategory(type, tier);
+                // 显式历史分组优先；否则按事件类型映射。
+                string category = !string.IsNullOrEmpty(historyCategory)
+                    ? historyCategory
+                    : EventTypeToHistoryCategory(type, tier);
                 if (string.IsNullOrEmpty(category)) return;
 
-                if (!ShouldWriteToHistory(type, tier, title)) return;
+                // 显式指定分组视为调用方已选择入档，跳过类型级历史闸门。
+                if (string.IsNullOrEmpty(historyCategory) && !ShouldWriteToHistory(type, tier, title)) return;
 
                 if (actor != null)
                 {
@@ -131,7 +138,8 @@ namespace Code.Core
             switch (type)
             {
                 case DSEventType.Breakthrough:
-                    if (tier >= 6) return true;
+                    // 普通 2~7 阶突破也入历史；首位 / 跳阶标题额外放行。
+                    if (tier >= 2) return true;
                     if (TitleContains(title, UILocalization.Get("event_label_first"))) return true;
                     if (TitleContains(title, UILocalization.Get("skip_breakthrough_label"))) return true;
                     return false;
@@ -142,6 +150,8 @@ namespace Code.Core
                 case DSEventType.Divine:
                     return true;
                 case DSEventType.Awakening:
+                    // 普通觉醒入历史（不弹顶条）。
+                    return true;
                 case DSEventType.RuleBacklash:
                 case DSEventType.Warning:
                 case DSEventType.Error:
