@@ -451,11 +451,14 @@ namespace Code.Traits
                 {
                     id = def.TraitId,
                     group_id = "ds_sect_group",
+                    special_locale_id = def.TraitId,
+                    special_locale_description = def.TraitId + "_desc",
                     can_be_removed = false,
                     can_be_given = true,
                     needs_to_be_explored = false,
                     has_locales = true,
                     has_description_1 = true,
+                    has_description_2 = false,
                     base_stats = stats,
                     path_icon = def.Route == Code.Sect.SectRoute.Analysis ? "trait/" + SECT_GUEST
                         : (def.Route == Code.Sect.SectRoute.Combat ? "trait/" + SECT_ELITE

@@ -66,6 +66,33 @@ namespace GeneCultivation.Tests.Sect
         }
 
         [Fact]
+        public void OrgNodeTraits_UseExistingNamesAndDescriptionsInEveryLanguage()
+        {
+            string root = RepoRoot();
+            string source = File.ReadAllText(Path.Combine(root, "Code", "Traits", "TraitManager.cs"));
+            int start = source.IndexOf("private static void RegisterOrgNodeTraits()", StringComparison.Ordinal);
+            int end = source.IndexOf("public static string[] GetOrgNodeTraitIds()", StringComparison.Ordinal);
+            Assert.True(start >= 0 && end > start);
+            string registration = source.Substring(start, end - start);
+            Assert.Contains("special_locale_id = def.TraitId,", registration);
+            Assert.Contains("special_locale_description = def.TraitId + \"_desc\",", registration);
+            Assert.Contains("has_description_2 = false,", registration);
+
+            var nodes = Code.Sect.SectResearchRules.AllNodes;
+            Assert.NotEmpty(nodes);
+            foreach (string lang in Langs)
+            {
+                using var locale = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "Locales", lang + ".json")));
+                foreach (var node in nodes)
+                {
+                    foreach (string key in new[] { node.TraitId, node.TraitId + "_desc" })
+                        Assert.True(locale.RootElement.TryGetProperty(key, out var value)
+                            && !string.IsNullOrWhiteSpace(value.GetString()), lang + " " + key);
+                }
+            }
+        }
+
+        [Fact]
         public void DimensionAndOrgLocales_UseMatchingFormatArguments()
         {
             string dir = Path.Combine(RepoRoot(), "Locales");
