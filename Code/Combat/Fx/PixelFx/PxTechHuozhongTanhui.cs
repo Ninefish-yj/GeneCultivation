@@ -1,28 +1,16 @@
+// 由 tools/gen_pxfx_specs.py 从 tools/pxfx_data/*.json 确定性生成，勿手改。
+// 重构自 418 领域薄类 + 706 配方包装；数值 / 颜色 / 元数据与迁移前逐项一致，零行为变化。
+
 using System;
 
 namespace Code.Combat.Fx.PixelFx
 {
-    /// <summary>
-    /// 火种·弹灰（tq_huozhong_tanhui）：sprite_031「火种」的普攻起手。
-    /// 母题 Projectile#0；指尖轻弹，灰里那点红跳出一颗，落在甲面上又亮了一次。
-    /// </summary>
-    public sealed class PxTechHuozhongTanhui : IPxEffect
+    /// <summary>火种·弹灰（px-tech-huozhong_tanhui）：技巧配方薄类，规格见 <see cref="PxRecipeSpecTable.SHuozhongTanhui"/>。</summary>
+    public sealed class PxTechHuozhongTanhui : PxSkillRecipeWrapper
     {
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
             "px-tech-huozhong_tanhui", "火种·弹灰", 228, 150, 114, 124, 1.4f, 30, "ground");
 
-        private readonly PxSkillRecipe _fx = new PxSkillRecipe(
-            PxMotif.Projectile, 0, 5071,
-            228f, 150f, 114f, 124f, 1.4f,
-            0.34f, 40f, 0.4f, 8f, 4,
-            new uint[] { PxColor.Hex("#FFEBCA"), PxColor.Hex("#FFD594"), PxColor.Hex("#FFB040"), PxColor.Hex("#D0822E"), PxColor.Hex("#92541E"), PxColor.Hex("#532F12"), PxColor.Hex("#351D0C"), PxColor.Hex("#100402") },
-            new uint[] { PxColor.Hex("#FFEBCA"), PxColor.Hex("#FFC850"), PxColor.Hex("#FFB040"), PxColor.Hex("#DA7127") },
-            2, false);
-
-        public void Update(float dt) { _fx.Update(dt); }
-
-        public void DrawBack(PxPainter p) { _fx.DrawBack(p); }
-
-        public void Draw(PxPainter p) { _fx.Draw(p); }
+        public PxTechHuozhongTanhui() : base(PxRecipeSpecTable.SHuozhongTanhui) { }
     }
 }
