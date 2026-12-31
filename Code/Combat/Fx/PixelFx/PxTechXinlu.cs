@@ -3,14 +3,14 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 心炉·Heart Furnace（px-tech-xinlu）：六阶域技·纯领域场（WorldBox 像素画风，384×288，96×72 逻辑格 ×4px）。
+    /// 心炉·Heart Furnace（px-tech-dm_sprite_006）：六阶域技·纯领域场（WorldBox 像素画风，384×288，96×72 逻辑格 ×4px）。
     /// 主题：心炉：盘沿莲瓣环，环带 12 莲瓣符 + 8 大莲瓣向心合拢，心灯脉环双拍向外扩散；盘心莲心灯盏。
     /// 共用骨架见 <see cref="PxTechDomainField"/>（三段生命 / 常驻语义 / 盘面底纹 / 盘沿 / 徽记 / 追逐亮弧）。
     /// </summary>
     public sealed class PxTechXinlu : PxTechDomainField
     {
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
-            "px-tech-xinlu", "心炉·Heart Furnace", CanvasW, CanvasH, CenterX, CenterY, NominalDuration, Fps, "ground");
+            "px-tech-dm_sprite_006", "心炉·Heart Furnace", CanvasW, CanvasH, CenterX, CenterY, NominalDuration, Fps, "ground");
 
         private static readonly uint[] Pal14 =
         {

@@ -3,14 +3,14 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 炎皇·万火俯首（px-tech-yanhuang_wanfu）：六阶域技·纯领域场（WorldBox 像素画风，384×288，96×72 逻辑格 ×4px）。
+    /// 炎皇·万火俯首（px-tech-dm_sprite_132）：六阶域技·纯领域场（WorldBox 像素画风，384×288，96×72 逻辑格 ×4px）。
     /// 主题：炎皇·万火俯首：金尘底上盘沿金芒 + 金珠，环带 12 小冠符 + 三道云浪环 + 8 道俯火，内场 8 撮小火朝盘心仰伏；盘心皇冠。
     /// 共用骨架见 <see cref="PxTechDomainField"/>（三段生命 / 常驻语义 / 盘面底纹 / 盘沿 / 徽记 / 追逐亮弧）。
     /// </summary>
     public sealed class PxTechYanhuangWanfu : PxTechDomainField
     {
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
-            "px-tech-yanhuang_wanfu", "炎皇·万火俯首", CanvasW, CanvasH, CenterX, CenterY, NominalDuration, Fps, "ground");
+            "px-tech-dm_sprite_132", "炎皇·万火俯首", CanvasW, CanvasH, CenterX, CenterY, NominalDuration, Fps, "ground");
 
         private static readonly uint[] Pal14 =
         {

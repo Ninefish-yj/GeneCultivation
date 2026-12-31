@@ -1,28 +1,16 @@
+// 由 tools/gen_pxfx_specs.py 从 tools/pxfx_data/*.json 确定性生成，勿手改。
+// 重构自 418 领域薄类 + 706 配方包装；数值 / 颜色 / 元数据与迁移前逐项一致，零行为变化。
+
 using System;
 
 namespace Code.Combat.Fx.PixelFx
 {
-    /// <summary>
-    /// 焰胚·弹胚（tq_yanpei_danpei）：sprite_126「焰胚」的普攻起手。
-    /// 母题 Projectile#0；丹田焰胚自转一息，一点暖红弹向前方，不烫人，只在皮肉上留一粒温温的红点。
-    /// </summary>
-    public sealed class PxTechYanpeiDanpei : IPxEffect
+    /// <summary>焰胚·弹胚（px-tech-yanpei_danpei）：技巧配方薄类，规格见 <see cref="PxRecipeSpecTable.SYanpeiDanpei"/>。</summary>
+    public sealed class PxTechYanpeiDanpei : PxSkillRecipeWrapper
     {
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
             "px-tech-yanpei_danpei", "焰胚·弹胚", 252, 166, 126, 138, 1.4f, 30, "ground");
 
-        private readonly PxSkillRecipe _fx = new PxSkillRecipe(
-            PxMotif.Projectile, 0, 1548,
-            252f, 166f, 126f, 138f, 1.4f,
-            0.34f, 44f, 0.5f, 0f, 4,
-            new uint[] { PxColor.Hex("#FFF6E0"), PxColor.Hex("#FFEDC3"), PxColor.Hex("#FFE8B0"), PxColor.Hex("#D0A778"), PxColor.Hex("#926A4B"), PxColor.Hex("#533B2B"), PxColor.Hex("#35241A"), PxColor.Hex("#100402") },
-            new uint[] { PxColor.Hex("#FFF6E0"), PxColor.Hex("#FFE488"), PxColor.Hex("#FFE8B0"), PxColor.Hex("#DA8D5F") },
-            2, false);
-
-        public void Update(float dt) { _fx.Update(dt); }
-
-        public void DrawBack(PxPainter p) { _fx.DrawBack(p); }
-
-        public void Draw(PxPainter p) { _fx.Draw(p); }
+        public PxTechYanpeiDanpei() : base(PxRecipeSpecTable.SYanpeiDanpei) { }
     }
 }
