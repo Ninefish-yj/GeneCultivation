@@ -224,7 +224,7 @@ def preview_traits(icons: dict[str, Image.Image]) -> None:
     draw = ImageDraw.Draw(sheet)
     draw.text((36, 22), "ORGANIZATION TRAITS - PIXEL REDESIGN", font=_font(22, True), fill=GOLD)
     draw.text((36, 54), "11 hexagonal badges  |  64x64 RGBA  |  logical 32px pipeline", font=_font(13), fill=MUTED)
-    labels = ("FOUNDER", "LEADER", "DEPUTY", "ELDER", "CADRE", "ELITE", "MEMBER", "PROBATION", "HERITAGE", "GUARDIAN", "GUEST")
+    labels = ("FOUNDER", "LEADER", "DEPUTY", "COMMANDER", "CAPTAIN", "ELITE", "MEMBER", "PROBATION", "HERITAGE", "GUARDIAN", "GUEST")
     for i, (name, label) in enumerate(zip(TRAIT_ICONS, labels)):
         col, row = i % 6, i // 6
         x, y, w, h = 32 + col * 180, 92 + row * 192, 164, 188
