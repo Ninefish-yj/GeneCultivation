@@ -205,6 +205,13 @@ namespace Code.Combat.Fx.PixelFx
                 if (_s == 0u) _s = 1u;
             }
 
+            /// <summary>用新种子重置随机流；之后产生的序列与新构造 <see cref="Rng(int)"/> 完全一致。</summary>
+            public void Reset(int seed)
+            {
+                _s = (uint)seed;
+                if (_s == 0u) _s = 1u;
+            }
+
             public float Next()
             {
                 unchecked

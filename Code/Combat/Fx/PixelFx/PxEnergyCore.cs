@@ -21,6 +21,17 @@ namespace Code.Combat.Fx.PixelFx
         public static readonly PxEffectMeta Meta = new PxEffectMeta("energy-core", "能量核心",
             FrameW, FrameH, FrameOx, FrameOy, Duration, Fps, "ground");
 
+        /// <summary>火系配色变体色阶（暗炭→深红→橙红→暖金→白），结构对齐上游品红色阶。</summary>
+        public static readonly uint[] FirePalette =
+        {
+            PxColor.Hex("#160606"), PxColor.Hex("#3d0d08"), PxColor.Hex("#70180c"), PxColor.Hex("#b02a12"),
+            PxColor.Hex("#f55a24"), PxColor.Hex("#ff9a4a"), PxColor.Hex("#ffd89a"), PxColor.Hex("#ffffff")
+        };
+
+        /// <summary>火系变体登记元数据（fire-core）：钢笼骨架不变，仅核心等离子体按暖橙红着色。</summary>
+        public static readonly PxEffectMeta FireMeta = new PxEffectMeta("fire-core", "心火核心",
+            FrameW, FrameH, FrameOx, FrameOy, Duration, Fps, "ground");
+
         private const float CY = -36f, R0 = 11f, RC = 24f, TOPY = -64f, BOTY = -9f;
         private const float SLOT = 0.1f;
         private static readonly int NS = (int)Math.Round(Duration / SLOT);

@@ -58,8 +58,11 @@ namespace Code.Combat.Fx.PixelFx
 
         private const int GridN = 1024;
         private const int GridHalf = 512;
-        private static readonly Dictionary<int, byte> Grid = new Dictionary<int, byte>();
-        private static readonly List<int> Hit = new List<int>();
+        // 每线程独立的光栅网格/命中表：并行测试或并发渲染多个雷系 fx 时互不污染（原静态共享会删掉对方命中键）。
+        [ThreadStatic] private static Dictionary<int, byte> _grid;
+        [ThreadStatic] private static List<int> _hit;
+        private static Dictionary<int, byte> Grid { get { return _grid ?? (_grid = new Dictionary<int, byte>()); } }
+        private static List<int> Hit { get { return _hit ?? (_hit = new List<int>()); } }
 
         private static float Hyp(float dx, float dy) { return (float)Math.Sqrt(dx * dx + dy * dy); }
 

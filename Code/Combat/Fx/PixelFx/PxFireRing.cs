@@ -9,8 +9,11 @@ namespace Code.Combat.Fx.PixelFx
     /// 脚下白闪 → 火沿地面前锋奔涌成环 → 环锋过后原地烧穿并留下焦痕。
     /// 尺寸 224×128、原点 (112, 92)（脚底）、时长 3.9s、30fps；地面统一按 sy 压扁。
     /// </summary>
-    public sealed class PxFireRing : IPxEffect
+    public sealed class PxFireRing : IPxEffect, IPxDomainFieldEffect
     {
+        /// <summary>地面火环可见半径（px）：被动三拍按机制半径（格）拟合时以本值为准。</summary>
+        public float DiskRadiusPx { get { return _reach; } }
+
         public const int FrameW = 224;
         public const int FrameH = 128;
         public const int FrameOx = 112;

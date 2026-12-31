@@ -4,10 +4,10 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 萤火虫（上游 src/fx/weather/fireflies.js 的移植）：夜草地上 32 只萤火虫分三深度游走，
-    /// 各自节律明灭、拖光、点亮草尖；近处虫体带暗身、振翅与灯笼。320×180、原点 (160,170)、时长 12s 循环。
-    /// 萤火虫配方改编自 Sprite Fusion 开源成品（MIT，Copyright 2026 Hugo Duprez）。
-    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
+    /// 余烬浮游（fireflies，九律被动·常驻）：炭黑余烬场上 32 粒暖橙红余烬/火星分三深度浮游，
+    /// 各自节律明灭、拖短光尾、点亮烬尖；近景深粒带四向星芒。原上游绿色萤火虫母题已整体替换为暖色余烬，
+    /// 不再借用虫体/振翅造型；运动骨架移植自上游 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez）。
+    /// 320×180、原点 (160,170)、时长 12s 循环。
     /// </summary>
     public sealed class PxFireflies : IPxEffect
     {
@@ -18,7 +18,7 @@ namespace Code.Combat.Fx.PixelFx
         public const float Duration = 12f;
         public const int Fps = 30;
 
-        public static readonly PxEffectMeta Meta = new PxEffectMeta("fireflies", "萤火虫",
+        public static readonly PxEffectMeta Meta = new PxEffectMeta("fireflies", "余烬浮游",
             FrameW, FrameH, FrameOx, FrameOy, Duration, Fps, "sky");
 
         private const float D = Duration;
@@ -41,15 +41,16 @@ namespace Code.Combat.Fx.PixelFx
         {
             var pal = palette ?? new[]
             {
-                PxColor.Hex("#2a3a10"), PxColor.Hex("#5a7a1a"), PxColor.Hex("#9ad02a"),
-                PxColor.Hex("#d6ff5a"), PxColor.Hex("#f4ffb8"), PxColor.Hex("#ffffff")
+                PxColor.Hex("#2a0a06"), PxColor.Hex("#5a1408"), PxColor.Hex("#9a2a10"),
+                PxColor.Hex("#e85a1e"), PxColor.Hex("#ff9a3c"), PxColor.Hex("#ffd28a"),
+                PxColor.Hex("#ffeec0"), PxColor.Hex("#ffffff")
             };
             var gr = grass ?? new[]
             {
-                PxColor.Hex("#070f0b"), PxColor.Hex("#0c1a12"), PxColor.Hex("#13281a"),
-                PxColor.Hex("#1d3a24"), PxColor.Hex("#2b5232"), PxColor.Hex("#3f6e40")
+                PxColor.Hex("#0d0806"), PxColor.Hex("#170d09"), PxColor.Hex("#24140d"),
+                PxColor.Hex("#332014"), PxColor.Hex("#46301c"), PxColor.Hex("#5c4026")
             };
-            _C = PxColor.Fit(pal, 6);
+            _C = PxColor.Fit(pal, 8);
             _G = PxColor.Fit(gr, 6);
             _s = seed;
         }
@@ -103,7 +104,7 @@ namespace Code.Combat.Fx.PixelFx
             return list;
         }
 
-        private void Firefly(PxPainter p, Fly f)
+        private void Mote(PxPainter p, Fly f)
         {
             Pos(f, _t, out float x, out float y);
             float g = f.Glow;
@@ -115,6 +116,7 @@ namespace Code.Combat.Fx.PixelFx
                 p.Glow(x, y, 6f, _C[2], 0.45f * g);
                 return;
             }
+            // 拖短光尾：前几帧余烬逐粒变淡
             if (g > 0.3f)
             {
                 for (int j = 1; j <= 4; j++)
@@ -131,21 +133,14 @@ namespace Code.Combat.Fx.PixelFx
                 p.Glow(x, y, 3f, _C[4], 0.5f * g);
                 return;
             }
-            Pos(f, _t + 0.05f, out float nx, out _);
-            int dir = nx >= x ? 1 : -1;
-            int beat = (int)Math.Floor(_t * 30f) % 2;
-            p.Px(X + dir, Y, _C[0]);
-            p.Px(X + dir * 2, Y, _C[0]);
-            uint wing = PxColor.Mix(_C[1], PxColor.White, 0.4f);
-            p.Dot(X, Y - 1 - beat, wing, 0.7f);
-            p.Dot(X + dir, Y - 1 - beat, wing, 0.7f);
+            // 景深粒：暖橙红余烬本体 + 亮芯，明灭到极亮时绽开四向星芒（无虫体/振翅造型）
             p.Px(X, Y, g > 0.3f ? _C[5] : _C[1]);
-            p.Px(X - dir, Y, g > 0.5f ? _C[4] : g > 0.15f ? _C[3] : _C[1]);
-            if (g > 0.6f) p.Px(X - dir, Y + 1, _C[3]);
+            p.Px(X - 1, Y, g > 0.5f ? _C[4] : g > 0.15f ? _C[3] : _C[1]);
+            if (g > 0.6f) p.Px(X - 1, Y + 1, _C[3]);
             if (g > 0.7f)
             {
                 int[][] off = { new[] { 0, -2 }, new[] { 0, 2 }, new[] { -2, 0 }, new[] { 2, 0 } };
-                foreach (var q in off) p.Dot(X - dir + q[0], Y + q[1], _C[3], (g - 0.7f) * 3f);
+                foreach (var q in off) p.Dot(X + q[0], Y + q[1], _C[3], (g - 0.7f) * 3f);
             }
             p.Glow(x, y, 28f, _C[2], 0.45f * g);
             p.Glow(x, y, 10f, _C[4], 0.5f * g);
@@ -210,14 +205,14 @@ namespace Code.Combat.Fx.PixelFx
             });
             var flies = Flies();
             Grass(p, flies, false);
-            foreach (var f in flies) if (f.Depth < 2) Firefly(p, f);
+            foreach (var f in flies) if (f.Depth < 2) Mote(p, f);
         }
 
         public void Draw(PxPainter p)
         {
             var flies = Flies();
             Grass(p, flies, true);
-            foreach (var f in flies) if (f.Depth == 2) Firefly(p, f);
+            foreach (var f in flies) if (f.Depth == 2) Mote(p, f);
         }
     }
 }
