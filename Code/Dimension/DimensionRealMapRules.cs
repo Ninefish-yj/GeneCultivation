@@ -9,7 +9,7 @@ namespace Code.Dimension
         public const int ZoneTileSize = 64;
         public const int TileScalePerSize = 4;
         public const int MinRegionSide = 64;
-        public const int TerrainVersion = 1;
+        public const int TerrainVersion = 2;
 
         // ===================== 尺寸 / 对齐 =====================
 
@@ -80,11 +80,13 @@ namespace Code.Dimension
             if (Math.Abs(ly - cy) <= 1 && lx >= pRegion.GateX - pRegion.X && lx <= pRegion.AnchorX - pRegion.X)
                 return DimensionRegionTerrain.Land;
 
-            uint h = Hash(pRegion.TerrainSeed, pAbsX, pAbsY);
-            int roll = (int)(h % 100u);
-            if (roll < 10) return DimensionRegionTerrain.Water;
-            if (roll < 28) return DimensionRegionTerrain.Forest;
-            if (roll < 40) return DimensionRegionTerrain.Rock;
+            // 仅为未写入归档的格子采样。固定本地坐标保证升级时新旧地貌在边界接续。
+            int seed = pRegion.TerrainSeed;
+            double elevation = Sample(seed, lx, ly, 16) * 0.65 + Sample(seed ^ 531, lx, ly, 7) * 0.25
+                + Sample(seed ^ 127, lx, ly, 3) * 0.10;
+            if (elevation < 0.32) return DimensionRegionTerrain.Water;
+            if (elevation > 0.71) return DimensionRegionTerrain.Rock;
+            if (elevation > 0.60) return DimensionRegionTerrain.Forest;
             return DimensionRegionTerrain.Land;
         }
 
@@ -96,6 +98,17 @@ namespace Code.Dimension
         public static bool IsPassableAt(DimensionSpaceRegion pRegion, int pAbsX, int pAbsY)
         {
             return pRegion != null && pRegion.Contains(pAbsX, pAbsY) && IsPassable(TerrainAt(pRegion, pAbsX, pAbsY));
+        }
+
+        private static double Sample(int seed, int x, int y, int spacing)
+        {
+            int a = x / spacing, b = y / spacing;
+            double u = (x % spacing) / (double)spacing, v = (y % spacing) / (double)spacing;
+            u = u * u * (3 - 2 * u);
+            v = v * v * (3 - 2 * v);
+            double low = (1 - u) * Hash(seed, a, b) + u * Hash(seed, a + 1, b);
+            double high = (1 - u) * Hash(seed, a, b + 1) + u * Hash(seed, a + 1, b + 1);
+            return ((1 - v) * low + v * high) / uint.MaxValue;
         }
 
         private static uint Hash(int pSeed, int pX, int pY)

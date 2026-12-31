@@ -1,0 +1,211 @@
+#if UNIT_TESTS
+using System;
+using System.Collections.Generic;
+using Code.Dimension;
+using Xunit;
+
+namespace GeneCultivation.Tests
+{
+    public class DimensionSceneTests
+    {
+        [Fact]
+        public void FirstWorldIsCenteredOutsideHomeAndRemovingItRestoresCameraBounds()
+        {
+            var world = new DimensionMapRect(0, 0, 128, 128);
+            var scene = DimensionSceneLayout.Arrange(256, 256, new[] { world });
+            Assert.Equal((256 + DimensionSceneLayout.Gap, 64), (world.X, world.Y));
+            Assert.Equal((world.Right, 256), (scene.Right, scene.Bottom));
+            var camera = new DimensionCameraBounds(256, 256, scene.Right, scene.Bottom);
+            Assert.False(camera.OutsideHome(255.5f, 255.5f));
+            Assert.True(camera.OutsideHome(256, world.Y));
+            Assert.False(world.Contains(world.X - 1, world.Y));
+            Assert.True(world.Contains(world.X, world.Y));
+            Assert.False(world.Contains(world.Right, world.Y));
+            Assert.Equal((255, 64), camera.HomeTile(world.X, world.Y));
+            Assert.Equal((128f, 128f), camera.SavePosition(world.X, world.Y));
+
+            var empty = DimensionSceneLayout.Arrange(256, 256, Array.Empty<DimensionMapRect>());
+            Assert.False(new DimensionCameraBounds(256, 256, empty.Right, empty.Bottom).Extended);
+        }
+
+        [Fact]
+        public void MixedSizesAndTallWorldsFitInViewWithoutOverlapping()
+        {
+            var home = new DimensionMapRect(0, 0, 256, 256);
+            var worlds = new[]
+            {
+                new DimensionMapRect(0, 0, 192, 64),
+                new DimensionMapRect(0, 0, 64, 128),
+                new DimensionMapRect(0, 0, 128, 320),
+                new DimensionMapRect(0, 0, 64, 64)
+            };
+            var scene = DimensionSceneLayout.Arrange(home.Width, home.Height, worlds);
+            var camera = new DimensionCameraBounds(home.Width, home.Height, scene.Right, scene.Bottom);
+            for (int i = 0; i < worlds.Length; i++)
+            {
+                var world = worlds[i];
+                Assert.False(home.Intersects(world));
+                Assert.True(scene.Contains(world.X, world.Y));
+                Assert.True(scene.Contains(world.Right - 1, world.Bottom - 1));
+                Assert.True(camera.OutsideHome(world.X, world.Y));
+                for (int j = 0; j < i; j++) Assert.False(worlds[j].Intersects(world));
+            }
+            Assert.Equal(worlds[0].X, worlds[1].X);
+            Assert.True(worlds[2].X >= worlds[0].Right + DimensionSceneLayout.Gap);
+            foreach (float aspect in new[] { 0.5f, 3f })
+            {
+                float height = 2 * camera.ZoomLimit(1, aspect);
+                Assert.True(height >= scene.Height && height * aspect >= scene.Width);
+            }
+        }
+
+        private static DimensionRleTerrainMap SoilMap()
+        {
+            var map = new DimensionRleTerrainMap
+            {
+                ZonesX = 1, ZonesY = 1, TileIds = new List<string> { "soil_low" },
+                TileArray = new int[64][], TileAmounts = new int[64][]
+            };
+            for (int y = 0; y < map.HeightTiles; y++)
+            {
+                map.TileArray[y] = new[] { 0 };
+                map.TileAmounts[y] = new[] { map.WidthTiles };
+            }
+            return map;
+        }
+
+        private static DimensionLiveGrid Grid(DimensionRleTerrainMap map) =>
+            new DimensionLiveGrid(map, id => id == "soil_low");
+
+        [Fact]
+        public void SeededHillsAndWaterFormContinuousTerrainAcrossAnExpansion()
+        {
+            var space = new UnitDimensionSpace { OwnerId = 18, Size = 30 };
+            var region = DimensionLayout.Ensure(space);
+            var palette = new DimensionTerrainPalette();
+            var first = DimensionLayout.BuildTerrain(region, palette);
+            var grid = Grid(first);
+            int changes = 0, water = 0, mountain = 0;
+            for (int y = 0; y < grid.Height; y++)
+                for (int x = 0; x < grid.Width; x++)
+                {
+                    string tile = grid.Get(x, y);
+                    if (tile == "mountains") mountain++;
+                    if (tile == "shallow_waters") water++;
+                    if (x > 0 && tile != grid.Get(x - 1, y)) changes++;
+                }
+            Assert.True(mountain > 0 && water > 0);
+            Assert.True(changes < grid.Width * grid.Height / 4);
+            space.Size = 48;
+            var larger = DimensionLayout.Ensure(space);
+            var grown = Grid(DimensionLayout.BuildTerrain(larger, palette, first));
+            var direct = Grid(DimensionLayout.BuildTerrain(larger, palette));
+            for (int y = 0; y < larger.Height; y++)
+                for (int x = 0; x < larger.Width; x++) Assert.Equal(direct.Get(x, y), grown.Get(x, y));
+        }
+
+        [Fact]
+        public void AnchorSeedGrowsOnlyInTheEditedWorld()
+        {
+            var region = DimensionLayout.Ensure(new UnitDimensionSpace { OwnerId = 18, Size = 30 });
+            var map = DimensionLayout.BuildTerrain(region, new DimensionTerrainPalette(), null);
+            var first = Grid(map);
+            var second = Grid(map);
+            var edits = new List<(int, int)>();
+            var otherEdits = new List<(int, int)>();
+            var a = new DimensionEcology(first, region.TerrainSeed, (x, y) => edits.Add((x, y)));
+            var b = new DimensionEcology(second, region.TerrainSeed, (x, y) => otherEdits.Add((x, y)));
+            a.Set(region.AnchorX, region.AnchorY, DimensionEcology.Grass);
+            a.Advance(0, 0.25, _ => { });
+            b.Advance(0, 0.25, _ => { });
+            Assert.Equal(2, edits.Count);
+            Assert.Empty(otherEdits);
+            foreach (var (x, y) in edits)
+            {
+                Assert.Equal(DimensionEcology.Grass, first.Get(x, y));
+                Assert.Equal("soil_low", second.Get(x, y));
+            }
+        }
+
+        [Fact]
+        public void ProtectedCellsNeverJoinTheGrowthFrontier()
+        {
+            var grid = Grid(SoilMap());
+            var ecology = new DimensionEcology(grid, 4, (x, y) => { }, cell => cell == 1 || cell == 64);
+            ecology.Set(0, 0, DimensionEcology.Grass);
+            ecology.Advance(0, 60, _ => { });
+            Assert.Equal("soil_low", grid.Get(1, 0));
+            Assert.Equal("soil_low", grid.Get(0, 1));
+            Assert.Equal("soil_low", grid.Get(1, 1));
+        }
+
+        [Fact]
+        public void CornerGrowthRespectsWaterAndClearingGrassRemovesTheFrontier()
+        {
+            var grid = Grid(SoilMap());
+            var edits = new List<(int, int)>();
+            var ecology = new DimensionEcology(grid, 7, (x, y) => edits.Add((x, y)));
+            ecology.Set(0, 0, DimensionEcology.Grass);
+            ecology.Set(1, 0, "shallow_waters");
+            ecology.Advance(0, 0.25, _ => { });
+            Assert.Equal((0, 1), edits[2]);
+            ecology.Set(0, 0, "soil_low");
+            ecology.Set(0, 1, "soil_low");
+            edits.Clear();
+            ecology.Advance(0.25, 5, _ => { });
+            Assert.Empty(edits);
+            Assert.Equal("shallow_waters", grid.Get(1, 0));
+        }
+
+        [Fact]
+        public void PauseAndDifferentFrameStepsPreserveGrowthAndMovementTicks()
+        {
+            var map = SoilMap();
+            var fastEdits = new List<(int, int)>();
+            var slowEdits = new List<(int, int)>();
+            var fastTicks = new List<long>();
+            var slowTicks = new List<long>();
+            var fast = new DimensionEcology(Grid(map), 41, (x, y) => fastEdits.Add((x, y)));
+            var slow = new DimensionEcology(Grid(map), 41, (x, y) => slowEdits.Add((x, y)));
+            fast.Set(32, 32, DimensionEcology.Grass);
+            slow.Set(32, 32, DimensionEcology.Grass);
+            fast.Advance(0, 4, fastTicks.Add);
+            for (int i = 0; i < 32; i++)
+            {
+                slow.Advance(i / 8.0, i / 8.0, slowTicks.Add);
+                slow.Advance(i / 8.0, (i + 1) / 8.0, slowTicks.Add);
+            }
+            Assert.Equal(17, fastEdits.Count);
+            Assert.Equal(16, fastTicks.Count);
+            Assert.Equal(fastEdits, slowEdits);
+            Assert.Equal(fastTicks, slowTicks);
+        }
+
+        [Fact]
+        public void ReloadAfterEditingRebuildsTheSameGrowthFrontierBetweenTicks()
+        {
+            var map = SoilMap();
+            var grid = Grid(map);
+            var expected = new List<(int, int)>();
+            var actual = new List<(int, int)>();
+            var original = new DimensionEcology(grid, -72, (x, y) => expected.Add((x, y)));
+            original.Set(32, 32, DimensionEcology.Grass);
+            original.Advance(0, 2.125, _ => { });
+            original.Set(32, 32, "shallow_waters");
+            original.Set(2, 2, DimensionEcology.Grass);
+            grid.WriteTo(map);
+            expected.Clear();
+
+            var loaded = Grid(map);
+            var resumed = new DimensionEcology(loaded, -72, (x, y) => actual.Add((x, y)));
+            original.Advance(2.125, 6.25, _ => { });
+            resumed.Advance(2.125, 6.25, _ => { });
+            Assert.Equal(17, expected.Count);
+            Assert.Equal(expected, actual);
+            for (int y = 0; y < grid.Height; y++)
+                for (int x = 0; x < grid.Width; x++)
+                    Assert.Equal(grid.Get(x, y), loaded.Get(x, y));
+        }
+    }
+}
+#endif

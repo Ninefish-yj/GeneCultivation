@@ -130,6 +130,7 @@ namespace Code.Core
             catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
 
             double worldTime = (double)World.world.getCurWorldTime();
+            Code.Dimension.DimensionRealmManager.AdvanceLiveWorlds(worldTime);
             if (!_initialized)
             {
                 _lastWorldTime = worldTime;

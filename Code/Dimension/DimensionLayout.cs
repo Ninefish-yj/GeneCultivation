@@ -43,6 +43,7 @@ namespace Code.Dimension
                 local.Height = DimensionRealMapRules.SnapTilesUp(Math.Max(old.Height, side));
             }
             local.LayoutVersion = LocalLayoutVersion;
+            local.TerrainVersion = DimensionRealMapRules.TerrainVersion;
             local.Carved = true;
             ValidateLocal(local);
             if (space.PendingEventType != 0)

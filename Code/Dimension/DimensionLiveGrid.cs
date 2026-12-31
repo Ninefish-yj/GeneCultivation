@@ -1,0 +1,107 @@
+using System;
+using System.Collections.Generic;
+
+namespace Code.Dimension
+{
+    /// <summary>独立维度的可变地形。坐标和行优先索引均为本地值，地形写回沿用原版逐行压缩格式。</summary>
+    internal sealed class DimensionLiveGrid
+    {
+        private readonly string[][] _rows;
+        private readonly Func<string, bool> _canLand;
+        private readonly Dictionary<string, bool> _passable = new Dictionary<string, bool>(StringComparer.Ordinal);
+
+        internal int Width { get; }
+        internal int Height { get; }
+
+        internal DimensionLiveGrid(DimensionRleTerrainMap map, Func<string, bool> canLand)
+        {
+            _canLand = canLand ?? throw new ArgumentNullException(nameof(canLand));
+            DimensionRealMapRules.ValidateRows(map);
+            Width = map.WidthTiles;
+            Height = map.HeightTiles;
+            if (Width > int.MaxValue / Height)
+                throw new InvalidOperationException("维度地图格数超出本地索引范围");
+
+            _rows = new string[Height][];
+            for (int y = 0; y < Height; y++)
+            {
+                _rows[y] = new string[Width];
+                DimensionRealMapRules.CopyRow(map, y, 0, Width, _rows[y]);
+                foreach (int index in map.TileArray[y]) Register(map.TileIds[index]);
+            }
+        }
+
+        // 档案保留完整的地表和上层组合，通行规则与旅行者落点一致，只查询地表。
+        private void Register(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id) || id[0] == ':')
+                throw new ArgumentException("维度地表 id 不能为空", nameof(id));
+            if (_passable.ContainsKey(id)) return;
+            int colon = id.IndexOf(':');
+            _passable.Add(id, _canLand(colon < 0 ? id : id.Substring(0, colon)));
+        }
+
+        private void CheckPosition(int x, int y)
+        {
+            if (x < 0 || x >= Width) throw new ArgumentOutOfRangeException(nameof(x));
+            if (y < 0 || y >= Height) throw new ArgumentOutOfRangeException(nameof(y));
+        }
+
+        internal string Get(int x, int y)
+        {
+            CheckPosition(x, y);
+            return _rows[y][x];
+        }
+
+        internal void Set(int x, int y, string id)
+        {
+            CheckPosition(x, y);
+            Register(id);
+            _rows[y][x] = id;
+        }
+
+        internal bool CanStand(int x, int y) =>
+            x >= 0 && x < Width && y >= 0 && y < Height && _passable[_rows[y][x]];
+
+        internal void WriteTo(DimensionRleTerrainMap map)
+        {
+            DimensionRealMapRules.ValidateRows(map);
+            if (map.WidthTiles != Width || map.HeightTiles != Height)
+                throw new InvalidOperationException("维度实时地形与存档尺寸不一致");
+
+            var index = new Dictionary<string, int>(StringComparer.Ordinal);
+            for (int i = 0; i < map.TileIds.Count; i++) index.Add(map.TileIds[i], i);
+            for (int y = 0; y < Height; y++)
+                DimensionRealMapRules.EncodeRow(_rows[y], index, map.TileIds,
+                    out map.TileArray[y], out map.TileAmounts[y]);
+        }
+
+        /// <summary>只从四个正交相邻的可站立格中选取一步。与其他单位的更新顺序及全局随机数无关。</summary>
+        internal int NextCell(int cell, long entityId, long tick, int seed)
+        {
+            if (cell < 0 || cell >= Width * Height) throw new ArgumentOutOfRangeException(nameof(cell));
+            int x = cell % Width, y = cell / Width;
+            bool left = CanStand(x - 1, y), right = CanStand(x + 1, y);
+            bool down = CanStand(x, y - 1), up = CanStand(x, y + 1);
+            int count = (left ? 1 : 0) + (right ? 1 : 0) + (down ? 1 : 0) + (up ? 1 : 0);
+            if (count == 0) return cell;
+
+            int choice = (int)(StepRandom(entityId, tick, seed) % (uint)count);
+            if (left && choice-- == 0) return cell - 1;
+            if (right && choice-- == 0) return cell + 1;
+            if (down && choice-- == 0) return cell - Width;
+            return cell + Width;
+        }
+
+        private static ulong StepRandom(long entityId, long tick, int seed)
+        {
+            unchecked
+            {
+                ulong n = (ulong)entityId + (ulong)tick * 0x9E3779B97F4A7C15UL + ((ulong)(uint)seed << 32);
+                n = (n ^ (n >> 30)) * 0xBF58476D1CE4E5B9UL;
+                n = (n ^ (n >> 27)) * 0x94D049BB133111EBUL;
+                return n ^ (n >> 31);
+            }
+        }
+    }
+}

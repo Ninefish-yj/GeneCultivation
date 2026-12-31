@@ -264,6 +264,7 @@ namespace Code.Dimension
 
         internal static void SaveMetaToDisk(string folder)
         {
+            FlushLiveWorlds();
             string path = DimensionWorldManager.MetaFilePath(folder);
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             var keys = new List<long>(_spaces.Keys);

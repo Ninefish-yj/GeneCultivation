@@ -36,6 +36,8 @@
         <Reference Include="UnityEngine">
                 <HintPath>refs\UnityEngine.dll</HintPath>
     </Reference>
+        <Reference Include="UnityEngine.GridModule"><HintPath>refs/UnityEngine.GridModule.dll</HintPath></Reference>
+        <Reference Include="UnityEngine.TilemapModule"><HintPath>refs/UnityEngine.TilemapModule.dll</HintPath></Reference>
         <Reference Include="UnityEngine.CoreModule">
                 <HintPath>refs\UnityEngine.CoreModule.dll</HintPath>
     </Reference>

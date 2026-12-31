@@ -34,7 +34,6 @@ namespace Code.UI
 			return;
 		}
 		Code.UI.DimensionRealmWindow.DrawTravelHud();
-		if (!_visible) DimensionRealmWindow.Instance.DrawExteriorMaps();
 
 		if (_visible)
 		{

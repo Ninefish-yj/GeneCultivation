@@ -12,6 +12,7 @@ namespace Code.Dimension
         {
             if (space == null) throw new ArgumentNullException(nameof(space));
             if (space.Region == null) throw new InvalidOperationException("维度布局尚未初始化 " + space.OwnerId);
+            if (_liveWorlds.TryGetValue(space, out var world)) return DestinationTerrain(space.Region, world.Terrain());
             if (space.WorldArchive == null) return DestinationTerrain(space.Region, null);
 
             using (var stream = DimensionOverviewTerrain.OpenMap(space.WorldArchive.Map))
@@ -29,6 +30,9 @@ namespace Code.Dimension
                 return DestinationTerrain(space.Region, terrain);
             }
         }
+
+        internal static int OverviewRevision(UnitDimensionSpace space) =>
+            _liveWorlds.TryGetValue(space, out var world) ? world.Revision : -1;
 
         private sealed class OverviewMap
         {

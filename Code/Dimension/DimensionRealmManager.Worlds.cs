@@ -52,18 +52,25 @@ namespace Code.Dimension
             return DimensionLayout.BuildTerrain(region, ResolveRuntimePalette(), old);
         }
 
-        /// <summary>首次进入时按种子生成。后续仅在维度自身升级时扩建它的独立快照。</summary>
-        private static SavedMap OpenDestination(UnitDimensionSpace space, SavedMap home, DimensionWorldFiles files)
+        /// <summary>切换前已归档实时场景。开辟当帧就进入时，沿用同一套初始化和锚点播种逻辑。</summary>
+        private static SavedMap OpenDestination(UnitDimensionSpace space, DimensionWorldFiles files)
         {
             var region = space.Region;
             if (space.WorldArchive == null)
             {
-                var fresh = NewWorld(space, home.mapStats);
-                SetTerrain(fresh, DestinationTerrain(region, null));
-                return fresh;
+                using (var fresh = new LiveWorld(space))
+                {
+                    fresh.Terrain();
+                    return fresh.Map;
+                }
             }
 
             SavedMap map = files.Restore(space.WorldArchive);
+            return ResizeDestination(region, map);
+        }
+
+        private static SavedMap ResizeDestination(DimensionSpaceRegion region, SavedMap map)
+        {
             var old = ReadTerrain(map);
             DimensionRleTerrainMap terrain = DestinationTerrain(region, old);
             if (ReferenceEquals(terrain, old)) return map;

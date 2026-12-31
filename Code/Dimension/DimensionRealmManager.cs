@@ -28,6 +28,8 @@ namespace Code.Dimension
         {
             if (_initialized) return;
             WorldSaveHooks.Init();
+            DimensionSceneCamera.Install();
+            InstallSceneInput();
             _initialized = true;
         }
 
@@ -53,6 +55,7 @@ namespace Code.Dimension
 
         private static void ResetStateToDefaults()
         {
+            ResetLiveWorlds();
             ResetTravel();
             _spaces.Clear();
             _world = new WorldDimensionMeta();

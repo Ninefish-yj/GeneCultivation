@@ -41,7 +41,11 @@ namespace Code.Core
                 postfix: new HarmonyMethod(typeof(WorldSaveHooks), nameof(MapCommitted)));
         }
 
-        private static void BeginLoad(string pPath) { _loadFolder = pPath; }
+        private static void BeginLoad(string pPath)
+        {
+            DimensionRealmManager.ResetLiveWorlds();
+            _loadFolder = pPath;
+        }
 
         private static void QueueTravelTileReset(MapBox __instance, int pNextWidth, int pNextHeight)
         {

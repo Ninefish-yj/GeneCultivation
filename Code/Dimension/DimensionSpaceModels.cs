@@ -45,7 +45,7 @@ namespace Code.Dimension
         // ===== v3 旧轻量网格小地图（仅用于旧档迁移读取，v4 起不再写入/模拟） =====
         /// <summary>旧 v3 虚拟小地图 DTO；v4 读档迁移后清空，不再作为空间载体。</summary>
         public DimensionSpaceMap Map = null;
-        /// <summary>独立地图内的本地坐标。首次进入前只保存布局和种子。</summary>
+        /// <summary>独立地图内的本地坐标。外侧模拟与原版载入共享本地地形和实体。</summary>
         public DimensionSpaceRegion Region = null;
         public DimensionWorldArchive WorldArchive;
         public int PromotionPhase = 0;

@@ -5,14 +5,14 @@ using UnityEngine;
 
 namespace Code.UI
 {
-    /// <summary>只持有暂停世界的地形。正在访问的地图直接使用原版小地图纹理。</summary>
+    /// <summary>星盘按地形修订号缓存缩略图。正在访问的地图直接使用原版小地图纹理。</summary>
     internal static class DimensionTerrainTextures
     {
         private sealed class Entry
         {
             internal UnitDimensionSpace Space;
             internal DimensionWorldArchive Archive;
-            internal int Width, Height, Seed;
+            internal int Width, Height, Seed, Revision;
             internal Texture2D Texture;
         }
 
@@ -43,6 +43,7 @@ namespace Code.UI
             var region = space.Region;
             if (Cache.TryGetValue(space.OwnerId, out var entry) &&
                 entry.Space == space && entry.Archive == space.WorldArchive &&
+                entry.Revision == DimensionRealmManager.OverviewRevision(space) &&
                 entry.Width == region.Width && entry.Height == region.Height && entry.Seed == region.TerrainSeed)
                 return entry.Texture;
             return null;
@@ -58,6 +59,7 @@ namespace Code.UI
             Cache[space.OwnerId] = new Entry
             {
                 Space = space, Archive = space.WorldArchive, Seed = region.TerrainSeed,
+                Revision = DimensionRealmManager.OverviewRevision(space),
                 Width = region.Width, Height = region.Height, Texture = texture
             };
             return texture;

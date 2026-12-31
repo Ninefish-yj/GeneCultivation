@@ -89,6 +89,7 @@ namespace Code.Dimension
                 return;
             }
 
+            FlushLiveWorlds();
             var load = new TravelLoad { Files = new DimensionWorldFiles() };
             bool scheduled = false;
             try
@@ -104,6 +105,7 @@ namespace Code.Dimension
                 load.Width = checked(target.width * DimensionRealMapRules.ZoneTileSize);
                 load.Height = checked(target.height * DimensionRealMapRules.ZoneTileSize);
                 DimensionRealmWindow.Hide();
+                ResetLiveWorlds();
                 _loading = load;
                 target.check();
                 SmoothLoader.prepare();
@@ -128,7 +130,7 @@ namespace Code.Dimension
                 visit.Home = source.Capture(true);
                 SavedMap home = source.ReadMap();
                 if (CleanSnapshotTerrain(home)) visit.Home.Map = source.Encode(home);
-                SavedMap target = OpenDestination(visit.Space, home, files);
+                SavedMap target = OpenDestination(visit.Space, files);
                 visit.LocalId = DimensionTraveler.Enter(home, target, visit.ActorId, visit.Space.Region,
                     CanLand, (x, y) => DSDebug.Verbose($"[维度空间] 门口不可通行，落点移至 ({x},{y})"));
                 ActorData traveler = target.actors_data.Find(a => a.id == visit.LocalId);

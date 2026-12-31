@@ -1,0 +1,151 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Newtonsoft.Json;
+using UnityEngine;
+
+namespace Code.Dimension
+{
+    public static partial class DimensionRealmManager
+    {
+        /// <summary>原版 SavedMap 是唯一的归档来源。场景移动和地形编辑直接写入该地图的本地状态。</summary>
+        private sealed class LiveWorld : IDisposable
+        {
+            internal readonly UnitDimensionSpace Space;
+            internal readonly DimensionMapRect Bounds;
+            internal readonly SavedMap Map;
+            internal readonly DimensionLiveGrid Grid;
+            internal readonly DimensionEcology Ecology;
+            internal int Revision { get; private set; }
+            private DimensionSceneView _view;
+            private bool _terrainDirty;
+            private readonly int _seed;
+            private readonly Action<long> _move;
+            private readonly HashSet<int> _protected = new HashSet<int>();
+            private double _savedTime = double.NaN;
+            private int _savedRevision, _savedCount;
+            private readonly HashSet<int> _buildings = new HashSet<int>();
+
+            internal LiveWorld(UnitDimensionSpace space)
+            {
+                Space = space;
+                var region = space.Region;
+                Bounds = new DimensionMapRect(0, 0, region.Width, region.Height);
+                _seed = region.TerrainSeed;
+                bool fresh = space.WorldArchive == null;
+                if (fresh)
+                {
+                    Map = NewWorld(space, World.world.map_stats);
+                    SetTerrain(Map, DestinationTerrain(region, null));
+                }
+                else Map = ResizeDestination(region, DecodeWorld(space.WorldArchive));
+                Grid = new DimensionLiveGrid(ReadTerrain(Map), CanLand);
+                IndexOccupiedCells();
+                Ecology = new DimensionEcology(Grid, _seed, Changed, cell => _protected.Contains(cell) || _buildings.Contains(cell));
+                _move = MoveActors;
+                if (fresh) Ecology.Set(region.AnchorX, region.AnchorY, DimensionEcology.Grass);
+            }
+
+            private void IndexOccupiedCells()
+            {
+                _protected.UnionWith(Map.fire);
+                _protected.UnionWith(Map.frozen_tiles);
+                _protected.UnionWith(Map.conwayCreator);
+                _protected.UnionWith(Map.conwayEater);
+                foreach (var tile in Map.tiles) _protected.Add(tile.tile_id);
+                foreach (var building in Map.buildings)
+                {
+                    if (building.state == BuildingState.Removed) continue;
+                    var asset = AssetManager.buildings.get(building.asset_id);
+                    if (asset == null || asset.id != building.asset_id)
+                        throw new InvalidDataException("维度建筑未注册 " + building.asset_id);
+                    var area = asset.fundament;
+                    for (int y = Math.Max(0, building.mainY - area.bottom); y <= Math.Min(Grid.Height - 1, building.mainY + area.top); y++)
+                        for (int x = Math.Max(0, building.mainX - area.left); x <= Math.Min(Grid.Width - 1, building.mainX + area.right); x++)
+                            _buildings.Add(x + y * Grid.Width);
+                }
+            }
+
+            internal bool HasProtectedTile(int x, int y) => _protected.Contains(x + y * Grid.Width);
+
+            private void Changed(int x, int y)
+            {
+                _terrainDirty = true;
+                Revision++;
+                _view?.SetCell(x, y);
+            }
+
+            internal bool HasBuilding(int x, int y) => _buildings.Contains(x + y * Grid.Width);
+
+            private void MoveActors(long tick)
+            {
+                foreach (var data in Map.actors_data)
+                {
+                    if (data.health <= 0 || data.transportID > 0 || !Grid.CanStand(data.x, data.y)) continue;
+                    var asset = AssetManager.actor_library.get(data.asset_id);
+                    if (asset == null || asset.id != data.asset_id) throw new InvalidDataException("未注册的维度单位 " + data.asset_id);
+                    if (asset.is_boat || asset.flying || asset.force_ocean_creature || asset.getStatsForOverview()["speed"] <= 0) continue;
+                    int next = Grid.NextCell(data.x + data.y * Grid.Width, data.id, tick, _seed);
+                    if (_buildings.Contains(next) || _protected.Contains(next)) continue;
+                    data.x = next % Grid.Width;
+                    data.y = next / Grid.Width;
+                }
+            }
+
+            internal void Advance(double elapsed)
+            {
+                if (elapsed == 0) return;
+                double now = Map.mapStats.world_time;
+                Ecology.Advance(now, now + elapsed, _move);
+                Map.mapStats.world_time = now + elapsed;
+            }
+
+            internal void Render(Rect viewport)
+            {
+                bool visible = viewport.Overlaps(new Rect(Bounds.X, Bounds.Y, Bounds.Width, Bounds.Height));
+                if (visible && _view == null) _view = new DimensionSceneView(Grid, Map, _seed);
+                _view?.Render(Bounds, Map.mapStats.world_time, visible);
+            }
+
+            internal DimensionRleTerrainMap Terrain()
+            {
+                var terrain = ReadTerrain(Map);
+                if (_terrainDirty)
+                {
+                    Grid.WriteTo(terrain);
+                    _terrainDirty = false;
+                }
+                return terrain;
+            }
+
+            internal void Save()
+            {
+                if (_savedTime == Map.mapStats.world_time && _savedRevision == Revision && _savedCount == Map.actors_data.Count) return;
+                Terrain();
+                Map.mapStats.population = Map.actors_data.Count;
+                var archive = Space.WorldArchive ?? new DimensionWorldArchive();
+                archive.Map = Map.toZip();
+                Space.WorldArchive = archive;
+                _savedTime = Map.mapStats.world_time;
+                _savedRevision = Revision;
+                _savedCount = Map.actors_data.Count;
+            }
+
+            public void Dispose() => _view?.Dispose();
+        }
+
+        private static SavedMap DecodeWorld(DimensionWorldArchive archive)
+        {
+            using (var stream = DimensionOverviewTerrain.OpenMap(archive.Map))
+            using (var text = new StreamReader(stream))
+            using (var reader = new JsonTextReader(text))
+            {
+                // SavedMap.check 会写全局法则；只有原版真正载入地图时才调用它。
+                var map = JsonHelper.reader.Deserialize<SavedMap>(reader);
+                if (map?.worldLaws == null || map.mapStats == null || map.width <= 0 || map.height <= 0)
+                    throw new InvalidDataException("维度地图缺少世界数据");
+                return map;
+            }
+        }
+    }
+}
