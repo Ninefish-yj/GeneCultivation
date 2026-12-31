@@ -213,9 +213,9 @@ namespace Code.UI
             for (int i = 0; i < 3; i++)
             {
                 float navRowH = Mathf.Max(UIScale.Px(48f), DSGUIStylePool.LineH(13) + DSGUIStylePool.LineH(9) + UIScale.Px(14f));
-            Rect r = GUILayoutUtility.GetRect(NavW, navRowH, GUILayout.Width(NavW), GUILayout.Height(navRowH));
+                Rect r = GUILayoutUtility.GetRect(NavW, navRowH, GUILayout.Width(NavW), GUILayout.Height(navRowH));
                 int mode = i;
-                if (CosmicWidgets.NavItem(r, new CosmicWidgets.NavEntry(Bi(cn[i], en[i]), en[i]), _sortMode == i, i, null))
+                if (CosmicWidgets.NavItem(r, new CosmicWidgets.NavEntry(Bi(cn[i], en[i]), en[i]), _sortMode == i))
                     SwitchSort(mode);
                 GUILayout.Space(UIScale.Px(4f));
             }
@@ -235,8 +235,8 @@ namespace Code.UI
             Rect r = GUILayoutUtility.GetRect(rowW, RowH, GUILayout.Width(rowW), GUILayout.Height(RowH));
 
             Color indexColor = rank == 1 ? CosmicCanvas.GoldBright
-                : rank == 2 ? DSUITheme.AccentBlue
-                : rank == 3 ? CosmicCanvas.GoldDim
+                : rank == 2 ? new Color32(201, 223, 255, 255)
+                : rank == 3 ? new Color32(255, 166, 113, 255)
                 : CosmicCanvas.Muted;
 
             string title = TitleSuffixManager.GetBaseName(actor);

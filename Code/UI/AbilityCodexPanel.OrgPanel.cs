@@ -62,7 +62,7 @@ namespace Code.UI
         private static void DrawOrgAccentBar()
         {
             Rect r = GUILayoutUtility.GetRect(10f, 3f, GUILayout.ExpandWidth(true));
-            DSUIRoundArt.DrawRound(r, DSUITheme.AccentGold, 1.5f, 6);
+            DSUIRoundArt.DrawRound(r, DSUITheme.AccentGold, 1.5f);
         }
 
         private void DrawOrgOverview(SectData pSect, SectOrgState pState)

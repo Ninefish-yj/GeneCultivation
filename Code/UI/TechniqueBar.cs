@@ -322,27 +322,20 @@ namespace Code.UI
         {
             bool hover = pRect.Contains(Event.current.mousePosition);
             Color bg = pActive ? DSUITheme.CardBgActive : hover ? DSUITheme.HoverBg : DSUITheme.InputBg;
-            DSUIRoundArt.DrawRound(pRect, bg, 8f * pScale);
-            Color edge = pActive ? new Color(0.75f, 0.58f, 0.34f, 0.9f) : new Color(0.42f, 0.36f, 0.30f, 0.8f);
-            DSUIRoundArt.DrawRound(Inner(pRect, 1f * pScale), new Color(edge.r, edge.g, edge.b, edge.a * 0.6f), 7f * pScale);
+            Color edge = pActive ? DSUITheme.AccentGold : hover ? DSUITheme.AccentBlue : DSUITheme.BorderDark;
+            DSUIRoundArt.DrawFrame(pRect, bg, edge, 8f * pScale, pScale);
             GUI.Label(pRect, pLabel, Style("aux", 15, FontStyle.Bold, TextAnchor.MiddleCenter, pActive ? DSUITheme.AccentGold : DSUITheme.BodyText, pScale));
             return GUI.Button(pRect, GUIContent.none, GUIStyle.none);
         }
 
-        /// <summary>背板：投影 → 外发光 → 深底 → 内亮描边，四层叠出"浮在战场上的一块板"。</summary>
+        /// <summary>快捷栏背板、投影和上沿高光。</summary>
         private static void DrawPlate(Rect pRect, float pScale)
         {
             DSUIRoundArt.DrawShadow(new Rect(pRect.x, pRect.y + 4f * pScale, pRect.width, pRect.height),
                 new Color(0f, 0f, 0f, 0.45f), 10f * pScale);
 
-            Color fireGlow = new Color(1f, 0.42f, 0.17f, 0.10f);
-            DSUIRoundArt.DrawGlow(new Rect(pRect.x - 3f * pScale, pRect.y - 3f * pScale,
-                pRect.width + 6f * pScale, pRect.height + 6f * pScale), fireGlow);
+            DSUIRoundArt.DrawFrame(pRect, DSUITheme.PanelBg, DSUITheme.BorderLight, 10f * pScale, pScale);
 
-            DSUIRoundArt.DrawRound(pRect, new Color(0.09f, 0.10f, 0.13f, 0.90f), 10f * pScale);
-            DSUIRoundArt.DrawRound(Inner(pRect, 1f * pScale), new Color(0.13f, 0.14f, 0.18f, 0.55f), 9f * pScale);
-
-            // 上下各一道极细高光，收边用。
             GUI.color = new Color(1f, 1f, 1f, 0.06f);
             GUI.DrawTexture(new Rect(pRect.x + 8f * pScale, pRect.y + 1f, pRect.width - 16f * pScale, 1f),
                 Texture2D.whiteTexture);
@@ -357,18 +350,11 @@ namespace Code.UI
             bool pressed = _pressedSlot == pIndex && Time.unscaledTime < _pressedUntil;
             float cd = RemainingCooldown(def);
 
-            // 底与描边：外深内浅两层，等效 1px 描边。
-            Color bg = def == null
-                ? new Color(0.08f, 0.09f, 0.11f, 0.92f)
-                : pressed ? DSUITheme.CardBgActive
-                : hover && usable ? DSUITheme.HoverBg
-                : DSUITheme.InputBg;
-            DSUIRoundArt.DrawRound(pRect, bg, 8f * pScale);
-            Color edge = def == null
-                ? new Color(0.18f, 0.19f, 0.23f, 0.9f)
-                : usable ? new Color(0.55f, 0.44f, 0.32f, 0.85f)
-                : new Color(0.26f, 0.27f, 0.31f, 0.85f);
-            DSUIRoundArt.DrawRound(Inner(pRect, 1f * pScale), new Color(edge.r, edge.g, edge.b, edge.a * 0.55f), 7f * pScale);
+            Color bg = def == null ? DSUITheme.WindowBg : pressed ? DSUITheme.CardBgActive
+                : hover && usable ? DSUITheme.HoverBg : DSUITheme.InputBg;
+            Color edge = def == null ? DSUITheme.BorderDark : pressed ? DSUITheme.AccentGold
+                : usable ? Color.Lerp(Tint(def), Color.white, hover ? 0.38f : 0.12f) : DSUITheme.BorderLight;
+            DSUIRoundArt.DrawFrame(pRect, bg, edge, 8f * pScale, (pressed || hover && usable ? 2f : 1f) * pScale);
 
             if (def != null)
             {
@@ -481,8 +467,7 @@ namespace Code.UI
 
             Rect box = new Rect(x, y, w, h);
             DSUIRoundArt.DrawShadow(new Rect(x, y + 2f * pScale, w, h), new Color(0f, 0f, 0f, 0.4f), 6f * pScale);
-            DSUIRoundArt.DrawRound(box, new Color(0.10f, 0.11f, 0.14f, 0.95f), 6f * pScale);
-            DSUIRoundArt.DrawRound(Inner(box, 1f * pScale), new Color(0.36f, 0.32f, 0.26f, 0.55f), 5f * pScale);
+            DSUIRoundArt.DrawFrame(box, DSUITheme.WindowBg, DSUITheme.BorderLight, 6f * pScale, pScale);
             GUI.Label(new Rect(x + 9f * pScale, y + 5f * pScale, w - 18f * pScale, h - 10f * pScale), line, style);
         }
 

@@ -54,7 +54,7 @@ namespace Code.UI
             int canvasW = Mathf.Max(1, MapBox.width), canvasH = Mathf.Max(1, MapBox.height);
 
             DSUIRoundArt.DrawRound(new Rect(overview.x - 1.5f, overview.y - 1.5f, overview.width + 3f, overview.height + 3f),
-                Alpha(DSUITheme.BorderLight, 0.75f), 4f, 8);
+                Alpha(DSUITheme.BorderLight, 0.75f), 4f);
             // 虚空底
             DrawTint(overview, Texture2D.whiteTexture, DSUITheme.WindowBg);
 

@@ -78,9 +78,7 @@ namespace Code.UI
             bool hover = pCell.Contains(Event.current.mousePosition);
             Color edge = active ? DSUITheme.AccentGold : hover ? DSUITheme.BorderLight : DSUITheme.BorderDark;
             Color fill = active ? DSUITheme.CardBgActive : hover ? DSUITheme.HoverBg : DSUITheme.InputBg;
-            DSUIRoundArt.DrawRound(pCell, edge, pGap * 1.6f, 10);
-            DSUIRoundArt.DrawRound(new Rect(pCell.x + 1f, pCell.y + 1f, pCell.width - 2f, pCell.height - 2f),
-                fill, pGap * 1.6f - 1f, 10);
+            DSUIRoundArt.DrawFrame(pCell, fill, edge, pGap * 1.6f);
             float labelWidth = Mathf.Min(pStyle.CalcSize(pLabel).x + pGap, pCell.width - pSize - 3f * pGap);
             float x = Mathf.Round(pCell.center.x - (pSize + pGap + labelWidth) * 0.5f);
             DrawFieldIcon(new Rect(x, Mathf.Round(pCell.center.y - pSize * 0.5f), pSize, pSize), icon);

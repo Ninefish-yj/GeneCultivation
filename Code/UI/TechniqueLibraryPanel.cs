@@ -186,8 +186,7 @@ namespace Code.UI
             }
 
             DSUIRoundArt.DrawShadow(new Rect(box.x, box.y + 5f * s, box.width, box.height), new Color(0f, 0f, 0f, 0.5f), 12f * s);
-            DSUIRoundArt.DrawRound(box, new Color(0.08f, 0.09f, 0.12f, 0.97f), 10f * s);
-            DSUIRoundArt.DrawRound(Inner(box, 1f * s), new Color(0.34f, 0.30f, 0.24f, 0.6f), 9f * s);
+            DSUIRoundArt.DrawFrame(box, DSUITheme.WindowBg, DSUITheme.BorderLight, 10f * s, s);
 
             GUI.Label(R(L.Title), TitleText(L), TitleStyle(s));
             GUI.Label(R(L.Subtitle),
@@ -200,7 +199,8 @@ namespace Code.UI
             // 关闭按钮：触屏没有 Esc，必须有个能点掉的；矩形由响应式布局算好，始终在窗口内。
             Rect closeR = R(L.Close);
             bool closeHover = closeR.Contains(Event.current.mousePosition);
-            DSUIRoundArt.DrawRound(closeR, closeHover ? DSUITheme.HoverBg : DSUITheme.InputBg, 6f * s);
+            DSUIRoundArt.DrawFrame(closeR, closeHover ? DSUITheme.HoverBg : DSUITheme.InputBg,
+                closeHover ? DSUITheme.AccentBlue : DSUITheme.BorderDark, 6f * s, s);
             GUI.Label(closeR, "×", CloseStyle(s));
             if (GUI.Button(closeR, GUIContent.none, GUIStyle.none))
             {
@@ -234,7 +234,8 @@ namespace Code.UI
             {
                 Rect cell = R(L.Slots[i]);
                 bool hover = cell.Contains(Event.current.mousePosition);
-                DSUIRoundArt.DrawRound(cell, hover ? DSUITheme.HoverBg : DSUITheme.InputBg, 6f * s);
+                DSUIRoundArt.DrawFrame(cell, hover ? DSUITheme.HoverBg : DSUITheme.InputBg,
+                    hover ? DSUITheme.AccentBlue : DSUITheme.BorderDark, 6f * s, s);
                 GUI.Label(cell, (i + 1).ToString(), SlotBtnStyle(s));
                 if (GUI.Button(cell, GUIContent.none, GUIStyle.none))
                 {
@@ -251,7 +252,8 @@ namespace Code.UI
             if (!pLayout.ShowQuery) return;
             Rect searchR = R(pLayout.Search);
             bool searchHover = searchR.Contains(Event.current.mousePosition);
-            DSUIRoundArt.DrawRound(searchR, searchHover ? DSUITheme.HoverBg : DSUITheme.InputBg, 6f * pScale);
+            DSUIRoundArt.DrawFrame(searchR, searchHover ? DSUITheme.HoverBg : DSUITheme.InputBg,
+                searchHover ? DSUITheme.AccentBlue : DSUITheme.BorderDark, 6f * pScale, pScale);
 
             string prevQuery = _view.Query;
             string next = GUI.TextField(searchR, prevQuery, QueryStyle(pScale));
@@ -267,7 +269,8 @@ namespace Code.UI
             if (hasQuery)
             {
                 bool clearHover = clearR.Contains(Event.current.mousePosition);
-                DSUIRoundArt.DrawRound(clearR, clearHover ? DSUITheme.HoverBg : DSUITheme.InputBg, 6f * pScale);
+                DSUIRoundArt.DrawFrame(clearR, clearHover ? DSUITheme.HoverBg : DSUITheme.InputBg,
+                    clearHover ? DSUITheme.AccentBlue : DSUITheme.BorderDark, 6f * pScale, pScale);
                 GUI.Label(clearR, UILocalization.Tr("清除", "Clear"), CloseStyle(pScale));
                 if (GUI.Button(clearR, GUIContent.none, GUIStyle.none))
                 {
@@ -317,7 +320,8 @@ namespace Code.UI
             bool usable = TechniqueDb.CanUse(_unit, def);
 
             Color bg = cur ? DSUITheme.CardBgActive : hover ? DSUITheme.HoverBg : DSUITheme.InputBg;
-            DSUIRoundArt.DrawRound(pRect, bg, 7f * pScale);
+            DSUIRoundArt.DrawFrame(pRect, bg, cur ? DSUITheme.AccentGold : hover ? DSUITheme.AccentBlue
+                : DSUITheme.BorderDark, 7f * pScale, pScale);
 
             Color tint = usable
                 ? new Color32((byte)(def.Rgb >> 16), (byte)(def.Rgb >> 8), (byte)def.Rgb, 255)
@@ -355,12 +359,6 @@ namespace Code.UI
             if (pDef == null) return string.Empty;
             if (UILocalization.IsEnglishUI && !string.IsNullOrEmpty(pDef.NameEn)) return pDef.NameEn;
             return pDef.NameZh ?? string.Empty;
-        }
-
-        private static Rect Inner(Rect pRect, float pInset)
-        {
-            return new Rect(pRect.x + pInset, pRect.y + pInset,
-                Mathf.Max(1f, pRect.width - pInset * 2f), Mathf.Max(1f, pRect.height - pInset * 2f));
         }
 
         private static GUIStyle TitleStyle(float pScale)

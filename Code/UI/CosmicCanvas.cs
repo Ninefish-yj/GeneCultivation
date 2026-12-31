@@ -12,16 +12,16 @@ namespace Code.UI
         public static readonly Color Panel       = new Color(0.075f, 0.055f, 0.125f, 0.92f);
         public static readonly Color PanelSoft   = new Color(0.125f, 0.090f, 0.200f, 0.70f);
         public static readonly Color PanelActive = new Color(0.180f, 0.135f, 0.075f, 0.92f);
-        public static readonly Color Gold        = new Color(0.910f, 0.784f, 0.478f, 1f);
+        public static readonly Color Gold        = DSUITheme.AccentGold;
         public static readonly Color GoldBright  = new Color(0.980f, 0.902f, 0.690f, 1f);
-        public static readonly Color GoldDim     = new Color(0.529f, 0.435f, 0.255f, 1f);
-        public static readonly Color Text        = new Color(0.933f, 0.914f, 0.965f, 1f);
-        public static readonly Color Body        = new Color(0.741f, 0.714f, 0.804f, 1f);
-        public static readonly Color Muted       = new Color(0.510f, 0.478f, 0.596f, 1f);
-        public static readonly Color Danger      = new Color(0.831f, 0.416f, 0.416f, 1f);
-        public static readonly Color Success     = new Color(0.561f, 0.780f, 0.600f, 1f);
-        public static readonly Color Hairline    = new Color(0.910f, 0.784f, 0.478f, 0.18f);
-        public static readonly Color HairlineLit = new Color(0.980f, 0.902f, 0.690f, 0.65f);
+        public static readonly Color GoldDim     = new Color(0.82f, 0.68f, 0.46f, 1f);
+        public static readonly Color Text        = DSUITheme.TitleText;
+        public static readonly Color Body        = DSUITheme.BodyText;
+        public static readonly Color Muted       = DSUITheme.SecondaryText;
+        public static readonly Color Danger      = DSUITheme.DangerRed;
+        public static readonly Color Success     = DSUITheme.SuccessGreen;
+        public static readonly Color Hairline    = new Color(Gold.r, Gold.g, Gold.b, 0.26f);
+        public static readonly Color HairlineLit = new Color(GoldBright.r, GoldBright.g, GoldBright.b, 0.65f);
         public static readonly Color NebulaViolet = new Color(0.353f, 0.169f, 0.545f, 1f);
         public static readonly Color NebulaBlue   = new Color(0.110f, 0.196f, 0.427f, 1f);
         public static readonly Color NebulaWarm   = new Color(0.545f, 0.353f, 0.180f, 1f);
@@ -55,7 +55,7 @@ namespace Code.UI
             }
         }
 
-        private static Texture2D RoundedTex(int size, float radius, Color fill, Color edge, float highLight)
+        internal static Texture2D RoundedTex(int size, float radius, Color fill, Color edge, float highLight)
         {
             var px = new Color32[size * size];
             for (int y = 0; y < size; y++)
@@ -361,10 +361,7 @@ namespace Code.UI
 
         public static void DrawGlass(Rect r, Color fill, Color border, float radius = 8f, float borderW = 1f)
         {
-            if (border.a > 0.001f) DSUIRoundArt.DrawRound(r, border, radius + 0.5f, 16);
-            Rect inner = new Rect(r.x + borderW, r.y + borderW, r.width - borderW * 2f, r.height - borderW * 2f);
-            if (inner.width > 1f && inner.height > 1f)
-                DSUIRoundArt.DrawRound(inner, fill, radius, 16);
+            DSUIRoundArt.DrawFrame(r, fill, border, radius, borderW);
         }
 
         public static void DrawGlassPanel(Rect r, Color fill, Color border, float radius = 10f)
@@ -440,7 +437,7 @@ namespace Code.UI
         {
             Color prev = GUI.color;
             GUI.color = c;
-            GUI.DrawTexture(new Rect(r.x, r.y, r.width, 1f), White);
+            GUI.DrawTexture(r, White);
             GUI.color = prev;
         }
 
@@ -448,7 +445,7 @@ namespace Code.UI
         {
             Color prev = GUI.color;
             GUI.color = c;
-            GUI.DrawTexture(new Rect(r.x, r.y, 1f, r.height), White);
+            GUI.DrawTexture(r, White);
             GUI.color = prev;
         }
 

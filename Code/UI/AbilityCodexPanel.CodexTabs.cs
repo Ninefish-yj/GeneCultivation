@@ -183,7 +183,7 @@ namespace Code.UI
 	        CosmicWidgets.NavEntry entry = new CosmicWidgets.NavEntry(
 	            UILocalization.Get(TabKeys[(int)tabId]), TabCodes[(int)tabId]);
 	        bool active = _currentTab == tabId;
-	        if (CosmicWidgets.NavItem(itemRect, entry, active, i, null) && !active)
+	        if (CosmicWidgets.NavItem(itemRect, entry, active) && !active)
 	        {
 	            _currentTab = tabId;
 	            _genericScroll = Vector2.zero;

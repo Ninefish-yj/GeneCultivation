@@ -70,9 +70,9 @@ namespace Code.UI
         {
             bool hover = r.Contains(_panelLocalMouse);
             float rad = Mathf.Min(7f * _layout.Unit, r.height * 0.45f);
-            DSUIRoundArt.DrawRound(r, Alpha(pBorder, hover ? 0.85f : 0.58f), rad, 12);
+            DSUIRoundArt.DrawRound(r, Alpha(pBorder, hover ? 0.85f : 0.58f), rad);
             Rect inner = new Rect(r.x + 1f, r.y + 1f, r.width - 2f, r.height - 2f);
-            DSUIRoundArt.DrawRound(inner, hover ? DSUITheme.HoverBg : pBg, Mathf.Max(1f, rad - 1f), 12);
+            DSUIRoundArt.DrawRound(inner, hover ? DSUITheme.HoverBg : pBg, Mathf.Max(1f, rad - 1f));
             DrawText(r, pText, pPx, pFg, TextAnchor.MiddleCenter, FontStyle.Bold);
             return GUI.Button(r, GUIContent.none, GUIStyle.none);
         }
@@ -279,9 +279,9 @@ namespace Code.UI
             }
             // 进度条
             float barX = 10f * u, barY = y + 76f * u, barW = ca.width - 20f * u, barH = 5f * u;
-            DSUIRoundArt.DrawRound(new Rect(barX, barY, barW, barH), DSUITheme.InputBg, barH * 0.5f, 8);
+            DSUIRoundArt.DrawRound(new Rect(barX, barY, barW, barH), DSUITheme.InputBg, barH * 0.5f);
             float fill = Mathf.Clamp01(veil / 100f);
-            DSUIRoundArt.DrawRound(new Rect(barX, barY, barW * fill, barH), thin ? DSUITheme.DangerRed : DSUITheme.AccentGold, barH * 0.5f, 8);
+            DSUIRoundArt.DrawRound(new Rect(barX, barY, barW * fill, barH), thin ? DSUITheme.DangerRed : DSUITheme.AccentGold, barH * 0.5f);
             string veilCaption = thin ? UILocalization.Get("dim_world_veil_thin")
                 : string.Format(UILocalization.Get("dim_world_veil_fmt"), veil);
             DrawParagraph(10f * u, y + 86f * u, ca.width - 20f * u, veilCaption, IPx(12.3f, 10.5f),
@@ -318,10 +318,10 @@ namespace Code.UI
                     bool hover = row.Contains(_panelLocalMouse);
                     Color rowFill = selected ? DSUITheme.CardBgActive : (hover ? DSUITheme.HoverBg : DSUITheme.InputBg);
                     Color border = selected ? Alpha(DSUITheme.AccentGold, 0.62f) : Alpha(DSUITheme.BorderDark, 0.42f);
-                    DSUIRoundArt.DrawRound(row, border, 11f * u, 12);
-                    DSUIRoundArt.DrawRound(new Rect(row.x + 1f, row.y + 1f, row.width - 2f, row.height - 2f), rowFill, 10f * u, 12);
+                    DSUIRoundArt.DrawRound(row, border, 11f * u);
+                    DSUIRoundArt.DrawRound(new Rect(row.x + 1f, row.y + 1f, row.width - 2f, row.height - 2f), rowFill, 10f * u);
                     if (selected)
-                        DSUIRoundArt.DrawRound(new Rect(row.x, row.y + 10f * u, 3f * u, row.height - 20f * u), DSUITheme.AccentGold, 1.5f * u, 8);
+                        DSUIRoundArt.DrawRound(new Rect(row.x, row.y + 10f * u, 3f * u, row.height - 20f * u), DSUITheme.AccentGold, 1.5f * u);
                     Vector2 ic = new Vector2(row.x + 28f * u, row.center.y);
                     float ir = 19f * u;
                     DrawUnifiedIcon(new Rect(ic.x - ir, ic.y - ir, ir * 2f, ir * 2f), space, 1.5f);
@@ -384,8 +384,8 @@ namespace Code.UI
             float total = natural + 14f * u + hintH;
             float hintY = total <= pViewH ? pViewH - hintH : natural + 14f * u;
             Rect hcR = new Rect(0f, hintY, pWidth, hintH);
-            DSUIRoundArt.DrawRound(hcR, Alpha(DSUITheme.BorderLight, 0.55f), 12f * u, 12);
-            DSUIRoundArt.DrawRound(new Rect(hcR.x + 1f, hcR.y + 1f, hcR.width - 2f, hcR.height - 2f), DSUITheme.InputBg, 11f * u, 12);
+            DSUIRoundArt.DrawRound(hcR, Alpha(DSUITheme.BorderLight, 0.55f), 12f * u);
+            DSUIRoundArt.DrawRound(new Rect(hcR.x + 1f, hcR.y + 1f, hcR.width - 2f, hcR.height - 2f), DSUITheme.InputBg, 11f * u);
             int spx = IPx(11.5f, 10f);
             DrawText(new Rect(12f * u, hintY + 10f * u, pWidth - 24f * u, 17f * u), UILocalization.Get("dim_world_owner"),
                 spx, DSUITheme.BorderLight, TextAnchor.MiddleLeft, FontStyle.Bold);

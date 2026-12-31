@@ -165,9 +165,21 @@ namespace Code.UI
                     wordWrap = true,
                     padding = new RectOffset(6, 6, 3, 3)
                 };
+                StyleButton(style);
                 _buttonPool[key] = style;
             }
             return style;
+        }
+
+        internal static void StyleButton(GUIStyle style)
+        {
+            style.border = new RectOffset(6, 6, 6, 6);
+            style.normal.background = DSUITheme.ButtonNormalTexture;
+            style.normal.textColor = DSUITheme.BodyText;
+            style.hover.background = style.focused.background = DSUITheme.ButtonHoverTexture;
+            style.hover.textColor = style.focused.textColor = DSUITheme.TitleText;
+            style.active.background = DSUITheme.ButtonActiveTexture;
+            style.active.textColor = DSUITheme.AccentGold;
         }
 
         public static float BtnHeight(int baseFont, float pad = 10f)
@@ -231,7 +243,8 @@ namespace Code.UI
         {
             Color originalColor = GUI.color;
             GUI.color = DSUITheme.Separator;
-            GUILayout.Box("", GUILayout.ExpandWidth(true), GUILayout.Height(1));
+            Rect line = GUILayoutUtility.GetRect(1f, 1f, GUILayout.ExpandWidth(true));
+            GUI.DrawTexture(line, Texture2D.whiteTexture);
             GUI.color = originalColor;
         }
 
@@ -239,29 +252,67 @@ namespace Code.UI
 
     public class DSGUISkinInjector : System.IDisposable
     {
-        private readonly int _originalFontSize;
-        private readonly GUIStyle _originalLabelStyle;
-        private readonly GUIStyle _originalButtonStyle;
-        private readonly GUIStyle _originalTextFieldStyle;
+        private readonly GUISkin _skin;
+        private readonly GUIStyle _label, _button, _box, _toggle, _field;
         private bool _disposed;
 
         private DSGUISkinInjector(int fontSize)
         {
             fontSize = Code.Core.GeneCultivationConfig.ScaleFont(fontSize);
-            _originalFontSize = GUI.skin.label.fontSize;
-            _originalLabelStyle = new GUIStyle(GUI.skin.label);
-            _originalButtonStyle = new GUIStyle(GUI.skin.button);
-            _originalTextFieldStyle = GUI.skin.textField != null ? new GUIStyle(GUI.skin.textField) : null;
+            _skin = GUI.skin;
+            _label = _skin.label;
+            _button = _skin.button;
+            _box = _skin.box;
+            _toggle = _skin.toggle;
+            _field = _skin.textField;
 
-            GUI.skin.label.fontSize = fontSize;
-            GUI.skin.button.fontSize = fontSize;
-            GUI.skin.button.alignment = TextAnchor.MiddleCenter;
-            GUI.skin.button.wordWrap = true;
-            GUI.skin.button.padding = new RectOffset(6, 6, 3, 3);
-            if (GUI.skin.box != null) GUI.skin.box.fontSize = fontSize;
-            if (GUI.skin.toggle != null) GUI.skin.toggle.fontSize = fontSize;
-            // 输入框也算文本：不跟着放大就会出现"框拉高了、里面还是小字"（宗门名输入框就是这么露的）。
-            if (GUI.skin.textField != null) GUI.skin.textField.fontSize = fontSize;
+            if (_cached == null || !_cached.Matches(this, fontSize))
+                _cached = new WindowStyles(this, fontSize);
+            _skin.label = _cached.Label;
+            _skin.button = _cached.Button;
+            _skin.box = _cached.Box;
+            _skin.toggle = _cached.Toggle;
+            _skin.textField = _cached.Field;
+        }
+
+        // Layout、输入和 Repaint 共享同一组副本。原皮肤或字号更换时重新生成。
+        private static WindowStyles _cached;
+        private sealed class WindowStyles
+        {
+            private readonly GUIStyle _label, _button, _box, _toggle, _field;
+            internal readonly GUIStyle Label, Button, Box, Toggle, Field;
+
+            internal bool Matches(DSGUISkinInjector source, int fontSize)
+            {
+                return Label.fontSize == fontSize && _label == source._label && _button == source._button
+                    && _box == source._box && _toggle == source._toggle && _field == source._field
+                    && Button.normal.background != null;
+            }
+
+            internal WindowStyles(DSGUISkinInjector source, int fontSize)
+            {
+                _label = source._label;
+                _button = source._button;
+                _box = source._box;
+                _toggle = source._toggle;
+                _field = source._field;
+                Label = new GUIStyle(_label) { fontSize = fontSize };
+                Toggle = new GUIStyle(_toggle) { fontSize = fontSize };
+                Button = new GUIStyle(_button)
+                {
+                    fontSize = fontSize, alignment = TextAnchor.MiddleCenter,
+                    wordWrap = true, padding = new RectOffset(6, 6, 3, 3)
+                };
+                DSGUIStylePool.StyleButton(Button);
+                Field = new GUIStyle(_field) { fontSize = fontSize, border = new RectOffset(6, 6, 6, 6) };
+                Field.normal.background = Field.hover.background = DSUITheme.InputBgTexture;
+                Field.active.background = Field.focused.background = DSUITheme.ButtonHoverTexture;
+                Field.normal.textColor = Field.hover.textColor = DSUITheme.BodyText;
+                Field.active.textColor = Field.focused.textColor = DSUITheme.TitleText;
+                Box = new GUIStyle(_box) { fontSize = fontSize, border = new RectOffset(12, 12, 12, 12) };
+                Box.normal.background = CosmicCanvas.PanelTex;
+                Box.normal.textColor = DSUITheme.BodyText;
+            }
         }
 
         public static DSGUISkinInjector Inject(int fontSize)
@@ -274,10 +325,11 @@ namespace Code.UI
             if (_disposed) return;
             _disposed = true;
 
-            GUI.skin.label = _originalLabelStyle;
-            GUI.skin.button = _originalButtonStyle;
-            GUI.skin.label.fontSize = _originalFontSize;
-            if (_originalTextFieldStyle != null) GUI.skin.textField = _originalTextFieldStyle;
+            _skin.label = _label;
+            _skin.button = _button;
+            _skin.box = _box;
+            _skin.toggle = _toggle;
+            _skin.textField = _field;
         }
     }
     public static class DSGUISkinHelper

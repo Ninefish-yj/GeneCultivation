@@ -201,8 +201,8 @@ namespace Code.UI
                 }
                 else
                 {
-                    DSUIRoundArt.DrawRound(bb, Alpha(DSUITheme.SecondaryText, 0.34f), 13f * u, 12);
-                    DSUIRoundArt.DrawRound(new Rect(bb.x + 1f, bb.y + 1f, bb.width - 2f, bb.height - 2f), DSUITheme.InputBg, 12f * u, 12);
+                    DSUIRoundArt.DrawRound(bb, Alpha(DSUITheme.SecondaryText, 0.34f), 13f * u);
+                    DSUIRoundArt.DrawRound(new Rect(bb.x + 1f, bb.y + 1f, bb.width - 2f, bb.height - 2f), DSUITheme.InputBg, 12f * u);
                     DrawText(bb, btnText, IPx(12f, 10f), DSUITheme.SecondaryText, TextAnchor.MiddleCenter, FontStyle.Bold);
                 }
                 y += cardH[i] + gap;
@@ -210,8 +210,8 @@ namespace Code.UI
 
             float footerY = pinnedFooter ? pViewH - footerH : natural + gap;
             Rect ft = new Rect(0f, footerY, pWidth, footerH);
-            DSUIRoundArt.DrawRound(ft, Alpha(DSUITheme.BorderLight, 0.55f), 12f * u, 12);
-            DSUIRoundArt.DrawRound(new Rect(ft.x + 1f, ft.y + 1f, ft.width - 2f, ft.height - 2f), DSUITheme.InputBg, 11f * u, 12);
+            DSUIRoundArt.DrawRound(ft, Alpha(DSUITheme.BorderLight, 0.55f), 12f * u);
+            DSUIRoundArt.DrawRound(new Rect(ft.x + 1f, ft.y + 1f, ft.width - 2f, ft.height - 2f), DSUITheme.InputBg, 11f * u);
             DrawText(new Rect(12f * u, footerY + 9f * u, pWidth - 24f * u, 18f * u), UILocalization.Get("dim_ui_nav_actions"),
                 IPx(11.5f, 10f), DSUITheme.BorderLight, TextAnchor.MiddleLeft, FontStyle.Bold);
             DrawText(new Rect(12f * u, footerY + 27f * u, pWidth - 24f * u, 18f * u), UILocalization.Get("dim_window_executed"),

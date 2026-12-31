@@ -144,9 +144,8 @@ namespace Code.UI
 			Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 7f, titleRect.width - 60f, pactTitleH),
 				UILocalization.Get("pact_title"), pactTitleStyle);
 			GUI.color = Color.white;
-			GUI.color = new Color(0.9f, 0.3f, 0.3f);
 			Rect closeRect = new Rect(_windowRect.xMax - DSGUIStylePool.BtnWidth(CloseBtnW) - 4f, _windowRect.y + 1f, DSGUIStylePool.BtnWidth(CloseBtnW), Mathf.Max(CloseBtnH, pactBarH - 2f, DSGUIStylePool.BtnHeight(18)));
-			if (GUI.Button(closeRect, "×", DSGUIStylePool.Button(18, FontStyle.Bold)))
+			if (GUI.Button(closeRect, "×", BookButton(18)))
 			{
 				_visible = false;
 				Event.current.Use();
@@ -257,8 +256,8 @@ namespace Code.UI
 				GUI.DrawTexture(new Rect(spineX - 4f, pageArea.y, 1f, pageArea.height), Texture2D.whiteTexture);
 				GUI.DrawTexture(new Rect(spineX + 3f, pageArea.y, 1f, pageArea.height), Texture2D.whiteTexture);
 				GUI.color = Color.white;
-				DrawParchmentPage(leftPage, _pageIndex < _pages.Count ? _pages[_pageIndex] : null);
-				DrawParchmentPage(rightPage, _pageIndex + 1 < _pages.Count ? _pages[_pageIndex + 1] : null);
+				DrawParchmentPage(leftPage, true, _pageIndex < _pages.Count ? _pages[_pageIndex] : null);
+				DrawParchmentPage(rightPage, false, _pageIndex + 1 < _pages.Count ? _pages[_pageIndex + 1] : null);
 			}
 			{
 				float k = (Time.unscaledTime - _turnStart) / TurnDuration;
@@ -281,7 +280,7 @@ namespace Code.UI
 			}
 
 			Rect barRect = new Rect(pageArea.x, contentRect.yMax - barH - 6f, pageArea.width, barH);
-			GUIStyle navStyle = DSGUIStylePool.Button(_fontSize, FontStyle.Bold);
+			GUIStyle navStyle = BookButton(_fontSize);
 			bool canPrev = _mode != ModeCover;
 			bool canNext = _mode != ModeSupport;
 			using (new GUIEnabledScope(canPrev))
@@ -310,16 +309,9 @@ namespace Code.UI
 			GUI.color = Color.white;
 		}
 
-		private void DrawParchmentPage(Rect r, BookPage page)
+		private void DrawParchmentPage(Rect r, bool left, BookPage page)
 		{
-			GUI.color = BookPaper;
-			GUI.DrawTexture(r, Texture2D.whiteTexture);
-			GUI.color = BookPaperEdge;
-			GUI.DrawTexture(new Rect(r.x, r.y, r.width, 1f), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.x, r.yMax - 1f, r.width, 1f), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.x, r.y, 1f, r.height), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.xMax - 1f, r.y, 1f, r.height), Texture2D.whiteTexture);
-			GUI.color = Color.white;
+			DrawPaper(r, left ? 1 : -1);
 
 			GUILayout.BeginArea(new Rect(r.x + UIScale.Px(24f), r.y + UIScale.Px(20f),
 				r.width - UIScale.Px(48f), r.height - UIScale.Px(40f)));
@@ -562,14 +554,7 @@ namespace Code.UI
 
 		private void DrawSupportPage(Rect r)
 		{
-			GUI.color = BookPaper;
-			GUI.DrawTexture(r, Texture2D.whiteTexture);
-			GUI.color = BookPaperEdge;
-			GUI.DrawTexture(new Rect(r.x, r.y, r.width, 1f), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.x, r.yMax - 1f, r.width, 1f), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.x, r.y, 1f, r.height), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.xMax - 1f, r.y, 1f, r.height), Texture2D.whiteTexture);
-			GUI.color = Color.white;
+			DrawPaper(r, 0);
 
 			GUILayout.BeginArea(new Rect(r.x + 24f, r.y + 20f, r.width - 48f, r.height - 40f));
 			GUILayout.FlexibleSpace();

@@ -290,8 +290,8 @@ namespace Code.UI
             Rect outer = new Rect(labelRect.x - 1f, labelRect.y - 1f, labelRect.width + 2f, labelRect.height + 2f);
             Color border = pSelected ? Alpha(DSUITheme.AccentGold, 0.78f) : Alpha(DSUITheme.BorderLight, 0.48f);
             Color bg = pSelected ? DSUITheme.CardBgActive : DSUITheme.CardBg;
-            DSUIRoundArt.DrawRound(outer, border, outer.height * 0.5f, 12);
-            DSUIRoundArt.DrawRound(labelRect, bg, labelRect.height * 0.5f, 12);
+            DSUIRoundArt.DrawRound(outer, border, outer.height * 0.5f);
+            DSUIRoundArt.DrawRound(labelRect, bg, labelRect.height * 0.5f);
             DrawText(new Rect(labelRect.x + 9f * u, labelRect.y, labelRect.width - 18f * u, labelRect.height), text, px,
                 pSelected ? DSUITheme.AccentGold : DSUITheme.BodyText, TextAnchor.MiddleCenter, FontStyle.Bold);
         }
@@ -346,8 +346,8 @@ namespace Code.UI
             float pw = tw + 40f * u;
             float ph = 36f * u;
             Rect pill = new Rect(c.x - pw * 0.5f, c.y + r + 42f * u, pw, ph);
-            DSUIRoundArt.DrawRound(new Rect(pill.x - 1.2f, pill.y - 1.2f, pill.width + 2.4f, pill.height + 2.4f), Alpha(stage, 0.60f), ph * 0.5f, 16);
-            DSUIRoundArt.DrawRound(pill, DSUITheme.CardBg, ph * 0.5f, 16);
+            DSUIRoundArt.DrawRound(new Rect(pill.x - 1.2f, pill.y - 1.2f, pill.width + 2.4f, pill.height + 2.4f), Alpha(stage, 0.60f), ph * 0.5f);
+            DSUIRoundArt.DrawRound(pill, DSUITheme.CardBg, ph * 0.5f);
             DrawText(pill, title, tpx, DSUITheme.AccentGold, TextAnchor.MiddleCenter, FontStyle.Bold);
 
             int spx = Mathf.Max(11, Mathf.RoundToInt(12.5f * u));

@@ -104,9 +104,8 @@ namespace Code.UI
 
             // 底与描边：可用时高亮金边，否则压暗。
             Color bg = _pressed ? DSUITheme.CardBgActive : hover && ok ? DSUITheme.HoverBg : DSUITheme.InputBg;
-            DSUIRoundArt.DrawRound(rect, bg, 10f * scale);
-            Color edge = ok ? new Color(0.85f, 0.66f, 0.30f, 0.95f) : new Color(0.30f, 0.29f, 0.30f, 0.85f);
-            DSUIRoundArt.DrawRound(Inner(rect, 1f * scale), new Color(edge.r, edge.g, edge.b, edge.a * 0.55f), 9f * scale);
+            Color edge = ok ? DSUITheme.AccentGold : DSUITheme.BorderDark;
+            DSUIRoundArt.DrawFrame(rect, bg, edge, 10f * scale, (ok ? 2f : 1f) * scale);
 
             if (ok && hover)
             {
@@ -174,8 +173,7 @@ namespace Code.UI
 
             Rect box = new Rect(x, y, w, h);
             DSUIRoundArt.DrawShadow(new Rect(x, y + 2f * pScale, w, h), new Color(0f, 0f, 0f, 0.4f), 6f * pScale);
-            DSUIRoundArt.DrawRound(box, new Color(0.10f, 0.11f, 0.14f, 0.95f), 6f * pScale);
-            DSUIRoundArt.DrawRound(Inner(box, 1f * pScale), new Color(0.36f, 0.32f, 0.26f, 0.55f), 5f * pScale);
+            DSUIRoundArt.DrawFrame(box, DSUITheme.WindowBg, DSUITheme.BorderLight, 6f * pScale, pScale);
             GUI.Label(new Rect(x + 9f * pScale, y + 5f * pScale, w - 18f * pScale, h - 10f * pScale), reason, style);
         }
 

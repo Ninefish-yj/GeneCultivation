@@ -162,7 +162,7 @@ namespace Code.UI
             bool hover = pRect.Contains(Event.current.mousePosition);
             Vector2 c = pRect.center;
             float rad = pRect.width * 0.5f;
-            DSUIRoundArt.DrawRound(pRect, hover ? DSUITheme.HoverBg : DSUITheme.InputBg, rad, 12);
+            DSUIRoundArt.DrawRound(pRect, hover ? DSUITheme.HoverBg : DSUITheme.InputBg, rad);
             DrawRingExact(c, rad - 0.6f, hover ? DSUITheme.BorderLight : Alpha(DSUITheme.BorderLight, 0.55f));
             int px = Mathf.Max(18, Mathf.RoundToInt(pRect.width * 0.44f));
             DrawText(pRect, "×", px, hover ? DSUITheme.AccentGold : DSUITheme.TitleText, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -194,15 +194,15 @@ namespace Code.UI
                 float radius = 12f * u;
                 if (active)
                 {
-                    DSUIRoundArt.DrawRound(cell, DSUITheme.AccentGold, radius, 12);
+                    DSUIRoundArt.DrawRound(cell, DSUITheme.AccentGold, radius);
                     Rect inner = new Rect(cell.x + 1f, cell.y + 1f, cell.width - 2f, cell.height - 2f);
-                    DSUIRoundArt.DrawRound(inner, DSUITheme.CardBgActive, Mathf.Max(1f, radius - 1f), 12);
+                    DSUIRoundArt.DrawRound(inner, DSUITheme.CardBgActive, Mathf.Max(1f, radius - 1f));
                 }
                 else
                 {
-                    DSUIRoundArt.DrawRound(cell, hover ? DSUITheme.BorderLight : Alpha(DSUITheme.BorderLight, 0.55f), radius, 12);
+                    DSUIRoundArt.DrawRound(cell, hover ? DSUITheme.BorderLight : Alpha(DSUITheme.BorderLight, 0.55f), radius);
                     Rect inner = new Rect(cell.x + 1f, cell.y + 1f, cell.width - 2f, cell.height - 2f);
-                    DSUIRoundArt.DrawRound(inner, hover ? DSUITheme.HoverBg : DSUITheme.InputBg, Mathf.Max(1f, radius - 1f), 12);
+                    DSUIRoundArt.DrawRound(inner, hover ? DSUITheme.HoverBg : DSUITheme.InputBg, Mathf.Max(1f, radius - 1f));
                 }
                 Color fg = !enabled ? Alpha(DSUITheme.SecondaryText, 0.55f) : (active ? DSUITheme.AccentGold : (hover ? DSUITheme.TitleText : DSUITheme.BodyText));
                 float ds = 4.2f * u;
@@ -226,9 +226,9 @@ namespace Code.UI
             float u = pL.Unit;
             int px = Mathf.Max(13, Mathf.RoundToInt(17f * u));
             Rect dock = ToRect(pL.Dock);
-            DSUIRoundArt.DrawRound(dock, DSUITheme.BorderLight, 14f * u, 12);
+            DSUIRoundArt.DrawRound(dock, DSUITheme.BorderLight, 14f * u);
             Rect inner = new Rect(dock.x + 1f, dock.y + 1f, dock.width - 2f, dock.height - 2f);
-            DSUIRoundArt.DrawRound(inner, DSUITheme.CardBg, 13f * u, 12);
+            DSUIRoundArt.DrawRound(inner, DSUITheme.CardBg, 13f * u);
 
             if (!pL.DockSecondary.IsDefault)
             {

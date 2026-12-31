@@ -102,9 +102,9 @@ namespace Code.UI
             Rect sbR = new Rect(0f, y, pWidth, StatusHeight(pWidth, space));
             Color stColor = SpaceStateColor(space);
             string stText = SpaceStatusText(space);
-            DSUIRoundArt.DrawRound(sbR, Alpha(stColor, 0.52f), 12f * u, 12);
+            DSUIRoundArt.DrawRound(sbR, Alpha(stColor, 0.52f), 12f * u);
             DSUIRoundArt.DrawRound(new Rect(sbR.x + 1f, sbR.y + 1f, sbR.width - 2f, sbR.height - 2f),
-                DSUITheme.InputBg, 11f * u, 12);
+                DSUITheme.InputBg, 11f * u);
             DrawDiscExact(new Vector2(20f * u, sbR.y + sbR.height * 0.5f), 5f * u, stColor);
             DrawText(new Rect(34f * u, y, pWidth - 44f * u, sbR.height), stText, IPx(13.5f, 11f), stColor,
                 TextAnchor.MiddleLeft, FontStyle.Bold, true);
@@ -153,8 +153,8 @@ namespace Code.UI
             {
                 DimensionInhabitant dw = inhabitants[i];
                 Rect row = new Rect(10f * u, ry, pWidth - 20f * u, rowH - 6f * u);
-                DSUIRoundArt.DrawRound(row, Alpha(DSUITheme.BorderDark, 0.26f), 10f * u, 12);
-                DSUIRoundArt.DrawRound(new Rect(row.x + 1f, row.y + 1f, row.width - 2f, row.height - 2f), DSUITheme.InputBg, 9f * u, 12);
+                DSUIRoundArt.DrawRound(row, Alpha(DSUITheme.BorderDark, 0.26f), 10f * u);
+                DSUIRoundArt.DrawRound(new Rect(row.x + 1f, row.y + 1f, row.width - 2f, row.height - 2f), DSUITheme.InputBg, 9f * u);
                 Vector2 av = new Vector2(row.x + 20f * u, row.center.y);
                 Color role = dw.IsOwner ? DSUITheme.AccentGold : DSUITheme.AccentCyan;
                 DrawDiscExact(av, 11f * u, Alpha(role, 0.12f));
@@ -163,7 +163,7 @@ namespace Code.UI
                 else
                 {
                     DrawDiscExact(new Vector2(av.x, av.y - 3f * u), 3f * u, role);
-                    DSUIRoundArt.DrawRound(new Rect(av.x - 5.5f * u, av.y + u, 11f * u, 5f * u), role, 2.5f * u, 8);
+                    DSUIRoundArt.DrawRound(new Rect(av.x - 5.5f * u, av.y + u, 11f * u, 5f * u), role, 2.5f * u);
                 }
                 string name = dw.ActorName ?? "";
                 if (dw.IsOwner) name += "（" + UILocalization.Get("dim_space_resident_owner") + "）";
@@ -247,8 +247,8 @@ namespace Code.UI
                 Actor actor = ActorLookup.ById(id);
                 string name = actor != null && actor.isAlive() ? Code.Realm.TitleSuffixManager.GetBaseName(actor) : id.ToString();
                 Rect row = new Rect(10f * u, ry, pWidth - 20f * u, 36f * u);
-                DSUIRoundArt.DrawRound(row, Alpha(DSUITheme.BorderDark, 0.24f), 9f * u, 12);
-                DSUIRoundArt.DrawRound(new Rect(row.x + 1f, row.y + 1f, row.width - 2f, row.height - 2f), DSUITheme.InputBg, 8f * u, 12);
+                DSUIRoundArt.DrawRound(row, Alpha(DSUITheme.BorderDark, 0.24f), 9f * u);
+                DSUIRoundArt.DrawRound(new Rect(row.x + 1f, row.y + 1f, row.width - 2f, row.height - 2f), DSUITheme.InputBg, 8f * u);
                 DrawText(new Rect(row.x + 12f * u, row.y, row.width - btnW - 30f * u, row.height), name,
                     IPx(13f, 11f), DSUITheme.BodyText, TextAnchor.MiddleLeft);
                 float bh = 22f * u;
@@ -322,8 +322,8 @@ namespace Code.UI
                 string info = string.Format(UILocalization.Get("dim_space_resident_info_fmt"),
                     CultivationData.GetRealmTier(actor), CultivationData.GetEnergy(actor));
                 Rect row = new Rect(10f * u, ry, pWidth - 20f * u, rowH - 6f * u);
-                DSUIRoundArt.DrawRound(row, Alpha(DSUITheme.BorderDark, 0.24f), 9f * u, 12);
-                DSUIRoundArt.DrawRound(new Rect(row.x + 1f, row.y + 1f, row.width - 2f, row.height - 2f), DSUITheme.InputBg, 8f * u, 12);
+                DSUIRoundArt.DrawRound(row, Alpha(DSUITheme.BorderDark, 0.24f), 9f * u);
+                DSUIRoundArt.DrawRound(new Rect(row.x + 1f, row.y + 1f, row.width - 2f, row.height - 2f), DSUITheme.InputBg, 8f * u);
                 float rightW = capFull ? 0f : btnW + 8f * u;
                 if (compact)
                 {

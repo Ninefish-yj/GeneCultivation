@@ -45,9 +45,7 @@ namespace Code.UI
 
             Rect plate = new Rect(x0, y0 - pad, w, stripH + pad * 2f);
             InputBlocker.ReportWindowRect(plate);
-            DSUIRoundArt.DrawRound(plate, new Color(0.09f, 0.10f, 0.13f, 0.80f), 6f * s);
-            DSUIRoundArt.DrawRound(new Rect(plate.x + s, plate.y + s, plate.width - 2f * s, plate.height - 2f * s),
-                new Color(0.13f, 0.14f, 0.18f, 0.45f), 5f * s);
+            DSUIRoundArt.DrawFrame(plate, DSUITheme.PanelBg, DSUITheme.BorderLight, 6f * s, s);
 
             _view.Draw(new Rect(x0 + 7f * s, y0, w - 14f * s, stripH), s);
         }

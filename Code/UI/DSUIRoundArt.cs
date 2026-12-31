@@ -7,7 +7,7 @@ namespace Code.UI
     {
         private const int TexSize = 64;
         private static Texture2D _round;
-        private static Texture2D _roundLine;
+        private const int RoundSlice = TexSize / 4;
         private static Texture2D _shadow;
         private static Texture2D _glow;
         private static Texture2D _vgrad;
@@ -38,9 +38,8 @@ namespace Code.UI
 
         private static float RoundAlpha(int x, int y, int w, int h, float pRadius)
         {
-            float cx = Mathf.Clamp(x, pRadius, w - 1 - pRadius);
-            float cy = Mathf.Clamp(y, pRadius, h - 1 - pRadius);
-            float dx = x - cx, dy = y - cy;
+            float dx = x + 0.5f - Mathf.Clamp(x + 0.5f, pRadius, w - pRadius);
+            float dy = y + 0.5f - Mathf.Clamp(y + 0.5f, pRadius, h - pRadius);
             float d = Mathf.Sqrt(dx * dx + dy * dy);
             return Mathf.Clamp01(pRadius - d + 0.5f);
         }
@@ -48,14 +47,7 @@ namespace Code.UI
         private static void EnsureBuilt()
         {
             if (_round != null) return;
-            const float r = 14f;
-            _round = Make(TexSize, TexSize, (x, y) => RoundAlpha(x, y, TexSize, TexSize, r));
-            _roundLine = Make(TexSize, TexSize, (x, y) =>
-            {
-                float d = RoundAlpha(x, y, TexSize, TexSize, r);
-                float inner = RoundAlpha(x + 2, y + 2, TexSize, TexSize, r) * 0f;
-                return Mathf.Clamp01(d - inner) * 0f + (d > 0.05f && d < 0.55f ? 1f : 0f);
-            });
+            _round = Make(TexSize, TexSize, (x, y) => RoundAlpha(x, y, TexSize, TexSize, RoundSlice));
             _shadow = Make(TexSize, TexSize, (x, y) =>
             {
                 float c = (TexSize - 1) * 0.5f;
@@ -73,13 +65,7 @@ namespace Code.UI
             });
             _vgrad = Make(8, TexSize, (x, y) => 1f - y / (float)(TexSize - 1));
 
-            _disc = Make(TexSize, TexSize, (x, y) =>
-            {
-                float c = (TexSize - 1) * 0.5f;
-                float dx = (x - c) / c, dy = (y - c) / c;
-                float d = Mathf.Sqrt(dx * dx + dy * dy);
-                return Mathf.Clamp01(1f - d * 1.03f);
-            });
+            _disc = Make(TexSize, TexSize, (x, y) => RoundAlpha(x, y, TexSize, TexSize, TexSize * 0.5f));
             _ring = Make(TexSize, TexSize, (x, y) =>
             {
                 float c = (TexSize - 1) * 0.5f;
@@ -89,12 +75,27 @@ namespace Code.UI
             });
         }
 
-        public static void DrawRound(Rect pRect, Color pColor, float pRadiusPx = 8f, int pCornerPx = 16)
+        public static void DrawFrame(Rect rect, Color fill, Color edge, float radius, float thickness = 1f)
         {
+            if (Event.current.type != EventType.Repaint) return;
+            if (edge.a > 0f && thickness > 0f)
+            {
+                DrawRound(rect, edge, radius);
+                rect = new Rect(rect.x + thickness, rect.y + thickness,
+                    rect.width - 2f * thickness, rect.height - 2f * thickness);
+                radius = Mathf.Max(0f, radius - thickness);
+            }
+            DrawRound(rect, fill, radius);
+        }
+
+        public static void DrawRound(Rect pRect, Color pColor, float pRadiusPx = 8f)
+        {
+            if (Event.current.type != EventType.Repaint || pRect.width <= 0f || pRect.height <= 0f) return;
             EnsureBuilt();
             Color old = GUI.color;
             GUI.color = pColor;
-            DrawNine(pRect, _round, pCornerPx / (float)TexSize, pRadiusPx);
+            // 源纹理始终切在圆弧终点，目标半径只控制屏幕上的尺寸。
+            DrawNine(pRect, _round, RoundSlice / (float)TexSize, pRadiusPx);
             GUI.color = old;
         }
 

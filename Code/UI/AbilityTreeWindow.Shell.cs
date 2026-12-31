@@ -161,12 +161,7 @@ namespace Code.UI
                 if (count <= 0) continue;   // 未成篇的系不占位，点进去只有空的
 
                 Rect row = GUILayoutUtility.GetRect(innerW, Mathf.Max(30f, Lh(13) + 12f));
-                if (active)
-                {
-                    DrawRect(new Rect(row.x, row.y + 2f, 2f, row.height - 4f), Theme.AccentRed);
-                    DrawBrushLine(new Rect(row.x + 12f, row.yMax - 3f, row.width * 0.55f, 2f),
-                        new Color(Theme.AccentRed.r, Theme.AccentRed.g, Theme.AccentRed.b, 0.55f));
-                }
+                DrawNavInk(row, active);
                 if (current) DrawRect(new Rect(row.x + 8f, row.y + row.height * 0.5f - 2.5f, 5f, 5f), Theme.AccentRed);
 
                 float cntW = Mathf.Max(34f, Lh(12) * 2.2f);
@@ -203,6 +198,21 @@ namespace Code.UI
             GUILayout.EndArea();
         }
 
+        private void DrawNavInk(Rect row, bool active)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            if (active)
+            {
+                Color ink = Theme.AccentRed;
+                DrawRect(new Rect(row.x, row.y + 2f, row.width, row.height - 4f), new Color(ink.r, ink.g, ink.b, 0.13f));
+                DrawRect(new Rect(row.x, row.y + 4f, 2f, row.height - 8f), ink);
+                DrawBrushLine(new Rect(row.x + 12f, row.yMax - 4f, row.width * 0.55f, 2f),
+                    new Color(ink.r, ink.g, ink.b, 0.55f));
+            }
+            else if (row.Contains(Event.current.mousePosition))
+                DrawRect(new Rect(row.x, row.y + 2f, row.width, row.height - 4f), Theme.InkWater);
+        }
+
         private void DrawNavButton(bool pActive, string pLabel, Action pOnClick, bool pEnabled = true)
         {
             Rect row = GUILayoutUtility.GetRect(_navRect.width - 36f, Mathf.Max(32f, Lh(13) + 14f));
@@ -215,12 +225,7 @@ namespace Code.UI
                 GUI.color = __old;
                 return;
             }
-            if (pActive)
-            {
-                DrawRect(new Rect(row.x, row.y + 4f, 2f, row.height - 8f), Theme.AccentRed);
-                DrawBrushLine(new Rect(row.x + 12f, row.yMax - 4f, row.width * 0.5f, 2f),
-                    new Color(Theme.AccentRed.r, Theme.AccentRed.g, Theme.AccentRed.b, 0.5f));
-            }
+            DrawNavInk(row, pActive);
 
             GUI.Label(new Rect(row.x + 12f, row.y, row.width - 24f, row.height), pLabel,
                 pActive ? _navItemActive : _navItemNormal);

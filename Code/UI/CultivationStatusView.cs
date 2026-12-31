@@ -123,15 +123,18 @@ namespace Code.UI
 
         private void DrawBar(int pIndex, Rect pTrack, float pScale)
         {
-            DSUIRoundArt.DrawRound(pTrack, new Color(0.07f, 0.08f, 0.10f, 0.95f), 4f * pScale);
+            DSUIRoundArt.DrawRound(pTrack, DSUITheme.InputBg, 4f * pScale);
 
             float v = _value[pIndex];
             float ratio = pIndex == 0 ? v : FillRatio(v * AbilityCostLedgerCore.DebtCap);
             if (ratio > 0.0001f)
             {
                 Color fill = BarColor(pIndex, _tier[pIndex]);
-                DSUIRoundArt.DrawRound(new Rect(pTrack.x, pTrack.y,
-                    Mathf.Max(2f, pTrack.width * ratio), pTrack.height), fill, 4f * pScale);
+                float width = pTrack.width * Mathf.Clamp01(ratio);
+                DSUIRoundArt.DrawRound(new Rect(pTrack.x, pTrack.y, width, pTrack.height), fill, 4f * pScale);
+                if (width > 8f * pScale)
+                    DSUIRoundArt.DrawRound(new Rect(pTrack.x + 3f * pScale, pTrack.y + pScale,
+                        width - 6f * pScale, 1.5f * pScale), new Color(1f, 1f, 1f, 0.38f), pScale);
             }
 
             if (pIndex == 0) return;
@@ -140,7 +143,7 @@ namespace Code.UI
             for (int k = 0; k < 3; k++)
             {
                 float tx = pTrack.x + pTrack.width * SegmentOf(k);
-                GUI.color = new Color(1f, 1f, 1f, 0.22f);
+                GUI.color = new Color(1f, 1f, 1f, 0.5f);
                 GUI.DrawTexture(new Rect(tx, pTrack.y, 1f, pTrack.height), Texture2D.whiteTexture);
                 GUI.color = Color.white;
             }
@@ -187,24 +190,14 @@ namespace Code.UI
 
         private static GUIStyle LabelStyle(float pScale, int pTier)
         {
-            var style = new GUIStyle(DSGUIStylePool.LabelExact(FontPx(pScale)))
-            {
-                alignment = TextAnchor.MiddleLeft
-            };
-            style.normal.textColor = pTier >= 2
-                ? new Color(0.95f, 0.72f, 0.56f, 1f)
-                : DSUITheme.SecondaryText;
-            return style;
+            return DSGUIStylePool.LabelColored(Mathf.RoundToInt(10f * pScale), FontStyle.Normal, TextAnchor.MiddleLeft,
+                pTier >= 2 ? DSUITheme.WarningOrange : DSUITheme.SecondaryText, false);
         }
 
         private static GUIStyle ValueStyle(float pScale, int pTier)
         {
-            var style = new GUIStyle(DSGUIStylePool.LabelExact(FontPx(pScale)))
-            {
-                alignment = TextAnchor.MiddleRight
-            };
-            style.normal.textColor = pTier >= 2 ? new Color(1f, 0.80f, 0.62f, 1f) : DSUITheme.DimText;
-            return style;
+            return DSGUIStylePool.LabelColored(Mathf.RoundToInt(10f * pScale), FontStyle.Normal, TextAnchor.MiddleRight,
+                pTier >= 2 ? DSUITheme.WarningOrange : DSUITheme.BodyText, false);
         }
     }
 }

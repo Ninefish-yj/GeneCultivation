@@ -35,9 +35,6 @@ namespace Code.UI
 
 		if (_visible)
 		{
-			try
-			{
-				DSUITheme.PushSilver();
 			GUIStyle titleStyle = CosmicWidgets.SerifTitle(16, TextAnchor.UpperLeft);
 			float titleTextH = Code.UI.DSUIText.Height(UILocalization.Get("panel_title"), titleStyle, _windowRect.width - 180f);
 			float titleBarH = Mathf.Max(44f, titleTextH + 24f);
@@ -56,8 +53,8 @@ namespace Code.UI
 				current.Use();
 			}
 			CosmicCanvas.DrawBackdrop(_windowRect, 0.86f, 0.12f, 0.10f, _currentTab != Tab.RealmCodex);
-			GUI.color = new Color(DSUITheme.AccentLime.r, DSUITheme.AccentLime.g, DSUITheme.AccentLime.b, 0.55f);
-			GUI.DrawTexture(new Rect(titleRect.x, titleRect.yMax - 1f, titleRect.width, 1f), Texture2D.whiteTexture);
+			CosmicCanvas.DrawHairlineWithDiamond(new Rect(titleRect.x + 12f, titleRect.yMax - 1f,
+				titleRect.width - 24f, 1f), CosmicCanvas.HairlineLit, 5f);
 			DrawHudFrame(_windowRect);
 
 			float logoSize = Mathf.Min(30f, titleBarH - 14f);
@@ -84,7 +81,7 @@ namespace Code.UI
 			Rect statusRect = new Rect(closeRect.x - statusW, titleRect.y + (titleBarH - statusTotal) * 0.5f, statusW, statusTotal);
 			GUI.color = DSUITheme.SecondaryText;
 			Code.UI.DSUIText.Draw(new Rect(statusRect.x, statusRect.y, statusRect.width, statusLh), "SECTOR // " + code, statusStyle);
-			GUI.color = DSUITheme.AccentLime;
+			GUI.color = CosmicCanvas.GoldDim;
 			Code.UI.DSUIText.Draw(new Rect(statusRect.x, statusRect.y + statusLh, statusRect.width, codeLh), "SEI-" + ((int)_currentTab + 1).ToString("00") + "A", codeStyle);
 			GUI.color = Color.white;
 
@@ -165,11 +162,6 @@ namespace Code.UI
 			{
 				current.Use();
 			}
-			}
-			finally
-			{
-				DSUITheme.Pop();
-			}
 		}
 
 		Code.Core.Safe.Run("AbilityCodexPanel", () => { Code.UI.CultivationRankWindow.Instance.OnGUI(); });
@@ -240,16 +232,14 @@ namespace Code.UI
 		}
 	}
 
-		private void DrawHudFrame(Rect r)
-		{
-			Color prev = GUI.color;
-			GUI.color = new Color(CosmicCanvas.Gold.r, CosmicCanvas.Gold.g, CosmicCanvas.Gold.b, 0.22f);
-			GUI.DrawTexture(new Rect(r.x, r.y, r.width, 1f), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.x, r.yMax - 1f, r.width, 1f), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.x, r.y, 1f, r.height), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.xMax - 1f, r.y, 1f, r.height), Texture2D.whiteTexture);
-			GUI.color = prev;
-		}
+	private void DrawHudFrame(Rect r)
+	{
+		Color prev = GUI.color;
+		GUI.color = CosmicCanvas.Hairline;
+		DrawRectBorder(r, 1f);
+		GUI.color = prev;
+		CosmicCanvas.DrawCornerBrackets(r, CosmicCanvas.Gold, 14f, 2f);
+	}
 
 	private void DrawRectBorder(Rect r, float t)
 	{
@@ -289,7 +279,7 @@ namespace Code.UI
 	        bool isActive = _currentTab == tabId;
 	        CosmicWidgets.NavEntry entry = new CosmicWidgets.NavEntry(
 	            UILocalization.Get(TabKeys[(int)tabId]), TabCodes[(int)tabId]);
-	        if (CosmicWidgets.NavItem(itemRect, entry, isActive, i, null) && _currentTab != tabId)
+	        if (CosmicWidgets.NavItem(itemRect, entry, isActive) && _currentTab != tabId)
 	        {
 	            _currentTab = tabId;
 	            _genericScroll = Vector2.zero;

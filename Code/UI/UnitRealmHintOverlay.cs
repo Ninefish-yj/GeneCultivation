@@ -210,10 +210,7 @@ namespace Code.UI
 
             // 4) 绘制：阴影 + 圆角底 + 描边 → 标题 → 分隔线 → 各段卡片与对齐行。
             DSUIRoundArt.DrawShadow(new Rect(x, py + 5f * s, width, height), new Color(0f, 0f, 0f, 0.5f), 12f * s);
-            DSUIRoundArt.DrawRound(box, new Color(DSUITheme.WindowBg.r, DSUITheme.WindowBg.g, DSUITheme.WindowBg.b, 0.97f), 10f * s);
-            Color border = DSUITheme.AccentGold;
-            border.a = 0.55f;
-            DSUIRoundArt.DrawRound(new Rect(x + 1f * s, py + 1f * s, width - 2f * s, height - 2f * s), border, 9f * s);
+            DSUIRoundArt.DrawFrame(box, DSUITheme.WindowBg, DSUITheme.AccentGold, 10f * s, s);
 
             float cx = x + pad;
             GUI.Label(new Rect(cx, py + pad - 2f * s, contentW, titleH), pModel.Title, titleStyle);

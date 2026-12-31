@@ -77,16 +77,14 @@ namespace Code.UI
             if (pRect.width <= 0f || pRect.height <= 0f) return;
             Color border = pElevated ? DSUITheme.BorderLight : Alpha(DSUITheme.BorderLight, 0.55f);
             Color fill = pElevated ? DSUITheme.CardBgActive : DSUITheme.CardBg;
-            DSUIRoundArt.DrawRound(pRect, border, pRadius, 12);
-            Rect inner = new Rect(pRect.x + 1f, pRect.y + 1f, pRect.width - 2f, pRect.height - 2f);
-            DSUIRoundArt.DrawRound(inner, fill, Mathf.Max(1f, pRadius - 1f), 12);
+            DSUIRoundArt.DrawFrame(pRect, fill, border, pRadius);
         }
 
         private void DrawChip(Rect pRect, string pText, int pPx, Color pFg, Color pBg, Color pBorder, Color? pDot = null)
         {
-            DSUIRoundArt.DrawRound(pRect, pBorder, pRect.height * 0.5f, 12);
+            DSUIRoundArt.DrawRound(pRect, pBorder, pRect.height * 0.5f);
             Rect inner = new Rect(pRect.x + 1f, pRect.y + 1f, pRect.width - 2f, pRect.height - 2f);
-            DSUIRoundArt.DrawRound(inner, pBg, inner.height * 0.5f, 12);
+            DSUIRoundArt.DrawRound(inner, pBg, inner.height * 0.5f);
             float tx = pRect.x + 9f * _layout.Unit;
             if (pDot.HasValue)
             {
@@ -106,9 +104,9 @@ namespace Code.UI
         private void DrawPrimaryButton(Rect pRect, string pText, int pPx, bool pHover)
         {
             float radius = Mathf.Min(6f * _layout.Unit, pRect.height * 0.42f);
-            DSUIRoundArt.DrawRound(pRect, DSUITheme.AccentGold, radius, 12);
+            DSUIRoundArt.DrawRound(pRect, DSUITheme.AccentGold, radius);
             Rect inner = new Rect(pRect.x + 1f, pRect.y + 1f, pRect.width - 2f, pRect.height - 2f);
-            DSUIRoundArt.DrawRound(inner, pHover ? DSUITheme.HoverBg : DSUITheme.CardBgActive, Mathf.Max(1f, radius - 1f), 12);
+            DSUIRoundArt.DrawRound(inner, pHover ? DSUITheme.HoverBg : DSUITheme.CardBgActive, Mathf.Max(1f, radius - 1f));
             DrawText(new Rect(pRect.x + 12f, pRect.y, pRect.width - 24f, pRect.height), pText, pPx,
                 DSUITheme.TitleText, TextAnchor.MiddleCenter, FontStyle.Bold);
         }
@@ -117,9 +115,9 @@ namespace Code.UI
         private void DrawGhostButton(Rect pRect, string pText, int pPx, bool pHover, bool pActive = false)
         {
             float radius = Mathf.Min(6f * _layout.Unit, pRect.height * 0.42f);
-            DSUIRoundArt.DrawRound(pRect, pHover || pActive ? DSUITheme.BorderLight : Alpha(DSUITheme.BorderLight, 0.55f), radius, 12);
+            DSUIRoundArt.DrawRound(pRect, pHover || pActive ? DSUITheme.BorderLight : Alpha(DSUITheme.BorderLight, 0.55f), radius);
             Rect inner = new Rect(pRect.x + 1f, pRect.y + 1f, pRect.width - 2f, pRect.height - 2f);
-            DSUIRoundArt.DrawRound(inner, pHover ? DSUITheme.HoverBg : DSUITheme.InputBg, Mathf.Max(1f, radius - 1f), 12);
+            DSUIRoundArt.DrawRound(inner, pHover ? DSUITheme.HoverBg : DSUITheme.InputBg, Mathf.Max(1f, radius - 1f));
             DrawText(pRect, pText, pPx, pActive ? DSUITheme.TitleText : DSUITheme.BodyText, TextAnchor.MiddleCenter, FontStyle.Bold);
         }
 
