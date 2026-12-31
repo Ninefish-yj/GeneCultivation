@@ -3,14 +3,14 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 熔窟·Molten Hollow（px-tech-rongku）：六阶域技·纯领域场（WorldBox 像素画风，384×288，96×72 逻辑格 ×4px）。
+    /// 熔窟·Molten Hollow（px-tech-dm_sprite_004）：六阶域技·纯领域场（WorldBox 像素画风，384×288，96×72 逻辑格 ×4px）。
     /// 主题：熔窟：裂土底上盘沿一圈骨脊，环带 12 骨节 + 6 对弯肋，6 条熔脉流光沿裂隙游走；盘心竖骨浸在熔脉里。
     /// 共用骨架见 <see cref="PxTechDomainField"/>（三段生命 / 常驻语义 / 盘面底纹 / 盘沿 / 徽记 / 追逐亮弧）。
     /// </summary>
     public sealed class PxTechRongku : PxTechDomainField
     {
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
-            "px-tech-rongku", "熔窟·Molten Hollow", CanvasW, CanvasH, CenterX, CenterY, NominalDuration, Fps, "ground");
+            "px-tech-dm_sprite_004", "熔窟·Molten Hollow", CanvasW, CanvasH, CenterX, CenterY, NominalDuration, Fps, "ground");
 
         private static readonly uint[] Pal14 =
         {
