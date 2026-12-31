@@ -1,3 +1,4 @@
+#if UNIT_TESTS
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -280,3 +281,4 @@ namespace GeneCultivation.Tests
         }
     }
 }
+#endif

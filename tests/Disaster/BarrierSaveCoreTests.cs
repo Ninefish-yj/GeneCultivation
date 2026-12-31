@@ -1,3 +1,4 @@
+#if UNIT_TESTS
 using Code.Disaster;
 using Xunit;
 
@@ -42,3 +43,4 @@ namespace GeneCultivation.Tests
         }
     }
 }
+#endif

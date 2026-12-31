@@ -1,3 +1,4 @@
+#if UNIT_TESTS
 using Code.Combat;
 using Xunit;
 
@@ -126,3 +127,4 @@ namespace GeneCultivation.Tests
         }
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if UNIT_TESTS
 using Code.UI;
 using Xunit;
 
@@ -46,3 +47,4 @@ namespace GeneCultivation.Tests.UI
         }
     }
 }
+#endif

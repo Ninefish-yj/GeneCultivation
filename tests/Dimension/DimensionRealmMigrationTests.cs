@@ -1,3 +1,4 @@
+#if UNIT_TESTS
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -211,3 +212,4 @@ namespace GeneCultivation.Tests
         }
     }
 }
+#endif

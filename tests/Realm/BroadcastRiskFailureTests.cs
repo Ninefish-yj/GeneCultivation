@@ -1,3 +1,4 @@
+#if UNIT_TESTS
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -151,3 +152,4 @@ namespace GeneCultivation.Tests.Realm
         }
     }
 }
+#endif

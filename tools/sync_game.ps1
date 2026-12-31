@@ -1,6 +1,6 @@
 ﻿# sync_game.ps1 - 仓库源码 -> 所有"游戏实际读取"的 mod 源码目录（NML 下次启动自动重编）
 # 由 .git/hooks/post-commit 与 tools/gc.ps1 的 [2]/[1] 调用；这是**唯一真源**。
-# 特性: /MIR 镜像（仓库删掉的文件，目标里也会删掉，杜绝旧代码残留）
+# 仅镜像发行包的运行目录。NML 会递归编译模组目录内的 .cs，不读取项目文件的排除规则。
 # 退出码: 0 全部成功 / 1 至少一个目标失败（robocopy 错误码 >= 8）
 $ErrorActionPreference = 'Stop'
 
@@ -14,14 +14,41 @@ if ([string]::IsNullOrWhiteSpace($SteamRoot)) {
         Where-Object { Test-Path $_ } | Select-Object -First 1
 }
 
-$excludeDirs = @('.git', 'bin', 'obj', 'dist', '.devcontainer', 'refs', 'tools')
+$runtime = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'runtime_files.psd1')
+$manifest = Get-Content -LiteralPath (Join-Path $src 'mod.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$excludeDirs = @('.git', 'bin', 'obj', 'dist', '.devcontainer', 'refs', 'tools', 'tests')
 $excludeFiles = @(
-    '*.py', '*.log', '*.pdb', '*.md',
+    '*.py', '*.log', '*.pdb',
     'remaining.txt', 'untranslated.csv', '_translation_gaps.txt',
     '.gitattributes', '.gitignore',
     '*.csproj', '*.sln',
     'pack.ps1', 'push.ps1', 'push.cmd', 'release.sh', 'sync_game.ps1', 'menu.ps1', 'setup-dev.ps1'
 )
+
+function Sync-RuntimeFiles([string]$Source, [string]$Destination, [string[]]$Options) {
+    $rcArgs = @($Source, $Destination) + $Options + @('/XJ', '/XD') + $excludeDirs + @('/XF') + $excludeFiles +
+        @('/R:1', '/W:1', '/NFL', '/NDL', '/NJH', '/NJS', '/NP')
+    & 'C:\Windows\System32\Robocopy.exe' @rcArgs
+    if ($LASTEXITCODE -ge 8) {
+        throw "[sync] robocopy exit $LASTEXITCODE : $Destination"
+    }
+}
+
+function Move-LegacyTests([string]$ModPath) {
+    # /XD 不会移走旧版本已复制的测试。只处理独立安装目录，保留完整备份。
+    $legacy = Join-Path $ModPath 'tests'
+    if (-not (Test-Path -LiteralPath $legacy)) { return }
+    $item = Get-Item -LiteralPath $legacy -Force
+    if (-not $item.PSIsContainer -or $item.Parent.FullName -ne $ModPath -or
+        ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        throw "[sync] unexpected tests path: $legacy"
+    }
+    $backupRoot = [IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA 'GeneCultivation\sync-backups'))
+    $backup = Join-Path $backupRoot ('tests-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $backupRoot -Force | Out-Null
+    Move-Item -LiteralPath $item.FullName -Destination $backup
+    Write-Host "[sync] tests backup: $backup"
+}
 
 # 目标表：统一用 $env:USERPROFILE，避免换用户名/换机后路径失配
 $targets = @(
@@ -35,44 +62,55 @@ if ($SteamRoot) {
 foreach ($luncherName in @('OWL_worldboxGameLuncher', 'OWL_worldboxGameLauncher')) {
     $gv = Join-Path $env:USERPROFILE ('AppData\Local\' + $luncherName + '\gameversion')
     if (-not (Test-Path -LiteralPath $gv)) { continue }
-    $ver = Get-ChildItem -LiteralPath $gv -Directory -Filter 'worldbox-*' -ErrorAction SilentlyContinue |
-        Select-Object -First 1
-    if ($ver) {
-        $owlMod = Get-ChildItem -LiteralPath (Join-Path $ver.FullName 'mods') -Directory -ErrorAction SilentlyContinue |
-            Where-Object { $_.Name -match 'Gene|基因' } | Select-Object -First 1
-        if ($owlMod) { $targets += $owlMod.FullName }
+    foreach ($ver in Get-ChildItem -LiteralPath $gv -Directory -Filter 'worldbox-*') {
+        $mods = Join-Path $ver.FullName 'mods'
+        if (-not (Test-Path -LiteralPath $mods)) { continue }
+        foreach ($candidate in Get-ChildItem -LiteralPath $mods -Directory) {
+            if ($candidate.Name -notmatch 'Gene|基因') { continue }
+            $json = Join-Path $candidate.FullName 'mod.json'
+            if ((Test-Path -LiteralPath $json) -and
+                (Get-Content -LiteralPath $json -Raw -Encoding UTF8 | ConvertFrom-Json).GUID -eq $manifest.GUID) {
+                $targets += $candidate.FullName
+            }
+        }
     }
-    break
 }
 
-$failed = @()
 $synced = 0
-foreach ($dst in $targets) {
+foreach ($dst in ($targets | Select-Object -Unique)) {
     if (-not (Test-Path -LiteralPath $dst)) {
         Write-Host ('[sync] skip (not found): ' + $dst)
         continue
     }
-    $rcArgs = @($src, $dst, '/MIR', '/XD') + $excludeDirs + @('/XF') + $excludeFiles + @('/R:1', '/W:1', '/NFL', '/NDL', '/NJH', '/NJS', '/NP')
-    & 'C:\Windows\System32\Robocopy.exe' @rcArgs | Out-Null
-    $code = $LASTEXITCODE
-    # robocopy: 0-7 表示成功（含"有文件被复制/多余文件被删"），>= 8 才是真失败
-    if ($code -ge 8) {
-        Write-Host ('[sync] FAIL (robocopy exit ' + $code + '): ' + $dst)
-        $failed += $dst
-    } else {
-        Write-Host ('[sync] ok: ' + $dst)
-        $synced++
+    $target = Get-Item -LiteralPath $dst
+    $dst = $target.FullName
+    $json = Join-Path $dst 'mod.json'
+    if (($target.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+        (Test-Path -LiteralPath (Join-Path $dst '.git')) -or
+        (Test-Path -LiteralPath (Join-Path $dst 'GeneCultivation.csproj')) -or
+        ((Test-Path -LiteralPath $json) -and
+            (Get-Content -LiteralPath $json -Raw -Encoding UTF8 | ConvertFrom-Json).GUID -ne $manifest.GUID)) {
+        throw "[sync] invalid mod destination: $dst"
     }
+    foreach ($dir in $runtime.Directories) {
+        $path = Join-Path $dst $dir
+        if ((Test-Path -LiteralPath $path) -and
+            ((Get-Item -LiteralPath $path).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "[sync] unexpected link: $path"
+        }
+        Sync-RuntimeFiles (Join-Path $src $dir) $path @('/MIR', '/XF', '*.md')
+    }
+    Move-LegacyTests $dst
+    Sync-RuntimeFiles $src $dst $runtime.RootFiles
+    $codeRoot = (Join-Path $dst 'Code') + '\'
+    foreach ($file in Get-ChildItem -LiteralPath $dst -Filter '*.cs' -File -Recurse -Force) {
+        if ($file.FullName -ne (Join-Path $dst 'ModClass.cs') -and
+            -not $file.FullName.StartsWith($codeRoot, [StringComparison]::OrdinalIgnoreCase)) {
+            throw "[sync] unexpected source: $($file.FullName)"
+        }
+    }
+    Write-Host "[sync] ok: $dst"
+    $synced++
 }
-
-$ver = '?'
-$rawJson = Get-Content -LiteralPath (Join-Path $src 'mod.json') -Raw
-$m = [regex]::Match($rawJson, '"version"\s*:\s*"([^"]+)"')
-if ($m.Success) { $ver = $m.Groups[1].Value }
-Write-Host ('[sync] version ' + $ver + ', synced: ' + $synced + ', failed: ' + $failed.Count)
-
-if ($failed.Count -gt 0) {
-    foreach ($f in $failed) { Write-Host ('[sync] 未写入: ' + $f) }
-    exit 1
-}
+Write-Host "[sync] version $($manifest.version), synced: $synced, failed: 0"
 exit 0

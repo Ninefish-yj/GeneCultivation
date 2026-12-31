@@ -1,3 +1,4 @@
+#if UNIT_TESTS
 using System.Collections.Generic;
 using Code.Combat.Fx.PixelFx;
 using Xunit;
@@ -93,3 +94,4 @@ namespace GeneCultivation.Tests
         }
     }
 }
+#endif

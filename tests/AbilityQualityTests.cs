@@ -1,3 +1,4 @@
+#if UNIT_TESTS
 using System.Collections.Generic;
 using Code.Realm.AbilityCodex;
 using Xunit;
@@ -263,3 +264,4 @@ namespace GeneCultivation.Tests
         }
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if UNIT_TESTS
 using System.Collections.Generic;
 using Code.Sect;
 using Xunit;
@@ -285,3 +286,4 @@ namespace GeneCultivation.Tests.Sect
         }
     }
 }
+#endif

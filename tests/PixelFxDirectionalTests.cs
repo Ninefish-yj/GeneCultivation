@@ -1,3 +1,4 @@
+#if UNIT_TESTS
 using System;
 using Code.Combat.Fx.PixelFx;
 using Code.Combat.Moves;
@@ -194,3 +195,4 @@ namespace GeneCultivation.Tests
         }
     }
 }
+#endif

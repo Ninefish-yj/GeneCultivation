@@ -1,3 +1,4 @@
+#if UNIT_TESTS
 using System;
 using System.IO;
 using Code.Dimension;
@@ -82,3 +83,4 @@ namespace GeneCultivation.Tests.Dimension
         public void Dispose() => Directory.Delete(_root, true);
     }
 }
+#endif

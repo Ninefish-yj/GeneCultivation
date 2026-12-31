@@ -1,3 +1,4 @@
+#if UNIT_TESTS
 using System.Collections.Generic;
 using Code.Dimension;
 using Xunit;
@@ -286,3 +287,4 @@ namespace GeneCultivation.Tests
         }
     }
 }
+#endif

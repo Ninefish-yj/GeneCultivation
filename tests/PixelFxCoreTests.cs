@@ -1,3 +1,4 @@
+#if UNIT_TESTS
 using Code.Combat.Fx.PixelFx;
 using Xunit;
 
@@ -157,3 +158,4 @@ namespace GeneCultivation.Tests
         }
     }
 }
+#endif

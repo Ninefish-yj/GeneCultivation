@@ -1,3 +1,4 @@
+#if UNIT_TESTS
 using System.Collections.Generic;
 using Code.Core;
 using Code.Disaster;
@@ -192,3 +193,4 @@ namespace GeneCultivation.Tests.Disaster
         }
     }
 }
+#endif

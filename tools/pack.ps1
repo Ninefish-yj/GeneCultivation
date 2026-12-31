@@ -29,14 +29,14 @@ New-Item -ItemType Directory -Force -Path $pkgDir | Out-Null
 
 try {
     # ---------- 1) 根目录白名单 ----------
-    $rootFiles = @('mod.json', 'icon.png', 'default_config.json', 'LICENSE', 'ModClass.cs', 'README.md')
-    foreach ($f in $rootFiles) {
+    $runtime = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'runtime_files.psd1')
+    foreach ($f in $runtime.RootFiles) {
         $p = Join-Path $modDir $f
         if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination $pkgDir -Force }
     }
 
     # ---------- 2) 运行期目录（整体复制，随后清理） ----------
-    foreach ($d in @('Code', 'Locales', 'GameResources')) {
+    foreach ($d in $runtime.Directories) {
         $p = Join-Path $modDir $d
         if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination $pkgDir -Recurse -Force }
     }
