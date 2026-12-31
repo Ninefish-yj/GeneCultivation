@@ -34,9 +34,10 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 TARGET = os.path.join(REPO, 'GameResources', 'ui', 'ability_icons')
 BACKUP = os.path.join(REPO, 'tools', 'ability_icons', 'src_icons')
 COMPARE_PNG = os.path.join(REPO, 'verification', 'ability_icons_repack_compare.png')
-LIMIT_BYTES = 2 * 1024 * 1024
+LIMIT_BYTES = int(3.5 * 1024 * 1024)  # 与 tools/pxfx_book/asset_budget.py 的 --icons-limit-mb 默认 3.5 对齐（435 枚图标实测 3.06 MB）
 
-# 目标色：全图唯一平涂深红（见 Code/Realm/AbilityCodex/AbilityIconDb.cs）
+# 兜底色：单色平涂图找不到唯一色时退回火系深红（见 Code/Realm/AbilityCodex/AbilityIconDb.cs）；
+# 正常路径由图像自身 alpha>0 处的唯一 RGB 决定（火系深红 #9B1C16 / 水系冷蓝 #1B3E9B）。
 FILL = (155, 28, 22)
 
 
@@ -78,13 +79,14 @@ def quantize_alpha(a):
     return (np.clip((a + 8) // 17, 0, 15) * 17).astype(np.uint8)
 
 
-def repack_one(src_path, dst_path):
-    """原件 RGBA → 索引色 + tRNS PNG。返回 (before_bytes, after_bytes)。"""
+def repack_one(src_path, dst_path, pFill=FILL):
+    """原件 RGBA → 索引色 + tRNS PNG。返回 (before_bytes, after_bytes)。
+    pFill 为原件 alpha>0 处的唯一 RGB（索引色板 256 项全写它）。"""
     im = Image.open(src_path).convert('RGBA')
     a = np.asarray(im)
     q = quantize_alpha(a[..., 3])
     idx = Image.fromarray(q, 'P')
-    idx.putpalette(list(FILL) * 256)
+    idx.putpalette(list(pFill) * 256)
     # transparency: 下标 i → alpha i（下标即量化后的 alpha 值 0/17/.../255）
     idx.save(dst_path, 'PNG', transparency=bytes(range(256)), optimize=True)
     return os.path.getsize(src_path), os.path.getsize(dst_path)
@@ -105,7 +107,9 @@ def cmd_apply(args):
         if not os.path.exists(bak):
             # 备份原件（首次，逐字节复制）；已有备份则绝不覆盖（防止二次运行把压缩版当原件备份）
             shutil.copy2(p, bak)
-        before, after = repack_one(bak, p)
+        # 色板取原件自身的唯一平涂色（火深红 / 水冷蓝），找不到才退回 FILL。
+        fill = eligible(Image.open(bak)) or FILL
+        before, after = repack_one(bak, p, fill)
         done.append((name, before, after))
     tb = sum(x[1] for x in done)
     ta = sum(x[2] for x in done)

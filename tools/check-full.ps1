@@ -15,19 +15,19 @@ if (-not $py) {
 
 $failed = 0
 
-Write-Host "[1/5] 模块边界（严格）"
+Write-Host "[1/6] 模块边界（严格）"
 & $py "tools/check-boundaries.py" --strict
 if ($LASTEXITCODE -ne 0) { $failed = 1 }
 
-Write-Host "[2/5] 文档链接"
+Write-Host "[2/6] 文档链接"
 & $py "tools/check-wiki-links.py"
 if ($LASTEXITCODE -ne 0) { $failed = 1 }
 
-Write-Host "[3/5] 单文件行数"
+Write-Host "[3/6] 单文件行数"
 & $py "tools/check-file-size.py"
 if ($LASTEXITCODE -ne 0) { $failed = 1 }
 
-Write-Host "[4/5] 纯逻辑测试"
+Write-Host "[4/6] 纯逻辑测试"
 if (Get-Command dotnet -ErrorAction SilentlyContinue) {
     & dotnet test "tests/GeneCultivation.Tests.csproj" -c Release --nologo
     if ($LASTEXITCODE -ne 0) { $failed = 1 }
@@ -36,13 +36,17 @@ if (Get-Command dotnet -ErrorAction SilentlyContinue) {
     $failed = 1
 }
 
-Write-Host "[5/5] 模组编译（有 refs/ 时）"
+Write-Host "[5/6] 模组编译（有 refs/ 时）"
 if ((Test-Path "refs") -and (Get-Command dotnet -ErrorAction SilentlyContinue)) {
     & dotnet build "GeneCultivation.csproj" -c Release -p:UseSharedCompilation=false
     if ($LASTEXITCODE -ne 0) { $failed = 1 }
 } else {
     Write-Host "[skip] 缺少 refs/；请在本机或私有 CI 注入后重跑"
 }
+
+Write-Host "[6/6] 特质/状态图标对账"
+& $py "tools/i18n/audit_icons.py"
+if ($LASTEXITCODE -ne 0) { $failed = 1 }
 
 if ($failed -ne 0) {
     Write-Host "[FAIL] 全量检查未通过"

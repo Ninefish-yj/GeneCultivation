@@ -43,3 +43,6 @@ for f in (REG, REG2):
 print(f"特质/状态图标对账完成，问题 {len(issues)} 条:")
 for kind, tid, msg in issues:
     print(f"  [{kind}] {tid}: {msg}")
+
+# 非零退出码供打包/发布门禁判断
+raise SystemExit(1 if issues else 0)

@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # ============================================================
-# 水系九律纹样图标程序化生成器（纯开发工具，不参与构建/打包）
+# 水系十六律纹样图标程序化生成器（纯开发工具，不参与构建/打包）
 #
-# 成品：GameResources/ui/ability_icons/sprite_137.png … sprite_145.png
+# 成品：GameResources/ui/ability_icons/sprite_137.png … sprite_152.png
 #   - 512×512 RGBA-8 透明底 PNG，非隔行；全图 RGB 恒为水系单色 #1B3E9B，
 #     alpha 承载形状与抗锯齿；无渐变 / 无高光 / 无文字 / 无橙色。
-#   - 纹样语言：波纹、涡纹、水滴、回环；九枚构图彼此明显不同。
+#   - 纹样语言：波纹、涡纹、水滴、回环；十六枚构图彼此明显不同。
 #
 # 流程（可重复运行，确定性结果）：
 #   1) 2× 超采样 1024×1024 灰度 mask 上用 PIL 矢量原语绘制各枚纹样
 #   2) 按 alpha 包围盒裁切 → 等比缩进 512×512（四周 ≥ MARGIN px 透明边距，居中）
 #   3) 整枚强制填回唯一平涂水色 #1B3E9B，只保留 alpha 作为形状与抗锯齿
-#   4) 落盘 PNG；可选 --sheet 生成 3×3 预览板 verification/ability_icons_water_sheet.png
+#   4) 落盘 PNG；可选 --sheet 生成自适应行列预览板 verification/ability_icons_water_sheet.png
 #
 # 用法：
-#   python3 tools/ability_icon_src/water_sigils.py            # 生成 9 枚 PNG 并打印自检数值
+#   python3 tools/ability_icon_src/water_sigils.py            # 生成 16 枚 PNG 并打印自检数值
 #   python3 tools/ability_icon_src/water_sigils.py --sheet   # 同时生成预览板
 # ============================================================
 import hashlib
@@ -52,6 +52,13 @@ WATER_SIGILS = [
     ("sprite_143", "倾天", "Skyfall Deluge"),
     ("sprite_144", "回澜", "Returning Wave"),
     ("sprite_145", "归墟", "Return to the Deep"),
+    ("sprite_146", "水主", "Water Lord"),
+    ("sprite_147", "泉眼", "Spring Eye"),
+    ("sprite_148", "细涧", "Thin Runnel"),
+    ("sprite_149", "深潭", "Deep Pool"),
+    ("sprite_150", "暗涌", "Undercurrent"),
+    ("sprite_151", "江潮", "River Tide"),
+    ("sprite_152", "沧海", "Boundless Sea"),
 ]
 
 
@@ -228,8 +235,116 @@ def motif_145():
     return m
 
 
+# ---------------------------------------------------------- 传承链七枚
+def motif_146():
+    """水主：万水朝宗——中央宝座式主涡徽记，四向八道弯弧向心归朝（体量最厚重）。"""
+    m = _new_mask()
+    d = ImageDraw.Draw(m)
+    # 四正位厚流归朝（内收弯弧）
+    _draw_stream(m, [(512, 132), (474, 226), (500, 310)], 76)
+    _draw_stream(m, [(512, 892), (550, 798), (524, 714)], 76)
+    _draw_stream(m, [(132, 512), (226, 474), (310, 500)], 76)
+    _draw_stream(m, [(892, 512), (798, 550), (714, 524)], 76)
+    # 四斜位辅流（弯向心）
+    _draw_stream(m, [(240, 240), (306, 296), (366, 366)], 54)
+    _draw_stream(m, [(784, 240), (718, 296), (658, 366)], 54)
+    _draw_stream(m, [(240, 784), (306, 728), (366, 658)], 54)
+    _draw_stream(m, [(784, 784), (718, 728), (658, 658)], 54)
+    # 中央实心主涡宝座徽记：圆盘 + 冠顶 + 外环
+    d.ellipse([344, 344, 680, 680], fill=255)
+    d.polygon([(404, 362), (404, 274), (458, 322), (512, 266),
+               (566, 322), (620, 274), (620, 362)], fill=255)
+    _draw_arc(m, [298, 298, 726, 726], 0, 360, 26)
+    return m
+
+
+def motif_147():
+    """泉眼：山石裂口里渗出一股细流，下方垂一滴水珠。"""
+    m = _new_mask()
+    d = ImageDraw.Draw(m)
+    # 左右山石，中留裂缝
+    d.polygon([(176, 268), (372, 330), (350, 560), (188, 520)], fill=255)
+    d.polygon([(848, 268), (652, 330), (674, 560), (836, 520)], fill=255)
+    # 缝口渗出的细泉
+    _draw_stream(m, [(512, 348), (512, 610)], 26)
+    # 垂落水珠
+    _draw_droplet(m, 512, 716, 72)
+    # 泉眼旁两缕石纹
+    _draw_stream(m, [(260, 420), (330, 440)], 22)
+    _draw_stream(m, [(764, 420), (694, 440)], 22)
+    return m
+
+
+def motif_148():
+    """细涧：一条贴地绕石的窄流，蜿蜒绕过两枚石块。"""
+    m = _new_mask()
+    d = ImageDraw.Draw(m)
+    # 两枚贴地实心石块
+    d.ellipse([244, 462, 500, 658], fill=255)
+    d.ellipse([522, 372, 734, 540], fill=255)
+    # 绕石蜿蜒的窄流
+    _draw_stream(m, [(180, 660), (300, 672), (352, 600), (330, 500),
+                     (452, 420), (560, 430), (628, 456), (700, 540), (844, 566)], 34)
+    # 涧底托线
+    _draw_stream(m, [(220, 760), (512, 786), (804, 760)], 30)
+    return m
+
+
+def motif_149():
+    """深潭：同心多重水环层层内收，潭心一点深色涟漪/倒影。"""
+    m = _new_mask()
+    for rr in (88, 154, 220, 286):
+        _draw_arc(m, [512 - rr, 512 - rr, 512 + rr, 512 + rr], 0, 360, 24)
+    # 潭心涟漪倒影（实心小点）
+    ImageDraw.Draw(m).ellipse([482, 482, 542, 542], fill=255)
+    return m
+
+
+def motif_150():
+    """暗涌：上方平直水线，下方一道反向卷曲的暗流旋臂。"""
+    m = _new_mask()
+    # 上方平静水线（双层）
+    _draw_stream(m, [(170, 258), (854, 258)], 54)
+    _draw_stream(m, [(230, 326), (794, 326)], 30)
+    # 下方反向卷曲的暗流旋臂
+    _draw_stream(m, [(196, 600), (360, 700), (540, 668), (680, 566), (600, 478)], 58)
+    _draw_spiral(m, 616, 500, 20, 74, 1.25, 34, phase=math.radians(200))
+    _draw_stream(m, [(300, 780), (512, 740), (724, 780)], 30)
+    return m
+
+
+def motif_151():
+    """江潮：立起的潮头——卷起的浪峰加前推的浪线。"""
+    m = _new_mask()
+    # 立起并卷起的浪峰（近直立后回卷）
+    _draw_stream(m, [(360, 780), (380, 580), (470, 430), (630, 360)], 84)
+    _draw_spiral(m, 634, 358, 22, 82, 1.5, 36, phase=math.radians(-90))
+    # 前推的浪线（双层）
+    _draw_stream(m, [(260, 792), (500, 724), (764, 680)], 46)
+    _draw_stream(m, [(330, 660), (512, 600), (660, 560)], 30)
+    _draw_droplet(m, 560, 286, 30)
+    return m
+
+
+def motif_152():
+    """沧海：辽阔海面——层叠海平线与百川汇入的弧形水道。"""
+    m = _new_mask()
+    # 层叠海平线
+    _draw_stream(m, [(164, 356), (512, 326), (860, 356)], 40)
+    _draw_stream(m, [(164, 492), (512, 462), (860, 492)], 40)
+    _draw_stream(m, [(164, 628), (512, 598), (860, 628)], 40)
+    # 百川汇入的弧形水道
+    _draw_stream(m, [(190, 800), (356, 716), (470, 656)], 48)
+    _draw_stream(m, [(834, 800), (668, 716), (554, 656)], 48)
+    # 远海一线浪头
+    _draw_arc(m, [380, 200, 644, 320], 200, 340, 30)
+    return m
+
+
 MOTIFS = [motif_137, motif_138, motif_139, motif_140, motif_141,
-          motif_142, motif_143, motif_144, motif_145]
+          motif_142, motif_143, motif_144, motif_145,
+          motif_146, motif_147, motif_148, motif_149,
+          motif_150, motif_151, motif_152]
 
 
 # ---------------------------------------------------------- 归一化与落盘
@@ -296,8 +411,9 @@ def generate():
 def render_sheet(results):
     cell = 300
     label_h = 54
-    cols = 3
-    rows = 3
+    n = len(results)
+    cols = int(math.ceil(math.sqrt(n)))
+    rows = int(math.ceil(n / cols))
     bg = (32, 36, 46, 255)
     sheet = Image.new("RGBA", (cols * cell, rows * (cell + label_h)), bg)
     d = ImageDraw.Draw(sheet)

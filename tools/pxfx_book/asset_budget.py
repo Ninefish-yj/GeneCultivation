@@ -45,7 +45,7 @@ def main():
     ap.add_argument('--limit-mb', type=float, default=10.0)
     ap.add_argument('--top', type=int, default=15)
     ap.add_argument('--json', default='')
-    ap.add_argument('--icons-limit-mb', type=float, default=2.0)
+    ap.add_argument('--icons-limit-mb', type=float, default=3.5)
     args = ap.parse_args()
 
     if not os.path.isdir(FX):
@@ -74,9 +74,10 @@ def main():
         return 1
     print('  ✓ 在预算内（余量 %.2f MB）' % ((limit - total) / 1048576.0))
 
-    # ---- 顺带：技能图标目录预算（≤2MB）----
-    # 136 张 512×512 单色图标原为 RGBA 4 通道（4.95MB），已改「索引色 + tRNS」(见
-    # tools/ability_icons/repack_icons.py) 压到 1.47MB。若有人新加图标或改回 RGBA 就会顶破。
+    # ---- 顺带：技能图标目录预算（≤3MB）----
+    # 图鉴已从 136 条扩到 272 条（火 152 + 水 120 同源超能）：512×512 单色图标原为 RGBA 4 通道，
+    # 已改「索引色 + tRNS」(见 tools/ability_icons/repack_icons.py) 压到约 2.45MB；
+    # 若有人新加图标或改回 RGBA 就会顶破。
     if not os.path.isdir(ICONS):
         print('没有 %s，跳过图标预算检查' % ICONS)
         return 0

@@ -3,20 +3,20 @@
 # ============================================================
 # 维度空间图标程序化生成器（纯开发工具，不参与构建/打包）
 #
-# 成品：GameResources/ui/dimension_icons/sprite_001.png … sprite_145.png
+# 成品：GameResources/ui/dimension_icons/sprite_001.png … sprite_281.png
 #   - 512×512 RGBA-8 透明底 PNG，非隔行；单张全图仅一个色系：
-#     火系 sprite_001..136 = 深红 #9B1C16；水系 sprite_137..145 = 冷蓝 #1B3E9B
+#     火系 sprite_001..136 = 深红 #9B1C16；水系 sprite_137..281 = 冷蓝 #1B3E9B
 #     （与同号 ability_icons 同色，无橙黄高光/无渐变/无文字）
 #   - 构图 = 「该超能自己的小世界/星域」：
 #       · 中心：复用同号 ability_icons 纹章的 alpha 母题（缩放居中，保证该超能可辨识）
 #       · 外圈：带缺口的星门环（门环）+ 部分轨道回环 + 径向轨道刻痕
 #       · 星域：由纹章自身角向能量峰位派生的星点/星芒/星座连线/轨道弧/行星与拖尾
 #       · 不对称：纹章峰位 + 由 sprite id 哈希确定的抖动 → 每张星环缺口、星位、
-#         轨道倾角、行星/月牙/彗尾各不相同，145 张互可区分
+#         轨道倾角、行星/月牙/彗尾各不相同，281 张互可区分
 #
 # 用法：
 #   python3 tools/dimension_icon_src/dimension_sigils.py --sample     # 5 张样板
-#   python3 tools/dimension_icon_src/dimension_sigils.py --all        # 全部 145 张
+#   python3 tools/dimension_icon_src/dimension_sigils.py --all        # 全部 281 张
 #   python3 tools/dimension_icon_src/dimension_sigils.py --ids sprite_001,sprite_145
 # ============================================================
 import argparse
@@ -42,7 +42,7 @@ C = S // 2
 
 FIRE_RGB = (155, 28, 22)     # #9B1C16 火系深红主色
 WATER_RGB = (27, 62, 155)    # #1B3E9B 水系冷蓝主色（water_sigils 口径）
-WATER_IDS = set("sprite_%03d" % i for i in range(137, 146))
+WATER_IDS = set("sprite_%03d" % i for i in range(137, 282))
 
 EMBLEM_BOX = 540     # 中心纹章适配方框（1024 画布）
 HALO_R = 300         # 内层星晕环半径
@@ -414,7 +414,7 @@ def main():
     if args.sample:
         ids = SAMPLE_IDS
     elif args.all:
-        ids = ["sprite_%03d" % i for i in range(1, 146)]
+        ids = ["sprite_%03d" % i for i in range(1, 282)]
     elif args.ids:
         ids = [s.strip() for s in args.ids.split(",") if s.strip()]
     else:
