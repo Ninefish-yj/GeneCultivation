@@ -1,0 +1,8977 @@
+{
+ "techniques": [
+  {
+   "fx": "px-tech-bohui",
+   "cls": "PxTechBohui",
+   "verdict": "motif",
+   "motif": [
+    "Stick.SpeedLines",
+    "Stick.Impact",
+    "Stick.Spark",
+    "FlameBrush.Tongue",
+    "FlameBrush",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Patch",
+    "CharBrush",
+    "PxBrushAsh",
+    "PxCharBrush",
+    "PxEmberBrush",
+    "PxFlameBrush"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechBohui.cs",
+   "lines": 202,
+   "users": [
+    "tq_bohui"
+   ]
+  },
+  {
+   "fx": "px-tech-bohuo",
+   "cls": "PxTechBohuo",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "Stick.Spark",
+    "FlameBrush.Tongue",
+    "FlameBrush",
+    "EmberBrush",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Arc",
+    "PxCharBrush",
+    "PxEmberBrush",
+    "PxFlameBrush"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechBohuo.cs",
+   "lines": 210,
+   "users": [
+    "tq_bohuo"
+   ]
+  },
+  {
+   "fx": "px-tech-canjin_buxiao",
+   "cls": "PxTechCanjinBuxiao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechCanjinBuxiao.cs",
+   "lines": 29,
+   "users": [
+    "tq_canjin_buxiao"
+   ]
+  },
+  {
+   "fx": "px-tech-canjin_zhuoyin",
+   "cls": "PxTechCanjinZhuoyin",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechCanjinZhuoyin.cs",
+   "lines": 29,
+   "users": [
+    "tq_canjin_zhuoyin"
+   ]
+  },
+  {
+   "fx": "px-tech-canyan_cu",
+   "cls": "PxTechCanyanCu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechCanyanCu.cs",
+   "lines": 29,
+   "users": [
+    "tq_canyan_cu"
+   ]
+  },
+  {
+   "fx": "px-tech-canyan_pu",
+   "cls": "PxTechCanyanPu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechCanyanPu.cs",
+   "lines": 29,
+   "users": [
+    "tq_canyan_pu"
+   ]
+  },
+  {
+   "fx": "px-tech-changming_shouguang",
+   "cls": "PxTechChangmingShouguang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChangmingShouguang.cs",
+   "lines": 48,
+   "users": [
+    "tq_changming_shouguang"
+   ]
+  },
+  {
+   "fx": "px-tech-changming_yinran",
+   "cls": "PxTechChangmingYinran",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChangmingYinran.cs",
+   "lines": 29,
+   "users": [
+    "tq_changming_yinran"
+   ]
+  },
+  {
+   "fx": "px-tech-chilian_lezhi",
+   "cls": "PxTechChilianLezhi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChilianLezhi.cs",
+   "lines": 29,
+   "users": [
+    "tq_chilian_lezhi"
+   ]
+  },
+  {
+   "fx": "px-tech-chilian_raochuan",
+   "cls": "PxTechChilianRaochuan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChilianRaochuan.cs",
+   "lines": 29,
+   "users": [
+    "tq_chilian_raochuan"
+   ]
+  },
+  {
+   "fx": "px-tech-chilian_shuaibian",
+   "cls": "PxTechChilianShuaibian",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChilianShuaibian.cs",
+   "lines": 29,
+   "users": [
+    "tq_chilian_shuaibian"
+   ]
+  },
+  {
+   "fx": "px-tech-chimang_xianfan",
+   "cls": "PxTechChimangXianfan",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "Wave",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChimangXianfan.cs",
+   "lines": 114,
+   "users": [
+    "tq_chimang_xianfan"
+   ]
+  },
+  {
+   "fx": "px-tech-chimang_zhalie",
+   "cls": "PxTechChimangZhalie",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "Tornado",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChimangZhalie.cs",
+   "lines": 216,
+   "users": [
+    "tq_chimang_zhalie"
+   ]
+  },
+  {
+   "fx": "px-tech-chimang_zhinian",
+   "cls": "PxTechChimangZhinian",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Crack",
+    "PxCharBrush",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChimangZhinian.cs",
+   "lines": 196,
+   "users": [
+    "tq_chimang_zhinian"
+   ]
+  },
+  {
+   "fx": "px-tech-chimu_fengmenqiang",
+   "cls": "PxTechChimuFengmenqiang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChimuFengmenqiang.cs",
+   "lines": 29,
+   "users": [
+    "tq_chimu_fengmenqiang"
+   ]
+  },
+  {
+   "fx": "px-tech-chimu_hengyanmu",
+   "cls": "PxTechChimuHengyanmu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChimuHengyanmu.cs",
+   "lines": 29,
+   "users": [
+    "tq_chimu_hengyanmu"
+   ]
+  },
+  {
+   "fx": "px-tech-chimu_lvemu",
+   "cls": "PxTechChimuLvemu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChimuLvemu.cs",
+   "lines": 29,
+   "users": [
+    "tq_chimu_lvemu"
+   ]
+  },
+  {
+   "fx": "px-tech-chimu_zhanghuopifeng",
+   "cls": "PxTechChimuZhanghuopifeng",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChimuZhanghuopifeng.cs",
+   "lines": 29,
+   "users": [
+    "tq_chimu_zhanghuopifeng"
+   ]
+  },
+  {
+   "fx": "px-tech-chiyanguan_jiaguan",
+   "cls": "PxTechChiyanguanJiaguan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChiyanguanJiaguan.cs",
+   "lines": 29,
+   "users": [
+    "tq_chiyanguan_jiaguan"
+   ]
+  },
+  {
+   "fx": "px-tech-chiyanguan_mianguanghu",
+   "cls": "PxTechChiyanguanMianguanghu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChiyanguanMianguanghu.cs",
+   "lines": 29,
+   "users": [
+    "tq_chiyanguan_mianguanghu"
+   ]
+  },
+  {
+   "fx": "px-tech-chiyanguan_weiya",
+   "cls": "PxTechChiyanguanWeiya",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChiyanguanWeiya.cs",
+   "lines": 29,
+   "users": [
+    "tq_chiyanguan_weiya"
+   ]
+  },
+  {
+   "fx": "px-tech-chiyanguan_zhuoji",
+   "cls": "PxTechChiyanguanZhuoji",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChiyanguanZhuoji.cs",
+   "lines": 29,
+   "users": [
+    "tq_chiyanguan_zhuoji"
+   ]
+  },
+  {
+   "fx": "px-tech-chiyu_chizhan",
+   "cls": "PxTechChiyuChizhan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChiyuChizhan.cs",
+   "lines": 48,
+   "users": [
+    "tq_chiyu_chizhan"
+   ]
+  },
+  {
+   "fx": "px-tech-chiyu_linpi",
+   "cls": "PxTechChiyuLinpi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChiyuLinpi.cs",
+   "lines": 29,
+   "users": [
+    "tq_chiyu_linpi"
+   ]
+  },
+  {
+   "fx": "px-tech-chiyu_tiebei",
+   "cls": "PxTechChiyuTiebei",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChiyuTiebei.cs",
+   "lines": 29,
+   "users": [
+    "tq_chiyu_tiebei"
+   ]
+  },
+  {
+   "fx": "px-tech-chiyu_yubian",
+   "cls": "PxTechChiyuYubian",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChiyuYubian.cs",
+   "lines": 29,
+   "users": [
+    "tq_chiyu_yubian"
+   ]
+  },
+  {
+   "fx": "px-tech-chouxin",
+   "cls": "PxTechChouxin",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "FlameBrush.Tongue",
+    "FlameBrush",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Patch",
+    "CharBrush",
+    "PxCharBrush",
+    "PxEmberBrush",
+    "PxFlameBrush"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChouxin.cs",
+   "lines": 228,
+   "users": [
+    "tq_chouxin"
+   ]
+  },
+  {
+   "fx": "px-tech-chuyan_huochi",
+   "cls": "PxTechChuyanHuochi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChuyanHuochi.cs",
+   "lines": 48,
+   "users": [
+    "tq_chuyan_huochi"
+   ]
+  },
+  {
+   "fx": "px-tech-chuyan_jinguang",
+   "cls": "PxTechChuyanJinguang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChuyanJinguang.cs",
+   "lines": 29,
+   "users": [
+    "tq_chuyan_jinguang"
+   ]
+  },
+  {
+   "fx": "px-tech-chuyan_kuaishi",
+   "cls": "PxTechChuyanKuaishi",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Seg",
+    "Stick.Ring",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "Poly",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChuyanKuaishi.cs",
+   "lines": 369,
+   "users": [
+    "tq_chuyan_kuaishi"
+   ]
+  },
+  {
+   "fx": "px-tech-chuyan_suohe",
+   "cls": "PxTechChuyanSuohe",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChuyanSuohe.cs",
+   "lines": 29,
+   "users": [
+    "tq_chuyan_suohe"
+   ]
+  },
+  {
+   "fx": "px-tech-chuyan_xuanzhang",
+   "cls": "PxTechChuyanXuanzhang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChuyanXuanzhang.cs",
+   "lines": 29,
+   "users": [
+    "tq_chuyan_xuanzhang"
+   ]
+  },
+  {
+   "fx": "px-tech-chuyu_nuanzhao",
+   "cls": "PxTechChuyuNuanzhao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChuyuNuanzhao.cs",
+   "lines": 29,
+   "users": [
+    "tq_chuyu_nuanzhao"
+   ]
+  },
+  {
+   "fx": "px-tech-chuyu_qibu",
+   "cls": "PxTechChuyuQibu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChuyuQibu.cs",
+   "lines": 29,
+   "users": [
+    "tq_chuyu_qibu"
+   ]
+  },
+  {
+   "fx": "px-tech-chuyu_rongguang",
+   "cls": "PxTechChuyuRongguang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChuyuRongguang.cs",
+   "lines": 48,
+   "users": [
+    "tq_chuyu_rongguang"
+   ]
+  },
+  {
+   "fx": "px-tech-chuyu_zhanyu",
+   "cls": "PxTechChuyuZhanyu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechChuyuZhanyu.cs",
+   "lines": 29,
+   "users": [
+    "tq_chuyu_zhanyu"
+   ]
+  },
+  {
+   "fx": "px-tech-cuigu",
+   "cls": "PxTechCuigu",
+   "verdict": "motif",
+   "motif": [
+    "Poly",
+    "Bone"
+   ],
+   "bare": [
+    "Ellipse",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechCuigu.cs",
+   "lines": 182,
+   "users": [
+    "tq_cuigu"
+   ]
+  },
+  {
+   "fx": "px-tech-cuihuo_bengxing",
+   "cls": "PxTechCuihuoBengxing",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechCuihuoBengxing.cs",
+   "lines": 29,
+   "users": [
+    "tq_cuihuo_bengxing"
+   ]
+  },
+  {
+   "fx": "px-tech-cuihuo_maimu",
+   "cls": "PxTechCuihuoMaimu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechCuihuoMaimu.cs",
+   "lines": 29,
+   "users": [
+    "tq_cuihuo_maimu"
+   ]
+  },
+  {
+   "fx": "px-tech-cuihuo_zhuangqi",
+   "cls": "PxTechCuihuoZhuangqi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechCuihuoZhuangqi.cs",
+   "lines": 29,
+   "users": [
+    "tq_cuihuo_zhuangqi"
+   ]
+  },
+  {
+   "fx": "px-tech-cuiyan_chanyou",
+   "cls": "PxTechCuiyanChanyou",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechCuiyanChanyou.cs",
+   "lines": 29,
+   "users": [
+    "tq_cuiyan_chanyou"
+   ]
+  },
+  {
+   "fx": "px-tech-cuiyan_cuijia",
+   "cls": "PxTechCuiyanCuijia",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechCuiyanCuijia.cs",
+   "lines": 29,
+   "users": [
+    "tq_cuiyan_cuijia"
+   ]
+  },
+  {
+   "fx": "px-tech-cuiyan_pafeng",
+   "cls": "PxTechCuiyanPafeng",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechCuiyanPafeng.cs",
+   "lines": 29,
+   "users": [
+    "tq_cuiyan_pafeng"
+   ]
+  },
+  {
+   "fx": "px-tech-denghua_jiehua",
+   "cls": "PxTechDenghuaJiehua",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechDenghuaJiehua.cs",
+   "lines": 29,
+   "users": [
+    "tq_denghua_jiehua"
+   ]
+  },
+  {
+   "fx": "px-tech-denghua_tiemei",
+   "cls": "PxTechDenghuaTiemei",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechDenghuaTiemei.cs",
+   "lines": 29,
+   "users": [
+    "tq_denghua_tiemei"
+   ]
+  },
+  {
+   "fx": "px-tech-dengxin_dianzhang",
+   "cls": "PxTechDengxinDianzhang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechDengxinDianzhang.cs",
+   "lines": 29,
+   "users": [
+    "tq_dengxin_dianzhang"
+   ]
+  },
+  {
+   "fx": "px-tech-dengxin_pingzhang",
+   "cls": "PxTechDengxinPingzhang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechDengxinPingzhang.cs",
+   "lines": 29,
+   "users": [
+    "tq_dengxin_pingzhang"
+   ]
+  },
+  {
+   "fx": "px-tech-dengyou_di",
+   "cls": "PxTechDengyouDi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechDengyouDi.cs",
+   "lines": 29,
+   "users": [
+    "tq_dengyou_di"
+   ]
+  },
+  {
+   "fx": "px-tech-dengyou_huoxian",
+   "cls": "PxTechDengyouHuoxian",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechDengyouHuoxian.cs",
+   "lines": 29,
+   "users": [
+    "tq_dengyou_huoxian"
+   ]
+  },
+  {
+   "fx": "px-tech-dieyan_diehuochi",
+   "cls": "PxTechDieyanDiehuochi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechDieyanDiehuochi.cs",
+   "lines": 48,
+   "users": [
+    "tq_dieyan_diehuochi"
+   ]
+  },
+  {
+   "fx": "px-tech-dieyan_jiaozuosuo",
+   "cls": "PxTechDieyanJiaozuosuo",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechDieyanJiaozuosuo.cs",
+   "lines": 48,
+   "users": [
+    "tq_dieyan_jiaozuosuo"
+   ]
+  },
+  {
+   "fx": "px-tech-dieyan_lvehuo",
+   "cls": "PxTechDieyanLvehuo",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechDieyanLvehuo.cs",
+   "lines": 29,
+   "users": [
+    "tq_dieyan_lvehuo"
+   ]
+  },
+  {
+   "fx": "px-tech-dieyan_sandiefenchang",
+   "cls": "PxTechDieyanSandiefenchang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechDieyanSandiefenchang.cs",
+   "lines": 48,
+   "users": [
+    "tq_dieyan_sandiefenchang"
+   ]
+  },
+  {
+   "fx": "px-tech-douyan_chanshen",
+   "cls": "PxTechDouyanChanshen",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechDouyanChanshen.cs",
+   "lines": 34,
+   "users": [
+    "tq_douyan_chanshen"
+   ]
+  },
+  {
+   "fx": "px-tech-douyan_tanpi",
+   "cls": "PxTechDouyanTanpi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechDouyanTanpi.cs",
+   "lines": 34,
+   "users": [
+    "tq_douyan_tanpi"
+   ]
+  },
+  {
+   "fx": "px-tech-douyan_zhahen",
+   "cls": "PxTechDouyanZhahen",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechDouyanZhahen.cs",
+   "lines": 29,
+   "users": [
+    "tq_douyan_zhahen"
+   ]
+  },
+  {
+   "fx": "px-tech-douyan_zheke",
+   "cls": "PxTechDouyanZheke",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechDouyanZheke.cs",
+   "lines": 29,
+   "users": [
+    "tq_douyan_zheke"
+   ]
+  },
+  {
+   "fx": "px-tech-duanhuo_guanxian",
+   "cls": "PxTechDuanhuoGuanxian",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechDuanhuoGuanxian.cs",
+   "lines": 29,
+   "users": [
+    "tq_duanhuo_guanxian"
+   ]
+  },
+  {
+   "fx": "px-tech-duanhuo_shijia",
+   "cls": "PxTechDuanhuoShijia",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechDuanhuoShijia.cs",
+   "lines": 29,
+   "users": [
+    "tq_duanhuo_shijia"
+   ]
+  },
+  {
+   "fx": "px-tech-duanhuo_tiezhang",
+   "cls": "PxTechDuanhuoTiezhang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechDuanhuoTiezhang.cs",
+   "lines": 52,
+   "users": [
+    "tq_duanhuo_tiezhang"
+   ]
+  },
+  {
+   "fx": "px-tech-fenfeng",
+   "cls": "PxTechFenfeng",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Rays",
+    "Stick.SpeedLines",
+    "Stick.Impact",
+    "Stick.Ring",
+    "Stick.Spark"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFenfeng.cs",
+   "lines": 257,
+   "users": [
+    "tq_fenfeng"
+   ]
+  },
+  {
+   "fx": "px-tech-fengkou",
+   "cls": "PxTechFengkou",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "Stick.Ring"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFengkou.cs",
+   "lines": 181,
+   "users": [
+    "tq_fengkou"
+   ]
+  },
+  {
+   "fx": "px-tech-fengla_difeng",
+   "cls": "PxTechFenglaDifeng",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFenglaDifeng.cs",
+   "lines": 29,
+   "users": [
+    "tq_fengla_difeng"
+   ]
+  },
+  {
+   "fx": "px-tech-fengla_roula",
+   "cls": "PxTechFenglaRoula",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFenglaRoula.cs",
+   "lines": 29,
+   "users": [
+    "tq_fengla_roula"
+   ]
+  },
+  {
+   "fx": "px-tech-fenglie",
+   "cls": "PxTechFenglie",
+   "verdict": "motif",
+   "motif": [
+    "Stick.SpeedLines",
+    "Stick.Impact",
+    "Stick.Spark"
+   ],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFenglie.cs",
+   "lines": 159,
+   "users": [
+    "tq_fenglie"
+   ]
+  },
+  {
+   "fx": "px-tech-fengming_dianming",
+   "cls": "PxTechFengmingDianming",
+   "verdict": "motif",
+   "motif": [
+    "Arc",
+    "Rib",
+    "Phoenix",
+    "Rib",
+    "PxFireAtlas",
+    "PxMixedDraw",
+    "PxFireAtlas"
+   ],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFengmingDianming.cs",
+   "lines": 353,
+   "users": [
+    "tq_fengming_dianming"
+   ]
+  },
+  {
+   "fx": "px-tech-fengming_huansheng",
+   "cls": "PxTechFengmingHuansheng",
+   "verdict": "motif",
+   "motif": [
+    "Arc",
+    "Wave",
+    "Phoenix",
+    "PxFireAtlas",
+    "PxFireAtlas"
+   ],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFengmingHuansheng.cs",
+   "lines": 340,
+   "users": [
+    "tq_fengming_huansheng"
+   ]
+  },
+  {
+   "fx": "px-tech-fengming_xianchan",
+   "cls": "PxTechFengmingXianchan",
+   "verdict": "motif",
+   "motif": [
+    "Arc",
+    "Rib",
+    "Phoenix",
+    "Rib",
+    "PxFireAtlas",
+    "PxFireAtlas"
+   ],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFengmingXianchan.cs",
+   "lines": 346,
+   "users": [
+    "tq_fengming_xianchan"
+   ]
+  },
+  {
+   "fx": "px-tech-fengming_xinmai",
+   "cls": "PxTechFengmingXinmai",
+   "verdict": "motif",
+   "motif": [
+    "Arc",
+    "Phoenix",
+    "PxFireAtlas",
+    "PxMixedDraw",
+    "PxFireAtlas"
+   ],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFengmingXinmai.cs",
+   "lines": 312,
+   "users": [
+    "tq_fengming_xinmai"
+   ]
+  },
+  {
+   "fx": "px-tech-fengren",
+   "cls": "PxTechFengren",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Crescent",
+    "Stick.Seg",
+    "Stick.Ring",
+    "Stick.Spark",
+    "Arc"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFengren.cs",
+   "lines": 255,
+   "users": [
+    "tq_fengren"
+   ]
+  },
+  {
+   "fx": "px-tech-fengyan_chong",
+   "cls": "PxTechFengyanChong",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFengyanChong.cs",
+   "lines": 29,
+   "users": [
+    "tq_fengyan_chong"
+   ]
+  },
+  {
+   "fx": "px-tech-fengyan_shen",
+   "cls": "PxTechFengyanShen",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFengyanShen.cs",
+   "lines": 29,
+   "users": [
+    "tq_fengyan_shen"
+   ]
+  },
+  {
+   "fx": "px-tech-fengyin",
+   "cls": "PxTechFengyin",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Rays",
+    "Stick.Impact",
+    "Stick.Ring",
+    "Stick.Spark"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFengyin.cs",
+   "lines": 146,
+   "users": [
+    "tq_fengyin"
+   ]
+  },
+  {
+   "fx": "px-tech-fenjie_dianhuo",
+   "cls": "PxTechFenjieDianhuo",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFenjieDianhuo.cs",
+   "lines": 29,
+   "users": [
+    "tq_fenjie_dianhuo"
+   ]
+  },
+  {
+   "fx": "px-tech-fenjie_fengjie",
+   "cls": "PxTechFenjieFengjie",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFenjieFengjie.cs",
+   "lines": 41,
+   "users": [
+    "tq_fenjie_fengjie"
+   ]
+  },
+  {
+   "fx": "px-tech-fenjie_shaojie",
+   "cls": "PxTechFenjieShaojie",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFenjieShaojie.cs",
+   "lines": 29,
+   "users": [
+    "tq_fenjie_shaojie"
+   ]
+  },
+  {
+   "fx": "px-tech-fenjie_yijie",
+   "cls": "PxTechFenjieYijie",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFenjieYijie.cs",
+   "lines": 37,
+   "users": [
+    "tq_fenjie_yijie"
+   ]
+  },
+  {
+   "fx": "px-tech-fennian",
+   "cls": "PxTechFennian",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Crescent",
+    "Stick.SpeedLines",
+    "Stick.Impact",
+    "Poly",
+    "Arc"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFennian.cs",
+   "lines": 223,
+   "users": [
+    "tq_fennian"
+   ]
+  },
+  {
+   "fx": "px-tech-fenquan_heihuquan",
+   "cls": "PxTechFenquanHeihuquan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFenquanHeihuquan.cs",
+   "lines": 48,
+   "users": [
+    "tq_fenquan_heihuquan"
+   ]
+  },
+  {
+   "fx": "px-tech-fenquan_quanbifenjin",
+   "cls": "PxTechFenquanQuanbifenjin",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFenquanQuanbifenjin.cs",
+   "lines": 29,
+   "users": [
+    "tq_fenquan_quanbifenjin"
+   ]
+  },
+  {
+   "fx": "px-tech-fenquan_quanmang",
+   "cls": "PxTechFenquanQuanmang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFenquanQuanmang.cs",
+   "lines": 29,
+   "users": [
+    "tq_fenquan_quanmang"
+   ]
+  },
+  {
+   "fx": "px-tech-fenquan_suodi",
+   "cls": "PxTechFenquanSuodi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFenquanSuodi.cs",
+   "lines": 48,
+   "users": [
+    "tq_fenquan_suodi"
+   ]
+  },
+  {
+   "fx": "px-tech-fenshen",
+   "cls": "PxTechFenshen",
+   "verdict": "motif",
+   "motif": [
+    "Stick.SpeedLines",
+    "Stick.Impact",
+    "Stick.Spark",
+    "FlameBrush.Tongue",
+    "FlameBrush",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Patch",
+    "CharBrush",
+    "PxCharBrush",
+    "PxEmberBrush",
+    "PxFlameBrush"
+   ],
+   "bare": [
+    "Ellipse",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFenshen.cs",
+   "lines": 221,
+   "users": [
+    "tq_fenshen"
+   ]
+  },
+  {
+   "fx": "px-tech-fenshi_canwen",
+   "cls": "PxTechFenshiCanwen",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFenshiCanwen.cs",
+   "lines": 29,
+   "users": [
+    "tq_fenshi_canwen"
+   ]
+  },
+  {
+   "fx": "px-tech-fenshi_guijin",
+   "cls": "PxTechFenshiGuijin",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Seg",
+    "Stick.Ring",
+    "Arc",
+    "Wave"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFenshiGuijin.cs",
+   "lines": 401,
+   "users": [
+    "tq_fenshi_guijin",
+    "tq_huozhu_wanhuo"
+   ]
+  },
+  {
+   "fx": "px-tech-fenshi_jinlong",
+   "cls": "PxTechFenshiJinlong",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFenshiJinlong.cs",
+   "lines": 41,
+   "users": [
+    "tq_fenshi_jinlong"
+   ]
+  },
+  {
+   "fx": "px-tech-fenshi_yuhuo",
+   "cls": "PxTechFenshiYuhuo",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFenshiYuhuo.cs",
+   "lines": 29,
+   "users": [
+    "tq_fenshi_yuhuo"
+   ]
+  },
+  {
+   "fx": "px-tech-fentian",
+   "cls": "PxTechFentian",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Rays",
+    "Stick.SpeedLines",
+    "Stick.Impact",
+    "Stick.Ring",
+    "Stick.Spark",
+    "FlameBrush.Tongue",
+    "FlameBrush",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Cracks",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Poly",
+    "Crack",
+    "PxCharBrush",
+    "PxEmberBrush",
+    "PxFlameBrush",
+    "PxFireLib"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFentian.cs",
+   "lines": 305,
+   "users": [
+    "tq_fentian"
+   ]
+  },
+  {
+   "fx": "px-tech-furan",
+   "cls": "PxTechFuran",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Patch",
+    "CharBrush",
+    "PxCharBrush",
+    "PxEmberBrush"
+   ],
+   "bare": [
+    "Ellipse",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFuran.cs",
+   "lines": 193,
+   "users": [
+    "tq_furan"
+   ]
+  },
+  {
+   "fx": "px-tech-fuyan_bo",
+   "cls": "PxTechFuyanBo",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFuyanBo.cs",
+   "lines": 29,
+   "users": [
+    "tq_fuyan_bo"
+   ]
+  },
+  {
+   "fx": "px-tech-fuyan_tui",
+   "cls": "PxTechFuyanTui",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFuyanTui.cs",
+   "lines": 29,
+   "users": [
+    "tq_fuyan_tui"
+   ]
+  },
+  {
+   "fx": "px-tech-fuzhi_fei",
+   "cls": "PxTechFuzhiFei",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Seg",
+    "Stick.Ring",
+    "Stick.Spark",
+    "Poly"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFuzhiFei.cs",
+   "lines": 292,
+   "users": [
+    "tq_fuzhi_fei"
+   ]
+  },
+  {
+   "fx": "px-tech-fuzhi_ran",
+   "cls": "PxTechFuzhiRan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechFuzhiRan.cs",
+   "lines": 29,
+   "users": [
+    "tq_fuzhi_ran"
+   ]
+  },
+  {
+   "fx": "px-tech-hengsao",
+   "cls": "PxTechHengsaoAtlas",
+   "verdict": "motif",
+   "motif": [
+    "Arc",
+    "Slash",
+    "PxFireAtlas",
+    "PxFireAtlas"
+   ],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHengsaoAtlas.cs",
+   "lines": 320,
+   "users": [
+    "tq_hengsao"
+   ]
+  },
+  {
+   "fx": "px-tech-huibu",
+   "cls": "PxTechHuibu",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuibu.cs",
+   "lines": 183,
+   "users": [
+    "tq_huibu"
+   ]
+  },
+  {
+   "fx": "px-tech-huisheng",
+   "cls": "PxTechHuisheng",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "Stick.Ring",
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Cracks",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Crack",
+    "PxCharBrush",
+    "PxEmberBrush"
+   ],
+   "bare": [
+    "Ellipse",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuisheng.cs",
+   "lines": 215,
+   "users": [
+    "tq_huisheng"
+   ]
+  },
+  {
+   "fx": "px-tech-huituran_ceishen",
+   "cls": "PxTechHuituranCeishen",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuituranCeishen.cs",
+   "lines": 29,
+   "users": [
+    "tq_huituran_ceishen"
+   ]
+  },
+  {
+   "fx": "px-tech-huituran_fanshaolu",
+   "cls": "PxTechHuituranFanshaolu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuituranFanshaolu.cs",
+   "lines": 48,
+   "users": [
+    "tq_huituran_fanshaolu"
+   ]
+  },
+  {
+   "fx": "px-tech-huituran_qianhoujiashao",
+   "cls": "PxTechHuituranQianhoujiashao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuituranQianhoujiashao.cs",
+   "lines": 29,
+   "users": [
+    "tq_huituran_qianhoujiashao"
+   ]
+  },
+  {
+   "fx": "px-tech-huituran_tuihuo",
+   "cls": "PxTechHuituranTuihuo",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuituranTuihuo.cs",
+   "lines": 29,
+   "users": [
+    "tq_huituran_tuihuo"
+   ]
+  },
+  {
+   "fx": "px-tech-huofenglin_fengfu",
+   "cls": "PxTechHuofenglinFengfu",
+   "verdict": "motif",
+   "motif": [
+    "Arc",
+    "Rib",
+    "Phoenix",
+    "Rib",
+    "PxFireAtlas",
+    "PxMixedDraw",
+    "PxFireAtlas"
+   ],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuofenglinFengfu.cs",
+   "lines": 386,
+   "users": [
+    "tq_huofenglin_fengfu"
+   ]
+  },
+  {
+   "fx": "px-tech-huofenglin_fengyi",
+   "cls": "PxTechHuofenglinFengyi",
+   "verdict": "motif",
+   "motif": [
+    "Arc",
+    "Rib",
+    "Phoenix",
+    "Wing",
+    "Rib",
+    "PxFireAtlas",
+    "PxMixedDraw",
+    "PxFireAtlas"
+   ],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuofenglinFengyi.cs",
+   "lines": 385,
+   "users": [
+    "tq_huofenglin_fengyi"
+   ]
+  },
+  {
+   "fx": "px-tech-huofenglin_fengzhu",
+   "cls": "PxTechHuofenglinFengzhu",
+   "verdict": "motif",
+   "motif": [
+    "Arc",
+    "Rib",
+    "Phoenix",
+    "Rib",
+    "PxFireAtlas",
+    "PxMixedDraw",
+    "PxFireAtlas"
+   ],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuofenglinFengzhu.cs",
+   "lines": 349,
+   "users": [
+    "tq_huofenglin_fengzhu"
+   ]
+  },
+  {
+   "fx": "px-tech-huofenglin_yilve",
+   "cls": "PxTechHuofenglinYilve",
+   "verdict": "motif",
+   "motif": [
+    "Arc",
+    "Rib",
+    "Slash",
+    "Phoenix",
+    "Rib",
+    "PxFireAtlas",
+    "PxMixedDraw",
+    "PxFireAtlas"
+   ],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuofenglinYilve.cs",
+   "lines": 321,
+   "users": [
+    "tq_huofenglin_yilve"
+   ]
+  },
+  {
+   "fx": "px-tech-huohuanyi_guoshen",
+   "cls": "PxTechHuohuanyiGuoshen",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuohuanyiGuoshen.cs",
+   "lines": 29,
+   "users": [
+    "tq_huohuanyi_guoshen"
+   ]
+  },
+  {
+   "fx": "px-tech-huohuanyi_saojin",
+   "cls": "PxTechHuohuanyiSaojin",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuohuanyiSaojin.cs",
+   "lines": 29,
+   "users": [
+    "tq_huohuanyi_saojin"
+   ]
+  },
+  {
+   "fx": "px-tech-huohuanyi_zhuojin",
+   "cls": "PxTechHuohuanyiZhuojin",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuohuanyiZhuojin.cs",
+   "lines": 29,
+   "users": [
+    "tq_huohuanyi_zhuojin"
+   ]
+  },
+  {
+   "fx": "px-tech-huolian_refeng",
+   "cls": "PxTechHuolianRefeng",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuolianRefeng.cs",
+   "lines": 29,
+   "users": [
+    "tq_huolian_refeng"
+   ]
+  },
+  {
+   "fx": "px-tech-huolian_yicuo",
+   "cls": "PxTechHuolianYicuo",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuolianYicuo.cs",
+   "lines": 29,
+   "users": [
+    "tq_huolian_yicuo"
+   ]
+  },
+  {
+   "fx": "px-tech-huopen_pen",
+   "cls": "PxTechHuopenPen",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuopenPen.cs",
+   "lines": 52,
+   "users": [
+    "tq_huopen_pen"
+   ]
+  },
+  {
+   "fx": "px-tech-huopen_wei",
+   "cls": "PxTechHuopenWei",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuopenWei.cs",
+   "lines": 29,
+   "users": [
+    "tq_huopen_wei"
+   ]
+  },
+  {
+   "fx": "px-tech-huorong_cuixue",
+   "cls": "PxTechHuorongCuixue",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuorongCuixue.cs",
+   "lines": 48,
+   "users": [
+    "tq_huorong_cuixue"
+   ]
+  },
+  {
+   "fx": "px-tech-huorong_tierou",
+   "cls": "PxTechHuorongTierou",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuorongTierou.cs",
+   "lines": 29,
+   "users": [
+    "tq_huorong_tierou"
+   ]
+  },
+  {
+   "fx": "px-tech-huoshe_chanban",
+   "cls": "PxTechHuosheChanban",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuosheChanban.cs",
+   "lines": 136,
+   "users": [
+    "tq_huoshe_chanban"
+   ]
+  },
+  {
+   "fx": "px-tech-huoshe_cuanyao",
+   "cls": "PxTechHuosheCuanyao",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Ring",
+    "Stick.Spark",
+    "Poly",
+    "Arc"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow",
+    "Rect"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuosheCuanyao.cs",
+   "lines": 482,
+   "users": [
+    "tq_huoshe_cuanyao"
+   ]
+  },
+  {
+   "fx": "px-tech-huoshe_youwen",
+   "cls": "PxTechHuosheYouwen",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuosheYouwen.cs",
+   "lines": 137,
+   "users": [
+    "tq_huoshe_youwen"
+   ]
+  },
+  {
+   "fx": "px-tech-huoyi_liao",
+   "cls": "PxTechHuoyiLiao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuoyiLiao.cs",
+   "lines": 29,
+   "users": [
+    "tq_huoyi_liao"
+   ]
+  },
+  {
+   "fx": "px-tech-huoyi_mo",
+   "cls": "PxTechHuoyiMo",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Ring"
+   ],
+   "bare": [
+    "Ellipse",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuoyiMo.cs",
+   "lines": 271,
+   "users": [
+    "tq_huoyi_mo"
+   ]
+  },
+  {
+   "fx": "px-tech-huoyi_pi",
+   "cls": "PxTechHuoyiPi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuoyiPi.cs",
+   "lines": 29,
+   "users": [
+    "tq_huoyi_pi"
+   ]
+  },
+  {
+   "fx": "px-tech-huoyin_sandian",
+   "cls": "PxTechHuoyinSandian",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuoyinSandian.cs",
+   "lines": 29,
+   "users": [
+    "tq_huoyin_sandian"
+   ]
+  },
+  {
+   "fx": "px-tech-huoyin_tanlian",
+   "cls": "PxTechHuoyinTanlian",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuoyinTanlian.cs",
+   "lines": 29,
+   "users": [
+    "tq_huoyin_tanlian"
+   ]
+  },
+  {
+   "fx": "px-tech-huoying_rao",
+   "cls": "PxTechHuoyingRao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuoyingRao.cs",
+   "lines": 29,
+   "users": [
+    "tq_huoying_rao"
+   ]
+  },
+  {
+   "fx": "px-tech-huoying_san",
+   "cls": "PxTechHuoyingSan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuoyingSan.cs",
+   "lines": 29,
+   "users": [
+    "tq_huoying_san"
+   ]
+  },
+  {
+   "fx": "px-tech-huoyu_luo",
+   "cls": "PxTechHuoyuLuo",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuoyuLuo.cs",
+   "lines": 29,
+   "users": [
+    "tq_huoyu_luo"
+   ]
+  },
+  {
+   "fx": "px-tech-huoyu_pang",
+   "cls": "PxTechHuoyuPang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuoyuPang.cs",
+   "lines": 29,
+   "users": [
+    "tq_huoyu_pang"
+   ]
+  },
+  {
+   "fx": "px-tech-huozhao",
+   "cls": "PxTechHuozhao",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "Stick.Ring",
+    "Stick.Spark",
+    "FlameBrush.Tongue",
+    "FlameBrush",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Cracks",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Crack",
+    "PxCharBrush",
+    "PxEmberBrush",
+    "PxFlameBrush",
+    "PxFireLib"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuozhao.cs",
+   "lines": 290,
+   "users": [
+    "tq_huozhao"
+   ]
+  },
+  {
+   "fx": "px-tech-huozhe_danchui",
+   "cls": "PxTechHuozheDanchui",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuozheDanchui.cs",
+   "lines": 29,
+   "users": [
+    "tq_huozhe_danchui"
+   ]
+  },
+  {
+   "fx": "px-tech-huozhe_kaiyan",
+   "cls": "PxTechHuozheKaiyan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuozheKaiyan.cs",
+   "lines": 29,
+   "users": [
+    "tq_huozhe_kaiyan"
+   ]
+  },
+  {
+   "fx": "px-tech-huozhong",
+   "cls": "PxTechHuozhong",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "FlameBrush.Tongue",
+    "FlameBrush",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Cracks",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Crack",
+    "PxCharBrush",
+    "PxEmberBrush",
+    "PxFlameBrush"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuozhong.cs",
+   "lines": 275,
+   "users": [
+    "tq_huozhong"
+   ]
+  },
+  {
+   "fx": "px-tech-huozhong_liaanyidian",
+   "cls": "PxTechHuozhongLiaanyidian",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuozhongLiaanyidian.cs",
+   "lines": 29,
+   "users": [
+    "tq_huozhong_liaanyidian"
+   ]
+  },
+  {
+   "fx": "px-tech-huozhong_maihuifuran",
+   "cls": "PxTechHuozhongMaihuifuran",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuozhongMaihuifuran.cs",
+   "lines": 48,
+   "users": [
+    "tq_huozhong_maihuifuran"
+   ]
+  },
+  {
+   "fx": "px-tech-huozhong_tanhui",
+   "cls": "PxTechHuozhongTanhui",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuozhongTanhui.cs",
+   "lines": 29,
+   "users": [
+    "tq_huozhong_tanhui"
+   ]
+  },
+  {
+   "fx": "px-tech-huozhong_yinrong",
+   "cls": "PxTechHuozhongYinrong",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechHuozhongYinrong.cs",
+   "lines": 29,
+   "users": [
+    "tq_huozhong_yinrong"
+   ]
+  },
+  {
+   "fx": "px-tech-jiaohen_anxia",
+   "cls": "PxTechJiaohenAnxia",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJiaohenAnxia.cs",
+   "lines": 29,
+   "users": [
+    "tq_jiaohen_anxia"
+   ]
+  },
+  {
+   "fx": "px-tech-jiaohen_jiuchuang",
+   "cls": "PxTechJiaohenJiuchuang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJiaohenJiuchuang.cs",
+   "lines": 29,
+   "users": [
+    "tq_jiaohen_jiuchuang"
+   ]
+  },
+  {
+   "fx": "px-tech-jiaxian_huanquan",
+   "cls": "PxTechJiaxianHuanquan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJiaxianHuanquan.cs",
+   "lines": 29,
+   "users": [
+    "tq_jiaxian_huanquan"
+   ]
+  },
+  {
+   "fx": "px-tech-jiaxian_manbu",
+   "cls": "PxTechJiaxianManbu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJiaxianManbu.cs",
+   "lines": 29,
+   "users": [
+    "tq_jiaxian_manbu"
+   ]
+  },
+  {
+   "fx": "px-tech-jiaxian_shousuo",
+   "cls": "PxTechJiaxianShousuo",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJiaxianShousuo.cs",
+   "lines": 48,
+   "users": [
+    "tq_jiaxian_shousuo"
+   ]
+  },
+  {
+   "fx": "px-tech-jiehui_huahui",
+   "cls": "PxTechJiehuiHuahui",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJiehuiHuahui.cs",
+   "lines": 43,
+   "users": [
+    "tq_jiehui_huahui"
+   ]
+  },
+  {
+   "fx": "px-tech-jiehui_liewang",
+   "cls": "PxTechJiehuiLiewang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJiehuiLiewang.cs",
+   "lines": 29,
+   "users": [
+    "tq_jiehui_liewang"
+   ]
+  },
+  {
+   "fx": "px-tech-jiehui_longding",
+   "cls": "PxTechJiehuiLongding",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJiehuiLongding.cs",
+   "lines": 48,
+   "users": [
+    "tq_jiehui_longding"
+   ]
+  },
+  {
+   "fx": "px-tech-jiehui_piaohui",
+   "cls": "PxTechJiehuiPiaohui",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJiehuiPiaohui.cs",
+   "lines": 29,
+   "users": [
+    "tq_jiehui_piaohui"
+   ]
+  },
+  {
+   "fx": "px-tech-jieyan_baipan",
+   "cls": "PxTechJieyanBaipan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJieyanBaipan.cs",
+   "lines": 29,
+   "users": [
+    "tq_jieyan_baipan"
+   ]
+  },
+  {
+   "fx": "px-tech-jieyan_chanshi",
+   "cls": "PxTechJieyanChanshi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJieyanChanshi.cs",
+   "lines": 29,
+   "users": [
+    "tq_jieyan_chanshi"
+   ]
+  },
+  {
+   "fx": "px-tech-jieyan_pifeng",
+   "cls": "PxTechJieyanPifeng",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJieyanPifeng.cs",
+   "lines": 29,
+   "users": [
+    "tq_jieyan_pifeng"
+   ]
+  },
+  {
+   "fx": "px-tech-jieyan_shiyan",
+   "cls": "PxTechJieyanShiyan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJieyanShiyan.cs",
+   "lines": 29,
+   "users": [
+    "tq_jieyan_shiyan"
+   ]
+  },
+  {
+   "fx": "px-tech-jieyanlinshi_baqi",
+   "cls": "PxTechJieyanlinshiBaqi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJieyanlinshiBaqi.cs",
+   "lines": 43,
+   "users": [
+    "tq_jieyanlinshi_baqi"
+   ]
+  },
+  {
+   "fx": "px-tech-jieyanlinshi_chendian",
+   "cls": "PxTechJieyanlinshiChendian",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJieyanlinshiChendian.cs",
+   "lines": 48,
+   "users": [
+    "tq_jieyanlinshi_chendian"
+   ]
+  },
+  {
+   "fx": "px-tech-jieyanlinshi_tianlu",
+   "cls": "PxTechJieyanlinshiTianlu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJieyanlinshiTianlu.cs",
+   "lines": 29,
+   "users": [
+    "tq_jieyanlinshi_tianlu"
+   ]
+  },
+  {
+   "fx": "px-tech-jieyanlinshi_xishu",
+   "cls": "PxTechJieyanlinshiXishu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJieyanlinshiXishu.cs",
+   "lines": 48,
+   "users": [
+    "tq_jieyanlinshi_xishu"
+   ]
+  },
+  {
+   "fx": "px-tech-jinran_bailangre",
+   "cls": "PxTechJinranBailangre",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJinranBailangre.cs",
+   "lines": 29,
+   "users": [
+    "tq_jinran_bailangre"
+   ]
+  },
+  {
+   "fx": "px-tech-jinran_ranshenhuozhu",
+   "cls": "PxTechJinranRanshenhuozhu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJinranRanshenhuozhu.cs",
+   "lines": 29,
+   "users": [
+    "tq_jinran_ranshenhuozhu"
+   ]
+  },
+  {
+   "fx": "px-tech-jinran_yujinzhi",
+   "cls": "PxTechJinranYujinzhi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJinranYujinzhi.cs",
+   "lines": 29,
+   "users": [
+    "tq_jinran_yujinzhi"
+   ]
+  },
+  {
+   "fx": "px-tech-jinran_yunuchenghui",
+   "cls": "PxTechJinranYunuchenghui",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechJinranYunuchenghui.cs",
+   "lines": 29,
+   "users": [
+    "tq_jinran_yunuchenghui"
+   ]
+  },
+  {
+   "fx": "px-tech-laju_litu",
+   "cls": "PxTechLajuLitu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLajuLitu.cs",
+   "lines": 29,
+   "users": [
+    "tq_laju_litu"
+   ]
+  },
+  {
+   "fx": "px-tech-laju_wengxin",
+   "cls": "PxTechLajuWengxin",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLajuWengxin.cs",
+   "lines": 52,
+   "users": [
+    "tq_laju_wengxin"
+   ]
+  },
+  {
+   "fx": "px-tech-langyan_juan",
+   "cls": "PxTechLangyanJuan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLangyanJuan.cs",
+   "lines": 29,
+   "users": [
+    "tq_langyan_juan"
+   ]
+  },
+  {
+   "fx": "px-tech-langyan_man",
+   "cls": "PxTechLangyanMan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLangyanMan.cs",
+   "lines": 52,
+   "users": [
+    "tq_langyan_man"
+   ]
+  },
+  {
+   "fx": "px-tech-liaoren",
+   "cls": "PxTechLiaoren",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Crescent",
+    "Stick.SpeedLines",
+    "Stick.Impact",
+    "Stick.Spark",
+    "Arc",
+    "Slash"
+   ],
+   "bare": [
+    "Ellipse"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLiaoren.cs",
+   "lines": 131,
+   "users": [
+    "tq_liaoren"
+   ]
+  },
+  {
+   "fx": "px-tech-liaoxin_caiwang",
+   "cls": "PxTechLiaoxinCaiwang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLiaoxinCaiwang.cs",
+   "lines": 48,
+   "users": [
+    "tq_liaoxin_caiwang"
+   ]
+  },
+  {
+   "fx": "px-tech-liaoxin_huolu",
+   "cls": "PxTechLiaoxinHuolu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLiaoxinHuolu.cs",
+   "lines": 29,
+   "users": [
+    "tq_liaoxin_huolu"
+   ]
+  },
+  {
+   "fx": "px-tech-liaoyu_bowen",
+   "cls": "PxTechLiaoyuBowen",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLiaoyuBowen.cs",
+   "lines": 29,
+   "users": [
+    "tq_liaoyu_bowen"
+   ]
+  },
+  {
+   "fx": "px-tech-liaoyu_gaoyue",
+   "cls": "PxTechLiaoyuGaoyue",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLiaoyuGaoyue.cs",
+   "lines": 35,
+   "users": [
+    "tq_liaoyu_gaoyue"
+   ]
+  },
+  {
+   "fx": "px-tech-liaoyu_huoqiang",
+   "cls": "PxTechLiaoyuHuoqiang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLiaoyuHuoqiang.cs",
+   "lines": 41,
+   "users": [
+    "tq_liaoyu_huoqiang",
+    "tq_huozhu_huoqiang"
+   ]
+  },
+  {
+   "fx": "px-tech-liaoyu_penkou",
+   "cls": "PxTechLiaoyuPenkou",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLiaoyuPenkou.cs",
+   "lines": 41,
+   "users": [
+    "tq_liaoyu_penkou"
+   ]
+  },
+  {
+   "fx": "px-tech-liaoyu_yuwa",
+   "cls": "PxTechLiaoyuYuwa",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLiaoyuYuwa.cs",
+   "lines": 29,
+   "users": [
+    "tq_liaoyu_yuwa"
+   ]
+  },
+  {
+   "fx": "px-tech-liaoyuan",
+   "cls": "PxTechLiaoyuan",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "Stick.Ring",
+    "Stick.Spark",
+    "FlameBrush.Tongue",
+    "FlameBrush",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Arc",
+    "PxCharBrush",
+    "PxEmberBrush",
+    "PxFlameBrush"
+   ],
+   "bare": [
+    "Circle",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLiaoyuan.cs",
+   "lines": 291,
+   "users": [
+    "tq_liaoyuan"
+   ]
+  },
+  {
+   "fx": "px-tech-lieyang_guangya",
+   "cls": "PxTechLieyangGuangya",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLieyangGuangya.cs",
+   "lines": 48,
+   "users": [
+    "tq_lieyang_guangya"
+   ]
+  },
+  {
+   "fx": "px-tech-lieyang_ripan",
+   "cls": "PxTechLieyangRipan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLieyangRipan.cs",
+   "lines": 29,
+   "users": [
+    "tq_lieyang_ripan"
+   ]
+  },
+  {
+   "fx": "px-tech-lieyang_rizhu",
+   "cls": "PxTechLieyangRizhu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLieyangRizhu.cs",
+   "lines": 29,
+   "users": [
+    "tq_lieyang_rizhu"
+   ]
+  },
+  {
+   "fx": "px-tech-liuhuo_cuirou",
+   "cls": "PxTechLiuhuoCuirou",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLiuhuoCuirou.cs",
+   "lines": 29,
+   "users": [
+    "tq_liuhuo_cuirou"
+   ]
+  },
+  {
+   "fx": "px-tech-liuhuo_songjian",
+   "cls": "PxTechLiuhuoSongjian",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLiuhuoSongjian.cs",
+   "lines": 29,
+   "users": [
+    "tq_liuhuo_songjian"
+   ]
+  },
+  {
+   "fx": "px-tech-liuhuo_xixian",
+   "cls": "PxTechLiuhuoXixian",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLiuhuoXixian.cs",
+   "lines": 29,
+   "users": [
+    "tq_liuhuo_xixian"
+   ]
+  },
+  {
+   "fx": "px-tech-liushi",
+   "cls": "PxTechLiushi",
+   "verdict": "motif",
+   "motif": [
+    "Stick.SpeedLines",
+    "Stick.Impact",
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "PxEmberBrush"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLiushi.cs",
+   "lines": 111,
+   "users": [
+    "tq_liushi"
+   ]
+  },
+  {
+   "fx": "px-tech-longlin_chanbi",
+   "cls": "PxTechLonglinChanbi",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Rect"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLonglinChanbi.cs",
+   "lines": 179,
+   "users": [
+    "tq_longlin_chanbi"
+   ]
+  },
+  {
+   "fx": "px-tech-longlin_linchong",
+   "cls": "PxTechLonglinLinchong",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Seg",
+    "Stick.Ring",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLonglinLinchong.cs",
+   "lines": 275,
+   "users": [
+    "tq_longlin_linchong"
+   ]
+  },
+  {
+   "fx": "px-tech-longlin_linpu",
+   "cls": "PxTechLonglinLinpu",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLonglinLinpu.cs",
+   "lines": 250,
+   "users": [
+    "tq_longlin_linpu"
+   ]
+  },
+  {
+   "fx": "px-tech-longlin_shuangke",
+   "cls": "PxTechLonglinShuangke",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Seg",
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLonglinShuangke.cs",
+   "lines": 189,
+   "users": [
+    "tq_longlin_shuangke"
+   ]
+  },
+  {
+   "fx": "px-tech-longnu_dilie",
+   "cls": "PxTechLongnuDilie",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Seg",
+    "Stick.Ring",
+    "Poly",
+    "Arc",
+    "Crack",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLongnuDilie.cs",
+   "lines": 436,
+   "users": [
+    "tq_longnu_dilie"
+   ]
+  },
+  {
+   "fx": "px-tech-longnu_fengfeng",
+   "cls": "PxTechLongnuFengfeng",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "Wall",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLongnuFengfeng.cs",
+   "lines": 175,
+   "users": [
+    "tq_longnu_fengfeng"
+   ]
+  },
+  {
+   "fx": "px-tech-longnu_guanjuan",
+   "cls": "PxTechLongnuGuanjuan",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "Wave",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLongnuGuanjuan.cs",
+   "lines": 194,
+   "users": [
+    "tq_longnu_guanjuan"
+   ]
+  },
+  {
+   "fx": "px-tech-longnu_weisao",
+   "cls": "PxTechLongnuWeisao",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "Arc",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLongnuWeisao.cs",
+   "lines": 211,
+   "users": [
+    "tq_longnu_weisao"
+   ]
+  },
+  {
+   "fx": "px-tech-longxi_chuxi",
+   "cls": "PxTechLongxiChuxi",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "Arc",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLongxiChuxi.cs",
+   "lines": 194,
+   "users": [
+    "tq_longxi_chuxi"
+   ]
+  },
+  {
+   "fx": "px-tech-longxi_linwen",
+   "cls": "PxTechLongxiLinwen",
+   "verdict": "motif",
+   "motif": [
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLongxiLinwen.cs",
+   "lines": 171,
+   "users": [
+    "tq_longxi_linwen"
+   ]
+  },
+  {
+   "fx": "px-tech-longxi_rezhang",
+   "cls": "PxTechLongxiRezhang",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Poly",
+    "Arc",
+    "Wall",
+    "PxCharBrush",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLongxiRezhang.cs",
+   "lines": 226,
+   "users": [
+    "tq_longxi_rezhang"
+   ]
+  },
+  {
+   "fx": "px-tech-longxi_xixi",
+   "cls": "PxTechLongxiXixi",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow",
+    "Solid",
+    "Spot",
+    "Blob"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLongxiXixi.cs",
+   "lines": 186,
+   "users": [
+    "tq_longxi_xixi"
+   ]
+  },
+  {
+   "fx": "px-tech-longyin_huanyin",
+   "cls": "PxTechLongyinHuanyin",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "Arc",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLongyinHuanyin.cs",
+   "lines": 200,
+   "users": [
+    "tq_longyin_huanyin"
+   ]
+  },
+  {
+   "fx": "px-tech-longyin_linhu",
+   "cls": "PxTechLongyinLinhu",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "Arc",
+    "Wave",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLongyinLinhu.cs",
+   "lines": 204,
+   "users": [
+    "tq_longyin_linhu"
+   ]
+  },
+  {
+   "fx": "px-tech-longyin_zhenxiong",
+   "cls": "PxTechLongyinZhenxiong",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Seg",
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "Arc",
+    "Wave",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLongyinZhenxiong.cs",
+   "lines": 190,
+   "users": [
+    "tq_longyin_zhenxiong"
+   ]
+  },
+  {
+   "fx": "px-tech-longyin_zhenzu",
+   "cls": "PxTechLongyinZhenzu",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Ring",
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Poly",
+    "Arc",
+    "Crack",
+    "PxCharBrush",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLongyinZhenzu.cs",
+   "lines": 306,
+   "users": [
+    "tq_longyin_zhenzu"
+   ]
+  },
+  {
+   "fx": "px-tech-lubi_hewei",
+   "cls": "PxTechLubiHewei",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLubiHewei.cs",
+   "lines": 29,
+   "users": [
+    "tq_lubi_hewei"
+   ]
+  },
+  {
+   "fx": "px-tech-lubi_hongbi",
+   "cls": "PxTechLubiHongbi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLubiHongbi.cs",
+   "lines": 29,
+   "users": [
+    "tq_lubi_hongbi"
+   ]
+  },
+  {
+   "fx": "px-tech-lubi_jialu",
+   "cls": "PxTechLubiJialu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLubiJialu.cs",
+   "lines": 48,
+   "users": [
+    "tq_lubi_jialu"
+   ]
+  },
+  {
+   "fx": "px-tech-lubi_linjia",
+   "cls": "PxTechLubiLinjia",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLubiLinjia.cs",
+   "lines": 29,
+   "users": [
+    "tq_lubi_linjia"
+   ]
+  },
+  {
+   "fx": "px-tech-lubi_tuibi",
+   "cls": "PxTechLubiTuibi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLubiTuibi.cs",
+   "lines": 29,
+   "users": [
+    "tq_lubi_tuibi"
+   ]
+  },
+  {
+   "fx": "px-tech-luchao_julang",
+   "cls": "PxTechLuchaoJulang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuchaoJulang.cs",
+   "lines": 62,
+   "users": [
+    "tq_luchao_julang"
+   ]
+  },
+  {
+   "fx": "px-tech-luchao_pifeng",
+   "cls": "PxTechLuchaoPifeng",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuchaoPifeng.cs",
+   "lines": 29,
+   "users": [
+    "tq_luchao_pifeng"
+   ]
+  },
+  {
+   "fx": "px-tech-luchao_sanyong",
+   "cls": "PxTechLuchaoSanyong",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuchaoSanyong.cs",
+   "lines": 29,
+   "users": [
+    "tq_luchao_sanyong"
+   ]
+  },
+  {
+   "fx": "px-tech-luchao_yuebo",
+   "cls": "PxTechLuchaoYuebo",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuchaoYuebo.cs",
+   "lines": 62,
+   "users": [
+    "tq_luchao_yuebo"
+   ]
+  },
+  {
+   "fx": "px-tech-luchao_zhoushui",
+   "cls": "PxTechLuchaoZhoushui",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuchaoZhoushui.cs",
+   "lines": 29,
+   "users": [
+    "tq_luchao_zhoushui"
+   ]
+  },
+  {
+   "fx": "px-tech-luhou_hongliu",
+   "cls": "PxTechLuhouHongliu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuhouHongliu.cs",
+   "lines": 29,
+   "users": [
+    "tq_luhou_hongliu"
+   ]
+  },
+  {
+   "fx": "px-tech-luhou_jianpen",
+   "cls": "PxTechLuhouJianpen",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuhouJianpen.cs",
+   "lines": 29,
+   "users": [
+    "tq_luhou_jianpen"
+   ]
+  },
+  {
+   "fx": "px-tech-luhou_shanxian",
+   "cls": "PxTechLuhouShanxian",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuhouShanxian.cs",
+   "lines": 29,
+   "users": [
+    "tq_luhou_shanxian"
+   ]
+  },
+  {
+   "fx": "px-tech-luhou_xili",
+   "cls": "PxTechLuhouXili",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuhouXili.cs",
+   "lines": 29,
+   "users": [
+    "tq_luhou_xili"
+   ]
+  },
+  {
+   "fx": "px-tech-luhou_xisu",
+   "cls": "PxTechLuhouXisu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuhouXisu.cs",
+   "lines": 29,
+   "users": [
+    "tq_luhou_xisu"
+   ]
+  },
+  {
+   "fx": "px-tech-luming_diming",
+   "cls": "PxTechLumingDiming",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLumingDiming.cs",
+   "lines": 29,
+   "users": [
+    "tq_luming_diming"
+   ]
+  },
+  {
+   "fx": "px-tech-luming_duanli",
+   "cls": "PxTechLumingDuanli",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLumingDuanli.cs",
+   "lines": 29,
+   "users": [
+    "tq_luming_duanli"
+   ]
+  },
+  {
+   "fx": "px-tech-luming_xinmai",
+   "cls": "PxTechLumingXinmai",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLumingXinmai.cs",
+   "lines": 29,
+   "users": [
+    "tq_luming_xinmai"
+   ]
+  },
+  {
+   "fx": "px-tech-luming_zhendi",
+   "cls": "PxTechLumingZhendi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLumingZhendi.cs",
+   "lines": 29,
+   "users": [
+    "tq_luming_zhendi"
+   ]
+  },
+  {
+   "fx": "px-tech-luming_zhongming",
+   "cls": "PxTechLumingZhongming",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLumingZhongming.cs",
+   "lines": 29,
+   "users": [
+    "tq_luming_zhongming"
+   ]
+  },
+  {
+   "fx": "px-tech-lunyan_jiao",
+   "cls": "PxTechLunyanJiao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLunyanJiao.cs",
+   "lines": 29,
+   "users": [
+    "tq_lunyan_jiao"
+   ]
+  },
+  {
+   "fx": "px-tech-lunyan_lunren",
+   "cls": "PxTechLunyanLunren",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLunyanLunren.cs",
+   "lines": 29,
+   "users": [
+    "tq_lunyan_lunren"
+   ]
+  },
+  {
+   "fx": "px-tech-lunyan_neiwai_tongchi",
+   "cls": "PxTechLunyanNeiwaiTongchi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLunyanNeiwaiTongchi.cs",
+   "lines": 29,
+   "users": [
+    "tq_lunyan_neiwai_tongchi"
+   ]
+  },
+  {
+   "fx": "px-tech-luqing_cengre",
+   "cls": "PxTechLuqingCengre",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuqingCengre.cs",
+   "lines": 29,
+   "users": [
+    "tq_luqing_cengre"
+   ]
+  },
+  {
+   "fx": "px-tech-luqing_daoguan",
+   "cls": "PxTechLuqingDaoguan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuqingDaoguan.cs",
+   "lines": 29,
+   "users": [
+    "tq_luqing_daoguan"
+   ]
+  },
+  {
+   "fx": "px-tech-luqing_suolian",
+   "cls": "PxTechLuqingSuolian",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuqingSuolian.cs",
+   "lines": 48,
+   "users": [
+    "tq_luqing_suolian"
+   ]
+  },
+  {
+   "fx": "px-tech-luqing_xiebu",
+   "cls": "PxTechLuqingXiebu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuqingXiebu.cs",
+   "lines": 62,
+   "users": [
+    "tq_luqing_xiebu"
+   ]
+  },
+  {
+   "fx": "px-tech-luqing_xiefu",
+   "cls": "PxTechLuqingXiefu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuqingXiefu.cs",
+   "lines": 48,
+   "users": [
+    "tq_luqing_xiefu"
+   ]
+  },
+  {
+   "fx": "px-tech-luxin_anlu",
+   "cls": "PxTechLuxinAnlu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuxinAnlu.cs",
+   "lines": 29,
+   "users": [
+    "tq_luxin_anlu"
+   ]
+  },
+  {
+   "fx": "px-tech-luxin_liepan",
+   "cls": "PxTechLuxinLiepan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuxinLiepan.cs",
+   "lines": 29,
+   "users": [
+    "tq_luxin_liepan"
+   ]
+  },
+  {
+   "fx": "px-tech-luxin_xinzhan",
+   "cls": "PxTechLuxinXinzhan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuxinXinzhan.cs",
+   "lines": 29,
+   "users": [
+    "tq_luxin_xinzhan"
+   ]
+  },
+  {
+   "fx": "px-tech-luxin_xuanhuan",
+   "cls": "PxTechLuxinXuanhuan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuxinXuanhuan.cs",
+   "lines": 29,
+   "users": [
+    "tq_luxin_xuanhuan"
+   ]
+  },
+  {
+   "fx": "px-tech-luxin_zhendong",
+   "cls": "PxTechLuxinZhendong",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuxinZhendong.cs",
+   "lines": 62,
+   "users": [
+    "tq_luxin_zhendong"
+   ]
+  },
+  {
+   "fx": "px-tech-luxing_canying",
+   "cls": "PxTechLuxingCanying",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuxingCanying.cs",
+   "lines": 29,
+   "users": [
+    "tq_luxing_canying"
+   ]
+  },
+  {
+   "fx": "px-tech-luxing_chanshi",
+   "cls": "PxTechLuxingChanshi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuxingChanshi.cs",
+   "lines": 62,
+   "users": [
+    "tq_luxing_chanshi"
+   ]
+  },
+  {
+   "fx": "px-tech-luxing_jiafeng",
+   "cls": "PxTechLuxingJiafeng",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuxingJiafeng.cs",
+   "lines": 29,
+   "users": [
+    "tq_luxing_jiafeng"
+   ]
+  },
+  {
+   "fx": "px-tech-luxing_jinbao",
+   "cls": "PxTechLuxingJinbao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuxingJinbao.cs",
+   "lines": 29,
+   "users": [
+    "tq_luxing_jinbao"
+   ]
+  },
+  {
+   "fx": "px-tech-luxing_xingzhao",
+   "cls": "PxTechLuxingXingzhao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuxingXingzhao.cs",
+   "lines": 29,
+   "users": [
+    "tq_luxing_xingzhao"
+   ]
+  },
+  {
+   "fx": "px-tech-luzha_sazha",
+   "cls": "PxTechLuzhaSazha",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuzhaSazha.cs",
+   "lines": 29,
+   "users": [
+    "tq_luzha_sazha"
+   ]
+  },
+  {
+   "fx": "px-tech-luzha_tuobu",
+   "cls": "PxTechLuzhaTuobu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechLuzhaTuobu.cs",
+   "lines": 48,
+   "users": [
+    "tq_luzha_tuobu"
+   ]
+  },
+  {
+   "fx": "px-tech-maihui",
+   "cls": "PxTechMaihui",
+   "verdict": "motif",
+   "motif": [
+    "PxBrushAsh"
+   ],
+   "bare": [
+    "Glow",
+    "Spot"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechMaihui.cs",
+   "lines": 139,
+   "users": [
+    "tq_maihui"
+   ]
+  },
+  {
+   "fx": "px-tech-maitan_tangjiao",
+   "cls": "PxTechMaitanTangjiao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechMaitanTangjiao.cs",
+   "lines": 52,
+   "users": [
+    "tq_maitan_tangjiao"
+   ]
+  },
+  {
+   "fx": "px-tech-maitan_yincang",
+   "cls": "PxTechMaitanYincang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechMaitanYincang.cs",
+   "lines": 29,
+   "users": [
+    "tq_maitan_yincang"
+   ]
+  },
+  {
+   "fx": "px-tech-mangtun_fulong",
+   "cls": "PxTechMangtunFulong",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "Rib",
+    "Wall",
+    "Rib",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechMangtunFulong.cs",
+   "lines": 150,
+   "users": [
+    "tq_mangtun_fulong"
+   ]
+  },
+  {
+   "fx": "px-tech-mangtun_kunsuo",
+   "cls": "PxTechMangtunKunsuo",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "Poly",
+    "Wall",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Glow",
+    "Rect",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechMangtunKunsuo.cs",
+   "lines": 227,
+   "users": [
+    "tq_mangtun_kunsuo"
+   ]
+  },
+  {
+   "fx": "px-tech-mangtun_zhangkou",
+   "cls": "PxTechMangtunZhangkou",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Ring",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "Poly",
+    "Arc",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechMangtunZhangkou.cs",
+   "lines": 178,
+   "users": [
+    "tq_mangtun_zhangkou"
+   ]
+  },
+  {
+   "fx": "px-tech-mentan_mengai",
+   "cls": "PxTechMentanMengai",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechMentanMengai.cs",
+   "lines": 52,
+   "users": [
+    "tq_mentan_mengai"
+   ]
+  },
+  {
+   "fx": "px-tech-mentan_relang",
+   "cls": "PxTechMentanRelang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechMentanRelang.cs",
+   "lines": 29,
+   "users": [
+    "tq_mentan_relang"
+   ]
+  },
+  {
+   "fx": "px-tech-niepan",
+   "cls": "PxTechNiepan",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Crescent",
+    "Stick.Rays",
+    "Stick.Impact",
+    "Stick.Ring",
+    "Stick.Spark",
+    "FlameBrush.Tongue",
+    "FlameBrush",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Cracks",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Crack",
+    "Slash",
+    "PxCharBrush",
+    "PxEmberBrush",
+    "PxFlameBrush"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechNiepan.cs",
+   "lines": 241,
+   "users": [
+    "tq_niepan"
+   ]
+  },
+  {
+   "fx": "px-tech-nifeng",
+   "cls": "PxTechNifeng",
+   "verdict": "motif",
+   "motif": [
+    "Stick.SpeedLines",
+    "Stick.Impact",
+    "Stick.Ring",
+    "PxBrushGust"
+   ],
+   "bare": [
+    "Ellipse"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechNifeng.cs",
+   "lines": 173,
+   "users": [
+    "tq_nifeng"
+   ]
+  },
+  {
+   "fx": "px-tech-nuanlu_lubi",
+   "cls": "PxTechNuanluLubi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechNuanluLubi.cs",
+   "lines": 29,
+   "users": [
+    "tq_nuanlu_lubi"
+   ]
+  },
+  {
+   "fx": "px-tech-nuanlu_tiebi",
+   "cls": "PxTechNuanluTiebi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechNuanluTiebi.cs",
+   "lines": 29,
+   "users": [
+    "tq_nuanlu_tiebi"
+   ]
+  },
+  {
+   "fx": "px-tech-pentan_sa",
+   "cls": "PxTechPentanSa",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechPentanSa.cs",
+   "lines": 52,
+   "users": [
+    "tq_pentan_sa"
+   ]
+  },
+  {
+   "fx": "px-tech-pentan_tan",
+   "cls": "PxTechPentanTan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechPentanTan.cs",
+   "lines": 52,
+   "users": [
+    "tq_pentan_tan"
+   ]
+  },
+  {
+   "fx": "px-tech-pingxin",
+   "cls": "PxTechPingxin",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "Stick.Ring",
+    "CharBrush.Patch",
+    "CharBrush",
+    "PxCharBrush"
+   ],
+   "bare": [
+    "Disc",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechPingxin.cs",
+   "lines": 205,
+   "users": [
+    "tq_pingxin"
+   ]
+  },
+  {
+   "fx": "px-tech-piyan_liaojin",
+   "cls": "PxTechPiyanLiaojin",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechPiyanLiaojin.cs",
+   "lines": 29,
+   "users": [
+    "tq_piyan_liaojin"
+   ]
+  },
+  {
+   "fx": "px-tech-piyan_tiaopao",
+   "cls": "PxTechPiyanTiaopao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechPiyanTiaopao.cs",
+   "lines": 29,
+   "users": [
+    "tq_piyan_tiaopao"
+   ]
+  },
+  {
+   "fx": "px-tech-piyan_zhaopao",
+   "cls": "PxTechPiyanZhaopao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechPiyanZhaopao.cs",
+   "lines": 29,
+   "users": [
+    "tq_piyan_zhaopao"
+   ]
+  },
+  {
+   "fx": "px-tech-qingyan_song",
+   "cls": "PxTechQingyanSong",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechQingyanSong.cs",
+   "lines": 29,
+   "users": [
+    "tq_qingyan_song"
+   ]
+  },
+  {
+   "fx": "px-tech-qingyan_xunmian",
+   "cls": "PxTechQingyanXunmian",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechQingyanXunmian.cs",
+   "lines": 29,
+   "users": [
+    "tq_qingyan_xunmian"
+   ]
+  },
+  {
+   "fx": "px-tech-randian_baomang",
+   "cls": "PxTechRandianBaomang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRandianBaomang.cs",
+   "lines": 29,
+   "users": [
+    "tq_randian_baomang"
+   ]
+  },
+  {
+   "fx": "px-tech-randian_jingzhuo",
+   "cls": "PxTechRandianJingzhuo",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRandianJingzhuo.cs",
+   "lines": 29,
+   "users": [
+    "tq_randian_jingzhuo"
+   ]
+  },
+  {
+   "fx": "px-tech-randian_jizhao",
+   "cls": "PxTechRandianJizhao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRandianJizhao.cs",
+   "lines": 29,
+   "users": [
+    "tq_randian_jizhao"
+   ]
+  },
+  {
+   "fx": "px-tech-randian_mandianbao",
+   "cls": "PxTechRandianMandianbao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRandianMandianbao.cs",
+   "lines": 29,
+   "users": [
+    "tq_randian_mandianbao"
+   ]
+  },
+  {
+   "fx": "px-tech-ranfu_cengliao",
+   "cls": "PxTechRanfuCengliao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRanfuCengliao.cs",
+   "lines": 29,
+   "users": [
+    "tq_ranfu_cengliao"
+   ]
+  },
+  {
+   "fx": "px-tech-ranfu_liujiao",
+   "cls": "PxTechRanfuLiujiao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRanfuLiujiao.cs",
+   "lines": 29,
+   "users": [
+    "tq_ranfu_liujiao"
+   ]
+  },
+  {
+   "fx": "px-tech-ranfu_shenyou",
+   "cls": "PxTechRanfuShenyou",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRanfuShenyou.cs",
+   "lines": 29,
+   "users": [
+    "tq_ranfu_shenyou"
+   ]
+  },
+  {
+   "fx": "px-tech-ranfu_tie",
+   "cls": "PxTechRanfuTie",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRanfuTie.cs",
+   "lines": 29,
+   "users": [
+    "tq_ranfu_tie"
+   ]
+  },
+  {
+   "fx": "px-tech-ranfu_zhui",
+   "cls": "PxTechRanfuZhui",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRanfuZhui.cs",
+   "lines": 29,
+   "users": [
+    "tq_ranfu_zhui"
+   ]
+  },
+  {
+   "fx": "px-tech-rangu_bizhi",
+   "cls": "PxTechRanguBizhi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRanguBizhi.cs",
+   "lines": 29,
+   "users": [
+    "tq_rangu_bizhi"
+   ]
+  },
+  {
+   "fx": "px-tech-rangu_suanruan",
+   "cls": "PxTechRanguSuanruan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRanguSuanruan.cs",
+   "lines": 29,
+   "users": [
+    "tq_rangu_suanruan"
+   ]
+  },
+  {
+   "fx": "px-tech-rangu_zuanfeng",
+   "cls": "PxTechRanguZuanfeng",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRanguZuanfeng.cs",
+   "lines": 29,
+   "users": [
+    "tq_rangu_zuanfeng"
+   ]
+  },
+  {
+   "fx": "px-tech-ranqu_bitui",
+   "cls": "PxTechRanquBitui",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRanquBitui.cs",
+   "lines": 29,
+   "users": [
+    "tq_ranqu_bitui"
+   ]
+  },
+  {
+   "fx": "px-tech-ranqu_juanfeng",
+   "cls": "PxTechRanquJuanfeng",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRanquJuanfeng.cs",
+   "lines": 29,
+   "users": [
+    "tq_ranqu_juanfeng"
+   ]
+  },
+  {
+   "fx": "px-tech-ranqu_tatu",
+   "cls": "PxTechRanquTatu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRanquTatu.cs",
+   "lines": 52,
+   "users": [
+    "tq_ranqu_tatu"
+   ]
+  },
+  {
+   "fx": "px-tech-rehui_mentang",
+   "cls": "PxTechRehuiMentang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRehuiMentang.cs",
+   "lines": 52,
+   "users": [
+    "tq_rehui_mentang"
+   ]
+  },
+  {
+   "fx": "px-tech-rehui_yanghui",
+   "cls": "PxTechRehuiYanghui",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRehuiYanghui.cs",
+   "lines": 29,
+   "users": [
+    "tq_rehui_yanghui"
+   ]
+  },
+  {
+   "fx": "px-tech-rizhuo",
+   "cls": "PxTechRizhuo",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "EmberBrush",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Beam",
+    "PxCharBrush",
+    "PxEmberBrush"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRizhuo.cs",
+   "lines": 244,
+   "users": [
+    "tq_rizhuo"
+   ]
+  },
+  {
+   "fx": "px-tech-rongdi_chenjia",
+   "cls": "PxTechRongdiChenjia",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRongdiChenjia.cs",
+   "lines": 29,
+   "users": [
+    "tq_rongdi_chenjia"
+   ]
+  },
+  {
+   "fx": "px-tech-rongdi_ruanjia",
+   "cls": "PxTechRongdiRuanjia",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRongdiRuanjia.cs",
+   "lines": 29,
+   "users": [
+    "tq_rongdi_ruanjia"
+   ]
+  },
+  {
+   "fx": "px-tech-rongdi_tanzhuo",
+   "cls": "PxTechRongdiTanzhuo",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "Poly",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRongdiTanzhuo.cs",
+   "lines": 334,
+   "users": [
+    "tq_rongdi_tanzhuo"
+   ]
+  },
+  {
+   "fx": "px-tech-ronggu",
+   "cls": "PxTechRonggu",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "Stick.Spark",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Poly",
+    "PxCharBrush"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRonggu.cs",
+   "lines": 240,
+   "users": [
+    "tq_ronggu"
+   ]
+  },
+  {
+   "fx": "px-tech-ronghe_diechang",
+   "cls": "PxTechRongheDiechang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRongheDiechang.cs",
+   "lines": 48,
+   "users": [
+    "tq_ronghe_diechang"
+   ]
+  },
+  {
+   "fx": "px-tech-ronghe_tangkai",
+   "cls": "PxTechRongheTangkai",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRongheTangkai.cs",
+   "lines": 29,
+   "users": [
+    "tq_ronghe_tangkai"
+   ]
+  },
+  {
+   "fx": "px-tech-ronghe_xuanwo",
+   "cls": "PxTechRongheXuanwo",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechRongheXuanwo.cs",
+   "lines": 29,
+   "users": [
+    "tq_ronghe_xuanwo"
+   ]
+  },
+  {
+   "fx": "px-tech-shaohuang",
+   "cls": "PxTechShaohuang",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Crescent",
+    "Stick.SpeedLines",
+    "Stick.Impact",
+    "Stick.Spark",
+    "FlameBrush.Tongue",
+    "FlameBrush",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "PxBrushWildfire",
+    "PxEmberBrush",
+    "PxFlameBrush"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechShaohuang.cs",
+   "lines": 295,
+   "users": [
+    "tq_shaohuang"
+   ]
+  },
+  {
+   "fx": "px-tech-shijin",
+   "cls": "PxTechShijin",
+   "verdict": "motif",
+   "motif": [
+    "PxBrushAsh"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechShijin.cs",
+   "lines": 162,
+   "users": [
+    "tq_shijin"
+   ]
+  },
+  {
+   "fx": "px-tech-shouxin",
+   "cls": "PxTechShouxin",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "Stick.Ring",
+    "FlameBrush.Tongue",
+    "FlameBrush",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Arc",
+    "PxCharBrush",
+    "PxFlameBrush"
+   ],
+   "bare": [
+    "Glow",
+    "Spot"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechShouxin.cs",
+   "lines": 177,
+   "users": [
+    "tq_shouxin"
+   ]
+  },
+  {
+   "fx": "px-tech-songming_juzhao",
+   "cls": "PxTechSongmingJuzhao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechSongmingJuzhao.cs",
+   "lines": 29,
+   "users": [
+    "tq_songming_juzhao"
+   ]
+  },
+  {
+   "fx": "px-tech-songming_sanzhao",
+   "cls": "PxTechSongmingSanzhao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechSongmingSanzhao.cs",
+   "lines": 48,
+   "users": [
+    "tq_songming_sanzhao"
+   ]
+  },
+  {
+   "fx": "px-tech-suishi_jianxing",
+   "cls": "PxTechSuishiJianxing",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechSuishiJianxing.cs",
+   "lines": 29,
+   "users": [
+    "tq_suishi_jianxing"
+   ]
+  },
+  {
+   "fx": "px-tech-suishi_zuansheng",
+   "cls": "PxTechSuishiZuansheng",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechSuishiZuansheng.cs",
+   "lines": 29,
+   "users": [
+    "tq_suishi_zuansheng"
+   ]
+  },
+  {
+   "fx": "px-tech-tanbao_cai",
+   "cls": "PxTechTanbaoCai",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Poly",
+    "Crack",
+    "PxCharBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Circle",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechTanbaoCai.cs",
+   "lines": 413,
+   "users": [
+    "tq_tanbao_cai"
+   ]
+  },
+  {
+   "fx": "px-tech-tanbao_shen",
+   "cls": "PxTechTanbaoShen",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechTanbaoShen.cs",
+   "lines": 29,
+   "users": [
+    "tq_tanbao_shen"
+   ]
+  },
+  {
+   "fx": "px-tech-tanhong_ba",
+   "cls": "PxTechTanhongBa",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechTanhongBa.cs",
+   "lines": 52,
+   "users": [
+    "tq_tanhong_ba"
+   ]
+  },
+  {
+   "fx": "px-tech-tanhong_huan",
+   "cls": "PxTechTanhongHuan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechTanhongHuan.cs",
+   "lines": 29,
+   "users": [
+    "tq_tanhong_huan"
+   ]
+  },
+  {
+   "fx": "px-tech-tanhuo_an",
+   "cls": "PxTechTanhuoAn",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechTanhuoAn.cs",
+   "lines": 29,
+   "users": [
+    "tq_tanhuo_an"
+   ]
+  },
+  {
+   "fx": "px-tech-tanhuo_lao",
+   "cls": "PxTechTanhuoLao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechTanhuoLao.cs",
+   "lines": 29,
+   "users": [
+    "tq_tanhuo_lao"
+   ]
+  },
+  {
+   "fx": "px-tech-tanxing_douxing",
+   "cls": "PxTechTanxingDouxing",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechTanxingDouxing.cs",
+   "lines": 29,
+   "users": [
+    "tq_tanxing_douxing"
+   ]
+  },
+  {
+   "fx": "px-tech-tanxing_xinghuo",
+   "cls": "PxTechTanxingXinghuo",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechTanxingXinghuo.cs",
+   "lines": 48,
+   "users": [
+    "tq_tanxing_xinghuo"
+   ]
+  },
+  {
+   "fx": "px-tech-tianchi_chonghuan",
+   "cls": "PxTechTianchiChonghuan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechTianchiChonghuan.cs",
+   "lines": 29,
+   "users": [
+    "tq_tianchi_chonghuan"
+   ]
+  },
+  {
+   "fx": "px-tech-tianchi_dingbai",
+   "cls": "PxTechTianchiDingbai",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechTianchiDingbai.cs",
+   "lines": 29,
+   "users": [
+    "tq_tianchi_dingbai"
+   ]
+  },
+  {
+   "fx": "px-tech-tianchi_rewo",
+   "cls": "PxTechTianchiRewo",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechTianchiRewo.cs",
+   "lines": 29,
+   "users": [
+    "tq_tianchi_rewo"
+   ]
+  },
+  {
+   "fx": "px-tech-tianchi_riyan",
+   "cls": "PxTechTianchiRiyan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechTianchiRiyan.cs",
+   "lines": 29,
+   "users": [
+    "tq_tianchi_riyan"
+   ]
+  },
+  {
+   "fx": "px-tech-tianfen",
+   "cls": "PxTechTianfen",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechTianfen.cs",
+   "lines": 30,
+   "users": [
+    "tq_tianfen"
+   ]
+  },
+  {
+   "fx": "px-tech-tianlujiangshi_fenglu",
+   "cls": "PxTechTianlujiangshiFenglu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechTianlujiangshiFenglu.cs",
+   "lines": 48,
+   "users": [
+    "tq_tianlujiangshi_fenglu"
+   ]
+  },
+  {
+   "fx": "px-tech-tianlujiangshi_luoguang",
+   "cls": "PxTechTianlujiangshiLuoguang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechTianlujiangshiLuoguang.cs",
+   "lines": 29,
+   "users": [
+    "tq_tianlujiangshi_luoguang"
+   ]
+  },
+  {
+   "fx": "px-tech-tianlujiangshi_shuangceng",
+   "cls": "PxTechTianlujiangshiShuangceng",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechTianlujiangshiShuangceng.cs",
+   "lines": 29,
+   "users": [
+    "tq_tianlujiangshi_shuangceng"
+   ]
+  },
+  {
+   "fx": "px-tech-tianlujiangshi_weiwei",
+   "cls": "PxTechTianlujiangshiWeiwei",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Seg",
+    "Stick.Ring",
+    "Poly",
+    "Arc"
+   ],
+   "bare": [
+    "Ellipse",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechTianlujiangshiWeiwei.cs",
+   "lines": 479,
+   "users": [
+    "tq_tianlujiangshi_weiwei"
+   ]
+  },
+  {
+   "fx": "px-tech-tianxin",
+   "cls": "PxTechTianxin",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "Stick.Spark",
+    "FlameBrush.Tongue",
+    "FlameBrush",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Poly",
+    "PxCharBrush",
+    "PxFlameBrush"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechTianxin.cs",
+   "lines": 174,
+   "users": [
+    "tq_tianxin"
+   ]
+  },
+  {
+   "fx": "px-tech-tieshui",
+   "cls": "PxTechTieshui",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "PxBrushSlag",
+    "PxEmberBrush"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow",
+    "Bubble"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechTieshui.cs",
+   "lines": 218,
+   "users": [
+    "tq_tieshui"
+   ]
+  },
+  {
+   "fx": "px-tech-tuihuo",
+   "cls": "PxTechTuihuo",
+   "verdict": "motif",
+   "motif": [
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Arc",
+    "PxCharBrush",
+    "PxEmberBrush"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechTuihuo.cs",
+   "lines": 170,
+   "users": [
+    "tq_tuihuo"
+   ]
+  },
+  {
+   "fx": "px-tech-wanyan_chanxing",
+   "cls": "PxTechWanyanChanxing",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechWanyanChanxing.cs",
+   "lines": 35,
+   "users": [
+    "tq_wanyan_chanxing"
+   ]
+  },
+  {
+   "fx": "px-tech-wanyan_guiyu",
+   "cls": "PxTechWanyanGuiyu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechWanyanGuiyu.cs",
+   "lines": 29,
+   "users": [
+    "tq_wanyan_guiyu"
+   ]
+  },
+  {
+   "fx": "px-tech-wanyan_guizong",
+   "cls": "PxTechWanyanGuizong",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechWanyanGuizong.cs",
+   "lines": 29,
+   "users": [
+    "tq_wanyan_guizong"
+   ]
+  },
+  {
+   "fx": "px-tech-wanyan_huanwei",
+   "cls": "PxTechWanyanHuanwei",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechWanyanHuanwei.cs",
+   "lines": 35,
+   "users": [
+    "tq_wanyan_huanwei"
+   ]
+  },
+  {
+   "fx": "px-tech-wanyan_sanxing",
+   "cls": "PxTechWanyanSanxing",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechWanyanSanxing.cs",
+   "lines": 29,
+   "users": [
+    "tq_wanyan_sanxing"
+   ]
+  },
+  {
+   "fx": "px-tech-wenyang",
+   "cls": "PxTechWenyang",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "PxEmberBrush"
+   ],
+   "bare": [
+    "Ellipse",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechWenyang.cs",
+   "lines": 280,
+   "users": [
+    "tq_wenyang"
+   ]
+  },
+  {
+   "fx": "px-tech-xiangtou_anyan",
+   "cls": "PxTechXiangtouAnyan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechXiangtouAnyan.cs",
+   "lines": 29,
+   "users": [
+    "tq_xiangtou_anyan"
+   ]
+  },
+  {
+   "fx": "px-tech-xiangtou_toudong",
+   "cls": "PxTechXiangtouToudong",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechXiangtouToudong.cs",
+   "lines": 29,
+   "users": [
+    "tq_xiangtou_toudong"
+   ]
+  },
+  {
+   "fx": "px-tech-xiaogu",
+   "cls": "PxTechXiaogu",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "Bone",
+    "PxBrushSlag",
+    "PxEmberBrush"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechXiaogu.cs",
+   "lines": 212,
+   "users": [
+    "tq_xiaogu"
+   ]
+  },
+  {
+   "fx": "px-tech-xiaogu_cuijia",
+   "cls": "PxTechXiaoguCuijia",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechXiaoguCuijia.cs",
+   "lines": 29,
+   "users": [
+    "tq_xiaogu_cuijia"
+   ]
+  },
+  {
+   "fx": "px-tech-xiaogu_guanchuan",
+   "cls": "PxTechXiaoguGuanchuan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechXiaoguGuanchuan.cs",
+   "lines": 29,
+   "users": [
+    "tq_xiaogu_guanchuan"
+   ]
+  },
+  {
+   "fx": "px-tech-xiaogu_shuanshu",
+   "cls": "PxTechXiaoguShuanshu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechXiaoguShuanshu.cs",
+   "lines": 29,
+   "users": [
+    "tq_xiaogu_shuanshu"
+   ]
+  },
+  {
+   "fx": "px-tech-xiaotianyan_xiaoyu",
+   "cls": "PxTechXiaotianyanXiaoyu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechXiaotianyanXiaoyu.cs",
+   "lines": 29,
+   "users": [
+    "tq_xiaotianyan_xiaoyu"
+   ]
+  },
+  {
+   "fx": "px-tech-xiaotianyan_xuanchang",
+   "cls": "PxTechXiaotianyanXuanchang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechXiaotianyanXuanchang.cs",
+   "lines": 48,
+   "users": [
+    "tq_xiaotianyan_xuanchang"
+   ]
+  },
+  {
+   "fx": "px-tech-xiaotianyan_zhangbi",
+   "cls": "PxTechXiaotianyanZhangbi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechXiaotianyanZhangbi.cs",
+   "lines": 48,
+   "users": [
+    "tq_xiaotianyan_zhangbi"
+   ]
+  },
+  {
+   "fx": "px-tech-xinghuo_cuocuan",
+   "cls": "PxTechXinghuoCuocuan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechXinghuoCuocuan.cs",
+   "lines": 29,
+   "users": [
+    "tq_xinghuo_cuocuan"
+   ]
+  },
+  {
+   "fx": "px-tech-xinghuo_luoduo",
+   "cls": "PxTechXinghuoLuoduo",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechXinghuoLuoduo.cs",
+   "lines": 48,
+   "users": [
+    "tq_xinghuo_luoduo"
+   ]
+  },
+  {
+   "fx": "px-tech-xinhuo",
+   "cls": "PxTechXinhuo",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "Stick.Ring",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Veins",
+    "PxCharBrush",
+    "PxEmberBrush"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechXinhuo.cs",
+   "lines": 213,
+   "users": [
+    "tq_xinhuo"
+   ]
+  },
+  {
+   "fx": "px-tech-xinxie_zhashen",
+   "cls": "PxTechXinxieZhashen",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechXinxieZhashen.cs",
+   "lines": 29,
+   "users": [
+    "tq_xinxie_zhashen"
+   ]
+  },
+  {
+   "fx": "px-tech-xinxie_zuanxing",
+   "cls": "PxTechXinxieZuanxing",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechXinxieZuanxing.cs",
+   "lines": 29,
+   "users": [
+    "tq_xinxie_zuanxing"
+   ]
+  },
+  {
+   "fx": "px-tech-xinyan",
+   "cls": "PxTechXinyan",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Crescent",
+    "Stick.SpeedLines",
+    "Stick.Impact",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "PxEmberBrush"
+   ],
+   "bare": [
+    "Ellipse",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechXinyan.cs",
+   "lines": 186,
+   "users": [
+    "tq_xinyan"
+   ]
+  },
+  {
+   "fx": "px-tech-xuanyan_juanchan",
+   "cls": "PxTechXuanyanJuanchan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechXuanyanJuanchan.cs",
+   "lines": 29,
+   "users": [
+    "tq_xuanyan_juanchan"
+   ]
+  },
+  {
+   "fx": "px-tech-xuanyan_woxin",
+   "cls": "PxTechXuanyanWoxin",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechXuanyanWoxin.cs",
+   "lines": 29,
+   "users": [
+    "tq_xuanyan_woxin"
+   ]
+  },
+  {
+   "fx": "px-tech-xuanyan_xuanren",
+   "cls": "PxTechXuanyanXuanren",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechXuanyanXuanren.cs",
+   "lines": 29,
+   "users": [
+    "tq_xuanyan_xuanren"
+   ]
+  },
+  {
+   "fx": "px-tech-xuanyan_zhuanshenbu",
+   "cls": "PxTechXuanyanZhuanshenbu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechXuanyanZhuanshenbu.cs",
+   "lines": 29,
+   "users": [
+    "tq_xuanyan_zhuanshenbu"
+   ]
+  },
+  {
+   "fx": "px-tech-xuefei",
+   "cls": "PxTechXuefei",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Patch",
+    "CharBrush",
+    "PxBrushBlood",
+    "PxCharBrush",
+    "PxEmberBrush"
+   ],
+   "bare": [
+    "Disc",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechXuefei.cs",
+   "lines": 209,
+   "users": [
+    "tq_xuefei"
+   ]
+  },
+  {
+   "fx": "px-tech-yanchi_chilve",
+   "cls": "PxTechYanchiChilve",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "Arc",
+    "Slash",
+    "Wing",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanchiChilve.cs",
+   "lines": 196,
+   "users": [
+    "tq_yanchi_chilve"
+   ]
+  },
+  {
+   "fx": "px-tech-yanchi_reyue",
+   "cls": "PxTechYanchiReyue",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanchiReyue.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanchi_reyue"
+   ]
+  },
+  {
+   "fx": "px-tech-yanchi_yiguang",
+   "cls": "PxTechYanchiYiguang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanchiYiguang.cs",
+   "lines": 48,
+   "users": [
+    "tq_yanchi_yiguang"
+   ]
+  },
+  {
+   "fx": "px-tech-yanchi_zhexian",
+   "cls": "PxTechYanchiZhexian",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanchiZhexian.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanchi_zhexian"
+   ]
+  },
+  {
+   "fx": "px-tech-yanghuo",
+   "cls": "PxTechYanghuo",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Arc",
+    "PxCharBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanghuo.cs",
+   "lines": 261,
+   "users": [
+    "tq_yanghuo"
+   ]
+  },
+  {
+   "fx": "px-tech-yanhe_chanmai",
+   "cls": "PxTechYanheChanmai",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanheChanmai.cs",
+   "lines": 35,
+   "users": [
+    "tq_yanhe_chanmai"
+   ]
+  },
+  {
+   "fx": "px-tech-yanhe_gunlun",
+   "cls": "PxTechYanheGunlun",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanheGunlun.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanhe_gunlun"
+   ]
+  },
+  {
+   "fx": "px-tech-yanhe_langyong",
+   "cls": "PxTechYanheLangyong",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanheLangyong.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanhe_langyong"
+   ]
+  },
+  {
+   "fx": "px-tech-yanhe_nuansheng",
+   "cls": "PxTechYanheNuansheng",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanheNuansheng.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanhe_nuansheng"
+   ]
+  },
+  {
+   "fx": "px-tech-yanhe_yueya",
+   "cls": "PxTechYanheYueya",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanheYueya.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanhe_yueya"
+   ]
+  },
+  {
+   "fx": "px-tech-yanhuang_diping",
+   "cls": "PxTechYanhuangDiping",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanhuangDiping.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanhuang_diping"
+   ]
+  },
+  {
+   "fx": "px-tech-yanhuang_huangqi",
+   "cls": "PxTechYanhuangHuangqi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanhuangHuangqi.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanhuang_huangqi"
+   ]
+  },
+  {
+   "fx": "px-tech-yanhuang_yahuo",
+   "cls": "PxTechYanhuangYahuo",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanhuangYahuo.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanhuang_yahuo"
+   ]
+  },
+  {
+   "fx": "px-tech-yanhuang_yuhuo",
+   "cls": "PxTechYanhuangYuhuo",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanhuangYuhuo.cs",
+   "lines": 41,
+   "users": [
+    "tq_yanhuang_yuhuo"
+   ]
+  },
+  {
+   "fx": "px-tech-yanlao_hewei",
+   "cls": "PxTechYanlaoHewei",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanlaoHewei.cs",
+   "lines": 48,
+   "users": [
+    "tq_yanlao_hewei"
+   ]
+  },
+  {
+   "fx": "px-tech-yanlao_humu",
+   "cls": "PxTechYanlaoHumu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanlaoHumu.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanlao_humu"
+   ]
+  },
+  {
+   "fx": "px-tech-yanlao_suolian",
+   "cls": "PxTechYanlaoSuolian",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanlaoSuolian.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanlao_suolian",
+    "tq_huozhu_duohuo"
+   ]
+  },
+  {
+   "fx": "px-tech-yanlongjiang_longkou",
+   "cls": "PxTechYanlongjiangLongkou",
+   "verdict": "bare",
+   "motif": [],
+   "bare": [
+    "Ellipse"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanlongjiangLongkou.cs",
+   "lines": 156,
+   "users": [
+    "tq_yanlongjiang_longkou"
+   ]
+  },
+  {
+   "fx": "px-tech-yanlongjiang_suoqiong",
+   "cls": "PxTechYanlongjiangSuoqiong",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Ring",
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanlongjiangSuoqiong.cs",
+   "lines": 160,
+   "users": [
+    "tq_yanlongjiang_suoqiong"
+   ]
+  },
+  {
+   "fx": "px-tech-yanlongjiang_tianzhu",
+   "cls": "PxTechYanlongjiangTianzhu",
+   "verdict": "motif",
+   "motif": [
+    "Arc",
+    "Rib",
+    "Rib",
+    "PxFireAtlas",
+    "PxMixedDraw",
+    "PxFireAtlas"
+   ],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanlongjiangTianzhu.cs",
+   "lines": 370,
+   "users": [
+    "tq_yanlongjiang_tianzhu"
+   ]
+  },
+  {
+   "fx": "px-tech-yanlongjiang_zhuiying",
+   "cls": "PxTechYanlongjiangZhuiying",
+   "verdict": "motif",
+   "motif": [
+    "PxFireAtlas",
+    "PxFireAtlas"
+   ],
+   "bare": [
+    "Ellipse"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanlongjiangZhuiying.cs",
+   "lines": 274,
+   "users": [
+    "tq_yanlongjiang_zhuiying"
+   ]
+  },
+  {
+   "fx": "px-tech-yanlun_fusao",
+   "cls": "PxTechYanlunFusao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanlunFusao.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanlun_fusao"
+   ]
+  },
+  {
+   "fx": "px-tech-yanlun_huanzhuan",
+   "cls": "PxTechYanlunHuanzhuan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanlunHuanzhuan.cs",
+   "lines": 41,
+   "users": [
+    "tq_yanlun_huanzhuan"
+   ]
+  },
+  {
+   "fx": "px-tech-yanlun_hulun",
+   "cls": "PxTechYanlunHulun",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanlunHulun.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanlun_hulun"
+   ]
+  },
+  {
+   "fx": "px-tech-yanlun_huori",
+   "cls": "PxTechYanlunHuori",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanlunHuori.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanlun_huori"
+   ]
+  },
+  {
+   "fx": "px-tech-yanlun_juanfu",
+   "cls": "PxTechYanlunJuanfu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanlunJuanfu.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanlun_juanfu"
+   ]
+  },
+  {
+   "fx": "px-tech-yanlun_nianhuolun",
+   "cls": "PxTechYanlunNianhuolun",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanlunNianhuolun.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanlun_nianhuolun"
+   ]
+  },
+  {
+   "fx": "px-tech-yanlun_qiannian",
+   "cls": "PxTechYanlunQiannian",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanlunQiannian.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanlun_qiannian"
+   ]
+  },
+  {
+   "fx": "px-tech-yanlun_suolun",
+   "cls": "PxTechYanlunSuolun",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanlunSuolun.cs",
+   "lines": 41,
+   "users": [
+    "tq_yanlun_suolun"
+   ]
+  },
+  {
+   "fx": "px-tech-yanlun_tuilun",
+   "cls": "PxTechYanlunTuilun",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanlunTuilun.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanlun_tuilun",
+    "tq_huozhu_quhuo"
+   ]
+  },
+  {
+   "fx": "px-tech-yanluo_qian",
+   "cls": "PxTechYanluoQian",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanluoQian.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanluo_qian"
+   ]
+  },
+  {
+   "fx": "px-tech-yanluo_shou",
+   "cls": "PxTechYanluoShou",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanluoShou.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanluo_shou"
+   ]
+  },
+  {
+   "fx": "px-tech-yanmang_juanshen",
+   "cls": "PxTechYanmangJuanshen",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "Poly",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanmangJuanshen.cs",
+   "lines": 124,
+   "users": [
+    "tq_yanmang_juanshen"
+   ]
+  },
+  {
+   "fx": "px-tech-yanmang_puzhuang",
+   "cls": "PxTechYanmangPuzhuang",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Seg",
+    "Stick.Ring",
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "Poly",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanmangPuzhuang.cs",
+   "lines": 153,
+   "users": [
+    "tq_yanmang_puzhuang"
+   ]
+  },
+  {
+   "fx": "px-tech-yanmang_yazheng",
+   "cls": "PxTechYanmangYazheng",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "Crack",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanmangYazheng.cs",
+   "lines": 127,
+   "users": [
+    "tq_yanmang_yazheng"
+   ]
+  },
+  {
+   "fx": "px-tech-yanmei_heiyan",
+   "cls": "PxTechYanmeiHeiyan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanmeiHeiyan.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanmei_heiyan"
+   ]
+  },
+  {
+   "fx": "px-tech-yanmei_qiangren",
+   "cls": "PxTechYanmeiQiangren",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanmeiQiangren.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanmei_qiangren"
+   ]
+  },
+  {
+   "fx": "px-tech-yanmu_pu",
+   "cls": "PxTechYanmuPu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanmuPu.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanmu_pu"
+   ]
+  },
+  {
+   "fx": "px-tech-yanmu_zhang",
+   "cls": "PxTechYanmuZhang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanmuZhang.cs",
+   "lines": 52,
+   "users": [
+    "tq_yanmu_zhang"
+   ]
+  },
+  {
+   "fx": "px-tech-yanpei_chanpei",
+   "cls": "PxTechYanpeiChanpei",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanpeiChanpei.cs",
+   "lines": 43,
+   "users": [
+    "tq_yanpei_chanpei"
+   ]
+  },
+  {
+   "fx": "px-tech-yanpei_danpei",
+   "cls": "PxTechYanpeiDanpei",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanpeiDanpei.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanpei_danpei"
+   ]
+  },
+  {
+   "fx": "px-tech-yanpei_jujin",
+   "cls": "PxTechYanpeiJujin",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanpeiJujin.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanpei_jujin",
+    "tq_huozhu_juhuo"
+   ]
+  },
+  {
+   "fx": "px-tech-yanpei_kongbao",
+   "cls": "PxTechYanpeiKongbao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanpeiKongbao.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanpei_kongbao"
+   ]
+  },
+  {
+   "fx": "px-tech-yanpei_paozhao",
+   "cls": "PxTechYanpeiPaozhao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanpeiPaozhao.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanpei_paozhao"
+   ]
+  },
+  {
+   "fx": "px-tech-yanshao",
+   "cls": "PxTechYanshao",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "Stick.Spark",
+    "FlameBrush.Tongue",
+    "FlameBrush",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Patch",
+    "CharBrush",
+    "PxBrushWildfire",
+    "PxCharBrush",
+    "PxEmberBrush",
+    "PxFlameBrush"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanshao.cs",
+   "lines": 263,
+   "users": [
+    "tq_yanshao"
+   ]
+  },
+  {
+   "fx": "px-tech-yanshao_chanjiao",
+   "cls": "PxTechYanshaoChanjiao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanshaoChanjiao.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanshao_chanjiao"
+   ]
+  },
+  {
+   "fx": "px-tech-yanshao_dunxiao",
+   "cls": "PxTechYanshaoDunxiao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanshaoDunxiao.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanshao_dunxiao"
+   ]
+  },
+  {
+   "fx": "px-tech-yanshao_huanxiao",
+   "cls": "PxTechYanshaoHuanxiao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanshaoHuanxiao.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanshao_huanxiao"
+   ]
+  },
+  {
+   "fx": "px-tech-yanxiao_cuixiao",
+   "cls": "PxTechYanxiaoCuixiao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanxiaoCuixiao.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanxiao_cuixiao"
+   ]
+  },
+  {
+   "fx": "px-tech-yanxiao_duanchuan",
+   "cls": "PxTechYanxiaoDuanchuan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanxiaoDuanchuan.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanxiao_duanchuan"
+   ]
+  },
+  {
+   "fx": "px-tech-yanxiao_huanbo",
+   "cls": "PxTechYanxiaoHuanbo",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanxiaoHuanbo.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanxiao_huanbo"
+   ]
+  },
+  {
+   "fx": "px-tech-yanyu_daoguan",
+   "cls": "PxTechYanyuDaoguan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanyuDaoguan.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanyu_daoguan"
+   ]
+  },
+  {
+   "fx": "px-tech-yanyu_soulong",
+   "cls": "PxTechYanyuSoulong",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanyuSoulong.cs",
+   "lines": 48,
+   "users": [
+    "tq_yanyu_soulong"
+   ]
+  },
+  {
+   "fx": "px-tech-yanyu_zhongyun",
+   "cls": "PxTechYanyuZhongyun",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYanyuZhongyun.cs",
+   "lines": 29,
+   "users": [
+    "tq_yanyu_zhongyun"
+   ]
+  },
+  {
+   "fx": "px-tech-yaxin",
+   "cls": "PxTechYaxin",
+   "verdict": "motif",
+   "motif": [
+    "Stick.SpeedLines",
+    "Stick.Impact",
+    "FlameBrush.Tongue",
+    "FlameBrush",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Patch",
+    "CharBrush",
+    "PxCharBrush",
+    "PxEmberBrush",
+    "PxFlameBrush"
+   ],
+   "bare": [
+    "Ellipse",
+    "Glow",
+    "Rect"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYaxin.cs",
+   "lines": 166,
+   "users": [
+    "tq_yaxin"
+   ]
+  },
+  {
+   "fx": "px-tech-yehuo",
+   "cls": "PxTechYehuo",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "Stick.Ring",
+    "Stick.Spark",
+    "FlameBrush.Tongue",
+    "FlameBrush",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "PxEmberBrush",
+    "PxFlameBrush"
+   ],
+   "bare": [
+    "Ellipse",
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYehuo.cs",
+   "lines": 272,
+   "users": [
+    "tq_yehuo"
+   ]
+  },
+  {
+   "fx": "px-tech-yinghuo_dian",
+   "cls": "PxTechYinghuoDian",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYinghuoDian.cs",
+   "lines": 29,
+   "users": [
+    "tq_yinghuo_dian"
+   ]
+  },
+  {
+   "fx": "px-tech-yinghuo_zuanxi",
+   "cls": "PxTechYinghuoZuanxi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYinghuoZuanxi.cs",
+   "lines": 29,
+   "users": [
+    "tq_yinghuo_zuanxi"
+   ]
+  },
+  {
+   "fx": "px-tech-yinran",
+   "cls": "PxTechYinran",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "Stick.Spark",
+    "FlameBrush.Tongue",
+    "FlameBrush",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Cracks",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Crack",
+    "PxCharBrush",
+    "PxEmberBrush",
+    "PxFlameBrush"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYinran.cs",
+   "lines": 221,
+   "users": [
+    "tq_yinran"
+   ]
+  },
+  {
+   "fx": "px-tech-yinxin_chuandao",
+   "cls": "PxTechYinxinChuandao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYinxinChuandao.cs",
+   "lines": 29,
+   "users": [
+    "tq_yinxin_chuandao"
+   ]
+  },
+  {
+   "fx": "px-tech-yinxin_lianchuan",
+   "cls": "PxTechYinxinLianchuan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYinxinLianchuan.cs",
+   "lines": 48,
+   "users": [
+    "tq_yinxin_lianchuan"
+   ]
+  },
+  {
+   "fx": "px-tech-yinzhi_lianpian",
+   "cls": "PxTechYinzhiLianpian",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYinzhiLianpian.cs",
+   "lines": 29,
+   "users": [
+    "tq_yinzhi_lianpian"
+   ]
+  },
+  {
+   "fx": "px-tech-yinzhi_zhifei",
+   "cls": "PxTechYinzhiZhifei",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYinzhiZhifei.cs",
+   "lines": 29,
+   "users": [
+    "tq_yinzhi_zhifei"
+   ]
+  },
+  {
+   "fx": "px-tech-youdeng_boyan",
+   "cls": "PxTechYoudengBoyan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYoudengBoyan.cs",
+   "lines": 29,
+   "users": [
+    "tq_youdeng_boyan"
+   ]
+  },
+  {
+   "fx": "px-tech-youdeng_tianyan",
+   "cls": "PxTechYoudengTianyan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYoudengTianyan.cs",
+   "lines": 29,
+   "users": [
+    "tq_youdeng_tianyan"
+   ]
+  },
+  {
+   "fx": "px-tech-youyan_chanrao",
+   "cls": "PxTechYouyanChanrao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYouyanChanrao.cs",
+   "lines": 29,
+   "users": [
+    "tq_youyan_chanrao"
+   ]
+  },
+  {
+   "fx": "px-tech-youyan_gundao",
+   "cls": "PxTechYouyanGundao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYouyanGundao.cs",
+   "lines": 29,
+   "users": [
+    "tq_youyan_gundao"
+   ]
+  },
+  {
+   "fx": "px-tech-youyan_huishen",
+   "cls": "PxTechYouyanHuishen",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYouyanHuishen.cs",
+   "lines": 48,
+   "users": [
+    "tq_youyan_huishen"
+   ]
+  },
+  {
+   "fx": "px-tech-youyan_raoxing",
+   "cls": "PxTechYouyanRaoxing",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYouyanRaoxing.cs",
+   "lines": 29,
+   "users": [
+    "tq_youyan_raoxing"
+   ]
+  },
+  {
+   "fx": "px-tech-yuhuo_danduan",
+   "cls": "PxTechYuhuoDanduan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYuhuoDanduan.cs",
+   "lines": 29,
+   "users": [
+    "tq_yuhuo_danduan"
+   ]
+  },
+  {
+   "fx": "px-tech-yuhuo_yaqi",
+   "cls": "PxTechYuhuoYaqi",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Seg",
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Poly",
+    "Arc",
+    "PxCharBrush",
+    "PxEmberBrush",
+    "PxTechFamKit"
+   ],
+   "bare": [
+    "Circle",
+    "Glow",
+    "Solid"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYuhuoYaqi.cs",
+   "lines": 318,
+   "users": [
+    "tq_yuhuo_yaqi"
+   ]
+  },
+  {
+   "fx": "px-tech-yuhuo_zhenshe",
+   "cls": "PxTechYuhuoZhenshe",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYuhuoZhenshe.cs",
+   "lines": 29,
+   "users": [
+    "tq_yuhuo_zhenshe"
+   ]
+  },
+  {
+   "fx": "px-tech-yujin",
+   "cls": "PxTechYujin",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "Stick.Ring",
+    "Stick.Spark",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Patch",
+    "CharBrush",
+    "Poly",
+    "Crack",
+    "PxCharBrush",
+    "PxEmberBrush"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYujin.cs",
+   "lines": 295,
+   "users": [
+    "tq_yujin"
+   ]
+  },
+  {
+   "fx": "px-tech-yumen_kailang",
+   "cls": "PxTechYumenKailang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYumenKailang.cs",
+   "lines": 29,
+   "users": [
+    "tq_yumen_kailang"
+   ]
+  },
+  {
+   "fx": "px-tech-yumen_repu",
+   "cls": "PxTechYumenRepu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYumenRepu.cs",
+   "lines": 29,
+   "users": [
+    "tq_yumen_repu"
+   ]
+  },
+  {
+   "fx": "px-tech-yumen_zhenshe",
+   "cls": "PxTechYumenZhenshe",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYumenZhenshe.cs",
+   "lines": 29,
+   "users": [
+    "tq_yumen_zhenshe"
+   ]
+  },
+  {
+   "fx": "px-tech-yunfen",
+   "cls": "PxTechYunfen",
+   "verdict": "motif",
+   "motif": [
+    "FlameBrush.Tongue",
+    "FlameBrush",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "CharBrush.Patch",
+    "CharBrush",
+    "PxCharBrush",
+    "PxEmberBrush",
+    "PxFlameBrush"
+   ],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYunfen.cs",
+   "lines": 200,
+   "users": [
+    "tq_yunfen"
+   ]
+  },
+  {
+   "fx": "px-tech-yuwen",
+   "cls": "PxTechYuwen",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Impact",
+    "Stick.Ring",
+    "EmberBrush.Ember",
+    "EmberBrush",
+    "PxEmberBrush"
+   ],
+   "bare": [
+    "Glow"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYuwen.cs",
+   "lines": 181,
+   "users": [
+    "tq_yuwen"
+   ]
+  },
+  {
+   "fx": "px-tech-yuwen_anshang",
+   "cls": "PxTechYuwenAnshang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYuwenAnshang.cs",
+   "lines": 29,
+   "users": [
+    "tq_yuwen_anshang"
+   ]
+  },
+  {
+   "fx": "px-tech-yuwen_long",
+   "cls": "PxTechYuwenLong",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechYuwenLong.cs",
+   "lines": 29,
+   "users": [
+    "tq_yuwen_long"
+   ]
+  },
+  {
+   "fx": "px-tech-zaohuo_dianhong",
+   "cls": "PxTechZaohuoDianhong",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZaohuoDianhong.cs",
+   "lines": 29,
+   "users": [
+    "tq_zaohuo_dianhong"
+   ]
+  },
+  {
+   "fx": "px-tech-zaohuo_wennuan",
+   "cls": "PxTechZaohuoWennuan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZaohuoWennuan.cs",
+   "lines": 29,
+   "users": [
+    "tq_zaohuo_wennuan"
+   ]
+  },
+  {
+   "fx": "px-tech-zaoxin_paichu",
+   "cls": "PxTechZaoxinPaichu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZaoxinPaichu.cs",
+   "lines": 29,
+   "users": [
+    "tq_zaoxin_paichu"
+   ]
+  },
+  {
+   "fx": "px-tech-zaoxin_taohong",
+   "cls": "PxTechZaoxinTaohong",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZaoxinTaohong.cs",
+   "lines": 29,
+   "users": [
+    "tq_zaoxin_taohong"
+   ]
+  },
+  {
+   "fx": "px-tech-zhaotang_huoshe",
+   "cls": "PxTechZhaotangHuoshe",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhaotangHuoshe.cs",
+   "lines": 52,
+   "users": [
+    "tq_zhaotang_huoshe"
+   ]
+  },
+  {
+   "fx": "px-tech-zhaotang_tangmen",
+   "cls": "PxTechZhaotangTangmen",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhaotangTangmen.cs",
+   "lines": 29,
+   "users": [
+    "tq_zhaotang_tangmen"
+   ]
+  },
+  {
+   "fx": "px-tech-zhenyu_fengshan",
+   "cls": "PxTechZhenyuFengshan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhenyuFengshan.cs",
+   "lines": 29,
+   "users": [
+    "tq_zhenyu_fengshan"
+   ]
+  },
+  {
+   "fx": "px-tech-zhenyu_huanzhang",
+   "cls": "PxTechZhenyuHuanzhang",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhenyuHuanzhang.cs",
+   "lines": 29,
+   "users": [
+    "tq_zhenyu_huanzhang"
+   ]
+  },
+  {
+   "fx": "px-tech-zhenyu_shuangzhen",
+   "cls": "PxTechZhenyuShuangzhen",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhenyuShuangzhen.cs",
+   "lines": 29,
+   "users": [
+    "tq_zhenyu_shuangzhen"
+   ]
+  },
+  {
+   "fx": "px-tech-zhenyu_xiebux",
+   "cls": "PxTechZhenyuXiebux",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhenyuXiebux.cs",
+   "lines": 29,
+   "users": [
+    "tq_zhenyu_xiebux"
+   ]
+  },
+  {
+   "fx": "px-tech-zhijin_miyan",
+   "cls": "PxTechZhijinMiyan",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhijinMiyan.cs",
+   "lines": 29,
+   "users": [
+    "tq_zhijin_miyan"
+   ]
+  },
+  {
+   "fx": "px-tech-zhijin_yanghui",
+   "cls": "PxTechZhijinYanghui",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhijinYanghui.cs",
+   "lines": 29,
+   "users": [
+    "tq_zhijin_yanghui"
+   ]
+  },
+  {
+   "fx": "px-tech-zhiyan_cheng",
+   "cls": "PxTechZhiyanCheng",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhiyanCheng.cs",
+   "lines": 29,
+   "users": [
+    "tq_zhiyan_cheng"
+   ]
+  },
+  {
+   "fx": "px-tech-zhiyan_jin",
+   "cls": "PxTechZhiyanJin",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhiyanJin.cs",
+   "lines": 29,
+   "users": [
+    "tq_zhiyan_jin"
+   ]
+  },
+  {
+   "fx": "px-tech-zhiyan_zhi",
+   "cls": "PxTechZhiyanZhi",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhiyanZhi.cs",
+   "lines": 52,
+   "users": [
+    "tq_zhiyan_zhi"
+   ]
+  },
+  {
+   "fx": "px-tech-zhongyan_fengbu",
+   "cls": "PxTechZhongyanFengbu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhongyanFengbu.cs",
+   "lines": 41,
+   "users": [
+    "tq_zhongyan_fengbu"
+   ]
+  },
+  {
+   "fx": "px-tech-zhongyan_huojin",
+   "cls": "PxTechZhongyanHuojin",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhongyanHuojin.cs",
+   "lines": 29,
+   "users": [
+    "tq_zhongyan_huojin"
+   ]
+  },
+  {
+   "fx": "px-tech-zhongyan_yubai",
+   "cls": "PxTechZhongyanYubai",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhongyanYubai.cs",
+   "lines": 29,
+   "users": [
+    "tq_zhongyan_yubai"
+   ]
+  },
+  {
+   "fx": "px-tech-zhongyan_yuke",
+   "cls": "PxTechZhongyanYuke",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhongyanYuke.cs",
+   "lines": 29,
+   "users": [
+    "tq_zhongyan_yuke"
+   ]
+  },
+  {
+   "fx": "px-tech-zhulei_danlei",
+   "cls": "PxTechZhuleiDanlei",
+   "verdict": "motif",
+   "motif": [
+    "Stick.Ring",
+    "Poly"
+   ],
+   "bare": [
+    "Ellipse",
+    "Circle",
+    "Glow",
+    "Rect"
+   ],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhuleiDanlei.cs",
+   "lines": 371,
+   "users": [
+    "tq_zhulei_danlei"
+   ]
+  },
+  {
+   "fx": "px-tech-zhulei_zhanjiao",
+   "cls": "PxTechZhuleiZhanjiao",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhuleiZhanjiao.cs",
+   "lines": 29,
+   "users": [
+    "tq_zhulei_zhanjiao"
+   ]
+  },
+  {
+   "fx": "px-tech-zhuohuan",
+   "cls": "PxTechZhuohuan",
+   "verdict": "motif",
+   "motif": [
+    "Arc",
+    "Wave",
+    "PxFireAtlas",
+    "PxFireAtlas"
+   ],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhuohuan.cs",
+   "lines": 383,
+   "users": [
+    "tq_zhuohuan"
+   ]
+  },
+  {
+   "fx": "px-tech-zhutieyan_dingshen",
+   "cls": "PxTechZhutieyanDingshen",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhutieyanDingshen.cs",
+   "lines": 52,
+   "users": [
+    "tq_zhutieyan_dingshen"
+   ]
+  },
+  {
+   "fx": "px-tech-zhutieyan_guanliu",
+   "cls": "PxTechZhutieyanGuanliu",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhutieyanGuanliu.cs",
+   "lines": 29,
+   "users": [
+    "tq_zhutieyan_guanliu"
+   ]
+  },
+  {
+   "fx": "px-tech-zhutieyan_menchui",
+   "cls": "PxTechZhutieyanMenchui",
+   "verdict": "recipe",
+   "motif": [],
+   "bare": [],
+   "file": "Code/Combat/Fx/PixelFx/PxTechZhutieyanMenchui.cs",
+   "lines": 29,
+   "users": [
+    "tq_zhutieyan_menchui"
+   ]
+  }
+ ],
+ "domains": [
+  {
+   "fx": "px-tech-dm_sprite_007",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite007.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_010",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite010.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_011",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite011.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_012",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite012.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_013",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite013.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_014",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite014.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_015",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite015.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_016",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite016.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_017",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite017.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_018",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite018.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_019",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite019.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_020",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite020.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_021",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite021.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_022",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite022.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_023",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite023.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_024",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite024.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_025",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite025.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_026",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite026.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_027",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite027.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_028",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite028.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_029",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite029.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_030",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite030.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_031",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite031.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_032",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite032.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_033",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite033.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_034",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite034.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_035",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite035.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_037",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite037.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_038",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite038.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_039",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite039.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_040",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite040.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_041",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite041.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_042",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite042.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_043",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite043.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_044",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite044.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_046",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite046.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_047",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite047.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_048",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite048.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_049",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite049.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_050",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite050.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_051",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite051.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_052",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite052.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_053",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite053.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_054",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite054.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_055",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite055.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_056",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite056.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_057",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite057.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_058",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite058.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_059",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite059.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_060",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite060.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_061",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite061.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_062",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite062.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_063",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite063.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_064",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite064.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_065",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite065.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_066",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite066.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_067",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite067.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_068",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite068.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_069",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite069.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_070",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite070.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_071",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite071.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_072",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite072.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_073",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite073.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_074",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite074.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_075",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite075.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_076",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite076.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_077",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite077.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_078",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite078.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_079",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite079.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_080",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite080.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_081",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite081.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_082",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite082.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_083",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite083.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_084",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite084.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_085",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite085.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_086",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite086.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_087",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite087.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_088",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite088.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_089",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite089.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_090",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite090.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_091",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite091.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_092",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite092.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_093",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite093.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_094",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite094.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_095",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite095.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_096",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite096.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_097",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite097.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_098",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite098.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_099",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite099.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_100",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite100.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_101",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite101.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_102",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite102.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_103",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite103.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_104",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite104.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_105",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite105.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_106",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite106.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_107",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite107.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_108",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite108.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_109",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite109.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_110",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite110.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_111",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite111.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_112",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite112.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_113",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite113.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_114",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite114.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_115",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite115.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_116",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite116.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_117",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite117.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_118",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite118.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_119",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite119.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_120",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite120.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_121",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite121.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_122",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite122.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_126",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite126.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_127",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite127.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_128",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite128.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_129",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite129.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_130",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite130.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_133",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite133.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_136",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite136.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_137",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite137.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_138",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite138.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_139",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite139.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_140",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite140.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_141",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite141.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_142",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite142.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_143",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite143.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_144",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite144.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_145",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite145.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_146",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite146.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_147",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite147.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_148",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite148.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_149",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite149.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_150",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite150.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_151",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite151.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_152",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite152.cs",
+   "lines": 47,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_153",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite153.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_154",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite154.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_155",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite155.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_156",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite156.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_157",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite157.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_158",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite158.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_159",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite159.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_160",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite160.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_161",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite161.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_162",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite162.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_163",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite163.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_164",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite164.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_165",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite165.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_166",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite166.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_167",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite167.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_168",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite168.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_169",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite169.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_170",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite170.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_171",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite171.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_172",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite172.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_173",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite173.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_174",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite174.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_175",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite175.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_176",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite176.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_177",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite177.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_178",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite178.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_179",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite179.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_180",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite180.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_181",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite181.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_182",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite182.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_183",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite183.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_184",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite184.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_185",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite185.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_186",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite186.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_187",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite187.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_188",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite188.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_189",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite189.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_190",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite190.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_191",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite191.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_192",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite192.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_193",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite193.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_194",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite194.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_195",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite195.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_196",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite196.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_197",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite197.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_198",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite198.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_199",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite199.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_200",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite200.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_201",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite201.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_202",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite202.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_203",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite203.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_204",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite204.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_205",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite205.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_206",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite206.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_207",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite207.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_208",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite208.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_209",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite209.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_210",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite210.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_211",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite211.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_212",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite212.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_213",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite213.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_214",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite214.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_215",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite215.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_216",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite216.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_217",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite217.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_218",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite218.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_219",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite219.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_220",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite220.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_221",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite221.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_222",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite222.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_223",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite223.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_224",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite224.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_225",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite225.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_226",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite226.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_227",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite227.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_228",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite228.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_229",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite229.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_230",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite230.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_231",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite231.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_232",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite232.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_233",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite233.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_234",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite234.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_235",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite235.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_236",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite236.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_237",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite237.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_238",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite238.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_239",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite239.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_240",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite240.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_241",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite241.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_242",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite242.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_243",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite243.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_244",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite244.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_245",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite245.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_246",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite246.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_247",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite247.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_248",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite248.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_249",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite249.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_250",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite250.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_251",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite251.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_252",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite252.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_253",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite253.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_254",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite254.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_255",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite255.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_256",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite256.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_257",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite257.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_258",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite258.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_259",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite259.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_260",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite260.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_261",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite261.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_262",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite262.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_263",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite263.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_264",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite264.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_265",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite265.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_266",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite266.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_267",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite267.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_268",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite268.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_269",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite269.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_270",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite270.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_271",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite271.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_272",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite272.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_273",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite273.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_274",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite274.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_275",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite275.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_276",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite276.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_277",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite277.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_278",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite278.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_279",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite279.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_280",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite280.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  },
+  {
+   "fx": "px-tech-dm_sprite_281",
+   "verdict": "domain",
+   "file": "Code/Combat/Fx/PixelFx/PxDomainSprite281.cs",
+   "lines": 46,
+   "motif": [],
+   "bare": [],
+   "users": []
+  }
+ ],
+ "passives": [
+  {
+   "fx": "ember-motes",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxEmberMotes.cs",
+   "lines": 103,
+   "motif": [
+    "PxFireLib"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "ember-flick",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxEmberFlick.cs",
+   "lines": 94,
+   "motif": [
+    "PxFireLib"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "ember-return",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxEmberReturn.cs",
+   "lines": 100,
+   "motif": [
+    "PxFireLib"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "fire-ring",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxEffect.cs",
+   "lines": 219,
+   "motif": [
+    "Tornado"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "burning",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxBurning.cs",
+   "lines": 179,
+   "motif": [
+    "PxStatusLib"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "dust-gust",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxDustGust.cs",
+   "lines": 142,
+   "motif": [
+    "PxFireLib"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "dust-ring",
+   "verdict": "bare",
+   "file": "Code/Combat/Fx/PixelFx/PxDustRing.cs",
+   "lines": 121,
+   "motif": [],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "magma-drop",
+   "verdict": "bare",
+   "file": "Code/Combat/Fx/PixelFx/PxMagmaDrop.cs",
+   "lines": 145,
+   "motif": [],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "magma-crack",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxMagmaCrack.cs",
+   "lines": 71,
+   "motif": [
+    "Crack",
+    "PxImpactsLib"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "fracture-red",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxFractureRed.cs",
+   "lines": 118,
+   "motif": [
+    "Crack"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "fire-seed",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxFireSeed.cs",
+   "lines": 99,
+   "motif": [
+    "PxFireLib"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "heart-core",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxHeartCore.cs",
+   "lines": 94,
+   "motif": [
+    "PxFireLib"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "inner-burn",
+   "verdict": "bare",
+   "file": "Code/Combat/Fx/PixelFx/PxInnerBurn.cs",
+   "lines": 128,
+   "motif": [],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "flame-pillar",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxFlamePillar.cs",
+   "lines": 372,
+   "motif": [
+    "Crack",
+    "PxFireLib"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "fire-burst",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxFireBurst.cs",
+   "lines": 163,
+   "motif": [
+    "Petal",
+    "PxFireLib"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "ash-shell",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxAshShell.cs",
+   "lines": 209,
+   "motif": [
+    "Poly",
+    "Crack",
+    "PxFireLib"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "ember-gather",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxEmberGather.cs",
+   "lines": 128,
+   "motif": [
+    "PxFireLib"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "heal",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxHeal.cs",
+   "lines": 239,
+   "motif": [
+    "Petal",
+    "PxHolyLib"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "flame-curl",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxFlameCurl.cs",
+   "lines": 131,
+   "motif": [
+    "PxFireLib"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "phoenix-wings",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxPhoenixWings.cs",
+   "lines": 154,
+   "motif": [
+    "Bone",
+    "Phoenix",
+    "Wing"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "fireflies",
+   "verdict": "bare",
+   "file": "Code/Combat/Fx/PixelFx/PxFireflies.cs",
+   "lines": 219,
+   "motif": [],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "dissolve-burn",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxDissolveBurn.cs",
+   "lines": 195,
+   "motif": [
+    "PxSpawnLib"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "energy-core",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxEnergyCore.cs",
+   "lines": 324,
+   "motif": [
+    "Poly",
+    "Arc"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "divine-shield",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxDivineShield.cs",
+   "lines": 215,
+   "motif": [
+    "PxHolyLib"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "fire-core",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxEnergyCore.cs",
+   "lines": 324,
+   "motif": [
+    "Poly",
+    "Arc"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "fire-shield",
+   "verdict": "motif",
+   "file": "Code/Combat/Fx/PixelFx/PxDivineShield.cs",
+   "lines": 215,
+   "motif": [
+    "PxHolyLib"
+   ],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  },
+  {
+   "fx": "law-seal",
+   "verdict": "bare",
+   "file": "Code/Combat/Fx/PixelFx/PxLawSeal.cs",
+   "lines": 87,
+   "motif": [],
+   "bare": [],
+   "users": [
+    "passive-table"
+   ]
+  }
+ ]
+}

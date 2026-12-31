@@ -77,7 +77,7 @@
       "Type": "SLIDER",
       "FloatVal": 1.0,
       "MinFloatVal": 1.0,
-      "MaxFloatVal": 2.0,
+      "MaxFloatVal": 3.0,
       "Callback": "GeneCultivationConfig:UiFontScaleCallBack"
     },
     {
