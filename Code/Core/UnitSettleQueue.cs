@@ -25,6 +25,13 @@ namespace Code.Core
         public static int PendingUnitCount => _pendingUnitSettle.Count;
         public static int DroppedUnitSettleCount => _droppedUnitSettle;
 
+        internal static void Clear()
+        {
+            _pendingUnitSettle.Clear();
+            _pendingUnitSet.Clear();
+            _pendingBackfilled = 0;
+        }
+
         public static void EnqueueUnitSettlement(List<long> pIds, bool pRunBackfill)
         {
             if (pIds == null || pIds.Count == 0) return;

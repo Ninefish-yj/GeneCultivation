@@ -63,26 +63,21 @@ namespace Code.UI
                 Action = () => DimensionRealmManager.CreateLifeform(space.OwnerId)
             });
 
-            // 5) 进入 / 返回真实区域（维度之门/空间锚点）：优先当前选中单位；未选中则用空间之主。
+            // 5) 进入独立世界：优先当前选中单位；未选中则用空间之主。
             Actor target = GetSelectedActor();
             if (target == null || (target.getID() != space.OwnerId
                 && (space.Residents == null || !space.Residents.Contains(target.getID()))))
                 target = DimensionRealmManager.GetOwnerActor(space);
-            bool inside = target != null && DimensionRealmManager.IsActorInsideSpaceRegion(target.getID());
-            bool canTravel = target != null && target.isAlive() && (inside || (!space.IsHeirlessRuin
-                && space.Region?.Carved == true && !DimensionRealmManager.IsBanned(space.OwnerId, target.getID())
-                && DimensionRealmRules.StageForTier(CultivationData.GetRealmTier(target)) != DimensionSpaceStage.None));
+            bool canTravel = !DimensionRealmManager.IsTravelPending && DimensionRealmManager.CanEnter(space, target);
             string targetName = target != null ? Code.Realm.TitleSuffixManager.GetBaseName(target) : owner;
             long targetId = target != null ? target.getID() : -1;
             cards.Add(new ActionCardSpec
             {
-                Title = UILocalization.Get(inside ? "dim_window_exit_space" : "dim_window_enter_space"),
-                Desc = string.Format(UILocalization.Get(inside ? "dim_window_exit_space_desc" : "dim_window_enter_space_desc"), targetName),
+                Title = UILocalization.Get("dim_window_enter_space"),
+                Desc = string.Format(UILocalization.Get("dim_window_enter_space_desc"), targetName),
                 Note = canTravel ? null : UILocalization.Get("dim_window_travel_blocked"),
-                Key = inside ? "exit" : "enter", Enabled = canTravel, Accent = DSUITheme.AccentCyan,
-                Action = () => inside
-                    ? DimensionRealmManager.ExitSpace(targetId)
-                    : DimensionRealmManager.EnterSpace(space.OwnerId, targetId)
+                Key = "enter", Enabled = canTravel, Accent = DSUITheme.AccentCyan,
+                Action = () => DimensionRealmManager.EnterSpace(space.OwnerId, targetId)
             });
 
             // 6) 晋升：资格 + 主动准备 + 主动仪式 + 风险（旧档阶段不降级）。
@@ -194,6 +189,7 @@ namespace Code.UI
                         bool success = c.Action != null && c.Action();
                         DimensionRealmActionFeedback feedback = DimensionRealmActionFeedback.Apply(success);
                         if (!success) Notify(UILocalization.Get("dim_window_action_failed"));
+                        if (success && c.Key == "enter") Hide();
                         if (feedback.Pulse) Pulse(c.Key);
                         if (feedback.NotifyDone) Notify(UILocalization.Get("dim_window_action_done") + "「" + c.Title + "」");
                         Event.current.Use();

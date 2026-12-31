@@ -28,11 +28,12 @@ namespace Code.Dimension
         }
 
         /// <summary>
-        /// v4：11 阶+ 无归属则开辟维度雏形并申请真实地图布局；已有空间不再自动提拔阶段，
+        /// v5：11 阶+ 无归属则开辟维度雏形并分配独立地图；已有空间不再自动提拔阶段，
         /// 12/13 阶只给对应晋升资格，由玩家主动准备 + 仪式升阶（旧档已达标阶段保持不变，不降级）。
         /// </summary>
         public static void SyncStageForActor(Actor pActor, bool pNotify)
         {
+            if (IsVisiting) return;
             if (pActor == null || !pActor.isAlive()) return;
             int tier = CultivationData.GetRealmTier(pActor);
             if (!DimensionRealmRules.IsOwnerTierEligible(tier)) return;
@@ -54,8 +55,7 @@ namespace Code.Dimension
             space.Size = Math.Max(space.Size, DimensionRealmRules.SizeForLevel(space.StageEnum, space.Level));
             if (space.BaseBonus <= 0f) space.BaseBonus = 1f;
             CultivationData.SetInDimensionSpace(pActor, true);
-            if (space.Region == null || space.Region.Width < DimensionRealMapRules.RegionSideForSize(space.Size))
-                _layoutPending = true;
+            DimensionLayout.Ensure(space);
         }
 
         private static void RemoveActorFromOtherSpaces(long pActorId, UnitDimensionSpace pKeep)
@@ -88,7 +88,7 @@ namespace Code.Dimension
             RefreshOwnerAbility(space, pOwner);
             RemoveActorFromOtherSpaces(id, null);
             _spaces[id] = space;
-            _layoutPending = true;
+            DimensionLayout.Ensure(space);
             CultivationData.SetInDimensionSpace(pOwner, true);
 
             if (pNotify)
@@ -263,7 +263,7 @@ namespace Code.Dimension
         }
 
         /// <summary>
-        /// 空间崩解：从星图移除并把居民（若非空）抛回主世界。
+        /// 空间崩解：从星图移除独立地图并解除居民归属。
         /// pRuinExpire=true 表示固化小世界无主苦撑期满；否则是主人陨落/跌阶/雏形-投影不延续。
         /// 注意：原主人已死时 OwnerId 保留旧值只用于文案（通知/事件记录），本方法会从 _spaces 移除。
         /// </summary>
@@ -274,8 +274,6 @@ namespace Code.Dimension
             string stageName = GetStageName(pSpace);
             long oldOwnerId = pSpace.OwnerId;
 
-            ReleaseAllActorsToMainWorld(pSpace);
-            if (pSpace.Region != null) _world.LastLaneBottom = Math.Max(_world.LastLaneBottom, pSpace.Region.Y + pSpace.Region.Height);
             _spaces.Remove(oldOwnerId);
 
             int expelled = 0;
@@ -319,7 +317,6 @@ namespace Code.Dimension
         {
             if (pSpace == null || pSpace.Residents == null) return;
             if (!pSpace.Residents.Remove(pActorId)) return;
-            ReleaseActorToMainWorld(pSpace, pActorId);
             RefreshPresence(pActorId);
             if (pNotify)
             {
@@ -358,7 +355,7 @@ namespace Code.Dimension
             space.Energy -= cost;
             space.Level += 1;
             space.Size = Math.Max(space.Size, DimensionRealmRules.SizeForLevel(space.StageEnum, space.Level));
-            _layoutPending = true;
+            DimensionLayout.Ensure(space);
 
             string ownerName = GetOwnerDisplayName(space);
             string stageName = GetStageName(space);
@@ -558,7 +555,6 @@ namespace Code.Dimension
             if (space.Residents != null && space.Residents.Contains(pTargetId))
             {
                 space.Residents.Remove(pTargetId);
-                ReleaseActorToMainWorld(space, pTargetId);
                 RefreshPresence(pTargetId);
             }
             string targetName = target != null ? Code.Realm.TitleSuffixManager.GetBaseName(target) : pTargetId.ToString();
@@ -586,6 +582,7 @@ namespace Code.Dimension
         /// <summary>调试面板：无空间则立即开辟；已有空间则拆毁（不通知，除崩解通知外不再额外播报）。</summary>
         public static bool ToggleDimension(Actor pActor)
         {
+            if (IsVisiting) { NotifyMinor("dim_window_travel_blocked"); return false; }
             if (pActor == null) return false;
             if (!_initialized) Init();
             try
@@ -606,6 +603,7 @@ namespace Code.Dimension
         /// <summary>调试面板兼容：升级该单位自己的次级空间。</summary>
         public static bool UpgradeRealm(Actor pActor)
         {
+            if (IsVisiting) { NotifyMinor("dim_window_travel_blocked"); return false; }
             if (pActor == null) return false;
             return UpgradeSpace(pActor.getID());
         }

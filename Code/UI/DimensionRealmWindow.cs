@@ -10,7 +10,7 @@ using Code.Dimension;
 namespace Code.UI
 {
     /// <summary>
-    /// 维度空间 v4 窗口：两级结构。
+    /// 维度空间窗口：两级结构。
     /// Shift+B 打开「世界主维度空间」星盘（世界无主、只承载次级空间）；
     /// 点选节点进入该空间详情页，操作页按阶段开放充能 / 升级 / 调配倍率 / 孕育能量生命。
     /// 节点、列表与详情共用阶段和状态对应的通用图标。
@@ -59,6 +59,7 @@ namespace Code.UI
         {
             Instance._visible = true;
             Instance._panelScroll = Vector2.zero;
+            if (DimensionRealmManager.IsVisiting || DimensionRealmManager.IsTravelPending) return;
             Instance.OpenForActor(actor);
         }
 
@@ -169,17 +170,24 @@ namespace Code.UI
         {
             if (!_visible) return;
 
-            // 选中空间可能已在年度结算中崩解 / 承继，回落清洗。
-            if (_selectedOwnerId > 0 && DimensionRealmManager.GetSpace(_selectedOwnerId) == null)
-                _selectedOwnerId = -1;
-            if (CurrentSpace() == null && _page != RealmPage.World) _page = RealmPage.World;
-
             if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)
             {
                 Hide();
                 Event.current.Use();
                 return;
             }
+
+            // 子世界的单位编号只在当地有效，不进入主世界的星盘和成员管理。
+            if (DimensionRealmManager.IsVisiting || DimensionRealmManager.IsTravelPending)
+            {
+                DrawVisitPanel();
+                return;
+            }
+
+            // 选中空间可能已在年度结算中崩解 / 承继，回落清洗。
+            if (_selectedOwnerId > 0 && DimensionRealmManager.GetSpace(_selectedOwnerId) == null)
+                _selectedOwnerId = -1;
+            if (CurrentSpace() == null && _page != RealmPage.World) _page = RealmPage.World;
 
             if (Event.current.type == EventType.Repaint) _starAnimationTime += Time.deltaTime;
             DrawWindowBackdrop();

@@ -18,6 +18,7 @@ namespace Code.Dimension
 
         private static void ProcessSpaceEvents(UnitDimensionSpace pSpace)
         {
+            if (!IsVisiting || VisitingSpace != pSpace) throw new InvalidOperationException("事件所属维度尚未载入");
             int year = GetCurrentYear();
             if (pSpace.PendingEventType != (int)DimensionPendingEvent.None && year >= pSpace.PendingEventYear)
             {
@@ -56,7 +57,7 @@ namespace Code.Dimension
             }
         }
 
-        /// <summary>事件落点取所属空间真实矩形内的绝对 tile 坐标（域内事件只在域内真实地形执行）。</summary>
+        /// <summary>事件落点取独立世界的本地 tile 坐标（域内事件只在域内真实地形执行）。</summary>
         private static Vector2 PickSpectaclePoint(UnitDimensionSpace pSpace)
         {
             if (pSpace == null || pSpace.Region == null || !pSpace.Region.IsValid)
@@ -200,7 +201,7 @@ namespace Code.Dimension
                     {
                         float e = CultivationData.GetEnergy(a);
                         CultivationData.SetEnergy(a, e * (1f - DimensionRealmRules.InvasionBreachEnergyLossRate));
-                        float rate = a.getID() == pSpace.OwnerId
+                        float rate = IsOwner(a)
                             ? DimensionRealmRules.InvasionBreachOwnerHpLossRate
                             : DimensionRealmRules.InvasionBreachHpLossRate;
                         DealDamage(a, a.getHealth() * rate);
@@ -213,7 +214,7 @@ namespace Code.Dimension
                     int lost = DimensionRealmRules.BreachCasualtyCount(CountNonOwnerResidents(pSpace));
                     if (lost > 0)
                     {
-                        if (pSpace.Residents != null) pSpace.Residents.Remove(victimId);
+                        // 主世界居民名单在返回时按原编号清理，不能用旅行者的本地编号。
                         CultivationData.SetInDimensionSpace(victim, false);
                         DealDamage(victim, victim.getHealth() * 2f + 1f);
                     }

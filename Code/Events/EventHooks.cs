@@ -66,7 +66,15 @@ namespace Code.Events
             LifecycleRegistry.RegisterWorldLoaded("data.clear_runtime_caches",
                 () => Code.Data.CultivationData.ClearRuntimeCaches());
             LifecycleRegistry.RegisterWorldLoaded("annual.reset_year_tracker",
-                () => Code.Core.AnnualTickManager.ResetYearTracker());
+                () =>
+                {
+                    AgeQueue.Clear();
+                    UnitSettleQueue.Clear();
+                    AnnualTickManager.ResetYearTracker();
+                });
+            // 原版切图会复用 MapBox 实例，旧地图的延迟动作、地形还原和单位编号必须在此释放。
+            LifecycleRegistry.RegisterWorldLoaded("fx.clear_world", Code.Combat.Fx.CombatFxDirector.ClearAll);
+            LifecycleRegistry.RegisterWorldLoaded("ability.clear_world", Code.Realm.AbilityCodex.AbilitySystemManager.ResetForWorld);
             LifecycleRegistry.RegisterWorldLoaded("flight.rebuild_registry",
                 () => Code.Realm.HighTierFlight.RebuildRegistry());
             LifecycleRegistry.RegisterWorldLoaded("title.invalidate_display_names",
@@ -101,17 +109,14 @@ namespace Code.Events
 
             LifecycleRegistry.RunWorldLoaded();
             string folder = WorldSaveHooks.TakeLoadFolder();
-            bool expanding = Code.Dimension.DimensionRealmManager.IsExpansionLoad(folder);
-            if (expanding)
+            if (DimensionRealmManager.IsTravelLoad(folder))
             {
-                Code.Realm.RealmJudge.MarkLoadedFromSave();
+                Code.Realm.PioneerSavePatcher.LoadWorldPostfix(folder);
+                Code.Disaster.BarrierSavePatcher.LoadWorldPostfix(folder);
             }
-            else
-            {
-                Code.Sect.SectArchivePatcher.Load(folder);
-                Code.Disaster.DisasterManager.Init();
-                Code.Disaster.BarrierSavePatcher.ApplyLoadedAfterInit();
-            }
+            Code.Sect.SectArchivePatcher.Load(folder);
+            Code.Disaster.DisasterManager.Init();
+            Code.Disaster.BarrierSavePatcher.ApplyLoadedAfterInit();
             Code.Sect.SectManager.Init();
             Code.Dimension.DimensionRealmManager.ReloadForWorld(folder);
             Code.Combat.VirtualWeaponSystem.Init();

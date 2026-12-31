@@ -33,7 +33,8 @@ namespace GeneCultivation.Tests.UI
             "DimensionRealmWindow.Panels.cs",
             "DimensionRealmWindow.Panels.Detail.cs",
             "DimensionRealmWindow.Panels.Actions.cs",
-            "DimensionRealmWindow.RegionMap.cs"
+            "DimensionRealmWindow.RegionMap.cs",
+            "DimensionRealmWindow.Travel.cs"
         };
 
         [Fact]

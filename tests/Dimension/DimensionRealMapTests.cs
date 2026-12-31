@@ -1,228 +1,298 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Code.Dimension;
 using Xunit;
 
 namespace GeneCultivation.Tests
 {
-    /// <summary>
-    /// 维度系统 v4「虚空底 + 真实地图矩形」技术验证样板：
-    /// 扩图重载旧主世界保持、虚空中开辟矩形生成真实地形/可落单位、两区域并排布局、旧档迁移、边界寻路不越虚空。
-    /// </summary>
     public class DimensionRealMapTests
     {
-        private static DimensionTerrainPalette Palette()
+        private static DimensionTerrainPalette Palette() => new DimensionTerrainPalette();
+
+        private static DimensionRleTerrainMap Terrain(DimensionSpaceRegion r, DimensionRleTerrainMap old = null)
+            => DimensionLayout.BuildTerrain(r, Palette(), old);
+
+        private static string[][] Rows(DimensionRleTerrainMap map) => DimensionRealMapRules.DecodeRows(map, Palette());
+
+        [Theory]
+        [InlineData(256, 64, 2, 2, true)]
+        [InlineData(128, 128, 4, 1, true)]
+        [InlineData(128, 128, 2, 2, false)]
+        [InlineData(256, 128, 2, 2, false)]
+        public void OnlyEqualAreaShapeChangesNeedAnExtraTileReset(int width, int height, int x, int y, bool reset)
         {
-            return new DimensionTerrainPalette
-            {
-                VoidTileId = "summit", LandTileId = "soil_low", WaterTileId = "shallow_waters",
-                ForestTileId = "hills", RockTileId = "mountains"
-            };
+            Assert.Equal(reset, DimensionRealMapRules.NeedsShapeReset(width, height, x, y));
         }
 
-        private static DimensionRleTerrainMap MakeOldMap(int zonesX, int zonesY)
+        [Fact]
+        public void TravelSnapshotRestoresOriginalTerrainOnlyOnAffectedRows()
         {
-            // 旧主世界 2×2 zone = 128×128 tile：按坐标造多种真实 tile，验证扩图后逐格保持
-            int w = zonesX * 64, h = zonesY * 64;
-            var map = new DimensionRleTerrainMap
+            var map = Terrain(DimensionLayout.Ensure(new UnitDimensionSpace { OwnerId = 5, Size = 1 }));
+            var untouched = map.TileArray[1];
+            var before = Rows(map);
+            Assert.True(DimensionLayout.RestoreTemporaryTerrain(map, new[]
             {
-                ZonesX = zonesX, ZonesY = zonesY,
-                TileIds = new List<string> { "soil_low", "hills", "shallow_waters", "mountains", "deep_ocean" },
-                TileArray = new int[h][], TileAmounts = new int[h][]
+                (0, 0, "soil_low:grass_low"), (0, 0, "lava3"), (63, 0, "deep_ocean")
+            }));
+            var after = Rows(map);
+            Assert.Equal("soil_low:grass_low", after[0][0]);
+            Assert.Equal("deep_ocean", after[0][63]);
+            Assert.Equal(before[0][1..63], after[0][1..63]);
+            Assert.Same(untouched, map.TileArray[1]);
+            Assert.False(DimensionLayout.RestoreTemporaryTerrain(map, Array.Empty<(int, int, string)>()));
+            Assert.Throws<InvalidOperationException>(() =>
+                DimensionLayout.RestoreTemporaryTerrain(map, new[] { (0, 64, "deep_ocean") }));
+        }
+
+        [Theory]
+        [InlineData(1, 64)]
+        [InlineData(30, 128)]
+        [InlineData(60, 256)]
+        [InlineData(100, 448)]
+        public void EachWorldStartsAtZeroAndIsZoneAligned(int size, int expected)
+        {
+            var space = new UnitDimensionSpace { OwnerId = 1, Size = size };
+            var local = DimensionLayout.Ensure(space);
+            Assert.Same(local, space.Region);
+            Assert.True(local.Carved);
+            Assert.Equal(DimensionLayout.LocalLayoutVersion, local.LayoutVersion);
+            Assert.Equal((0, 0, expected, expected), (local.X, local.Y, local.Width, local.Height));
+            Assert.Equal((expected / 4, expected / 2), (local.GateX, local.GateY));
+            Assert.Equal((expected / 2, expected / 2), (local.AnchorX, local.AnchorY));
+        }
+
+        [Fact]
+        public void IndependentWorldsShareLocalCoordinatesButNoTerrainOrMainMapState()
+        {
+            var a = new UnitDimensionSpace { OwnerId = 2, Size = 30 };
+            var b = new UnitDimensionSpace { OwnerId = 3, Size = 30 };
+            var first = DimensionLayout.Ensure(a);
+            var second = DimensionLayout.Ensure(b);
+            Assert.Equal((first.X, first.Y), (second.X, second.Y));
+            Assert.NotEqual(first.TerrainSeed, second.TerrainSeed);
+            var mapA = Terrain(first);
+            var mapB = Terrain(second);
+            Assert.NotSame(mapA.TileArray[0], mapB.TileArray[0]);
+            Assert.NotEqual(Rows(mapA)[0], Rows(mapB)[0]);
+            a.Size = 100;
+            DimensionLayout.Ensure(a);
+            Assert.Same(second, b.Region);
+            Assert.Equal(128, b.Region.Width);
+            string layout = Source("DimensionLayout.cs");
+            Assert.DoesNotContain("WorldDimensionMeta", layout);
+            Assert.DoesNotContain("MapBox", layout);
+            Assert.DoesNotContain("World.world", layout);
+        }
+
+        [Fact]
+        public void NewTerrainIsDeterministicAndTheGateAndAnchorAreWalkable()
+        {
+            var r = DimensionLayout.Ensure(new UnitDimensionSpace { OwnerId = 14, Size = 30 });
+            var map = Terrain(r);
+            var rows = Rows(map);
+            Assert.Equal(2, map.ZonesX);
+            Assert.Equal(2, map.ZonesY);
+            Assert.Contains("soil_low", map.TileIds);
+            Assert.Contains("shallow_waters", map.TileIds);
+            Assert.Contains("hills", map.TileIds);
+            Assert.Contains("mountains", map.TileIds);
+            Assert.DoesNotContain("summit", map.TileIds);
+            var again = Rows(Terrain(r));
+            for (int y = 0; y < rows.Length; y++) Assert.Equal(rows[y], again[y]);
+            for (int y = r.GateY - 1; y <= r.GateY + 1; y++)
+                for (int x = r.GateX - 1; x <= r.AnchorX + 1; x++)
+                    Assert.Equal("soil_low", rows[y][x]);
+            Assert.False(DimensionRealMapRules.IsPassable(DimensionRegionTerrain.Water));
+            Assert.False(DimensionRealMapRules.IsPassable(DimensionRegionTerrain.Rock));
+            Assert.False(DimensionRealMapRules.IsPassableAt(r, -1, r.GateY));
+            Assert.Throws<ArgumentException>(() => Palette().TerrainFor("unknown", "summit"));
+        }
+
+        [Fact]
+        public void GrowingOneWorldPreservesAllExistingTilesAndLandmarksIncludingAfterInheritance()
+        {
+            var space = new UnitDimensionSpace { OwnerId = 4, Size = 30 };
+            var old = DimensionLayout.Ensure(space);
+            var saved = Terrain(old);
+            saved.TileIds[0] = "soil_low:grass_low";
+            saved.TileIds[1] = "summit";
+            var before = Rows(saved);
+            space.OwnerId = 5;
+            space.Size = 60;
+            var region = DimensionLayout.Ensure(space);
+            Assert.Equal(old.TerrainSeed, region.TerrainSeed);
+            Assert.Equal((old.GateX, old.GateY, old.AnchorX, old.AnchorY),
+                (region.GateX, region.GateY, region.AnchorX, region.AnchorY));
+            Assert.NotNull(DimensionRealMapRules.FindPathInRegion(region, region.GateX, region.GateY, region.AnchorX, region.AnchorY));
+            var after = Rows(Terrain(region, saved));
+            Assert.Equal(256, after.Length);
+            Assert.Equal(256, after[0].Length);
+            for (int y = 0; y < old.Height; y++)
+                Assert.Equal(before[y], after[y][..old.Width]);
+            Assert.Equal(Palette().TileIdFor(DimensionRealMapRules.TerrainAt(region, 240, 200)), after[200][240]);
+            Assert.Equal(128, saved.WidthTiles);
+            Assert.Equal(128, saved.HeightTiles);
+            space.Size = 30;
+            Assert.Equal(256, DimensionLayout.Ensure(space).Width);
+        }
+
+        [Fact]
+        public void LegacyCoordinatesAndPendingEventAreTranslatedExactlyOnce()
+        {
+            var old = new DimensionSpaceRegion
+            {
+                X = 448, Y = 832, Width = 400, Height = 120,
+                GateX = 478, GateY = 892, AnchorX = 508, AnchorY = 892,
+                TerrainSeed = 47, Carved = true
             };
-            for (int y = 0; y < h; y++)
+            var space = new UnitDimensionSpace
             {
-                var idx = new List<int>();
-                var amt = new List<int>();
-                string last = null;
-                for (int x = 0; x < w; x++)
-                {
-                    string id;
-                    if (x == 0 || y == 0 || x == w - 1 || y == h - 1) id = "deep_ocean";
-                    else if ((x / 7 + y / 5) % 4 == 0) id = "hills";
-                    else if (x % 31 == 0 && y % 29 == 0) id = "mountains";
-                    else if (y > h / 2 && x < w / 3) id = "shallow_waters";
-                    else id = "soil_low";
-                    if (id == last) amt[amt.Count - 1]++;
-                    else
-                    {
-                        idx.Add(map.TileIds.IndexOf(id));
-                        amt.Add(1);
-                        last = id;
-                    }
-                }
-                map.TileArray[y] = idx.ToArray();
-                map.TileAmounts[y] = amt.ToArray();
+                OwnerId = 9, Size = 100, Region = old, PendingEventType = 1,
+                PendingEventX = 807, PendingEventY = 849, Energy = 169f
+            };
+            for (int i = 0; i < 2; i++)
+            {
+                var local = DimensionLayout.Ensure(space);
+                Assert.Equal((0, 0, 448, 448), (local.X, local.Y, local.Width, local.Height));
+                Assert.Equal((30, 60, 60, 60), (local.GateX, local.GateY, local.AnchorX, local.AnchorY));
+                Assert.Equal(47, local.TerrainSeed);
+                Assert.Equal((359f, 17f), (space.PendingEventX, space.PendingEventY));
+                Assert.Equal(169f, space.Energy);
             }
-            return map;
+            Assert.Equal((448, 832), (old.X, old.Y));
         }
 
         [Fact]
-        public void Expand_Reload_Preserves_Entire_Old_MainWorld_TileByTile_And_Fills_Void()
+        public void PendingEventBeforeRealMapsUsesTheLocalAnchor()
         {
-            var old = MakeOldMap(2, 2);
-            var world = new WorldDimensionMeta();
-            var spaces = new List<UnitDimensionSpace>
-            {
-                new UnitDimensionSpace { OwnerId = 101, Size = DimensionRealmRules.EmbryoBaseSize }
-            };
-            bool need = DimensionRealMapRules.LayoutWorld(world, spaces, 128, 128);
-            Assert.True(need);
-            Assert.Equal(0, world.MainRegion.X); Assert.Equal(0, world.MainRegion.Y);
-            Assert.Equal(128, world.MainRegion.Width); Assert.Equal(128, world.MainRegion.Height);
-            Assert.True(world.CanvasZonesX * 64 >= 256);
-            Assert.True(world.CanvasZonesY * 64 >= 384); // 128 主世界 + 64 隔离 + 120 空间 + 64 底部隔离 -> 384
+            var s = new UnitDimensionSpace { OwnerId = 11, Size = 30, PendingEventType = 1 };
+            var local = DimensionLayout.Ensure(s);
+            Assert.Equal((float)local.AnchorX, s.PendingEventX);
+            Assert.Equal((float)local.AnchorY, s.PendingEventY);
+        }
 
-            var pal = Palette();
-            var carves = new List<DimensionRealMapRules.CarveRequest>
+        [Fact]
+        public void ExtractLegacyCopiesOnlyTheSelectedRectangleAcrossRleBoundaries()
+        {
+            var source = Terrain(DimensionLayout.Ensure(new UnitDimensionSpace { OwnerId = 2, Size = 60 }));
+            source.TileIds = new List<string> { "deep_ocean", "hills", "soil_low:grass_low", "summit" };
+            for (int y = 0; y < source.HeightTiles; y++)
             {
-                new DimensionRealMapRules.CarveRequest { Region = spaces[0].Region, Seed = spaces[0].Region.TerrainSeed }
-            };
-            DimensionMapExpansionPlan plan = DimensionRealMapRules.BuildExpansionPlan(
-                old, world.CanvasZonesX, world.CanvasZonesY, pal, carves);
-
-            // 旧主世界 128×128 全部逐格保持
-            Assert.True(DimensionRealMapRules.VerifyOldCanvasPreserved(old, plan.NewMap, pal));
-            var oldRows = DimensionRealMapRules.DecodeRows(old, pal);
-            var newRows = DimensionRealMapRules.DecodeRows(plan.NewMap, pal);
-            for (int y = 0; y < 128; y++)
-                for (int x = 0; x < 128; x++)
-                    Assert.Equal(oldRows[y][x], newRows[y][x]);
-
-            // 新增区域在主世界之外、先铺虚空、空间矩形内生成真实地形（非虚空），隔离带全是虚空
-            DimensionSpaceRegion r = spaces[0].Region;
-            Assert.False(r.ToRect().Intersects(world.MainRegion));
-            Assert.True(r.X >= world.MainRegion.Right + DimensionRealMapRules.VoidGapTiles);
-            Assert.True(r.Y >= world.MainRegion.Bottom + DimensionRealMapRules.VoidGapTiles);
-            for (int y = 0; y < plan.NewHeightTiles; y++)
-            {
-                for (int x = 0; x < plan.NewWidthTiles; x++)
-                {
-                    bool inOld = x < 128 && y < 128;
-                    bool inRegion = r.Contains(x, y);
-                    if (inOld || inRegion) continue;
-                    Assert.Equal("summit", newRows[y][x]); // 主世界矩形之外全部真正虚空，没有 deep_ocean 兜底填充
-                }
+                source.TileArray[y] = new[] { 0, 1, 2, 3, 0 };
+                source.TileAmounts[y] = new[] { 100, 40, 54, 54, 8 };
             }
-            int realTiles = 0;
-            for (int y = r.Y; y < r.Y + r.Height; y++)
-                for (int x = r.X; x < r.X + r.Width; x++)
-                    if (newRows[y][x] != "summit") realTiles++;
-            Assert.True(realTiles > r.Width * r.Height / 2);
-            // 门/锚点落在真实可通行陆地
-            Assert.Equal("soil_low", newRows[r.AnchorY][r.AnchorX]);
-            Assert.Equal("soil_low", newRows[r.GateY][r.GateX]);
+            var old = new DimensionSpaceRegion { X = 128, Y = 128, Width = 120, Height = 120, TerrainSeed = 4 };
+            DimensionRealMapRules.RefreshLandmarks(old);
+            var local = DimensionLayout.Ensure(new UnitDimensionSpace { Region = old, OwnerId = 2, Size = 30 });
+            var extracted = DimensionLayout.ExtractLegacy(source, old, local, Palette());
+            var actual = Rows(extracted);
+            var original = Rows(source);
+            for (int y = 0; y < old.Height; y++)
+                Assert.Equal(original[old.Y + y][old.X..(old.X + old.Width)], actual[y][..old.Width]);
+            Assert.DoesNotContain("deep_ocean", extracted.TileIds);
+            Assert.Contains("soil_low:grass_low", extracted.TileIds);
+            Assert.Equal("summit", actual[119][119]);
+            Assert.Equal(Palette().TileIdFor(DimensionRealMapRules.TerrainAt(local, 120, 0)), actual[0][120]);
+            Assert.Equal(Palette().TileIdFor(DimensionRealMapRules.TerrainAt(local, 0, 120)), actual[120][0]);
+            Assert.Equal(256, source.WidthTiles);
+            Assert.Equal("deep_ocean", original[0][0]);
+            Assert.Equal(128, extracted.WidthTiles);
+            old.Y++;
+            old.Height = 128;
+            Assert.Throws<InvalidOperationException>(() => DimensionLayout.ExtractLegacy(source, old, local, Palette()));
         }
 
         [Fact]
-        public void Expand_Remaps_Flat_Tile_Indices_For_Fire_Frozen_Conway()
+        public void ExpandingDimensionRemapsFireFrozenAndConwayIndicesWithoutChangingSource()
         {
-            var old = MakeOldMap(2, 2);
-            int oldFlat = 40 * 128 + 37; // (37,40) 旧平铺索引
-            int newFlat = 40 * 256 + 37;
-            var remapped = DimensionRealMapRules.RemapFlatIndices(new List<int> { oldFlat }, new[] { 0 }.Length == 1 ? BuildMap(128, 128, 256) : null, 128 * 128);
-            Assert.Equal(newFlat, remapped[0]);
-            Assert.Throws<InvalidOperationException>(() => DimensionRealMapRules.RemapFlatIndices(new List<int> { 128 * 128 }, BuildMap(128, 128, 256), 128 * 128));
+            var ids = new List<int> { 0, 63, 64, 129, 8191 };
+            Assert.Equal(new[] { 0, 63, 128, 257, 16319 }, DimensionLayout.RemapIndices(ids, 64, 128, 128));
+            Assert.Equal(8191, ids[4]);
+            Assert.Empty(DimensionLayout.RemapIndices(null, 64, 128, 128));
+            Assert.Throws<InvalidOperationException>(() => DimensionLayout.RemapIndices(new List<int> { -1 }, 64, 128, 128));
+            Assert.Throws<InvalidOperationException>(() => DimensionLayout.RemapIndices(new List<int> { 8192 }, 64, 128, 128));
+            Assert.Throws<InvalidOperationException>(() => DimensionLayout.RemapIndices(ids, 64, 128, 32));
         }
 
-        private static int[] BuildMap(int oldW, int oldH, int newW)
+        [Theory]
+        [InlineData(1, 0, 0)]
+        [InlineData(1, 64, 0)]
+        [InlineData(1, 0, 64)]
+        [InlineData(1, int.MaxValue, 64)]
+        [InlineData(1, 64, int.MaxValue)]
+        [InlineData(2, 64, 64)]
+        [InlineData(3, 0, 0)]
+        public void LayoutVersionAndOriginMustAgreeBeforePublishing(int version, int x, int y)
         {
-            var map = new int[oldW * oldH];
-            for (int y = 0; y < oldH; y++)
-                for (int x = 0; x < oldW; x++)
-                    map[y * oldW + x] = y * newW + x;
-            return map;
-        }
-
-        [Fact]
-        public void Layout_Two_Spaces_Are_SideBySide_With_MainWorld_And_Never_Overlap()
-        {
-            var world = new WorldDimensionMeta();
-            var spaces = new List<UnitDimensionSpace>
+            var old = new DimensionSpaceRegion
             {
-                new UnitDimensionSpace { OwnerId = 1, Size = 30 },
-                new UnitDimensionSpace { OwnerId = 2, Size = 60 },
+                LayoutVersion = version, X = x, Y = y, Width = 64, Height = 64,
+                GateX = x, GateY = y, AnchorX = x, AnchorY = y, Carved = true
             };
-            DimensionRealMapRules.LayoutWorld(world, spaces, 128, 128);
-            DimensionSpaceRegion a = spaces[0].Region, b = spaces[1].Region;
-            Assert.False(a.ToRect().Intersects(world.MainRegion));
-            Assert.False(b.ToRect().Intersects(world.MainRegion));
-            Assert.False(a.ToRect().Intersects(b.ToRect()));
-            // 同一真实地图视野：两个空间与主世界都落在画布内，同一坐标系并排
-            Assert.True(a.X + a.Width <= world.CanvasZonesX * 64);
-            Assert.True(b.X + b.Width <= world.CanvasZonesX * 64);
-            Assert.True(b.Y + b.Height <= world.CanvasZonesY * 64);
-            Assert.Equal(a.X, b.X);
-            Assert.Equal(a.Y + a.Height + DimensionRealMapRules.VoidGapTiles, b.Y);
-
-            // 布局幂等：重复调用不改变任何区域坐标/尺寸
-            var snapA = a.Clone(); var snapB = b.Clone(); var main = world.MainRegion.Clone();
-            bool needAgain = DimensionRealMapRules.LayoutWorld(world, spaces, world.CanvasZonesX * 64, world.CanvasZonesY * 64);
-            Assert.False(needAgain);
-            Assert.Equal(snapA.X, a.X); Assert.Equal(snapA.Y, a.Y);
-            Assert.Equal(snapB.X, b.X); Assert.Equal(snapB.Y, b.Y);
-            Assert.Equal(main.Width, world.MainRegion.Width);
+            var space = new UnitDimensionSpace { OwnerId = 9, Region = old };
+            Assert.Throws<InvalidOperationException>(() => DimensionLayout.Ensure(space));
+            Assert.Same(old, space.Region);
         }
 
         [Fact]
-        public void Space_Expansion_Grows_Only_Right_And_Stays_Disjoint()
+        public void CannotExtractAWorldFromTheMainOriginOrFromOutOfBounds()
         {
-            var world = new WorldDimensionMeta();
-            var a = new UnitDimensionSpace { OwnerId = 1, Size = 30 };
-            var b = new UnitDimensionSpace { OwnerId = 2, Size = 30 };
-            DimensionRealMapRules.LayoutWorld(world, new List<UnitDimensionSpace> { a, b }, 128, 128);
-            int oldHeightA = a.Region.Height, oldY = a.Region.Y, oldWidthA = a.Region.Width;
-            a.Size = 100; // 升档到固化尺寸
-            bool need = DimensionRealMapRules.LayoutWorld(world, new List<UnitDimensionSpace> { a, b }, MapWorld(world).x, MapWorld(world).y);
-            Assert.True(need);
-            Assert.Equal(oldY, a.Region.Y);
-            Assert.Equal(oldHeightA, a.Region.Height);
-            Assert.True(a.Region.Width > oldWidthA);
-            Assert.False(a.Region.ToRect().Intersects(b.Region.ToRect()));
-            Assert.True(a.Region.X + a.Region.Width <= world.CanvasZonesX * 64);
+            var local = DimensionLayout.Ensure(new UnitDimensionSpace { OwnerId = 2, Size = 30 });
+            var main = Terrain(local);
+            var old = new DimensionSpaceRegion { Width = 64, Height = 64 };
+            Assert.Throws<InvalidOperationException>(() => DimensionLayout.ExtractLegacy(main, old, local, Palette()));
+            old.X = 64;
+            old.Y = 65;
+            Assert.Throws<InvalidOperationException>(() => DimensionLayout.ExtractLegacy(main, old, local, Palette()));
+            old.Y = 64;
+            old.X = 65;
+            Assert.Throws<InvalidOperationException>(() => DimensionLayout.ExtractLegacy(main, old, local, Palette()));
+            Assert.Throws<InvalidOperationException>(() => DimensionLayout.ExtractLegacy(main, local, local, Palette()));
         }
 
-        private static (int x, int y) MapWorld(WorldDimensionMeta w) => (w.CanvasZonesX * 64, w.CanvasZonesY * 64);
+        [Fact]
+        public void LegacyEventOutsideOriginalRegionCannotBeReinterpretedAsAnExpansionTile()
+        {
+            var old = new DimensionSpaceRegion { X = 128, Y = 128, Width = 120, Height = 120 };
+            DimensionRealMapRules.RefreshLandmarks(old);
+            var space = new UnitDimensionSpace
+            {
+                OwnerId = 9, Region = old, Size = 60, PendingEventType = 1, PendingEventX = 248, PendingEventY = 156
+            };
+            Assert.Throws<InvalidOperationException>(() => DimensionLayout.Ensure(space));
+            Assert.Same(old, space.Region);
+            Assert.Equal(248f, space.PendingEventX);
+        }
 
         [Fact]
-        public void Carve_In_Void_Produces_Real_Terrain_And_Units_Can_Stand_On_It()
+        public void RejectsInvalidRegionsAndDamagedSavedTerrain()
         {
-            var world = new WorldDimensionMeta();
-            var s = new UnitDimensionSpace { OwnerId = 5, Size = 60 };
-            DimensionRealMapRules.LayoutWorld(world, new List<UnitDimensionSpace> { s }, 128, 128);
-            DimensionSpaceRegion r = s.Region;
-            var pal = Palette();
-            var old = MakeOldMap(2, 2);
-            var plan = DimensionRealMapRules.BuildExpansionPlan(old, world.CanvasZonesX, world.CanvasZonesY, pal,
-                new List<DimensionRealMapRules.CarveRequest> { new DimensionRealMapRules.CarveRequest { Region = r, Seed = r.TerrainSeed } });
-            var rows = DimensionRealMapRules.DecodeRows(plan.NewMap, pal);
-            int land = 0, water = 0, forest = 0, rock = 0;
-            for (int y = r.Y; y < r.Y + r.Height; y++)
-                for (int x = r.X; x < r.X + r.Width; x++)
-                {
-                    switch (rows[y][x])
-                    {
-                        case "soil_low": land++; break;
-                        case "shallow_waters": water++; break;
-                        case "hills": forest++; break;
-                        case "mountains": rock++; break;
-                        default: Assert.Fail("空间矩形内出现非真实地形: " + rows[y][x]); break;
-                    }
-                }
-            Assert.True(land > 0 && forest > 0);
-            Assert.True(water + rock > 0);
-            // 主世界矩形之外除该空间矩形外没有 deep_ocean 等默认地形
-            Assert.True(DimensionRealMapRules.IsPassableAt(r, r.AnchorX, r.AnchorY));
-            Assert.True(DimensionRealMapRules.IsPassableAt(r, r.GateX, r.GateY));
-            Assert.False(DimensionRealMapRules.IsPassableAt(r, r.X - 1, r.Y)); // 虚空不可通行
+            var invalid = new DimensionSpaceRegion { LayoutVersion = 2, Width = 64, Height = 64, GateX = 64 };
+            var space = new UnitDimensionSpace { OwnerId = 5, Size = 16, Region = invalid };
+            Assert.Throws<InvalidOperationException>(() => DimensionLayout.Ensure(space));
+            Assert.Same(invalid, space.Region);
+            var r = DimensionLayout.Ensure(new UnitDimensionSpace { OwnerId = 5, Size = 16 });
+            var old = Terrain(r);
+            old.TileAmounts[0][0] = 0;
+            Assert.Throws<InvalidOperationException>(() => Terrain(r, old));
+            old.TileAmounts[0][0] = 64;
+            old.TileArray[0][0] = old.TileIds.Count;
+            Assert.Throws<InvalidOperationException>(() => Terrain(r, old));
+            old.TileArray = Array.Empty<int[]>();
+            Assert.Throws<InvalidOperationException>(() => Terrain(r, old));
+            r.Width++;
+            Assert.Throws<InvalidOperationException>(() => Terrain(r));
+            r.Width--;
+            r.X = 1;
+            Assert.Throws<InvalidOperationException>(() => Terrain(r));
         }
 
         [Fact]
         public void Boundary_Pathfinding_Never_Leaves_Region_Or_Steps_Into_Void()
         {
             var s = new UnitDimensionSpace { OwnerId = 9, Size = 60 };
-            var world = new WorldDimensionMeta();
-            DimensionRealMapRules.LayoutWorld(world, new List<UnitDimensionSpace> { s }, 128, 128);
+            DimensionLayout.Ensure(s);
             DimensionSpaceRegion r = s.Region;
             var path = DimensionRealMapRules.FindPathInRegion(r, r.GateX, r.GateY, r.AnchorX, r.AnchorY);
             Assert.NotNull(path);
@@ -255,29 +325,12 @@ namespace GeneCultivation.Tests
             // 第二次调用幂等，不再加钱
             Assert.False(DimensionRealMapRules.MigrateLegacyMiniMap(s));
             Assert.Equal(1300f, s.Energy, 2);
-            var world = new WorldDimensionMeta();
-            DimensionRealMapRules.LayoutWorld(world, new List<UnitDimensionSpace> { s }, 128, 128);
+            DimensionLayout.Ensure(s);
             Assert.NotNull(s.Region);
             Assert.True(s.Region.IsValid);
             Assert.Equal("soil_low", new DimensionTerrainPalette().LandTileId);
         }
 
-        [Fact]
-        public void ReLayout_From_Existing_Larger_Canvas_Does_Not_Shrink_Or_Move_Old_MainWorld()
-        {
-            var world = new WorldDimensionMeta();
-            var a = new UnitDimensionSpace { OwnerId = 1, Size = 30 };
-            var b = new UnitDimensionSpace { OwnerId = 2, Size = 30 };
-            DimensionRealMapRules.LayoutWorld(world, new List<UnitDimensionSpace> { a }, 384, 384);
-            Assert.Equal(0, world.MainRegion.X); Assert.Equal(0, world.MainRegion.Y);
-            Assert.Equal(384, world.MainRegion.Width); Assert.Equal(384, world.MainRegion.Height);
-            int czx = world.CanvasZonesX, czy = world.CanvasZonesY;
-            DimensionRealMapRules.LayoutWorld(world, new List<UnitDimensionSpace> { a, b }, 384, 384);
-            Assert.Equal(384, world.MainRegion.Width);
-            Assert.True(world.CanvasZonesX >= czx && world.CanvasZonesY >= czy);
-            Assert.Equal(0, world.MainRegion.X);
-            Assert.Equal(0, world.MainRegion.Y);
-        }
         [Fact]
         public void RuntimePalette_OnlyUses_RealVanillaTileIds()
         {
@@ -296,129 +349,30 @@ namespace GeneCultivation.Tests
             Assert.Equal(5, constants.Count);
         }
 
+        private static string Source(string file) => File.ReadAllText(Path.Combine(RepoRoot(), "Code", "Dimension", file));
+
         [Fact]
-        public void ModLoad_DataInit_DoesNotLayoutMap_WorldLoadedDoes()
+        public void InitDoesNotLoadOrModifyTheMainWorldAndOnlyTravelLoadsMaps()
         {
-            string root = RepoRoot();
-            string source = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "Code", "Dimension", "DimensionRealmManager.cs"));
-            int initStart = source.IndexOf("public static void Init()");
-            int initEnd = source.IndexOf("/// <summary>读档/新世界加载", initStart);
-            Assert.True(initStart >= 0 && initEnd > initStart);
-            string initBody = source.Substring(initStart, initEnd - initStart);
-            Assert.DoesNotContain("SyncRegionPresenceAfterLoad", initBody);
-            Assert.DoesNotContain("EnsureWorldRegions", initBody);
-            int reloadStart = source.IndexOf("public static void ReloadForWorld(string folder)");
-            Assert.True(reloadStart > 0);
-            string reloadBody = source.Substring(reloadStart, Math.Min(450, source.Length - reloadStart));
-            Assert.DoesNotContain("EnsureStagesForEligible", initBody);
-            Assert.DoesNotContain("LoadMetaFromDisk", initBody);
-            Assert.Contains("LoadMetaFromDisk(folder)", reloadBody);
-            Assert.Contains("_layoutPending = true", source.Substring(reloadStart, 650));
-            string runtime = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "Code", "Dimension", "DimensionRealmManager.RealMap.cs"));
-            Assert.Contains("_expansion != null || SmoothLoader.isLoading()", runtime);
+            string source = Source("DimensionRealmManager.cs");
+            int start = source.IndexOf("public static void Init()");
+            int reload = source.IndexOf("public static void ReloadForWorld(string folder)");
+            Assert.True(start >= 0 && reload > start);
+            string init = source[start..reload];
+            Assert.DoesNotContain("EnsureStagesForEligible(", init);
+            Assert.DoesNotContain("LoadMetaFromDisk(", init);
+            Assert.DoesNotContain("EnsureWorldRegions(", init);
+            Assert.Contains("LoadMetaFromDisk(folder)", source[reload..]);
+            string runtime = Source("DimensionRealmManager.RealMap.cs");
+            Assert.Contains("DimensionLayout.Ensure(", runtime);
+            Assert.Contains("SmoothLoader.isLoading()", runtime);
+            Assert.Contains("ProcessTravel(", runtime);
+            Assert.DoesNotContain("ExpandMapAndReload", runtime);
+            Assert.DoesNotContain("CarveRegionStripLive", runtime);
             Assert.DoesNotContain(".loadData(", runtime);
-            Assert.Contains("actor.stopMovement();", runtime);
-            Assert.Contains("actor.setCurrentTilePosition(tile);", runtime);
-            string expansion = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "Code", "Dimension", "DimensionRealmManager.Expansion.cs"));
-            Assert.Contains("SaveManager.saveStatsIn(folder)", expansion);
-            Assert.Contains("loadData(snapshot, folder)", expansion);
-        }
-
-        [Fact]
-        public void EmptyWorld_DoesNotExpand_AndLocksOriginalBounds()
-        {
-            var world = new WorldDimensionMeta();
-            var spaces = new Dictionary<long, UnitDimensionSpace>();
-            var layout = new DimensionLayout(world, spaces.Values, 128, 192);
-            Assert.False(layout.NeedExpand);
-            Assert.Null(world.MainRegion);
-            layout.Publish(world, spaces);
-            Assert.Equal(128, world.MainRegion.Width);
-            Assert.Equal(192, world.MainRegion.Height);
-            Assert.Empty(layout.Carves);
-        }
-
-        [Fact]
-        public void Layout_RejectsCorruptBounds_WithoutReassigningExistingRegions()
-        {
-            var world = new WorldDimensionMeta { MainRegion = new DimensionMapRect(0, 0, 192, 128) };
-            var space = new UnitDimensionSpace { OwnerId = 9, Size = 30, Region = new DimensionSpaceRegion() };
-            Assert.Throws<InvalidOperationException>(() => new DimensionLayout(world, Array.Empty<UnitDimensionSpace>(), 128, 128));
-            Assert.Throws<InvalidOperationException>(() => new DimensionLayout(world, new[] { space }, 192, 128));
-            Assert.Equal(0, space.Region.Width);
-        }
-
-        [Fact]
-        public void SecondExpansion_OnlyCarvesNewStrip_AndCommitsAfterReload()
-        {
-            var pal = Palette();
-            var old = MakeOldMap(2, 2);
-            old.TileIds[0] = "soil_low:grass_low";
-            var world = new WorldDimensionMeta();
-            var space = new UnitDimensionSpace { OwnerId = 5, Size = 30, PendingEventType = (int)DimensionPendingEvent.SpaceRift };
-            var spaces = new Dictionary<long, UnitDimensionSpace> { [5] = space };
-            var first = new DimensionLayout(world, spaces.Values, 128, 128);
-            var before = DimensionRealMapRules.BuildExpansionPlan(old, first.Canvas.CanvasZonesX, first.Canvas.CanvasZonesY, pal, first.Carves).NewMap;
-            Assert.Null(space.Region);
-            Assert.Contains("soil_low:grass_low", before.TileIds);
-            first.Publish(world, spaces);
-            var previous = space.Region.Clone();
-            Assert.Equal(previous.AnchorX, space.PendingEventX);
-            Assert.True(previous.Carved);
-            space.Size = 80;
-            var second = new DimensionLayout(world, spaces.Values, before.WidthTiles, before.HeightTiles);
-            Assert.True(second.NeedExpand);
-            Assert.Equal(previous.Width, space.Region.Width);
-            Assert.Equal(previous.X + previous.Width, Assert.Single(second.Carves).CarveFromX);
-            var after = DimensionRealMapRules.BuildExpansionPlan(before, second.Canvas.CanvasZonesX, second.Canvas.CanvasZonesY, pal, second.Carves).NewMap;
-            Assert.False(DimensionRealMapRules.VerifyOldCanvasPreserved(before, after, pal));
-            Assert.True(DimensionRealMapRules.VerifyOldCanvasPreserved(before, after, pal, second.Carves));
-            second.Publish(world, spaces);
-            Assert.Equal(previous.GateX, space.Region.GateX);
-            Assert.Equal(previous.AnchorX, space.Region.AnchorX);
-            Assert.Equal(320, space.Region.Width);
-            var reload = new DimensionLayout(world, spaces.Values, after.WidthTiles, after.HeightTiles);
-            Assert.False(reload.NeedExpand);
-            Assert.Empty(reload.Carves);
-            Assert.Throws<InvalidOperationException>(() => new DimensionLayout(world, spaces.Values, 128, 128));
-        }
-
-        [Fact]
-        public void Layout_ReservesRetiredLanes_AndRejectsOverlappingStrips()
-        {
-            var world = new WorldDimensionMeta { MainRegion = new DimensionMapRect(0, 0, 128, 128), LastLaneBottom = 312 };
-            var a = new UnitDimensionSpace { OwnerId = 1, Size = 30 };
-            DimensionRealMapRules.LayoutWorld(world, new[] { a }, 384, 384);
-            Assert.Equal(376, a.Region.Y);
-            var b = new UnitDimensionSpace { OwnerId = 2, Size = 30, Region = a.Region.Clone() };
-            b.Region.X += 400;
-            Assert.Throws<InvalidOperationException>(() => DimensionRealMapRules.LayoutWorld(world, new[] { a, b }, 384, 384));
-        }
-
-        [Fact]
-        public void Rle_RejectsMissingRows_InvalidIndices_AndNonPositiveRuns()
-        {
-            var old = MakeOldMap(1, 1);
-            old.TileAmounts[0][0] = 0;
-            Assert.Throws<InvalidOperationException>(() => DimensionRealMapRules.DecodeRows(old, Palette()));
-            old.TileAmounts[0][0] = 64;
-            old.TileArray[0][0] = old.TileIds.Count;
-            Assert.Throws<InvalidOperationException>(() => DimensionRealMapRules.DecodeRows(old, Palette()));
-            old.TileArray = Array.Empty<int[]>();
-            Assert.Throws<InvalidOperationException>(() => DimensionRealMapRules.DecodeRows(old, Palette()));
-        }
-
-        [Fact]
-        public void Carving_RejectsOccupiedOrOutOfBoundsCells_AndWaterIsNotWalkable()
-        {
-            var old = MakeOldMap(1, 1);
-            var r = new DimensionSpaceRegion { Width = 64, Height = 64 };
-            var requests = new[] { new DimensionRealMapRules.CarveRequest { Region = r } };
-            Assert.Throws<InvalidOperationException>(() => DimensionRealMapRules.BuildExpansionPlan(old, 2, 2, Palette(), requests));
-            r.X = 65;
-            Assert.Throws<InvalidOperationException>(() => DimensionRealMapRules.BuildExpansionPlan(old, 2, 2, Palette(), requests));
-            Assert.False(DimensionRealMapRules.IsPassable(DimensionRegionTerrain.Water));
-            Assert.Throws<ArgumentException>(() => Palette().TerrainFor("unknown", "summit"));
+            Assert.DoesNotContain("new SavedMap(", runtime);
+            Assert.Contains(".loadData(", Source("DimensionRealmManager.Travel.cs"));
+            Assert.Contains("DimensionLayout.BuildTerrain(", Source("DimensionRealmManager.Worlds.cs"));
         }
 
         private static string RepoRoot()

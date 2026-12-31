@@ -395,6 +395,12 @@ namespace Code.Realm
             catch (Exception e)
             { Code.Core.Safe.Report("RealmJudge", e); }
 
+            ClearEraRecords();
+        }
+
+        // 读档时旧编号可能已被新图使用。仅清理上一张图的运行记录。
+        internal static void ClearEraRecords()
+        {
             _currentEra = 1;
             _currentDominator = null;
             _eraHistory.Clear();

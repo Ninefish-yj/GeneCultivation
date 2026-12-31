@@ -66,7 +66,7 @@ namespace GeneCultivation.Tests.UI
         }
 
         [Fact]
-        public void Action_Cards_Map_Base_Four_And_V3_Travel_Promotion_To_ManagerCalls()
+        public void Action_Cards_Map_Base_Four_And_World_Entry_Promotion_To_ManagerCalls()
         {
             string src = ReadActionsSource();
 
@@ -76,17 +76,48 @@ namespace GeneCultivation.Tests.UI
             // CycleBaseBonus 返回 bool：空间不存在/写入失败时返回 false，由反馈闸门决定是否完成。
             Assert.Contains("DimensionRealmManager.CycleBaseBonus(space.OwnerId)", src);
 
-            // 基础四张卡 + v3 进入/返回小地图 + 主动晋升（准备/仪式）。
+            // 基础四张卡、进入独立世界和主动晋升。返回操作在独立世界的常驻按钮中。
             Assert.Equal(1, CountOccurrences(src, "DimensionRealmManager.ChargeSpace("));
             Assert.Equal(1, CountOccurrences(src, "DimensionRealmManager.UpgradeSpace("));
             Assert.Equal(1, CountOccurrences(src, "DimensionRealmManager.CycleBaseBonus("));
             Assert.Equal(1, CountOccurrences(src, "DimensionRealmManager.CreateLifeform("));
             Assert.Contains("DimensionRealmManager.EnterSpace(space.OwnerId, targetId)", src);
-            Assert.Contains("DimensionRealmManager.ExitSpace(targetId)", src);
+            Assert.DoesNotContain("DimensionRealmManager.ExitSpace(targetId)", src);
+            Assert.Contains("!DimensionRealmManager.IsTravelPending", src);
             Assert.Contains("DimensionRealmManager.PreparePromotion(space.OwnerId)", src);
             Assert.Contains("DimensionRealmManager.PerformPromotionRitual(space.OwnerId)", src);
             Assert.Contains("dim_window_enter_space", src);
             Assert.Contains("dim_window_promotion_prepare", src);
+        }
+
+        [Fact]
+        public void Visit_Always_Offers_A_Return_Without_Requiring_A_Selected_Or_Living_Actor()
+        {
+            string dir = Path.Combine(RepoRoot(), "Code", "UI");
+            string panel = File.ReadAllText(Path.Combine(dir, "AbilityCodexPanel.Frame.cs"));
+            string window = File.ReadAllText(Path.Combine(dir, "DimensionRealmWindow.cs"));
+            string travel = File.ReadAllText(Path.Combine(dir, "DimensionRealmWindow.Travel.cs"));
+            Assert.Contains("DimensionRealmWindow.DrawTravelHud()", panel);
+            Assert.Contains("DrawVisitPanel()", window);
+            Assert.Contains("DimensionRealmManager.ReturnToMainWorld()", travel);
+            Assert.Contains("dim_window_exit_space", travel);
+            Assert.DoesNotContain("GetSelectedActor", travel);
+            Assert.DoesNotContain("isAlive()", travel);
+            Assert.DoesNotContain("GetOwnerActor", travel);
+            Assert.DoesNotContain("EnterSpace(", travel);
+        }
+
+        [Fact]
+        public void Map_Uses_Only_Local_World_Coordinates()
+        {
+            string map = File.ReadAllText(Path.Combine(RepoRoot(), "Code", "UI", "DimensionRealmWindow.RegionMap.cs"));
+            Assert.Contains("region.Width, region.Height", map);
+            Assert.Contains("region.GateX, region.GateY", map);
+            Assert.Contains("region.AnchorX, region.AnchorY", map);
+            Assert.Contains("DimensionRealmManager.Traveler", map);
+            Assert.DoesNotContain("MapBox.", map);
+            Assert.DoesNotContain("GetMainWorldRegion(", map);
+            Assert.DoesNotContain("GetDwellers(", map);
         }
 
         // ---------------- 基础设施 ----------------

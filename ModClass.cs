@@ -289,7 +289,7 @@ namespace Code
             if (_tickDriver != null) _tickDriver.ResetTracker();
             Realm.RealmJudge.ResetPioneers();
             Realm.RealmJudge.ResetRiskFailureLog();
-            Realm.RealmJudge.ResetEras();
+            Realm.RealmJudge.ClearEraRecords();
             Realm.RealmJudge.RebuildTierCountCache();
 
             Realm.RealmJudge.TrimTierOverflow();
@@ -297,7 +297,9 @@ namespace Code
             try { Code.Realm.TrueGodManager.RepairBrokenWorldObjects(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
             try { Code.Realm.TitleSuffixManager.SanitizeStoredNames(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
             try { Code.Realm.TitleSuffixManager.SanitizeSubspeciesNames(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
-            try { Code.Realm.TrueGodManager.ReleaseOrphanDivineNames(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
+            // 主世界暂停期间，不能按维度内的存活名单释放主世界单位的名字。
+            if (!DimensionRealmManager.IsVisiting)
+                Code.Realm.TrueGodManager.ReleaseOrphanDivineNames();
             try { Code.Realm.TrueGodManager.MigrateOvergodRecordsToSanctuary(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
 
             // 新手引导：首次进入世界弹一条简短概览提示（会话内只一次，门规则见 OnboardingGate）。

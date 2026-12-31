@@ -51,7 +51,7 @@ namespace Code.Realm
             { Code.Core.Safe.Report("PioneerSavePatcher", e); }
         }
 
-        private static void LoadWorldPostfix(string pPath)
+        internal static void LoadWorldPostfix(string pPath)
         {
             try
             {
@@ -94,14 +94,13 @@ namespace Code.Realm
 
         private static void SaveMapDataPostfix(string pFolder)
         {
+            if (WorldSaveHooks.IsSavingVisit) return;
             try
             {
                 string saveFolder = GetSaveFolderPath(pFolder);
                 if (string.IsNullOrEmpty(saveFolder)) return;
 
                 var pioneers = Code.Realm.RealmJudge.GetAllPioneersInternal();
-                if (pioneers == null || pioneers.Count == 0) return;
-
                 var dict = new SerializablePioneerDict();
                 dict.schema = SerializablePioneerDict.CurrentSchema;
                 dict.keys = new List<int>(pioneers.Keys);

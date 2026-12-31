@@ -9,12 +9,12 @@ using UnityEngine;
 namespace Code.Dimension
 {
     /// <summary>
-    /// 维度空间 v4 核心状态与年度结算（部分类）。
+    /// 维度空间 v5 核心状态与年度结算（部分类）。
     /// 结构：世界主维度空间（世界级、无主、只是容器 + 天幕壁障 <see cref="_world"/>）
     /// 承载多份次级空间 <see cref="_spaces"/>：每个 11 阶+ 开辟者各持一份（OwnerId 为键）。
     /// 数值口径见 <see cref="DimensionRealmRules"/>：倍率接入年度修炼结算（SettleAnnualQi/SettleAnnualMastery），
     /// 维持费/收入/充能/升级/造物都从各空间自己的 Energy 钱包走账，不再有全局钱包与全局主宰。
-    /// 存档：meta.json schema v4（world + spaces）；旧 v1 单空间 meta 由 <see cref="DimensionSpaceMigration"/> 迁入。
+    /// 存档：meta.json schema v5（world + spaces）；旧 v1 单空间 meta 由 <see cref="DimensionSpaceMigration"/> 迁入。
     /// </summary>
     public static partial class DimensionRealmManager
     {
@@ -31,10 +31,14 @@ namespace Code.Dimension
             _initialized = true;
         }
 
-        /// <summary>读档/新世界加载完成后重建成员。扩图用同一世界的内存数据，普通加载只读取对应目录。</summary>
+        /// <summary>读档/新世界加载完成后重建归属。内部切换保留主世界索引，不在子世界清算离线居民。</summary>
         public static void ReloadForWorld(string folder)
         {
-            if (IsExpansionLoad(folder)) CompleteExpansion();
+            if (IsTravelLoad(folder))
+            {
+                CompleteTravel();
+                if (IsVisiting) return;
+            }
             else
             {
                 ResetStateToDefaults();
@@ -43,14 +47,13 @@ namespace Code.Dimension
             CleanupInvalidResidents();
             EnsureStagesForEligible(false);
             MigrateLegacySpaceEnergy();
+            EnsureWorldRegions();
             RebuildInhabitants();
-            _layoutPending = true;
         }
 
         private static void ResetStateToDefaults()
         {
-            if (_expansion != null) ClearExpansionSnapshot();
-            _layoutPending = false;
+            ResetTravel();
             _spaces.Clear();
             _world = new WorldDimensionMeta();
         }
@@ -58,6 +61,7 @@ namespace Code.Dimension
         /// <summary>按存活单位重建运行态：刷新主人名、同步"是否在维度空间"标记，清理已死居民。</summary>
         public static void RebuildInhabitants()
         {
+            if (IsVisiting) return;
             foreach (UnitDimensionSpace s in _spaces.Values)
             {
                 if (s.Residents == null) s.Residents = new List<long>();
@@ -83,7 +87,7 @@ namespace Code.Dimension
 
         public static int GetSpaceCount() { return _spaces.Count; }
 
-        /// <summary>主世界在唯一真实地图上的矩形（tile 坐标；未初始化时返回 null）。</summary>
+        /// <summary>原始主世界的边界（tile 坐标；未初始化时返回 null）。</summary>
         public static DimensionMapRect GetMainWorldRegion()
         {
             return _world != null ? _world.MainRegion : null;
@@ -122,6 +126,7 @@ namespace Code.Dimension
 
         public static bool IsOwnerOfAnySpace(long pActorId)
         {
+            if (IsVisiting) return pActorId == _visit.LocalId && _visit.ActorId == VisitingSpace.OwnerId;
             return pActorId > 0 && _spaces.ContainsKey(pActorId);
         }
 
@@ -129,6 +134,7 @@ namespace Code.Dimension
         public static UnitDimensionSpace FindSpaceOfActor(long pActorId)
         {
             if (pActorId <= 0) return null;
+            if (IsVisiting) return pActorId == _visit.LocalId ? VisitingSpace : null;
             if (_spaces.TryGetValue(pActorId, out UnitDimensionSpace own)) return own;
             foreach (UnitDimensionSpace s in _spaces.Values)
             {
@@ -146,7 +152,7 @@ namespace Code.Dimension
 
         public static bool IsOwner(Actor pActor)
         {
-            try { return pActor != null && _spaces.ContainsKey(pActor.getID()); }
+            try { return pActor != null && IsOwnerOfAnySpace(pActor.getID()); }
             catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); return false; }
         }
 
@@ -167,7 +173,7 @@ namespace Code.Dimension
         {
             if (pSpace == null) return "—";
             if (!string.IsNullOrEmpty(pSpace.OwnerName)) return pSpace.OwnerName;
-            Actor owner = ActorLookup.ById(pSpace.OwnerId);
+            Actor owner = GetOwnerActor(pSpace);
             if (owner != null)
             {
                 try { pSpace.OwnerName = Code.Realm.TitleSuffixManager.GetBaseName(owner); } catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
@@ -189,6 +195,7 @@ namespace Code.Dimension
         public static Actor GetOwnerActor(UnitDimensionSpace pSpace)
         {
             if (pSpace == null) return null;
+            if (IsVisiting) return pSpace == VisitingSpace && _visit.ActorId == pSpace.OwnerId ? Traveler : null;
             Actor a = ActorLookup.ById(pSpace.OwnerId);
             return a != null && a.isAlive() ? a : null;
         }
@@ -197,6 +204,12 @@ namespace Code.Dimension
         {
             var result = new List<Actor>();
             if (pSpace == null || pSpace.Residents == null) return result;
+            if (IsVisiting)
+            {
+                Actor visitor = Traveler;
+                if (visitor != null && pSpace == VisitingSpace && pSpace.Residents.Contains(_visit.ActorId)) result.Add(visitor);
+                return result;
+            }
             for (int i = 0; i < pSpace.Residents.Count; i++)
             {
                 Actor a = ActorLookup.ById(pSpace.Residents[i]);
@@ -307,6 +320,13 @@ namespace Code.Dimension
         public static void OnAnnualTick()
         {
             if (!_initialized) Init();
+            if (IsVisiting)
+            {
+                // 主世界的收支、继承和清理暂停。仅在当前地图执行具有实际落点的事件。
+                if (Traveler != null && DimensionRealmRules.CanHostEvents(VisitingSpace.StageEnum))
+                    ProcessSpaceEvents(VisitingSpace);
+                return;
+            }
             EnsureStagesForEligible(true);
             MigrateLegacySpaceEnergy();
             CleanupInvalidResidents();
@@ -413,10 +433,6 @@ namespace Code.Dimension
                 if (pSpace.UnstableYears >= 2) NotifyUnstableGrave(pSpace, expelled, upkeep);
                 else NotifyUnstable(pSpace, upkeep, dwellers);
             }
-
-            // 事件：投影及以上且非无主遗迹才排期/落地
-            if (DimensionRealmRules.CanHostEvents(pSpace.StageEnum) && !pSpace.IsHeirlessRuin && pSpace.Region?.Carved == true)
-                ProcessSpaceEvents(pSpace);
         }
 
         private static int ApplyAnnualEffects(UnitDimensionSpace pSpace, bool pOwnerAlive, List<Actor> pResidents, bool pStable)
@@ -493,6 +509,11 @@ namespace Code.Dimension
         /// </summary>
         public static void HandleTierSuppression(Actor actor)
         {
+            if (IsVisiting)
+            {
+                if (actor == Traveler && !IsTravelPending) ReturnToMainWorld();
+                return;
+            }
             if (actor == null || !actor.isAlive()) return;
             try
             {

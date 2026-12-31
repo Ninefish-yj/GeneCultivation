@@ -34,6 +34,7 @@ namespace Code.Core
         private static float _nextRegenAllowed;
 
         public static bool _challengeDuelActive = false;
+        private int _runningDuels;
 
         internal static readonly Dictionary<long, float> _lastKnownHealth = new Dictionary<long, float>();
         internal static readonly Dictionary<long, float> _lastDamagedTime = new Dictionary<long, float>();
@@ -132,6 +133,7 @@ namespace Code.Core
             if (!_initialized)
             {
                 _lastWorldTime = worldTime;
+                _accumulatedTime = worldTime % SECONDS_PER_YEAR;
                 _lastSettleTime = 0.0;
                 _initialized = true;
                 DSDebug.Verbose($"AnnualTickDriver年度Tick初始化: 游戏时间={_accumulatedTime:F1}天");
@@ -145,9 +147,10 @@ namespace Code.Core
             }
             _accumulatedTime += timeDiff;
 
-            // 扩图会重新创建单位对象，先处理完引用旧对象的年度队列。
+            // 切换世界会重新创建单位对象，先处理完引用旧对象的年度队列。
             if (!AnnualTickManager.HasPendingAnnualSteps && AnnualTickManager.PendingUnitCount == 0 &&
-                AnnualTickManager.PendingBreakthroughCount == 0 && AnnualTickManager.AgeQueueCount == 0 && !_challengeDuelActive)
+                AnnualTickManager.PendingBreakthroughCount == 0 && AnnualTickManager.AgeQueueCount == 0 &&
+                !_challengeDuelActive && _runningDuels == 0)
             {
                 Code.Dimension.DimensionRealmManager.OnRealtimeWorldTick(worldTime);
                 if (SmoothLoader.isLoading()) return;
@@ -355,9 +358,27 @@ namespace Code.Core
             _initialized = false;
             _accumulatedTime = 0f;
             _lastSettleTime = 0f;
+            _lastKnownHealth.Clear();
+            _lastDamagedTime.Clear();
+            _regenCursor = 0;
+            _regenAccumulator = 0;
         }
 
         public System.Collections.IEnumerator ChallengeDuelRealCoroutine(Actor challenger, Actor defender, int tier)
+        {
+            // 挑战跨帧持有两名单位，原版手动换档后不能再对旧引用结算。
+            MapStats world = World.world.map_stats;
+            var duel = RunDuel(challenger, defender, tier);
+            _runningDuels++;
+            try
+            {
+                while (World.world != null && ReferenceEquals(world, World.world.map_stats) && duel.MoveNext())
+                    yield return duel.Current;
+            }
+            finally { _runningDuels--; }
+        }
+
+        private System.Collections.IEnumerator RunDuel(Actor challenger, Actor defender, int tier)
         {
             if (challenger == null || defender == null) yield break;
 

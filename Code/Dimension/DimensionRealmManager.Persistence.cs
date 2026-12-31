@@ -7,7 +7,7 @@ using Code.Data;
 namespace Code.Dimension
 {
     /// <summary>
-    /// v4 附档在原版提交地图时写入。读档只在内存中迁移，避免改写源槽位。
+    /// v5 附档在原版提交地图时写入。读档只在内存中迁移，避免改写源槽位。
     /// </summary>
     public static partial class DimensionRealmManager
     {
@@ -57,9 +57,10 @@ namespace Code.Dimension
                 if (hasV1) MigrateV1OnLoad(file);
             }
 
+            if (file.SchemaVersion == 4) ImportLegacyRegions();
             ResolveOwnerAbilityIdsOnLoad();
 
-            DSDebug.Verbose($"[维度空间] v4 元数据已载入: 空间 {_spaces.Count} 处 · 天幕 {_world.VeilIntegrity:F0}");
+            DSDebug.Verbose($"[维度空间] v5 元数据已载入: 空间 {_spaces.Count} 处 · 天幕 {_world.VeilIntegrity:F0}");
         }
 
         /// <summary>

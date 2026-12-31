@@ -14,14 +14,19 @@ namespace Code.Core
 
         internal static int Count { get { return _ageQueue.Count; } }
 
+        internal static void Clear()
+        {
+            _ageQueue.Clear();
+            _ageQueueSet.Clear();
+        }
+
         public static void QueueAgeTick(Actor actor)
         {
             if (actor == null) return;
             if (!_ageQueueSet.Add(actor)) return;
             if (_ageQueue.Count >= MaxAgeQueue)
             {
-                _ageQueue.Clear();
-                _ageQueueSet.Clear();
+                Clear();
                 return;
             }
             _ageQueue.Add(actor);

@@ -83,7 +83,7 @@ namespace Code.Disaster
             { Code.Core.Safe.Report("BarrierSavePatcher", e); }
         }
 
-        private static void LoadWorldPostfix(string pPath)
+        internal static void LoadWorldPostfix(string pPath)
         {
             // 每次 loadWorld 先重置 pending：无 sidecar 文件（新档）保持空挂起，Init 后即为默认值。
             _pending = null;
@@ -145,6 +145,7 @@ namespace Code.Disaster
 
         private static void SaveMapDataPostfix(string pFolder)
         {
+            if (WorldSaveHooks.IsSavingVisit) return;
             try
             {
                 string saveFolder = GetSaveFolderPath(pFolder);

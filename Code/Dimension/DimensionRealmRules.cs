@@ -62,7 +62,7 @@ namespace Code.Dimension
     /// </summary>
     public static class DimensionRealmRules
     {
-        public const int SchemaVersion = 4;
+        public const int SchemaVersion = 5;
 
         // ---------- 尺寸 / 倍率 ----------
         public const int EmbryoBaseSize = 30;

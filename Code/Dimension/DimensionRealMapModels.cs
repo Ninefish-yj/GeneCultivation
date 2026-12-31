@@ -47,14 +47,13 @@ namespace Code.Dimension
     }
 
     /// <summary>
-    /// 一个维度空间在扩大的唯一真实地图上占据的矩形区域。
-    /// Height 在开辟时确定为该空间的专属横向巷道高度，扩张只向右延伸 Width，保证永远不会与其它空间/主世界重叠。
-    /// Gate / Anchor 为绝对 tile 坐标（维度之门、空间锚点落在真实地形上）。
+    /// 独立世界的本地边界与地标。旧版区域带有主地图偏移，迁移时转换到本地原点。
     /// </summary>
     [Serializable]
     public class DimensionSpaceRegion
     {
-        public int LayoutVersion = 1;
+        // 旧存档缺少该字段时沿用 v4 格式，必须有有效的主地图偏移。
+        public int LayoutVersion = DimensionLayout.LegacyLayoutVersion;
         public int X;
         public int Y;
         public int Width;
@@ -111,7 +110,7 @@ namespace Code.Dimension
     [Serializable]
     public class DimensionTerrainPalette
     {
-        public const string DefaultVoidTileId = "summit";   // 原版 block=true 阻挡地形，作真实虚空隔离带
+        public const string DefaultVoidTileId = "summit";   // 原版 block=true 阻挡地形，表示裂隙
         public const string DefaultLandTileId = "soil_low";
         public const string DefaultWaterTileId = "shallow_waters";
         public const string DefaultForestTileId = "hills";   // 原版可达地形，不依赖不存在的 forest_low
@@ -164,28 +163,7 @@ namespace Code.Dimension
         public int[][] TileArray = new int[0][];
         public int[][] TileAmounts = new int[0][];
 
-        public int WidthTiles => ZonesX * 64;
-        public int HeightTiles => ZonesY * 64;
-    }
-
-    /// <summary>一次扩图/开辟的纯逻辑结果：新地图、需保留的平铺索引重映射（fire/frozen/conway）。</summary>
-    public class DimensionMapExpansionPlan
-    {
-        public DimensionRleTerrainMap NewMap;
-        public int OldWidthTiles;
-        public int OldHeightTiles;
-        public int NewWidthTiles;
-        public int NewHeightTiles;
-        /// <summary>旧平铺索引 → 新平铺索引（按旧行主序）；仅主世界旧区域内的 tile 有效。</summary>
-        public int[] OldFlatToNewFlat;
-    }
-
-    /// <summary>把 runtime 构造的新 SavedMap 地形元数据回传给调用方。</summary>
-    public struct DimensionMapCanvasSnapshot
-    {
-        public int WidthZones;
-        public int HeightZones;
-        public int MainWidthTiles;
-        public int MainHeightTiles;
+        public int WidthTiles => checked(ZonesX * DimensionRealMapRules.ZoneTileSize);
+        public int HeightTiles => checked(ZonesY * DimensionRealMapRules.ZoneTileSize);
     }
 }

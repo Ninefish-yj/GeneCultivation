@@ -64,6 +64,22 @@ namespace Code.Combat.TerrainRewrite
         /// <summary>当前未完成的批次数量。</summary>
         public static int PendingOps { get { return _ops.Count; } }
 
+        /// <summary>仅导出仍待还原的地形。切图存档使用副本，运行中的技能继续按原时间推进。</summary>
+        internal static IEnumerable<(int X, int Y, string Id)> TemporaryTerrainOrigins()
+        {
+            foreach (var op in _ops)
+            {
+                if (op.Persist) continue;
+                for (int i = op.RestoreCursor; i < op.Saved.Count; i++)
+                {
+                    var saved = op.Saved[i];
+                    var snap = saved.Item3;
+                    string id = snap.Top == null ? snap.Main.id : snap.Main.id + ":" + snap.Top.id;
+                    yield return (saved.X, saved.Y, id);
+                }
+            }
+        }
+
         /// <summary>当前已记快照、尚未还原的格数（持久留存批次计入已改格）。</summary>
         public static int PendingTiles
         {

@@ -20,7 +20,12 @@ namespace Code.Realm.AbilityCodex
         {
             MapBox current = World.world;
             if (ReferenceEquals(current, _boundWorld)) return;
-            _boundWorld = current;
+            ResetForWorld();
+        }
+
+        internal static void ResetForWorld()
+        {
+            _boundWorld = World.world;
             Fields.Clear();
             AbilityRuntimeState.Reset();
             NineLawSeverRegistry.ClearAll();

@@ -1,0 +1,98 @@
+using System;
+using System.IO;
+using Code.Core;
+
+namespace Code.Dimension
+{
+    public static partial class DimensionRealmManager
+    {
+        private static DimensionRleTerrainMap ReadTerrain(SavedMap map)
+        {
+            return new DimensionRleTerrainMap
+            {
+                ZonesX = map.width, ZonesY = map.height, TileIds = map.tileMap,
+                TileArray = map.tileArray, TileAmounts = map.tileAmounts
+            };
+        }
+
+        private static SavedMap NewWorld(UnitDimensionSpace space, MapStats source)
+        {
+            var map = new SavedMap
+            {
+                saveVersion = Config.WORLD_SAVE_VERSION,
+                mapStats = new MapStats
+                {
+                    name = GetOwnerDisplayName(space) + " · " + GetStageName(space),
+                    life_dna = source.life_dna, world_time = source.world_time,
+                    world_age_id = source.world_age_id, world_age_slot_index = source.world_age_slot_index,
+                    world_ages_slots = (string[])source.world_ages_slots.Clone(),
+                    world_age_started_at = source.world_age_started_at,
+                    same_world_age_started_at = source.same_world_age_started_at,
+                    current_world_ages_duration = source.current_world_ages_duration,
+                    current_age_progress = source.current_age_progress
+                }
+            };
+            map.init();
+            return map;
+        }
+
+        private static void SetTerrain(SavedMap map, DimensionRleTerrainMap terrain)
+        {
+            map.width = terrain.ZonesX;
+            map.height = terrain.ZonesY;
+            map.tileMap = terrain.TileIds;
+            map.tileArray = terrain.TileArray;
+            map.tileAmounts = terrain.TileAmounts;
+        }
+
+        /// <summary>首次进入时按种子生成。后续仅在维度自身升级时扩建它的独立快照。</summary>
+        private static SavedMap OpenDestination(UnitDimensionSpace space, SavedMap home, DimensionWorldFiles files)
+        {
+            var region = space.Region;
+            if (space.WorldArchive == null)
+            {
+                var fresh = NewWorld(space, home.mapStats);
+                SetTerrain(fresh, DimensionLayout.BuildTerrain(region, ResolveRuntimePalette(), null));
+                return fresh;
+            }
+
+            SavedMap map = files.Restore(space.WorldArchive);
+            var old = ReadTerrain(map);
+            if (old.WidthTiles == region.Width && old.HeightTiles == region.Height) return map;
+            DimensionRleTerrainMap terrain = DimensionLayout.BuildTerrain(region, ResolveRuntimePalette(), old);
+            int w = old.WidthTiles, h = old.HeightTiles, next = terrain.WidthTiles;
+            map.fire = DimensionLayout.RemapIndices(map.fire, w, h, next);
+            map.frozen_tiles = DimensionLayout.RemapIndices(map.frozen_tiles, w, h, next);
+            map.conwayEater = DimensionLayout.RemapIndices(map.conwayEater, w, h, next);
+            map.conwayCreator = DimensionLayout.RemapIndices(map.conwayCreator, w, h, next);
+            SetTerrain(map, terrain);
+            return map;
+        }
+
+        /// <summary>v4 已经把不同世界的实体存进同一张图。仅读取区域地形，保留原图和实体引用关系。</summary>
+        private static void ImportLegacyRegions()
+        {
+            SavedMap source = null;
+            foreach (var space in _spaces.Values)
+            {
+                var old = space.Region;
+                if (old == null || !old.Carved) continue;
+                if (_world.MainRegion == null || !_world.MainRegion.IsValid ||
+                    old.X < _world.MainRegion.Right || old.Y < _world.MainRegion.Bottom)
+                    throw new InvalidDataException("旧维度与原始主世界边界冲突 " + space.OwnerId);
+                if (source == null)
+                {
+                    source = new SavedMap();
+                    source.create();
+                }
+                DimensionLayout.Ensure(space);
+                var terrain = DimensionLayout.ExtractLegacy(ReadTerrain(source), old, space.Region, ResolveRuntimePalette());
+                var map = NewWorld(space, source.mapStats);
+                SetTerrain(map, terrain);
+                using (var files = new DimensionWorldFiles())
+                    space.WorldArchive = new DimensionWorldArchive { Map = files.Encode(map) };
+            }
+            if (source != null) DSDebug.Verbose("[维度空间] 已分离旧区域地形，保留玩家原图、单位与建筑");
+        }
+    }
+}

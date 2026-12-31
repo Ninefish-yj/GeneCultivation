@@ -32,6 +32,7 @@ namespace Code.UI
 			Code.Core.Safe.Run("AbilityCodexPanel", () => { Code.UI.DimensionRealmWindow.Instance.OnGUI(); });
 			return;
 		}
+		Code.UI.DimensionRealmWindow.DrawTravelHud();
 
 		if (_visible)
 		{

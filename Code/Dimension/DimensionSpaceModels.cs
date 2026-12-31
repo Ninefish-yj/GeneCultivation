@@ -45,9 +45,9 @@ namespace Code.Dimension
         // ===== v3 旧轻量网格小地图（仅用于旧档迁移读取，v4 起不再写入/模拟） =====
         /// <summary>旧 v3 虚拟小地图 DTO；v4 读档迁移后清空，不再作为空间载体。</summary>
         public DimensionSpaceMap Map = null;
-        // ===== v4 真实地图区域：该空间在唯一扩大 MapBox 上占据的矩形与真实地标坐标 =====
-        /// <summary>虚空坐标上开辟的真实地图矩形；null 表示待布局分配。</summary>
+        /// <summary>独立地图内的本地坐标。首次进入前只保存布局和种子。</summary>
         public DimensionSpaceRegion Region = null;
+        public DimensionWorldArchive WorldArchive;
         public int PromotionPhase = 0;
         public int PromotionTargetStage = 0;
         public int PromotionPreparedYear = 0;
@@ -64,6 +64,19 @@ namespace Code.Dimension
         public bool IsHeirlessRuin => HeirlessYears > 0;
     }
 
+    /// <summary>未加载的独立世界。地图为原版压缩格式，和归属记录一起原子写入附档。</summary>
+    [Serializable]
+    public sealed class DimensionWorldArchive
+    {
+        public byte[] Map;
+        public byte[] Stats;
+        public string Organizations;
+        public string Barrier;
+        public string Pioneers;
+        public byte[] Preview;
+        public byte[] SmallPreview;
+    }
+
     /// <summary>世界主维度空间文档层状态（随存档、世界级、无主）。</summary>
     [Serializable]
     public class WorldDimensionMeta
@@ -72,12 +85,8 @@ namespace Code.Dimension
         public float VeilIntegrity = DimensionRealmRules.VeilMax;
         public bool VeilThinNotified = false;
         public int LastWorldEventYear = 0;
-        // ===== v4 真实地图总画布：主世界矩形（tile 坐标）与已扩到的 MapBox 尺寸（zone 对齐） =====
+        // 旧档仅保留原始主世界边界，禁止据此裁剪玩家已有地图。
         public DimensionMapRect MainRegion = null;
-        public int CanvasZonesX = 0;
-        public int CanvasZonesY = 0;
-        // 已退出的区域仍有真实地形，分配新区域时不复用其巷道。
-        public int LastLaneBottom = 0;
     }
 
     /// <summary>维度空间窗口展示用的居民快照。</summary>
@@ -112,7 +121,7 @@ namespace Code.Dimension
 
     /// <summary>
     /// 旧档与空间归属的纯迁移逻辑（无 Unity 依赖，可单测）。
-    /// 幂等性由存储层保证：当前文件带 SchemaVersion=4，读完不再触发迁移；字段只增不删。
+    /// 幂等性由存储层保证，仅在读取对应旧版本时执行迁移。
     /// </summary>
     public static class DimensionSpaceMigration
     {
