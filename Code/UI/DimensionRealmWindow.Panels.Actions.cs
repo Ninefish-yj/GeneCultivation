@@ -63,14 +63,15 @@ namespace Code.UI
                 Action = () => DimensionRealmManager.CreateLifeform(space.OwnerId)
             });
 
-            // 5) 进入 / 返回小地图（维度之门/空间锚点）：优先当前选中单位；未选中则用空间之主。
+            // 5) 进入 / 返回真实区域（维度之门/空间锚点）：优先当前选中单位；未选中则用空间之主。
             Actor target = GetSelectedActor();
             if (target == null || (target.getID() != space.OwnerId
                 && (space.Residents == null || !space.Residents.Contains(target.getID()))))
                 target = DimensionRealmManager.GetOwnerActor(space);
             bool inside = target != null && DimensionRealmManager.IsActorInsideSpaceRegion(target.getID());
-            bool canTravel = target != null && target.isAlive() && !space.IsHeirlessRuin
-                && !DimensionRealmManager.IsBanned(space.OwnerId, target.getID());
+            bool canTravel = target != null && target.isAlive() && (inside || (!space.IsHeirlessRuin
+                && space.Region?.Carved == true && !DimensionRealmManager.IsBanned(space.OwnerId, target.getID())
+                && DimensionRealmRules.StageForTier(CultivationData.GetRealmTier(target)) != DimensionSpaceStage.None));
             string targetName = target != null ? Code.Realm.TitleSuffixManager.GetBaseName(target) : owner;
             long targetId = target != null ? target.getID() : -1;
             cards.Add(new ActionCardSpec

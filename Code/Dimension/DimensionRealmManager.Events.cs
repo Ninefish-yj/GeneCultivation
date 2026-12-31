@@ -10,7 +10,7 @@ namespace Code.Dimension
     /// <summary>
     /// 每份次级空间的年度事件：不稳/恢复通知、能量潮汐、空间裂缝与虚空入侵（前兆 → 次年发生 → 后果），
     /// 以及世界级天幕异象。只有投影（12 阶）及以上且非无主遗迹的空间才会排期事件；
-    /// 奇观锚点取空间之主（或首位居民）在主世界的位置，雏形只有小范围微光（见 DimensionSpectacle.PlayStageOpen）。
+    /// 裂缝和入侵使用同一真实区域落点，潮汐奇观跟随主人或首位居民，雏形只有小范围微光（见 DimensionSpectacle.PlayStageOpen）。
     /// </summary>
     public static partial class DimensionRealmManager
     {
@@ -59,7 +59,6 @@ namespace Code.Dimension
         /// <summary>事件落点取所属空间真实矩形内的绝对 tile 坐标（域内事件只在域内真实地形执行）。</summary>
         private static Vector2 PickSpectaclePoint(UnitDimensionSpace pSpace)
         {
-            if (pSpace != null && (pSpace.Region == null || !pSpace.Region.IsValid)) EnsureWorldRegions();
             if (pSpace == null || pSpace.Region == null || !pSpace.Region.IsValid)
                 throw new InvalidOperationException("PickSpectaclePoint: 空间无真实区域 owner=" + (pSpace != null ? pSpace.OwnerId : -1));
             DimensionSpaceRegion r = pSpace.Region;
@@ -89,7 +88,7 @@ namespace Code.Dimension
             string ownerName = GetOwnerDisplayName(pSpace);
             string stageName = GetStageName(pSpace);
             bool rift = pEvt == DimensionPendingEvent.SpaceRift;
-            Vector2 visual = GetOwnerWorldVisualPoint(pSpace);
+            Vector2 visual = pPos;
             if (rift) DimensionSpectacle.PlayRiftOmen(visual, pSpace.StageEnum);
             else DimensionSpectacle.PlayInvasionOmen(visual, pSpace.StageEnum);
 
@@ -110,9 +109,7 @@ namespace Code.Dimension
             int mapY = Mathf.RoundToInt(pY);
             ApplyMapEventAndProcessDeaths(pSpace, DimensionPendingEvent.SpaceRift, mapX, mapY);
 
-            bool opened = false;
-            try { opened = DimensionSpectacle.OpenRiftAt(GetOwnerWorldVisualPoint(pSpace), pSpace.Level); }
-            catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
+            bool opened = DimensionSpectacle.OpenRiftAt(pos, pSpace.Level);
 
             int lost = DimensionRealmRules.RiftEnergyLoss(pSpace.Energy, pSpace.StageEnum);
             pSpace.Energy = Math.Max(0f, pSpace.Energy - lost);
@@ -138,7 +135,6 @@ namespace Code.Dimension
                 NotifyRecord(DSEventType.Disaster, "dim_evt_rift_title", "dim_evt_rift_fail_desc",
                     ownerName, pSpace.OwnerId, ownerName, stageName, lost);
             }
-            SaveMetaToDisk();
         }
 
         // ===================== 虚空入侵 =====================
@@ -163,13 +159,7 @@ namespace Code.Dimension
 
             Actor anchor = GetOwnerActor(pSpace);
             if (anchor == null && dwellers.Count > 0) anchor = dwellers[0];
-            int spawned = invaderCount;
-            try
-            {
-                int n = DimensionSpectacle.SpawnInvaders(GetOwnerWorldVisualPoint(pSpace), invaderCount, anchor, repelled);
-                if (n > 0) spawned = n;
-            }
-            catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
+            int spawned = DimensionSpectacle.SpawnInvaders(pos, invaderCount, anchor, repelled);
 
             if (repelled)
             {
@@ -240,7 +230,6 @@ namespace Code.Dimension
                         ownerName, pSpace.OwnerId, ownerName, stageName, spawned, plundered, energyLossPct);
                 }
             }
-            SaveMetaToDisk();
         }
 
         private static int CountNonOwnerResidents(UnitDimensionSpace pSpace)

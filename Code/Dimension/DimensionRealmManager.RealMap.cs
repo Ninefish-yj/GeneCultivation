@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Code.Core;
 using Code.Data;
 using Code.UI;
-using UnityEngine;
 
 namespace Code.Dimension
 {
@@ -15,7 +14,7 @@ namespace Code.Dimension
     /// </summary>
     public static partial class DimensionRealmManager
     {
-        private static bool _regionLayoutRunning = false;
+        private static bool _layoutPending;
 
         // ===================== 真实地图布局 / 扩图重载 =====================
 
@@ -25,78 +24,45 @@ namespace Code.Dimension
             {
                 VoidTileId = RequireTileId(DimensionTerrainPalette.DefaultVoidTileId, true),
                 LandTileId = RequireTileId(DimensionTerrainPalette.DefaultLandTileId, false),
-                WaterTileId = RequireTileId(DimensionTerrainPalette.DefaultWaterTileId, false),
+                WaterTileId = RequireTileId(DimensionTerrainPalette.DefaultWaterTileId, false, true),
                 ForestTileId = RequireTileId(DimensionTerrainPalette.DefaultForestTileId, false),
-                RockTileId = RequireTileId(DimensionTerrainPalette.DefaultRockTileId, false)
+                RockTileId = RequireTileId(DimensionTerrainPalette.DefaultRockTileId, true)
             };
         }
 
-        private static string RequireTileId(string pId, bool pRequireBlock)
+        private static string RequireTileId(string pId, bool pRequireBlock, bool pLiquid = false)
         {
             if (!DimensionVanillaTileIds.IsKnown(pId))
                 throw new InvalidOperationException("地形 id 不在 WorldBox 0.51.2 原版 TileLibrary 清单内: " + pId);
             if (AssetManager.tiles == null) throw new InvalidOperationException("AssetManager.tiles 尚未就绪，无法解析地形 id: " + pId);
             TileType t = AssetManager.tiles.get(pId);
-            if (t == null) throw new InvalidOperationException("原版地形库缺少必需 tile id: " + pId);
-            if (pRequireBlock && !t.block)
-                throw new InvalidOperationException("虚空隔离地形必须是不可通行(block) tile，但 '" + pId + "' block=false");
+            if (t == null || t.id != pId || t.block != pRequireBlock || t.liquid != pLiquid)
+                throw new InvalidOperationException("原版地形 id 或通行属性不符 " + pId);
             return pId;
         }
 
         /// <summary>确保所有空间已在真实地图上分配矩形；画布不够则保存→扩图→重载，足够则原地雕刻新增地形。</summary>
-        internal static void EnsureWorldRegions()
+        private static void EnsureWorldRegions()
         {
-            if (_regionLayoutRunning) return;
-            if (World.world == null) throw new InvalidOperationException("EnsureWorldRegions: World.world 为空");
-            if (MapBox.width <= 0 || MapBox.height <= 0) throw new InvalidOperationException("EnsureWorldRegions: 当前 MapBox 尺寸无效");
-            _regionLayoutRunning = true;
-            try
+            var layout = new DimensionLayout(_world, _spaces.Values, MapBox.width, MapBox.height);
+            if (layout.Carves.Count == 0 && !layout.NeedExpand)
             {
-                var spaces = new List<UnitDimensionSpace>(_spaces.Values);
-                spaces.Sort((a, b) => a.OwnerId.CompareTo(b.OwnerId));
-                var oldWidth = new Dictionary<long, int>();
-                var oldCarved = new Dictionary<long, bool>();
-                for (int i = 0; i < spaces.Count; i++)
-                {
-                    UnitDimensionSpace s = spaces[i];
-                    if (s.Region != null)
-                    {
-                        oldWidth[s.OwnerId] = s.Region.Width;
-                        oldCarved[s.OwnerId] = s.Region.Carved;
-                    }
-                }
-
-                bool needExpand = DimensionRealMapRules.LayoutWorld(_world, spaces, MapBox.width, MapBox.height);
-                if (needExpand)
-                {
-                    ExpandMapAndReload(spaces, oldWidth, oldCarved);
-                    return;
-                }
-
-                DimensionTerrainPalette palette = ResolveRuntimePalette();
-                bool changed = false;
-                for (int i = 0; i < spaces.Count; i++)
-                {
-                    UnitDimensionSpace s = spaces[i];
-                    DimensionSpaceRegion r = s.Region;
-                    if (r == null || !r.IsValid) throw new InvalidOperationException("空间缺少真实区域: owner=" + s.OwnerId);
-                    int prevW = oldWidth.TryGetValue(s.OwnerId, out int w) ? w : 0;
-                    bool wasCarved = oldCarved.TryGetValue(s.OwnerId, out bool c) && c;
-                    int fromX = wasCarved ? r.X + prevW : r.X;
-                    if (!r.Carved || fromX < r.X + r.Width)
-                    {
-                        CarveRegionStripLive(r, fromX, palette);
-                        r.Carved = true;
-                        changed = true;
-                    }
-                }
-                if (changed) SaveMetaToDisk();
+                layout.Publish(_world, _spaces);
+                return;
             }
-            finally { _regionLayoutRunning = false; }
+            DimensionTerrainPalette palette = ResolveRuntimePalette();
+            if (layout.NeedExpand)
+            {
+                ExpandMapAndReload(layout, palette);
+                return;
+            }
+            // 先校验全部条带，避免后面的冲突让前面的条带只写了一半。
+            foreach (var request in layout.Carves) CarveRegionStripLive(request, palette, true);
+            foreach (var request in layout.Carves) CarveRegionStripLive(request, palette, false);
+            layout.Publish(_world, _spaces);
         }
 
-        private static void ExpandMapAndReload(List<UnitDimensionSpace> pSpaces,
-            Dictionary<long, int> pOldWidth, Dictionary<long, bool> pOldCarved)
+        private static void ExpandMapAndReload(DimensionLayout layout, DimensionTerrainPalette palette)
         {
             var saved = new SavedMap();
             saved.create();
@@ -108,29 +74,9 @@ namespace Code.Dimension
                 TileIds = saved.tileMap != null ? new List<string>(saved.tileMap) : new List<string>(),
                 TileArray = saved.tileArray, TileAmounts = saved.tileAmounts
             };
-            DimensionTerrainPalette palette = ResolveRuntimePalette();
-
-            var carves = new List<DimensionRealMapRules.CarveRequest>();
-            for (int i = 0; i < pSpaces.Count; i++)
-            {
-                UnitDimensionSpace s = pSpaces[i];
-                DimensionSpaceRegion r = s.Region;
-                if (r == null || !r.IsValid) continue;
-                bool wasCarved = pOldCarved.TryGetValue(s.OwnerId, out bool c) && c;
-                int prevW = pOldWidth.TryGetValue(s.OwnerId, out int w) ? w : 0;
-                if (wasCarved && prevW >= r.Width) continue; // 旧区域完全保持，不重雕
-                carves.Add(new DimensionRealMapRules.CarveRequest
-                {
-                    Region = r,
-                    Seed = r.TerrainSeed,
-                    CarveFromX = wasCarved ? r.X + prevW : r.X
-                });
-            }
-
             DimensionMapExpansionPlan plan = DimensionRealMapRules.BuildExpansionPlan(
-                oldMap, _world.CanvasZonesX, _world.CanvasZonesY, palette, carves);
-            // 硬校验：扩图不能改变旧画布任何一格（主世界与既有空间全部原位保留）
-            if (!DimensionRealMapRules.VerifyOldCanvasPreserved(oldMap, plan.NewMap, palette))
+                oldMap, layout.Canvas.CanvasZonesX, layout.Canvas.CanvasZonesY, palette, layout.Carves);
+            if (!DimensionRealMapRules.VerifyOldCanvasPreserved(oldMap, plan.NewMap, palette, layout.Carves))
                 throw new InvalidOperationException("扩图计划破坏了旧画布地形，已中止重载");
 
             saved.width = plan.NewMap.ZonesX;
@@ -143,19 +89,13 @@ namespace Code.Dimension
             saved.conwayCreator = DimensionRealMapRules.RemapFlatIndices(saved.conwayCreator, plan.OldFlatToNewFlat, oldFlatCount);
             saved.frozen_tiles = DimensionRealMapRules.RemapFlatIndices(saved.frozen_tiles, plan.OldFlatToNewFlat, oldFlatCount);
 
-            for (int i = 0; i < pSpaces.Count; i++)
-            {
-                if (pSpaces[i].Region != null) pSpaces[i].Region.Carved = true;
-            }
-            SaveMetaToDisk();
-            World.world.save_manager.loadData(saved);
-            DSDebug.Verbose("[维度空间] 真实地图已扩图重载: " + oldZonesX + "x" + oldZonesY + " -> "
-                + plan.NewMap.ZonesX + "x" + plan.NewMap.ZonesY + " zones，旧画布逐格保持");
+            BeginExpansion(saved, layout);
         }
 
-        private static void CarveRegionStripLive(DimensionSpaceRegion pRegion, int pFromX, DimensionTerrainPalette pPalette)
+        private static void CarveRegionStripLive(DimensionRealMapRules.CarveRequest request, DimensionTerrainPalette pPalette, bool validate)
         {
-            int x0 = Math.Max(pRegion.X, pFromX);
+            DimensionSpaceRegion pRegion = request.Region;
+            int x0 = request.CarveFromX;
             int x1 = pRegion.X + pRegion.Width;
             for (int y = pRegion.Y; y < pRegion.Y + pRegion.Height; y++)
             {
@@ -163,33 +103,16 @@ namespace Code.Dimension
                 {
                     WorldTile tile = World.world.GetTileSimple(x, y);
                     if (tile == null) throw new InvalidOperationException("雕刻真实区域时取不到 tile: " + x + "," + y);
+                    if (validate)
+                    {
+                        if (tile.Type.id != pPalette.VoidTileId)
+                            throw new InvalidOperationException($"新增区域覆盖已有地形 ({x},{y}) {tile.Type.id}");
+                        continue;
+                    }
                     DimensionRegionTerrain terrain = DimensionRealMapRules.TerrainAt(pRegion, x, y);
                     tile.setTileType(pPalette.TileIdFor(terrain));
                     tile.Height = tile.Type.height_min;
                 }
-            }
-        }
-
-        internal static void EnsureSpaceRegion(UnitDimensionSpace pSpace)
-        {
-            EnsureWorldRegions();
-        }
-
-        internal static void RefreshRegionExpansion(UnitDimensionSpace pSpace)
-        {
-            if (pSpace == null) throw new ArgumentNullException(nameof(pSpace));
-            EnsureWorldRegions();
-        }
-
-        // ===================== 读档 / 进出区域（真实传送） =====================
-
-        internal static void SyncRegionPresenceAfterLoad()
-        {
-            // 真实单位在存档里的坐标就是真实地图坐标，读档无需再搬运/冻结；只同步标记并校验区域布局。
-            EnsureWorldRegions();
-            foreach (UnitDimensionSpace s in _spaces.Values)
-            {
-                if (s.Residents != null) s.Residents.RemoveAll(id => id <= 0 || id == s.OwnerId);
             }
         }
 
@@ -218,12 +141,10 @@ namespace Code.Dimension
             if (actor.getID() != space.OwnerId && (space.Residents == null || !space.Residents.Contains(pActorId))) return false;
             if (IsBanned(pOwnerId, pActorId)) return false;
             if (DimensionRealmRules.StageForTier(CultivationData.GetRealmTier(actor)) == DimensionSpaceStage.None) return false;
-            EnsureWorldRegions();
             DimensionSpaceRegion r = space.Region;
-            if (r == null || !r.IsValid) throw new InvalidOperationException("EnterSpace: 空间无真实区域 owner=" + pOwnerId);
+            if (r == null || !r.IsValid || !r.Carved) throw new InvalidOperationException("EnterSpace: 空间无真实区域 owner=" + pOwnerId);
             TeleportActorTo(actor, r.GateX, r.GateY);
             CultivationData.SetInDimensionSpace(actor, true);
-            SaveMetaToDisk();
             return true;
         }
 
@@ -242,7 +163,6 @@ namespace Code.Dimension
                 if (!IsActorInRegion(s, actor)) continue;
                 TeleportActorToMainWorld(actor);
                 RefreshPresence(pActorId);
-                SaveMetaToDisk();
                 return true;
             }
             return false;
@@ -280,9 +200,13 @@ namespace Code.Dimension
             if (tile == null) throw new InvalidOperationException("TeleportActorTo: tile 不存在 " + pX + "," + pY);
             if (tile.Type == null || tile.Type.liquid || tile.Type.block)
                 throw new InvalidOperationException("TeleportActorTo: 目标 tile 不可站立 " + pX + "," + pY);
-            pActor.current_tile = tile;
-            pActor.current_position = new Vector2(tile.posV3.x, tile.posV3.y);
-            pActor.dirty_current_tile = true;
+            MoveToTile(pActor, tile);
+        }
+
+        private static void MoveToTile(Actor actor, WorldTile tile)
+        {
+            actor.stopMovement();
+            actor.setCurrentTilePosition(tile);
         }
 
         private static void TeleportActorToMainWorld(Actor pActor)
@@ -302,9 +226,7 @@ namespace Code.Dimension
                         if (!main.Contains(x, y)) continue;
                         WorldTile t = World.world.GetTileSimple(x, y);
                         if (t == null || t.Type == null || t.Type.liquid || t.Type.block) continue;
-                        pActor.current_tile = t;
-                        pActor.current_position = new Vector2(t.posV3.x, t.posV3.y);
-                        pActor.dirty_current_tile = true;
+                        MoveToTile(pActor, t);
                         CultivationData.SetInDimensionSpace(pActor, false);
                         return;
                     }
@@ -315,10 +237,12 @@ namespace Code.Dimension
 
         // ===================== 实时模拟 / 事件 =====================
 
-        /// <summary>真实区域内单位由原版 WorldBox 同帧模拟；这里只保留入口，不推进任何虚拟 token。</summary>
+        /// <summary>原版加载队列清空后合并处理本轮的布局请求，禁止在读档回调中清队列或嵌套重载。</summary>
         public static void OnRealtimeWorldTick(double pWorldTime)
         {
-            // 真实地图路线不需要离屏模拟：所有空间矩形与主世界都在同一个 World.world 里实时运行。
+            if (!_layoutPending || _expansion != null || SmoothLoader.isLoading()) return;
+            _layoutPending = false;
+            EnsureWorldRegions();
         }
 
         /// <summary>空间事件落到真实区域的绝对坐标：裂隙在落点撕开真实虚空 tile；入侵由真实单位承受伤害。</summary>
@@ -326,19 +250,9 @@ namespace Code.Dimension
         {
             if (pSpace == null) return;
             DimensionSpaceRegion r = pSpace.Region;
-            if (r == null || !r.IsValid)
-            {
-                EnsureWorldRegions();
-                r = pSpace.Region;
-            }
-            if (r == null || !r.IsValid) throw new InvalidOperationException("ApplyMapEvent: 空间无真实区域 owner=" + pSpace.OwnerId);
+            if (r == null || !r.Carved || !r.Contains(pAbsX, pAbsY))
+                throw new InvalidOperationException("维度事件落点不在所属真实区域 " + pSpace.OwnerId);
             int x = pAbsX, y = pAbsY;
-            if (!r.Contains(x, y))
-            {
-                // 旧档/旧调用传入的是虚拟小地图局部坐标：按区域中心换算为真实绝对坐标
-                x = r.AnchorX;
-                y = r.AnchorY;
-            }
             if (pEvent == DimensionPendingEvent.SpaceRift)
             {
                 DimensionTerrainPalette palette = ResolveRuntimePalette();
@@ -348,7 +262,7 @@ namespace Code.Dimension
                     {
                         if (Math.Abs(dx) + Math.Abs(dy) > 2) continue;
                         int tx = x + dx, ty = y + dy;
-                        if (!r.Contains(tx, ty)) continue;
+                        if (!r.Contains(tx, ty) || (tx == r.GateX && ty == r.GateY) || (tx == r.AnchorX && ty == r.AnchorY)) continue;
                         WorldTile t = World.world.GetTileSimple(tx, ty);
                         if (t == null) continue;
                         t.setTileType(palette.VoidTileId);
@@ -396,7 +310,6 @@ namespace Code.Dimension
             }
             string ownerName = GetOwnerDisplayName(space);
             NotifyMinor("dim_evt_promotion_prepared", ownerName, cost, pSpaceTargetName(space));
-            SaveMetaToDisk();
             return true;
         }
 
@@ -418,16 +331,14 @@ namespace Code.Dimension
             string ownerName = GetOwnerDisplayName(space);
             if (success)
             {
-                RefreshRegionExpansion(space);
+                _layoutPending = true;
                 NotifyStageOpened(space, space.StageEnum);
                 DimensionSpectacle.PlayStageOpen(owner, space.StageEnum);
-                SaveMetaToDisk();
             }
             else
             {
                 DealDamage(owner, owner.getHealth() * 0.10f);
                 NotifyMinor("dim_evt_promotion_failed", ownerName, GetStageName(space));
-                SaveMetaToDisk();
             }
             return true;
         }
@@ -438,7 +349,6 @@ namespace Code.Dimension
             UnitDimensionSpace space = GetSpace(pOwnerId);
             if (space == null) return false;
             bool ok = DimensionPromotionRules.CancelPrepare(space);
-            if (ok) SaveMetaToDisk();
             return ok;
         }
 

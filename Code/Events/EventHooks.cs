@@ -52,25 +52,8 @@ namespace Code.Events
 
             if (_worldLoadedHooked) return;
 
-            try
-            {
-                var worldLoadedField = typeof(MapBox).GetField("on_world_loaded",
-                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-                if (worldLoadedField != null)
-                {
-                    var handler = (System.Action)worldLoadedField.GetValue(null);
-                    handler += OnWorldLoaded;
-                    worldLoadedField.SetValue(null, handler);
-                    _worldLoadedHooked = true;
-                    DSDebug.Verbose("事件钩子已初始化（on_death监听已挂载，反射方式）");
-                }
-                else
-                {
-                    DSDebug.Warning("未找到on_world_loaded字段，事件钩子初始化失败");
-                }
-            }
-            catch (System.Exception e)
-            { Code.Core.Safe.Report("EventHooks", e); }
+            MapBox.on_world_loaded += OnWorldLoaded;
+            _worldLoadedHooked = true;
         }
 
         private static bool _lifecycleRegistered;
@@ -80,6 +63,8 @@ namespace Code.Events
             if (_lifecycleRegistered) return;
             _lifecycleRegistered = true;
 
+            LifecycleRegistry.RegisterWorldLoaded("data.clear_runtime_caches",
+                () => Code.Data.CultivationData.ClearRuntimeCaches());
             LifecycleRegistry.RegisterWorldLoaded("annual.reset_year_tracker",
                 () => Code.Core.AnnualTickManager.ResetYearTracker());
             LifecycleRegistry.RegisterWorldLoaded("flight.rebuild_registry",
@@ -90,8 +75,6 @@ namespace Code.Events
                 () => Code.Realm.Genome.GenomeEffects.ClearAllCaches());
             LifecycleRegistry.RegisterWorldLoaded("stats.reset",
                 () => Code.Core.DSGlobalStats.Reset());
-            LifecycleRegistry.RegisterWorldLoaded("data.clear_runtime_caches",
-                () => Code.Data.CultivationData.ClearRuntimeCaches());
 
             LifecycleRegistry.RegisterActorDeath("static_dict.purge", actor =>
             {
@@ -116,13 +99,22 @@ namespace Code.Events
             DSDebug.FlushBreadNow();
             if (World.world == null || World.world.units == null) return;
 
-            Code.Sect.SectManager.Init();
-            Code.Disaster.DisasterManager.Init();
-            // 屏障读档快照在 Init 之后应用（loadWorld Postfix 只挂起 pending，不在此之前写管理器）。
-            Code.Disaster.BarrierSavePatcher.ApplyLoadedAfterInit();
-            Code.Dimension.DimensionRealmManager.ReloadForWorld();
-            Code.Combat.VirtualWeaponSystem.Init();
             LifecycleRegistry.RunWorldLoaded();
+            string folder = WorldSaveHooks.TakeLoadFolder();
+            bool expanding = Code.Dimension.DimensionRealmManager.IsExpansionLoad(folder);
+            if (expanding)
+            {
+                Code.Realm.RealmJudge.MarkLoadedFromSave();
+            }
+            else
+            {
+                Code.Sect.SectArchivePatcher.Load(folder);
+                Code.Disaster.DisasterManager.Init();
+                Code.Disaster.BarrierSavePatcher.ApplyLoadedAfterInit();
+            }
+            Code.Sect.SectManager.Init();
+            Code.Dimension.DimensionRealmManager.ReloadForWorld(folder);
+            Code.Combat.VirtualWeaponSystem.Init();
 
             int count = 0;
             Code.Core.Safe.Run("EventHooks", () => { Code.Realm.Genome.PerfectLifeGrant.CheckAllLoadedActors(); });

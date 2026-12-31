@@ -56,6 +56,11 @@ namespace Code.Sect
 
             string targetId = manual ? (pState.QueuedTargetId ?? "") : targetForAi;
             if (chosen != SectActionType.HostileConflict) targetId = "";
+            else
+            {
+                var target = SectActionRules.ValidateConflictTarget(pSect.Id, targetId, SectManager.GetSect(targetId) != null);
+                if (!target.Ok) return RecordFailure(pSect, pState, pYear, chosen, actionLeader, target.ErrorCode, targetId);
+            }
             SectConflictMode mode = (SectConflictMode)pState.QueuedConflictMode;
             float targetRel = string.IsNullOrEmpty(targetId) ? 0f : GetRelationValue(pState, targetId);
             float targetPower = string.IsNullOrEmpty(targetId) ? 0f : GetOrgPower(targetId);
@@ -158,8 +163,10 @@ namespace Code.Sect
                 if (pMode == SectConflictMode.Avoid) relationDelta = -4f;
                 if (pMode == SectConflictMode.Negotiate && pRes.Outcome == SectActionOutcome.Success) relationDelta = 12f;
                 SectOrgRelationService.AdjustRelation(pState, pTargetId, relationDelta);
-                if (SectManager.GetSect(pTargetId) != null)
-                    SectOrgRelationService.AdjustRelation(SectOrgService.GetState(SectManager.GetSect(pTargetId)), pSect.Id, relationDelta * 0.5f);
+                SectData other = SectManager.GetSect(pTargetId);
+                SectOrgState otherState = SectOrgService.GetState(other);
+                SectOrgRelationService.AdjustRelation(otherState, pSect.Id, relationDelta * 0.5f);
+                SectOrgStore.Save(other, otherState);
             }
 
             var record = new SectActionRecord

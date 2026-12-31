@@ -10,11 +10,10 @@ using Code.Dimension;
 namespace Code.UI
 {
     /// <summary>
-    /// 维度空间 v2 窗口：两级结构。
+    /// 维度空间 v4 窗口：两级结构。
     /// Shift+B 打开「世界主维度空间」星盘（世界无主、只承载次级空间）；
     /// 点选节点进入该空间详情页，操作页按阶段开放充能 / 升级 / 调配倍率 / 孕育能量生命。
-    /// 节点主图标 = 空间主人主超能对应的维度空间图标（<see cref="DimensionIconCache"/>），
-    /// 阶段（雏形 / 投影 / 固化）只用外环 / 光环 / 角标区分。
+    /// 节点、列表与详情共用阶段和状态对应的通用图标。
     /// </summary>
     public partial class DimensionRealmWindow
     {
@@ -192,7 +191,7 @@ namespace Code.UI
         private void DrawWindowBackdrop()
         {
             Color prev = GUI.color;
-            GUI.color = new Color(DSUITheme.WindowBg.r, DSUITheme.WindowBg.g, DSUITheme.WindowBg.b, 0.96f);
+            GUI.color = Alpha(Color.white, 0.96f);
             GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), DSUITheme.WindowBgTexture, ScaleMode.StretchToFill, true);
             GUI.color = prev;
         }

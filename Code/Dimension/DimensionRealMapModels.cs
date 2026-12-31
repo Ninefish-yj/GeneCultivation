@@ -147,7 +147,8 @@ namespace Code.Dimension
             if (pTileId == WaterTileId) return DimensionRegionTerrain.Water;
             if (pTileId == ForestTileId) return DimensionRegionTerrain.Forest;
             if (pTileId == RockTileId) return DimensionRegionTerrain.Rock;
-            return DimensionRegionTerrain.Land;
+            if (pTileId == LandTileId) return DimensionRegionTerrain.Land;
+            throw new ArgumentException("未登记的维度地形: " + pTileId, nameof(pTileId));
         }
     }
 

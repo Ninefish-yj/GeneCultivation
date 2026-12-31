@@ -7,7 +7,6 @@ using Code.Core;
 using Code.Disaster;
 using Code.Dimension;
 using Code.Events;
-using Code.Sect;
 using Code.Traits;
 using Code.UI;
 
@@ -217,7 +216,6 @@ namespace Code
 
             EventHooks.Init();
 
-            SectManager.Init();
             DisasterManager.Init();
             Code.Dimension.DimensionRealmManager.Init();
             Code.Realm.VanillaInteractionManager.Init();
@@ -247,34 +245,13 @@ namespace Code
 
             Code.Realm.PioneerSavePatcher.Init();
 
-            Code.Sect.SectArchivePatcher.Init();
 
             Code.Disaster.BarrierSavePatcher.Init();
 
 
             DSEventManager.Init();
 
-            try
-            {
-                var worldLoadedField = typeof(MapBox).GetField("on_world_loaded",
-                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-                if (worldLoadedField != null)
-                {
-                    var handler = (System.Action)worldLoadedField.GetValue(null);
-                    handler += OnWorldLoaded;
-                    worldLoadedField.SetValue(null, handler);
-                    DSDebug.Verbose("[基因修炼] 世界加载事件监听已挂载");
-                }
-                else
-                {
-                    DSDebug.Verbose("[基因修炼] 未找到on_world_loaded字段，使用轮询实现");
-                }
-            }
-            catch (System.Exception e)
-            {
-                DSDebug.Warning("[基因修炼] 挂载世界加载事件失败: " + e.Message);
-            }
-
+            MapBox.on_world_loaded += OnWorldLoaded;
 
             LogInfo("[基因修炼] 模组加载完成");
 
@@ -309,15 +286,10 @@ namespace Code
 
         private void OnWorldLoaded()
         {
-            AnnualTickManager.ResetYearTracker();
             if (_tickDriver != null) _tickDriver.ResetTracker();
             Realm.RealmJudge.ResetPioneers();
             Realm.RealmJudge.ResetRiskFailureLog();
             Realm.RealmJudge.ResetEras();
-            SectManager.Init();
-            DisasterManager.Init();
-            Code.Dimension.DimensionRealmManager.Init();
-            Code.Dimension.DimensionRealmManager.RebuildInhabitants();
             Realm.RealmJudge.RebuildTierCountCache();
 
             Realm.RealmJudge.TrimTierOverflow();

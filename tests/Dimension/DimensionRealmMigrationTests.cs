@@ -112,18 +112,52 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
-        public void V2_Meta_Uses_Schema_Version_And_Space_Array_So_Migration_Is_Idempotent()
+        public void Current_Meta_Uses_Schema_Version_And_Space_Array_So_Migration_Is_Idempotent()
         {
             string p = Path.Combine(RepoRoot(), "Code", "Dimension", "DimensionRealmManager.Persistence.cs");
             string src = File.ReadAllText(p);
-            Assert.Contains("SchemaVersion >= DimensionRealmRules.SchemaVersion", src);
-            // 写完 v2 后下次读到的是 v2，不再进入 v1 迁移分支
+            Assert.Contains("SchemaVersion > DimensionRealmRules.SchemaVersion", src);
+            // 写完 v4 后下次读到的是 v4，不再进入 v1 迁移分支
             Assert.Contains("SchemaVersion = DimensionRealmRules.SchemaVersion", src);
             Assert.Contains("Spaces = list", src);
             string models = File.ReadAllText(Path.Combine(RepoRoot(), "Code", "Dimension", "DimensionSpaceModels.cs"));
             Assert.Contains("OwnerAbilityId", models);
             Assert.Contains("HeirlessYears", models);
             Assert.Contains("OpenedYear", models);
+        }
+
+        [Fact]
+        public void OldSchemas_KeepStage_AndOnlyMergeStoredEnergyOnce()
+        {
+            var s = new UnitDimensionSpace { OwnerId = 9, StageEnum = DimensionSpaceStage.Projection, Energy = 20,
+                PromotionLockedEnergy = 35, PromotionPhase = (int)DimensionPromotionPhase.Preparing,
+                Map = new DimensionSpaceMap { StoredEnergy = 12 } };
+            DimensionSpaceMigration.UpgradeSpace(s, 3);
+            DimensionSpaceMigration.UpgradeSpace(s, 4);
+            Assert.Equal(32f, s.Energy);
+            Assert.Equal(35, s.PromotionLockedEnergy);
+            Assert.Null(s.Map);
+            var legacy = new UnitDimensionSpace { OwnerId = 10, StageEnum = DimensionSpaceStage.Solidified };
+            DimensionSpaceMigration.UpgradeSpace(legacy, 2);
+            Assert.True(legacy.LegacyStageGranted);
+            Assert.Equal(DimensionSpaceStage.Solidified, legacy.StageEnum);
+        }
+
+        [Fact]
+        public void Inheritance_ReindexesSpace_WithoutLosingResidentsOrRegion()
+        {
+            var s = new UnitDimensionSpace { OwnerId = 2, HeirlessYears = 1, Residents = new List<long> { 3, 4 }, Region = new DimensionSpaceRegion() };
+            var spaces = new Dictionary<long, UnitDimensionSpace> { [2] = s };
+            var region = s.Region;
+            DimensionSpaceMigration.TransferOwnership(spaces, s, 3);
+            Assert.False(spaces.ContainsKey(2));
+            Assert.Same(s, spaces[3]);
+            Assert.Same(region, s.Region);
+            Assert.Equal(4L, Assert.Single(s.Residents));
+            Assert.False(s.IsHeirlessRuin);
+            spaces[4] = new UnitDimensionSpace { OwnerId = 4 };
+            Assert.Throws<System.InvalidOperationException>(() => DimensionSpaceMigration.TransferOwnership(spaces, s, 4));
+            Assert.Same(s, spaces[3]);
         }
 
         private static string RepoRoot([System.Runtime.CompilerServices.CallerFilePath] string pSource = null)

@@ -9,12 +9,12 @@ using UnityEngine;
 namespace Code.Dimension
 {
     /// <summary>
-    /// 维度空间 v2 核心状态与年度结算（部分类）。
+    /// 维度空间 v4 核心状态与年度结算（部分类）。
     /// 结构：世界主维度空间（世界级、无主、只是容器 + 天幕壁障 <see cref="_world"/>）
     /// 承载多份次级空间 <see cref="_spaces"/>：每个 11 阶+ 开辟者各持一份（OwnerId 为键）。
     /// 数值口径见 <see cref="DimensionRealmRules"/>：倍率接入年度修炼结算（SettleAnnualQi/SettleAnnualMastery），
     /// 维持费/收入/充能/升级/造物都从各空间自己的 Energy 钱包走账，不再有全局钱包与全局主宰。
-    /// 存档：meta.json schema v2（world + spaces）；旧 v1 单空间 meta 由 <see cref="DimensionSpaceMigration"/> 迁入。
+    /// 存档：meta.json schema v4（world + spaces）；旧 v1 单空间 meta 由 <see cref="DimensionSpaceMigration"/> 迁入。
     /// </summary>
     public static partial class DimensionRealmManager
     {
@@ -27,26 +27,30 @@ namespace Code.Dimension
         public static void Init()
         {
             if (_initialized) return;
+            WorldSaveHooks.Init();
             _initialized = true;
-            DimensionWorldManager.Init();
-            LoadMetaFromDisk();
-            EnsureStagesForEligible(false);
-            DSDebug.Verbose("[维度空间] 世界主维度空间数据初始化完成（等待 OnWorldLoaded 后再布局真实地图区域）");
         }
 
-        /// <summary>读档/新世界加载：清空上一世界的运行态，再从本存档的 meta.json 载入。</summary>
-        public static void ReloadForWorld()
+        /// <summary>读档/新世界加载完成后重建成员。扩图用同一世界的内存数据，普通加载只读取对应目录。</summary>
+        public static void ReloadForWorld(string folder)
         {
-            ResetStateToDefaults();
-            _initialized = false;
-            Init();
-            // 地图尺寸与 AssetManager.tiles 此时已就绪，才允许做真实地图区域布局/扩图。
+            if (IsExpansionLoad(folder)) CompleteExpansion();
+            else
+            {
+                ResetStateToDefaults();
+                if (!string.IsNullOrEmpty(folder)) LoadMetaFromDisk(folder);
+            }
+            CleanupInvalidResidents();
+            EnsureStagesForEligible(false);
+            MigrateLegacySpaceEnergy();
             RebuildInhabitants();
-            SyncRegionPresenceAfterLoad();
+            _layoutPending = true;
         }
 
         private static void ResetStateToDefaults()
         {
+            if (_expansion != null) ClearExpansionSnapshot();
+            _layoutPending = false;
             _spaces.Clear();
             _world = new WorldDimensionMeta();
         }
@@ -54,29 +58,25 @@ namespace Code.Dimension
         /// <summary>按存活单位重建运行态：刷新主人名、同步"是否在维度空间"标记，清理已死居民。</summary>
         public static void RebuildInhabitants()
         {
-            try
+            foreach (UnitDimensionSpace s in _spaces.Values)
             {
-                foreach (UnitDimensionSpace s in _spaces.Values)
+                if (s.Residents == null) s.Residents = new List<long>();
+                if (s.Banned == null) s.Banned = new List<long>();
+                s.Residents.RemoveAll(id => id <= 0 || id == s.OwnerId);
+                Actor owner = ActorLookup.ById(s.OwnerId);
+                if (owner != null && owner.isAlive())
                 {
-                    if (s.Residents == null) s.Residents = new List<long>();
-                    if (s.Banned == null) s.Banned = new List<long>();
-                    s.Residents.RemoveAll(id => id <= 0 || id == s.OwnerId);
-                    Actor owner = ActorLookup.ById(s.OwnerId);
-                    if (owner != null && owner.isAlive())
-                    {
-                        s.OwnerName = Code.Realm.TitleSuffixManager.GetBaseName(owner);
-                    }
-                }
-                if (!WorldSafe.TryGetAliveUnits(out var units)) return;
-                for (int i = 0; i < units.Count; i++)
-                {
-                    Actor actor = units[i];
-                    if (actor == null || !actor.isAlive()) continue;
-                    bool inSpace = IsOwnerOfAnySpace(actor.getID()) || FindSpaceOfActor(actor.getID()) != null;
-                    CultivationData.SetInDimensionSpace(actor, inSpace);
+                    s.OwnerName = Code.Realm.TitleSuffixManager.GetBaseName(owner);
                 }
             }
-            catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
+            if (!WorldSafe.TryGetAliveUnits(out var units)) return;
+            for (int i = 0; i < units.Count; i++)
+            {
+                Actor actor = units[i];
+                if (actor == null || !actor.isAlive()) continue;
+                bool inSpace = IsOwnerOfAnySpace(actor.getID()) || FindSpaceOfActor(actor.getID()) != null;
+                CultivationData.SetInDimensionSpace(actor, inSpace);
+            }
         }
 
         // ===================== 查询 API =====================
@@ -307,50 +307,38 @@ namespace Code.Dimension
         public static void OnAnnualTick()
         {
             if (!_initialized) Init();
-            try
+            EnsureStagesForEligible(true);
+            MigrateLegacySpaceEnergy();
+            CleanupInvalidResidents();
+
+            // 1) 主人陨落 / 降阶 / 无主遗迹倒计时 → 承继、崩解或苦撑
+            ProcessOwnership();
+
+            // 2) 每份空间独立收支与反噬
+            var snapshot = new List<UnitDimensionSpace>(_spaces.Values);
+            for (int i = 0; i < snapshot.Count; i++)
             {
-                MigrateLegacySpaceEnergy();
-                EnsureStagesForEligible(true);
-                CleanupInvalidResidents();
-
-                // 1) 主人陨落 / 降阶 / 无主遗迹倒计时 → 承继、崩解或苦撑
-                ProcessOwnership();
-
-                // 2) 每份空间独立收支与反噬
-                var snapshot = new List<UnitDimensionSpace>(_spaces.Values);
-                for (int i = 0; i < snapshot.Count; i++)
-                {
-                    if (!_spaces.ContainsKey(snapshot[i].OwnerId)) continue; // 本轮可能已崩解
-                    SettleSpace(snapshot[i]);
-                }
-
-                // 3) 世界天幕：不稳空间拖累天幕，全域平稳则修复
-                SettleWorldVeil();
-
-                SaveMetaToDisk();
+                if (!_spaces.ContainsKey(snapshot[i].OwnerId)) continue; // 本轮可能已崩解
+                SettleSpace(snapshot[i]);
             }
-            catch (Exception e)
-            { Code.Core.Safe.Report("DimensionRealm", e); }
+
+            // 3) 世界天幕：不稳空间拖累天幕，全域平稳则修复
+            SettleWorldVeil();
         }
 
         /// <summary>
-        /// 为所有 ≥11 阶存活者补齐/升档次级空间（幂等）。
+        /// 为无归属的达标单位补齐雏形，已有空间由玩家主动晋升。
         /// 突破时由 <see cref="OnActorBreakthrough"/> 即时触发（会通知与播奇观）；这里是兜底与旧档补齐。
         /// </summary>
         private static void EnsureStagesForEligible(bool pNotify)
         {
-            try
+            if (!WorldSafe.TryGetAliveUnits(out var units)) return;
+            for (int i = 0; i < units.Count; i++)
             {
-                if (!WorldSafe.TryGetAliveUnits(out var units)) return;
-                for (int i = 0; i < units.Count; i++)
-                {
-                    Actor a = units[i];
-                    if (a == null || !a.isAlive()) continue;
-                    try { SyncStageForActor(a, pNotify); }
-                    catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
-                }
+                Actor a = units[i];
+                if (a == null || !a.isAlive()) continue;
+                SyncStageForActor(a, pNotify);
             }
-            catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
         }
 
         private static void CleanupInvalidResidents()
@@ -372,27 +360,21 @@ namespace Code.Dimension
         /// <summary>旧档 per-actor 空间能量（ds_dim_space_energy）：归入该单位自己的空间或寄居空间，然后清零。</summary>
         private static void MigrateLegacySpaceEnergy()
         {
-            try
+            if (!WorldSafe.TryGetAliveUnits(out var units)) return;
+            for (int i = 0; i < units.Count; i++)
             {
-                if (!WorldSafe.TryGetAliveUnits(out var units)) return;
-                for (int i = 0; i < units.Count; i++)
-                {
-                    Actor a = units[i];
-                    if (a == null || !a.isAlive()) continue;
-                    float legacy = CultivationData.GetDimensionSpaceEnergy(a);
-                    if (legacy <= 0.5f) continue;
-                    UnitDimensionSpace space = FindSpaceOfActor(a);
-                    if (space != null)
-                    {
-                        space.Energy += legacy;
-                        DSDebug.Verbose($"[维度空间] 旧档空间能量并入 {GetOwnerDisplayName(space)} 的空间: +{legacy:F0}");
-                    }
-                    CultivationData.SetDimensionSpaceEnergy(a, 0f);
-                    CultivationData.SetDimensionSpaceLevel(a, 0);
-                    CultivationData.SetDimensionSpaceSize(a, 0);
-                }
+                Actor a = units[i];
+                if (a == null || !a.isAlive()) continue;
+                float legacy = CultivationData.GetDimensionSpaceEnergy(a);
+                if (legacy <= 0.5f) continue;
+                UnitDimensionSpace space = FindSpaceOfActor(a);
+                if (space == null) continue;
+                space.Energy += legacy;
+                DSDebug.Verbose($"[维度空间] 旧档空间能量并入 {GetOwnerDisplayName(space)} 的空间: +{legacy:F0}");
+                CultivationData.SetDimensionSpaceEnergy(a, 0f);
+                CultivationData.SetDimensionSpaceLevel(a, 0);
+                CultivationData.SetDimensionSpaceSize(a, 0);
             }
-            catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
         }
 
         private static void SettleSpace(UnitDimensionSpace pSpace)
@@ -403,11 +385,7 @@ namespace Code.Dimension
             var tiers = new List<int>(residents.Count);
             for (int i = 0; i < residents.Count; i++) tiers.Add(CultivationData.GetRealmTier(residents[i]));
             int dwellers = (ownerAlive ? 1 : 0) + residents.Count;
-            if (dwellers <= 0)
-            {
-                _spaces.Remove(pSpace.OwnerId);
-                return;
-            }
+            if (dwellers <= 0) return; // 无人遗迹仍由 ProcessOwnership 按年倒计时。
 
             int income = DimensionRealmRules.AnnualIncome(tiers, pSpace.StageEnum, ownerAlive);
             float upkeep = GetSpaceUpkeep(pSpace);
@@ -437,7 +415,7 @@ namespace Code.Dimension
             }
 
             // 事件：投影及以上且非无主遗迹才排期/落地
-            if (DimensionRealmRules.CanHostEvents(pSpace.StageEnum) && !pSpace.IsHeirlessRuin)
+            if (DimensionRealmRules.CanHostEvents(pSpace.StageEnum) && !pSpace.IsHeirlessRuin && pSpace.Region?.Carved == true)
                 ProcessSpaceEvents(pSpace);
         }
 
@@ -542,7 +520,6 @@ namespace Code.Dimension
                 float hp = actor.getHealth();
                 DealDamage(actor, hp * 0.10f);
                 DSDebug.Verbose($"[维度空间] 非11阶单位 {actorName} 被维度空间排斥，扣10%生命");
-                SaveMetaToDisk();
             }
             catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
         }

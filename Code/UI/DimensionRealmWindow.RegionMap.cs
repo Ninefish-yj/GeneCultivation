@@ -12,10 +12,10 @@ namespace Code.UI
         {
             switch (DimensionIconDb.ResolveVisualState(pSpace))
             {
-                case DimensionSpaceVisualState.HeirlessRuin: return new Color(0.42f, 0.44f, 0.48f, 0.85f);
-                case DimensionSpaceVisualState.Threat: return new Color(0.60f, 0.22f, 0.22f, 0.85f);
-                case DimensionSpaceVisualState.Unstable: return new Color(0.58f, 0.39f, 0.16f, 0.85f);
-                default: return new Color(0.22f, 0.44f, 0.32f, 0.85f);
+                case DimensionSpaceVisualState.HeirlessRuin: return Alpha(DSUITheme.DimText, 0.85f);
+                case DimensionSpaceVisualState.Threat: return Alpha(DSUITheme.DangerRed, 0.85f);
+                case DimensionSpaceVisualState.Unstable: return Alpha(DSUITheme.WarningOrange, 0.85f);
+                default: return Alpha(DSUITheme.SuccessGreen, 0.85f);
             }
         }
 
@@ -57,7 +57,7 @@ namespace Code.UI
                 // 虚空底
                 DrawTint(overview, Texture2D.whiteTexture, DSUITheme.WindowBg);
 
-                // 主世界矩形：青绿实心（真实可玩区域）
+                // 主世界矩形：主题蓝色（真实可玩区域）
                 DimensionMapRect main = DimensionRealmManager.GetMainWorldRegion();
                 if (main != null && main.IsValid)
                 {
@@ -65,7 +65,7 @@ namespace Code.UI
                         overview.y + main.Y * overview.height / canvasH,
                         main.Width * overview.width / canvasW,
                         main.Height * overview.height / canvasH);
-                    DrawTint(mr, Texture2D.whiteTexture, new Color(0.18f, 0.40f, 0.50f, 0.9f));
+                    DrawTint(mr, Texture2D.whiteTexture, Alpha(DSUITheme.AccentBlue, 0.9f));
                 }
 
                 // 各空间矩形：状态配色（阶段/稳定/裂隙/遗迹）
@@ -91,7 +91,7 @@ namespace Code.UI
                         }
                     }
                 }
-                // 维度之门 / 空间锚点 / 直实单位位置点：只对当前选中空间
+                // 维度之门 / 空间锚点 / 真实单位位置点：只对当前选中空间
                 DimensionSpaceRegion cur = pSpace.Region;
                 if (cur != null && cur.IsValid)
                 {

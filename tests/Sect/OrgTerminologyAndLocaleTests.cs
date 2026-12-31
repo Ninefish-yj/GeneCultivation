@@ -2,6 +2,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Text.Json;
 using System.Text;
 using System.Text.RegularExpressions;
 using Xunit;
@@ -64,6 +66,25 @@ namespace GeneCultivation.Tests.Sect
         }
 
         [Fact]
+        public void DimensionAndOrgLocales_UseMatchingFormatArguments()
+        {
+            string dir = Path.Combine(RepoRoot(), "Locales");
+            using var reference = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "cz.json")));
+            string Arguments(string text) => string.Join(",", Regex.Matches(text, @"\{\d+[^{}]*\}")
+                .Select(m => m.Value).OrderBy(v => v));
+            foreach (string lang in Langs)
+            {
+                using var locale = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, lang + ".json")));
+                foreach (var entry in reference.RootElement.EnumerateObject())
+                {
+                    if (!Regex.IsMatch(entry.Name, @"^(dim_|org_|ds_org_node_)")) continue;
+                    string actual = locale.RootElement.GetProperty(entry.Name).GetString();
+                    Assert.True(Arguments(entry.Value.GetString()) == Arguments(actual), lang + " " + entry.Name);
+                }
+            }
+        }
+
+        [Fact]
         public void OrgLocales_CzCh_NoForbiddenTermsInNewKeys()
         {
             foreach (string lang in new[] { "cz", "ch" })
@@ -119,6 +140,26 @@ namespace GeneCultivation.Tests.Sect
             string body = mgr.Substring(idx, Math.Min(600, mgr.Length - idx));
             Assert.Contains("SectOrgService.RunAnnualWorldTick()", body);
             Assert.DoesNotContain("SectEvents.OnAnnualTick()", body);
+        }
+
+        [Fact]
+        public void WorldLoadAndSave_UseCommittedSlotAndRestoreLeaderFields()
+        {
+            string root = Path.Combine(RepoRoot(), "Code");
+            string hooks = File.ReadAllText(Path.Combine(root, "Core", "WorldSaveHooks.cs"));
+            Assert.Contains("pNewPath != _saveTarget || !__result", hooks);
+            Assert.Contains("DimensionRealmManager.SaveMetaToDisk(folder)", hooks);
+            Assert.Contains("SectArchivePatcher.Save(folder)", hooks);
+            string archive = File.ReadAllText(Path.Combine(root, "Sect", "SectArchivePatcher.cs"));
+            Assert.DoesNotContain("archives.Count == 0", archive);
+            Assert.DoesNotContain("catch (", archive);
+            string manager = File.ReadAllText(Path.Combine(root, "Sect", "SectManager.cs"));
+            Assert.Contains("PersistLeader(sect, heir, false)", manager);
+            Assert.Contains("SetSectRank(leader, (int)SectRank.Leader)", manager);
+            Assert.Contains("SetSectAncestorName(leader, sect.AncestorName)", manager);
+            Assert.Contains("SetHeritageGen(m, sect.HeritageGen)", manager);
+            Assert.True(manager.IndexOf("OnSectFounded(sect, pFounder", StringComparison.Ordinal) <
+                manager.IndexOf("OnMemberJoined(m, sect", StringComparison.Ordinal));
         }
 
         private static IEnumerable<string> OrgSourceFiles()

@@ -167,7 +167,7 @@ namespace Code.UI
                 DrawLine(pCenter, p1, Mathf.Max(1.6f, u * (pMini ? 1.4f : 2.2f)), Alpha(DSUITheme.AccentGold, 0.92f));
             }
             DrawDiscExact(pCenter, pR * 0.13f, DSUITheme.AccentGold);
-            DrawDiscExact(pCenter, pR * 0.055f, new Color(1f, 0.98f, 0.92f, 1f));
+            DrawDiscExact(pCenter, pR * 0.055f, DSUITheme.TitleText);
         }
 
         /// <summary>外环星盘轨道（两条节点轨道 + 刻度 + 分段高亮弧 + 四向星点）。</summary>
@@ -244,7 +244,6 @@ namespace Code.UI
 
             DrawStageRing(pCenter, pSize, pSpace.StageEnum);
             DrawUnifiedIconAt(pCenter, r, pSpace, stage, 1.6f);
-            DrawSpriteTinted(pCenter, r, pSpace);
 
             // 右上阶段角标
             float br = Mathf.Max(3.4f, 4.2f * u);
@@ -253,21 +252,19 @@ namespace Code.UI
             DrawDiscExact(bp, br, stage);
         }
 
-        private void DrawSpriteTinted(Vector2 pCenter, float pRadius, UnitDimensionSpace pSpace)
-        {
-            Sprite sprite = DimensionIconCache.Get(pSpace);
-            if (sprite == null) return;
-            float size = pRadius * 2f * 0.78f;
-            Rect iconRect = new Rect(pCenter.x - size * 0.5f, pCenter.y - size * 0.5f, size, size);
-            DrawSpriteRect(iconRect, sprite, Color.white);
-        }
-
         /// <summary>统一圆形画框底层（面板行 / 阶段节点 / 详情大图共用）。</summary>
         private void DrawUnifiedIconAt(Vector2 pCenter, float pRadius, UnitDimensionSpace pSpace, Color pStage, float pRingWidth)
         {
             DrawDiscExact(pCenter, pRadius, DSUITheme.InputBg);
-            DrawRingExact(pCenter, pRadius, Alpha(DSUITheme.AccentGold, 0.75f), pRingWidth);
+            DrawSpaceIcon(pCenter, pRadius * 1.56f, pSpace);
+            DrawRingExact(pCenter, pRadius, Alpha(pStage, 0.75f), pRingWidth);
             DrawRingExact(pCenter, pRadius - 3f * _layout.Unit, Alpha(DSUITheme.BorderDark, 0.43f));
+        }
+
+        private void DrawSpaceIcon(Vector2 center, float size, UnitDimensionSpace space)
+        {
+            Rect rect = new Rect(center.x - size * 0.5f, center.y - size * 0.5f, size, size);
+            DrawSpriteRect(rect, DimensionIconCache.Get(space), Color.white);
         }
 
         private void DrawUnifiedIcon(Rect pRect, UnitDimensionSpace pSpace, float pRingWidth = 1.6f)
@@ -276,10 +273,7 @@ namespace Code.UI
             Vector2 c = pRect.center;
             Color stage = StageColor(pSpace.StageEnum);
             DrawDiscExact(c, r, DSUITheme.InputBg);
-            Sprite sprite = DimensionIconCache.Get(pSpace);
-            float size = r * 1.62f;
-            Rect iconRect = new Rect(c.x - size * 0.5f, c.y - size * 0.5f, size, size);
-            DrawSpriteRect(iconRect, sprite, Color.white);
+            DrawSpaceIcon(c, r * 1.62f, pSpace);
             DrawRingExact(c, r, Alpha(stage, 0.86f), pRingWidth);
         }
 
@@ -349,7 +343,6 @@ namespace Code.UI
             DrawRingExact(c, pr, Alpha(stage, 0.80f), 2.2f);
             DrawRingExact(c, r + 22f * u, Alpha(stage, 0.36f));
             DrawUnifiedIconAt(c, r, space, stage, 2.0f);
-            DrawSpriteTinted(c, r, space);
             for (int i = 0; i < 4; i++)
             {
                 float a = i * Mathf.PI * 0.5f + Mathf.PI * 0.25f;

@@ -18,52 +18,44 @@ namespace Code.Dimension
 
         // ===================== 阶段同步 / 开辟 / 升档 =====================
 
-        /// <summary>突破钩子：11/12/13 阶突破到档时自动开辟/升档对应空间并播奇观 + 通知。</summary>
+        /// <summary>突破钩子：达标时为无归属单位开辟空间并通知。</summary>
         public static void OnActorBreakthrough(Actor pActor, int pNewTier)
         {
             if (pActor == null || !pActor.isAlive()) return;
             if (DimensionRealmRules.StageForTier(pNewTier) == DimensionSpaceStage.None) return;
             if (!_initialized) Init();
-            try
-            {
-                SyncStageForActor(pActor, true);
-                SaveMetaToDisk();
-            }
-            catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
+            SyncStageForActor(pActor, true);
         }
 
         /// <summary>
-        /// v3：11 阶+ 无空间则开辟维度雏形（并初始化轻量小地图）；已有空间不再自动提拔阶段，
+        /// v4：11 阶+ 无归属则开辟维度雏形并申请真实地图布局；已有空间不再自动提拔阶段，
         /// 12/13 阶只给对应晋升资格，由玩家主动准备 + 仪式升阶（旧档已达标阶段保持不变，不降级）。
         /// </summary>
         public static void SyncStageForActor(Actor pActor, bool pNotify)
         {
             if (pActor == null || !pActor.isAlive()) return;
-            try
+            int tier = CultivationData.GetRealmTier(pActor);
+            if (!DimensionRealmRules.IsOwnerTierEligible(tier)) return;
+
+            long id = pActor.getID();
+            string name = Code.Realm.TitleSuffixManager.GetBaseName(pActor);
+            UnitDimensionSpace space = GetSpace(id);
+            if (space == null)
             {
-                int tier = CultivationData.GetRealmTier(pActor);
-                if (!DimensionRealmRules.IsOwnerTierEligible(tier)) return;
-
-                long id = pActor.getID();
-                string name = Code.Realm.TitleSuffixManager.GetBaseName(pActor);
-                UnitDimensionSpace space = GetSpace(id);
-                if (space == null)
-                {
-                    OpenSpace(pActor, DimensionSpaceStage.Embryo, pNotify);
-                    return;
-                }
-
-                RemoveActorFromOtherSpaces(id, space);
-                if (space.IsHeirlessRuin) space.HeirlessYears = 0;
-                space.OwnerName = name;
-                RefreshOwnerAbility(space, pActor);
-                space.Size = Math.Max(space.Size, DimensionRealmRules.SizeForLevel(space.StageEnum, space.Level));
-                if (space.BaseBonus <= 0f) space.BaseBonus = 1f;
-                CultivationData.SetInDimensionSpace(pActor, true);
-                EnsureSpaceRegion(space);
-                RefreshRegionExpansion(space);
+                if (FindSpaceOfActor(id) != null) return; // 居民保留归属，仍可承继。
+                OpenSpace(pActor, DimensionSpaceStage.Embryo, pNotify);
+                return;
             }
-            catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
+
+            RemoveActorFromOtherSpaces(id, space);
+            if (space.IsHeirlessRuin) space.HeirlessYears = 0;
+            space.OwnerName = name;
+            RefreshOwnerAbility(space, pActor);
+            space.Size = Math.Max(space.Size, DimensionRealmRules.SizeForLevel(space.StageEnum, space.Level));
+            if (space.BaseBonus <= 0f) space.BaseBonus = 1f;
+            CultivationData.SetInDimensionSpace(pActor, true);
+            if (space.Region == null || space.Region.Width < DimensionRealMapRules.RegionSideForSize(space.Size))
+                _layoutPending = true;
         }
 
         private static void RemoveActorFromOtherSpaces(long pActorId, UnitDimensionSpace pKeep)
@@ -96,14 +88,13 @@ namespace Code.Dimension
             RefreshOwnerAbility(space, pOwner);
             RemoveActorFromOtherSpaces(id, null);
             _spaces[id] = space;
-            EnsureSpaceRegion(space);
+            _layoutPending = true;
             CultivationData.SetInDimensionSpace(pOwner, true);
 
             if (pNotify)
             {
                 NotifyStageOpened(space, pStage);
                 DimensionSpectacle.PlayStageOpen(pOwner, pStage);
-                SaveMetaToDisk();
             }
         }
 
@@ -251,27 +242,16 @@ namespace Code.Dimension
             string oldStageName = GetStageName(pSpace);
             string newName = Code.Realm.TitleSuffixManager.GetBaseName(heir);
 
-            pSpace.Residents.Remove(pHeirId);
-            pSpace.OwnerId = pHeirId;
+            string heirAbility = EnsureOwnerAbilityId(heir);
+            DimensionSpaceMigration.TransferOwnership(_spaces, pSpace, pHeirId);
             pSpace.OwnerName = newName;
-            // 承继：直接写入继承人的主超能 id；继承人暂无主超能时保留被继承人原 id（若原 id 也缺失则当场补唤醒）。
-            string heirAbility = Code.Realm.AbilityCodex.AbilityCodexIdentity.GetId(heir);
-            if (string.IsNullOrEmpty(heirAbility))
-            {
-                if (string.IsNullOrEmpty(pSpace.OwnerAbilityId) || !Code.Realm.AbilityCodex.AbilityIconDb.Has(pSpace.OwnerAbilityId))
-                    heirAbility = EnsureOwnerAbilityId(heir);
-                else
-                    heirAbility = pSpace.OwnerAbilityId;
-            }
             pSpace.OwnerAbilityId = heirAbility;
-            pSpace.HeirlessYears = 0;
             RefreshPresence(pHeirId);
             CultivationData.SetInDimensionSpace(heir, true);
 
             NotifyRecord(DSEventType.Divine, "dim_evt_inherit_title", "dim_evt_inherit_desc",
                 newName, pHeirId, oldName, newName, oldStageName, pSpace.Level);
             DimensionSpectacle.PlayInherit(heir, pSpace.StageEnum);
-            SaveMetaToDisk();
         }
 
         private static void NotifyRuin(UnitDimensionSpace pSpace)
@@ -295,6 +275,7 @@ namespace Code.Dimension
             long oldOwnerId = pSpace.OwnerId;
 
             ReleaseAllActorsToMainWorld(pSpace);
+            if (pSpace.Region != null) _world.LastLaneBottom = Math.Max(_world.LastLaneBottom, pSpace.Region.Y + pSpace.Region.Height);
             _spaces.Remove(oldOwnerId);
 
             int expelled = 0;
@@ -332,7 +313,6 @@ namespace Code.Dimension
                 if (owner != null && owner.isAlive()) { try { anchor = owner.current_position; } catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); } }
                 DimensionSpectacle.PlayCollapse(anchor);
             }
-            SaveMetaToDisk();
         }
 
         private static void RemoveResidentInternal(UnitDimensionSpace pSpace, long pActorId, bool pNotify)
@@ -378,14 +358,13 @@ namespace Code.Dimension
             space.Energy -= cost;
             space.Level += 1;
             space.Size = Math.Max(space.Size, DimensionRealmRules.SizeForLevel(space.StageEnum, space.Level));
-            RefreshRegionExpansion(space);
+            _layoutPending = true;
 
             string ownerName = GetOwnerDisplayName(space);
             string stageName = GetStageName(space);
             NotifyRecord(DSEventType.System, "dim_evt_upgrade_ok_title", "dim_evt_upgrade_ok_desc",
                 ownerName, pOwnerId, ownerName, stageName, space.Level, space.Size, GetSpaceTotalMultiplier(space), GetSpaceUpkeep(space));
             DimensionSpectacle.PlayUpgrade(owner, space.Level);
-            SaveMetaToDisk();
             return true;
         }
 
@@ -411,7 +390,6 @@ namespace Code.Dimension
             string ownerName = GetOwnerDisplayName(space);
             NotifyMinor("dim_evt_charge_ok_desc", ownerName, GetStageName(space), cost, DimensionRealmRules.ChargeYield, space.Energy);
             DimensionSpectacle.PlayCharge(owner);
-            SaveMetaToDisk();
             return true;
         }
 
@@ -438,7 +416,6 @@ namespace Code.Dimension
                 ownerName, pOwnerId, ownerName, GetStageName(space), space.BaseBonus,
                 GetSpaceTotalMultiplier(space), GetSpaceUpkeep(space));
             DimensionSpectacle.PlayBonusTuned(pOwnerId);
-            SaveMetaToDisk();
             return true;
         }
 
@@ -479,7 +456,6 @@ namespace Code.Dimension
             NotifyRecord(DSEventType.Divine, "dim_evt_life_born_title", "dim_evt_life_born_desc",
                 ownerName, pOwnerId, ownerName, cost, 3);
             DimensionSpectacle.PlayLifeform(owner);
-            SaveMetaToDisk();
             return true;
         }
 
@@ -553,7 +529,6 @@ namespace Code.Dimension
                 targetName, pTargetId, targetName, ownerName, stageName);
             Actor owner = GetOwnerActor(space);
             DimensionSpectacle.PlayResidentJoin(owner != null ? owner : target);
-            SaveMetaToDisk();
             return true;
         }
 
@@ -564,7 +539,6 @@ namespace Code.Dimension
             UnitDimensionSpace space = GetSpace(pOwnerId);
             if (space == null || space.Residents == null || !space.Residents.Contains(pTargetId)) return false;
             RemoveResidentInternal(space, pTargetId, true);
-            SaveMetaToDisk();
             return true;
         }
 
@@ -591,7 +565,6 @@ namespace Code.Dimension
             string ownerName = GetOwnerDisplayName(space);
             NotifyRecord(DSEventType.System, "dim_evt_ban_title", "dim_evt_ban_desc",
                 ownerName, pOwnerId, targetName, ownerName, GetStageName(space));
-            SaveMetaToDisk();
             return true;
         }
 
@@ -605,7 +578,6 @@ namespace Code.Dimension
             string ownerName = GetOwnerDisplayName(space);
             NotifyRecord(DSEventType.System, "dim_evt_unban_title", "dim_evt_unban_desc",
                 ownerName, pOwnerId, targetName, ownerName, GetStageName(space));
-            SaveMetaToDisk();
             return true;
         }
 
@@ -623,11 +595,9 @@ namespace Code.Dimension
                 if (own != null)
                 {
                     CollapseSpace(own, true, false);
-                    SaveMetaToDisk();
                     return true;
                 }
                 SyncStageForActor(pActor, true);
-                SaveMetaToDisk();
                 return GetSpace(pActor.getID()) != null;
             }
             catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); return false; }

@@ -49,6 +49,7 @@
     <Compile Include="../Code/Dimension/DimensionMiniMapModels.cs" Link="Source/DimensionMiniMapModels.cs" />
     <Compile Include="../Code/Dimension/DimensionPromotionRules.cs" Link="Source/DimensionPromotionRules.cs" />
     <Compile Include="../Code/Dimension/DimensionRealMapModels.cs" Link="Source/DimensionRealMapModels.cs" />
+    <Compile Include="../Code/Dimension/DimensionLayout.cs" Link="Source/DimensionLayout.cs" />
     <Compile Include="../Code/Dimension/DimensionRealMapRules.cs" Link="Source/DimensionRealMapRules.cs" />
 
     <!-- 组织系统纯规则（不依赖 Unity / Actor） -->

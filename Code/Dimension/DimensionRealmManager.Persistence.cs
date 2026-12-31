@@ -7,8 +7,7 @@ using Code.Data;
 namespace Code.Dimension
 {
     /// <summary>
-    /// 维度空间 v2 持久化（部分类）：meta.json schema v2（world + spaces）、旧 v1 单空间迁移与字段归一化。
-    /// 字段只增不删：旧档缺字段按默认值归一化；迁移写回 v2 后不再触发迁移（幂等）。
+    /// v4 附档在原版提交地图时写入。读档只在内存中迁移，避免改写源槽位。
     /// </summary>
     public static partial class DimensionRealmManager
     {
@@ -39,50 +38,33 @@ namespace Code.Dimension
 
         // ===================== 载入 / 保存 =====================
 
-        public static void LoadMetaFromDisk()
+        private static void LoadMetaFromDisk(string folder)
         {
-            try
+            string path = DimensionWorldManager.MetaFilePath(folder);
+            if (!File.Exists(path)) return;
+            string json = File.ReadAllText(path);
+            Newtonsoft.Json.Linq.JObject root = Newtonsoft.Json.Linq.JObject.Parse(json);
+            MigrateLegacyMiniMapJson(root);
+            var file = root.ToObject<DimensionMetaFile>();
+            if (file == null || file.SchemaVersion > DimensionRealmRules.SchemaVersion || file.SchemaVersion < 0)
+                throw new InvalidDataException("维度档案版本不受支持 " + path);
+
+            if (file.SchemaVersion >= 2) LoadSpaces(file);
+            else
             {
-                string path = DimensionWorldManager.MetaFilePath;
-                if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
-                string json = File.ReadAllText(path);
-                Newtonsoft.Json.Linq.JObject root = Newtonsoft.Json.Linq.JObject.Parse(json);
-                MigrateLegacyMiniMapJson(root);
-                var file = root.ToObject<DimensionMetaFile>();
-                if (file == null) return;
-
-                if (file.SchemaVersion >= DimensionRealmRules.SchemaVersion)
-                {
-                    LoadCurrent(file);
-                }
-                else if (file.SchemaVersion == 3)
-                {
-                    LoadV3LegacyAndMigrate(file);
-                }
-                else if (file.SchemaVersion == 2)
-                {
-                    LoadV2(file);
-                    MigrateV2ToV4OnLoad();
-                }
-                else
-                {
-                    bool hasV1 = file.Level > 0 || file.OwnerId > 0 || file.Energy > 0f || file.Size > 0 || file.Bonus > 0f
-                        || (file.Members != null && file.Members.Count > 0) || (file.Banned != null && file.Banned.Count > 0);
-                    if (hasV1) MigrateV1OnLoad(file, path);
-                }
-
-                // 读档解析并落盘每个空间的主人主超能 id（源头写入，无 UI 懒查兜底），随后持久化回写。
-                ResolveOwnerAbilityIdsOnLoad();
-                SaveMetaToDisk();
-
-                DSDebug.Verbose($"[维度空间] v4 元数据已载入: 空间 {_spaces.Count} 处 · 天幕 {_world.VeilIntegrity:F0}");
+                bool hasV1 = file.Level > 0 || file.OwnerId > 0 || file.Energy > 0f || file.Size > 0 || file.Bonus > 0f
+                    || (file.Members != null && file.Members.Count > 0) || (file.Banned != null && file.Banned.Count > 0);
+                if (hasV1) MigrateV1OnLoad(file);
             }
-            catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
+
+            ResolveOwnerAbilityIdsOnLoad();
+
+            DSDebug.Verbose($"[维度空间] v4 元数据已载入: 空间 {_spaces.Count} 处 · 天幕 {_world.VeilIntegrity:F0}");
         }
 
         /// <summary>
         /// 旧 v3 虚拟小地图 JSON 字段兼容：只重命名旧字段（保留坐标/能量/累计值），虚拟地形字节会在
-        /// LoadV3LegacyAndMigrate 中并入空间钱包并整体清空，v4 不再读取小地图网格。
+        /// LoadSpaces 中并入空间钱包并整体清空，v4 不再读取小地图网格。
         /// </summary>
         private static void MigrateLegacyMiniMapJson(Newtonsoft.Json.Linq.JObject pRoot)
         {
@@ -123,79 +105,20 @@ namespace Code.Dimension
             pObj.Remove(pLegacy);
         }
 
-        private static void LoadV2(DimensionMetaFile pFile)
+        private static void LoadSpaces(DimensionMetaFile file)
         {
-            _spaces.Clear();
-            _world = NormalizeWorld(pFile.World);
-            if (pFile.Spaces != null)
+            _world = NormalizeWorld(file.World);
+            if (file.Spaces == null) return;
+            foreach (UnitDimensionSpace raw in file.Spaces)
             {
-                for (int i = 0; i < pFile.Spaces.Count; i++)
-                {
-                    UnitDimensionSpace s = NormalizeSpace(pFile.Spaces[i]);
-                    if (s == null || s.OwnerId <= 0) continue;
-                    _spaces[s.OwnerId] = s;
-                }
+                UnitDimensionSpace space = NormalizeSpace(raw);
+                if (space == null) throw new InvalidDataException("维度空间缺少有效归属编号");
+                DimensionSpaceMigration.UpgradeSpace(space, file.SchemaVersion);
+                _spaces.Add(space.OwnerId, space);
             }
         }
 
-        /// <summary>v4 当前 schema：直接读取空间与真实区域（Region）；旧 Map 字段若仍残留必须迁移清空。</summary>
-        private static void LoadCurrent(DimensionMetaFile pFile)
-        {
-            _spaces.Clear();
-            _world = NormalizeWorld(pFile.World);
-            if (pFile.Spaces != null)
-            {
-                for (int i = 0; i < pFile.Spaces.Count; i++)
-                {
-                    UnitDimensionSpace s = NormalizeSpace(pFile.Spaces[i]);
-                    if (s == null || s.OwnerId <= 0) continue;
-                    if (s.Map != null) DimensionRealMapRules.MigrateLegacyMiniMap(s);
-                    _spaces[s.OwnerId] = s;
-                }
-            }
-        }
-
-        /// <summary>v3 → v4：虚拟小地图并入空间能量钱包后清空，保留全部 v2/v3 数值与晋升状态；真实区域在运行时由 LayoutWorld 分配。</summary>
-        private static void LoadV3LegacyAndMigrate(DimensionMetaFile pFile)
-        {
-            LoadV2(pFile);
-            var snapshot = new List<UnitDimensionSpace>(_spaces.Values);
-            for (int i = 0; i < snapshot.Count; i++)
-            {
-                UnitDimensionSpace s = snapshot[i];
-                DimensionRealMapRules.MigrateLegacyMiniMap(s);
-                s.Region = null;
-            }
-            SaveMetaToDisk();
-            DSDebug.Verbose($"[维度空间] 旧 v3 虚拟小地图已迁移到 v4 真实地图区域: {_spaces.Count} 处（数值与晋升状态保留）");
-        }
-
-        /// <summary>旧 v2 数值空间 → v4：保留全部 v2 字段，旧档已达标阶段标记 LegacyStageGranted，不降级、不补当阶仪式。</summary>
-        private static void MigrateV2ToV4OnLoad()
-        {
-            var snapshot = new List<UnitDimensionSpace>(_spaces.Values);
-            for (int i = 0; i < snapshot.Count; i++)
-            {
-                UnitDimensionSpace s = snapshot[i];
-                s.Map = null;
-                s.Region = null;
-                s.PromotionPhase = (int)DimensionPromotionPhase.None;
-                s.PromotionTargetStage = 0;
-                s.PromotionPreparedYear = 0;
-                s.PromotionLockedEnergy = 0;
-                s.PromotionCooldownUntilYear = 0;
-                s.LegacyStageGranted = true;
-            }
-            // 立刻写回 v4，后续读取不再触发 v2 迁移（幂等）。
-            SaveMetaToDisk();
-            DSDebug.Verbose($"[维度空间] 旧 v2 空间已迁移到 v4 真实地图区域: {_spaces.Count} 处（旧阶段保留）");
-        }
-
-        /// <summary>
-        /// 读档后逐空间直接落盘 OwnerAbilityId（源头写入，无 UI 懒查兜底）：
-        /// 主人存活 → 写入当前合法主超能 id（无则当场唤醒补齐）；主人已死/无主遗迹 → 沿用存档原主人合法 id；
-        /// 两者都拿不到合法 id 属于旧档源头损坏，显式报错并抛异常，不写占位/不静默留空。
-        /// </summary>
+        /// <summary>在世主人同步超能。早期存档没有已故主人超能记录，保留历史归属，通用图标独立按阶段和状态解析。</summary>
         private static void ResolveOwnerAbilityIdsOnLoad()
         {
             foreach (UnitDimensionSpace s in _spaces.Values)
@@ -208,8 +131,7 @@ namespace Code.Dimension
                 }
                 if (string.IsNullOrEmpty(s.OwnerAbilityId) || !Code.Realm.AbilityCodex.AbilityIconDb.Has(s.OwnerAbilityId))
                 {
-                    DSDebug.Error("[DimensionRealm] 旧档空间 " + s.OwnerId + " 主人已陨落/无主遗迹，且存档缺失合法 OwnerAbilityId");
-                    throw new InvalidOperationException("旧档空间缺少合法 OwnerAbilityId: owner=" + s.OwnerId);
+                    DSDebug.Warning("[DimensionRealm] 旧档未记录已故主人超能，保留原归属 " + s.OwnerId);
                 }
             }
         }
@@ -219,9 +141,6 @@ namespace Code.Dimension
             var w = pWorld ?? new WorldDimensionMeta();
             if (float.IsNaN(w.VeilIntegrity) || w.VeilIntegrity < 0f) w.VeilIntegrity = 0f;
             if (w.VeilIntegrity > DimensionRealmRules.VeilMax) w.VeilIntegrity = DimensionRealmRules.VeilMax;
-            if (w.MainRegion != null && !w.MainRegion.IsValid) w.MainRegion = null;
-            if (w.CanvasZonesX < 0) w.CanvasZonesX = 0;
-            if (w.CanvasZonesY < 0) w.CanvasZonesY = 0;
             return w;
         }
 
@@ -242,9 +161,9 @@ namespace Code.Dimension
             int pe = pSpace.PendingEventType;
             if (pe != (int)DimensionPendingEvent.SpaceRift && pe != (int)DimensionPendingEvent.VoidInvasion) pSpace.PendingEventType = 0;
             if (pSpace.OwnerName == null) pSpace.OwnerName = "";
-            if (pSpace.Region != null && !pSpace.Region.IsValid) pSpace.Region = null;
             pSpace.Residents = CleanIdList(pSpace.Residents, pSpace.OwnerId);
             pSpace.Banned = CleanIdList(pSpace.Banned, pSpace.OwnerId);
+            pSpace.Residents.RemoveAll(pSpace.Banned.Contains);
             // v3 晋升字段归一化（旧档缺省按未准备处理）
             if (pSpace.PromotionPhase < 0 || pSpace.PromotionPhase > (int)DimensionPromotionPhase.Resolved)
                 pSpace.PromotionPhase = (int)DimensionPromotionPhase.None;
@@ -273,9 +192,9 @@ namespace Code.Dimension
 
         /// <summary>
         /// 旧 v1 单空间 meta 迁移：归原主人（在世且 ≥11 阶），否则归世界内阶位最高的 11 阶+ 存活者，无则不保留。
-        /// 迁移后立刻按 v2 写回，之后读到的都是 SchemaVersion=2，幂等。
+        /// 下次保存时写入当前版本。
         /// </summary>
-        private static void MigrateV1OnLoad(DimensionMetaFile pFile, string pPath)
+        private static void MigrateV1OnLoad(DimensionMetaFile pFile)
         {
             var snapshot = new DimensionV1Snapshot
             {
@@ -298,35 +217,25 @@ namespace Code.Dimension
 
             var candidates = new List<DimensionActorInfo>();
             int year = GetCurrentYear();
-            try
+            if (WorldSafe.TryGetAliveUnits(out var units))
             {
-                if (WorldSafe.TryGetAliveUnits(out var units))
+                for (int i = 0; i < units.Count; i++)
                 {
-                    for (int i = 0; i < units.Count; i++)
+                    Actor a = units[i];
+                    if (a == null || !a.isAlive()) continue;
+                    int tier = CultivationData.GetRealmTier(a);
+                    if (tier < 11) continue;
+                    candidates.Add(new DimensionActorInfo(a.getID(), tier, CultivationData.GetEnergy(a)));
+                    // v1 成员全部并入迁移空间：旧版成员名单字段可能为空，实际在域名单以 ds_dim_space_active 标记为准。
+                    if (CultivationData.IsInDimensionSpace(a))
                     {
-                        Actor a = units[i];
-                        if (a == null || !a.isAlive()) continue;
-                        int tier = CultivationData.GetRealmTier(a);
-                        if (tier < 11) continue;
-                        candidates.Add(new DimensionActorInfo(a.getID(), tier, CultivationData.GetEnergy(a)));
-                        // v1 成员全部并入迁移空间：旧版成员名单字段可能为空，实际在域名单以 ds_dim_space_active 标记为准。
-                        if (CultivationData.IsInDimensionSpace(a))
-                        {
-                            if (snapshot.Members == null) snapshot.Members = new List<long>();
-                            if (!snapshot.Members.Contains(a.getID())) snapshot.Members.Add(a.getID());
-                        }
+                        if (snapshot.Members == null) snapshot.Members = new List<long>();
+                        if (!snapshot.Members.Contains(a.getID())) snapshot.Members.Add(a.getID());
                     }
                 }
             }
-            catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
 
             long ownerId = DimensionRealmRules.PickMigrationOwner(snapshot.OwnerId, candidates);
-            bool anyMemberFlag = false;
-            for (int i = 0; i < candidates.Count; i++)
-            {
-                if (snapshot.Members != null && snapshot.Members.Contains(candidates[i].Id)) { anyMemberFlag = true; break; }
-            }
-
             _spaces.Clear();
             _world = new WorldDimensionMeta();
             if (ownerId > 0)
@@ -342,7 +251,6 @@ namespace Code.Dimension
                 string ownerAbilityId = EnsureOwnerAbilityId(ownerActor);
                 UnitDimensionSpace migrated = DimensionSpaceMigration.MigrateV1(snapshot, ownerInfo, year, ownerAbilityId);
                 migrated.OwnerName = Code.Realm.TitleSuffixManager.GetBaseName(ownerActor);
-                if (!anyMemberFlag) migrated.Residents.Clear();
                 migrated.LegacyStageGranted = true;
                 _spaces[ownerId] = migrated;
                 DSDebug.Verbose($"[维度空间] 旧 v1 单空间已迁移给 {migrated.OwnerName}（{migrated.StageEnum} Lv.{migrated.Level}）");
@@ -351,29 +259,23 @@ namespace Code.Dimension
             {
                 DSDebug.Verbose("[维度空间] 旧 v1 单空间无 ≥11 阶存活者可归属，已按规则不再保留");
             }
-            SaveMetaToDisk();
         }
 
-        public static void SaveMetaToDisk()
+        internal static void SaveMetaToDisk(string folder)
         {
-            try
+            string path = DimensionWorldManager.MetaFilePath(folder);
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            var keys = new List<long>(_spaces.Keys);
+            keys.Sort();
+            var list = new List<UnitDimensionSpace>(keys.Count);
+            for (int i = 0; i < keys.Count; i++) list.Add(_spaces[keys[i]]);
+            var file = new DimensionMetaFile
             {
-                string path = DimensionWorldManager.MetaFilePath;
-                if (string.IsNullOrEmpty(path)) return;
-                Directory.CreateDirectory(Path.GetDirectoryName(path));
-                var keys = new List<long>(_spaces.Keys);
-                keys.Sort();
-                var list = new List<UnitDimensionSpace>(keys.Count);
-                for (int i = 0; i < keys.Count; i++) list.Add(_spaces[keys[i]]);
-                var file = new DimensionMetaFile
-                {
-                    SchemaVersion = DimensionRealmRules.SchemaVersion,
-                    World = _world ?? new WorldDimensionMeta(),
-                    Spaces = list
-                };
-                AtomicFile.WriteAllText(path, Newtonsoft.Json.JsonConvert.SerializeObject(file, Newtonsoft.Json.Formatting.Indented));
-            }
-            catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
+                SchemaVersion = DimensionRealmRules.SchemaVersion,
+                World = _world ?? new WorldDimensionMeta(),
+                Spaces = list
+            };
+            AtomicFile.WriteAllText(path, Newtonsoft.Json.JsonConvert.SerializeObject(file, Newtonsoft.Json.Formatting.Indented));
         }
     }
 }

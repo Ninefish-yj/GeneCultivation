@@ -120,7 +120,7 @@ namespace Code.Core
             }
             catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
 
-            if (World.world == null) return;
+            if (World.world == null || SmoothLoader.isLoading()) return;
 
             try { TechniqueBarHost.Ensure(); }
             catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
@@ -145,7 +145,13 @@ namespace Code.Core
             }
             _accumulatedTime += timeDiff;
 
-            Code.Core.Safe.Run("AnnualTickDriver", () => { Code.Dimension.DimensionRealmManager.OnRealtimeWorldTick(worldTime); });
+            // 扩图会重新创建单位对象，先处理完引用旧对象的年度队列。
+            if (!AnnualTickManager.HasPendingAnnualSteps && AnnualTickManager.PendingUnitCount == 0 &&
+                AnnualTickManager.PendingBreakthroughCount == 0 && AnnualTickManager.AgeQueueCount == 0 && !_challengeDuelActive)
+            {
+                Code.Dimension.DimensionRealmManager.OnRealtimeWorldTick(worldTime);
+                if (SmoothLoader.isLoading()) return;
+            }
 
             try
             {

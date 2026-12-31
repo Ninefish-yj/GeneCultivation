@@ -67,10 +67,13 @@ namespace GeneCultivation.Tests
         {
             string dir = Path.Combine(RepoRoot(), "GameResources", "ui", "dimension_icons");
             var onDisk = new HashSet<string>();
+            var images = new HashSet<string>();
             foreach (string f in Directory.GetFiles(dir, "*.png"))
             {
-                var info = new FileInfo(f);
-                Assert.True(info.Length > 0, "维度空间通用图标为空文件: " + f);
+                byte[] bytes = File.ReadAllBytes(f);
+                Assert.True(images.Add(System.Convert.ToBase64String(bytes)), "重复图标 " + f);
+                Assert.Equal(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }, bytes[0..8]);
+                Assert.Equal(new byte[] { 0, 0, 0, 128, 0, 0, 0, 128 }, bytes[16..24]);
                 onDisk.Add(Path.GetFileNameWithoutExtension(f));
             }
             Assert.Equal(12, onDisk.Count);

@@ -6,6 +6,18 @@ namespace GeneCultivation.Tests.Sect
 {
     public class OrgRulesTests
     {
+        [Theory]
+        [InlineData("", false, false)]
+        [InlineData("b", false, false)]
+        [InlineData("a", true, false)]
+        [InlineData("b", true, true)]
+        public void ConflictTarget_MustExistAndBeAnotherOrganization(string target, bool exists, bool allowed)
+        {
+            var validation = SectActionRules.ValidateConflictTarget("a", target, exists);
+            Assert.Equal(allowed, validation.Ok);
+            if (!allowed) Assert.Equal("target_missing", validation.ErrorCode);
+        }
+
         [Fact]
         public void Routes_FourRoutes_SecondaryWeightHalf_AndLevelGate()
         {

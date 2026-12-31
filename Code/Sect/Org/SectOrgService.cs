@@ -233,6 +233,11 @@ namespace Code.Sect
             if (!SectActionRules.IsValidAction(pType)) return SectValidation.Fail("action_invalid");
             if (pMode != SectConflictMode.Confront && pMode != SectConflictMode.Negotiate && pMode != SectConflictMode.Avoid)
                 return SectValidation.Fail("conflict_mode_invalid");
+            if (pType == SectActionType.HostileConflict)
+            {
+                var target = SectActionRules.ValidateConflictTarget(pSect.Id, pTargetId, SectManager.GetSect(pTargetId) != null);
+                if (!target.Ok) return target;
+            }
             state.QueuedAction = (int)pType;
             state.QueuedTargetId = pTargetId ?? "";
             state.QueuedConflictMode = (int)pMode;

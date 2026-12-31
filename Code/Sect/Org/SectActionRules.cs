@@ -38,6 +38,13 @@ namespace Code.Sect
     /// </summary>
     public static class SectActionRules
     {
+        public static SectValidation ValidateConflictTarget(string selfId, string targetId, bool targetExists)
+        {
+            if (!targetExists || string.IsNullOrEmpty(targetId) || selfId == targetId)
+                return SectValidation.Fail("target_missing");
+            return SectValidation.Pass();
+        }
+
         private static readonly SectActionDef[] _defs =
         {
             Def(SectActionType.JointDrill, false, 1, 3, 5, 1, 0.70f, 0.01f, 0f, 0f, 4f, 6f, 10f, 2f,

@@ -56,7 +56,7 @@ namespace GeneCultivation.Tests.Combat
                 string rel = Path.GetRelativePath(root, file);
                 if (rel.Replace('\\', '/').StartsWith("Code/Combat/Moves/Ultimate/")) continue;
                 if (File.ReadAllText(file).Contains("UltimateCaster"))
-                    wired.Add(rel);
+                    wired.Add(rel.Replace('\\', '/'));
             }
             // 接线点只有玩家 UI 的 UltimateBar；其余位置不得直接施放。
             Assert.True(wired.Count == 1, "终极技施放入口接线点: " + string.Join(", ", wired));

@@ -257,7 +257,9 @@ namespace Code.UI
                 SectOrgService.TryQueueAction(pSect, SectActionType.None, "", SectConflictMode.Confront);
                 SetStatus(UILocalization.Get("org_action_auto_ok"));
             }
-            string targetName = string.IsNullOrEmpty(_orgTargetSectId) ? "" : (_orgTargetSectId == pSect.Id ? "" : _orgTargetSectId);
+            SectData selectedTarget = SectManager.GetSect(_orgTargetSectId);
+            if (selectedTarget == null || selectedTarget.Id == pSect.Id) _orgTargetSectId = "";
+            string targetName = _orgTargetSectId.Length == 0 ? "" : selectedTarget.Name;
             GUILayout.Label(string.Format(UILocalization.Get("org_action_target_fmt"), targetName),
                 DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
             GUILayout.BeginHorizontal();
@@ -302,7 +304,7 @@ namespace Code.UI
                 SectActionRecord rec = pState.RecentActions[i];
                 string actionName = SectActionRules.IsValidAction((SectActionType)rec.ActionType)
                     ? UILocalization.Get(SectActionRules.GetDef((SectActionType)rec.ActionType).NameKey) : rec.ActionType.ToString();
-                string outcomeName = rec.ErrorCode.Length > 0 ? rec.ErrorCode : UILocalization.Get(SectActionRules.GetOutcomeKey((SectActionOutcome)rec.Outcome));
+                string outcomeName = !string.IsNullOrEmpty(rec.ErrorCode) ? rec.ErrorCode : UILocalization.Get(SectActionRules.GetOutcomeKey((SectActionOutcome)rec.Outcome));
                 GUILayout.Label(string.Format(UILocalization.Get("org_action_record_fmt"), rec.Year, actionName, outcomeName,
                     (int)Math.Round(rec.TreasuryDelta), (int)Math.Round(rec.ResearchDelta), (int)Math.Round(rec.ReputationDelta), rec.CasualtyCount),
                     DSGUIStylePool.Label(_currentFontSize - 2, FontStyle.Normal, true), GUILayout.ExpandWidth(true));

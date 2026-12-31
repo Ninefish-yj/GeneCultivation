@@ -15,8 +15,7 @@ namespace Code.Dimension
         /// <summary>
         /// 空间主人（开辟者）的主超能 id（如 "sprite_037"，来自 AbilityCodexIdentity.GetId）。
         /// 仅表示空间主人的主超能归属（业务字段）；空间图标已改为按「阶段+状态」共用 12 张通用图，不再由本字段选图。
-        /// 源头写入、无回退兜底：开辟/承继/年度刷新/读档时直接落盘合法 id；主人陨落/无主遗迹时
-        /// 沿用被继承人（原主人）的超能 id，不清空、不在 UI 显示时懒查回退。
+        /// 在世主人按实际超能更新，已故主人保留历史记录，早期档案可能没有此字段。
         /// </summary>
         public string OwnerAbilityId = "";
         /// <summary>(int)DimensionSpaceStage：1 雏形 / 2 投影 / 3 固化。</summary>
@@ -77,6 +76,8 @@ namespace Code.Dimension
         public DimensionMapRect MainRegion = null;
         public int CanvasZonesX = 0;
         public int CanvasZonesY = 0;
+        // 已退出的区域仍有真实地形，分配新区域时不复用其巷道。
+        public int LastLaneBottom = 0;
     }
 
     /// <summary>维度空间窗口展示用的居民快照。</summary>
@@ -110,11 +111,36 @@ namespace Code.Dimension
     }
 
     /// <summary>
-    /// 旧 v1 单空间 → v2 次级空间的纯迁移逻辑（无 Unity 依赖，可单测）。
-    /// 幂等性由存储层保证：v2 文件带 SchemaVersion=2，读完不再触发迁移；字段只增不删。
+    /// 旧档与空间归属的纯迁移逻辑（无 Unity 依赖，可单测）。
+    /// 幂等性由存储层保证：当前文件带 SchemaVersion=4，读完不再触发迁移；字段只增不删。
     /// </summary>
     public static class DimensionSpaceMigration
     {
+        public static void TransferOwnership(Dictionary<long, UnitDimensionSpace> spaces, UnitDimensionSpace space, long heir)
+        {
+            if (heir <= 0 || spaces.ContainsKey(heir) || !space.Residents.Contains(heir) ||
+                !spaces.TryGetValue(space.OwnerId, out var current) || current != space)
+                throw new InvalidOperationException("空间承继关系无效 " + heir);
+            spaces.Remove(space.OwnerId);
+            space.Residents.Remove(heir);
+            space.OwnerId = heir;
+            space.HeirlessYears = 0;
+            spaces.Add(heir, space);
+        }
+
+        public static void UpgradeSpace(UnitDimensionSpace space, int schema)
+        {
+            if (space.Map != null) DimensionRealMapRules.MigrateLegacyMiniMap(space);
+            if (schema < 4) space.Region = null;
+            if (schema != 2) return;
+            space.PromotionPhase = (int)DimensionPromotionPhase.None;
+            space.PromotionTargetStage = 0;
+            space.PromotionPreparedYear = 0;
+            space.PromotionLockedEnergy = 0;
+            space.PromotionCooldownUntilYear = 0;
+            space.LegacyStageGranted = true;
+        }
+
         /// <summary>把旧 v1 快照迁成归属 owner 的一份次级空间；owner 的阶位决定阶段，等级/能量/倍率/封禁/居民全部保留。</summary>
         public static UnitDimensionSpace MigrateV1(DimensionV1Snapshot pV1, DimensionActorInfo pOwner, int pCurrentYear = 0, string pOwnerAbilityId = "")
         {

@@ -53,14 +53,22 @@ namespace Code.Dimension
             if (pCurrentTilesW <= 0 || pCurrentTilesH <= 0)
                 throw new ArgumentOutOfRangeException(nameof(pCurrentTilesW), "当前 MapBox 尺寸必须有效");
 
-            if (pWorld.MainRegion == null || !pWorld.MainRegion.IsValid)
+            if (pWorld.MainRegion == null)
                 pWorld.MainRegion = new DimensionMapRect(0, 0, pCurrentTilesW, pCurrentTilesH);
 
             DimensionMapRect main = pWorld.MainRegion;
-            int canvasW = Math.Max(pCurrentTilesW, pWorld.CanvasZonesX * ZoneTileSize);
-            int canvasH = Math.Max(pCurrentTilesH, pWorld.CanvasZonesY * ZoneTileSize);
+            if (!main.IsValid || main.X != 0 || main.Y != 0 || main.Width > pCurrentTilesW || main.Height > pCurrentTilesH ||
+                pWorld.CanvasZonesX < 0 || pWorld.CanvasZonesY < 0 || pWorld.LastLaneBottom < 0)
+                throw new InvalidOperationException("主世界矩形或画布尺寸与真实地图不符");
+            if (pSpaces == null || pSpaces.Count == 0)
+            {
+                // 没有次级空间时不为主世界单独扩出隔离带。
+                pWorld.CanvasZonesX = SnapZonesUp(pCurrentTilesW);
+                pWorld.CanvasZonesY = SnapZonesUp(pCurrentTilesH);
+                return false;
+            }
             int maxRight = main.Right;
-            int maxBottom = main.Bottom;
+            int maxBottom = Math.Max(main.Bottom, pWorld.LastLaneBottom);
 
             if (pSpaces != null)
             {
@@ -69,20 +77,22 @@ namespace Code.Dimension
                 for (int i = 0; i < pSpaces.Count; i++)
                 {
                     UnitDimensionSpace s = pSpaces[i];
-                    if (s == null || s.Region == null || !s.Region.IsValid) continue;
+                    if (s == null || s.Region == null) continue;
+                    if (!s.Region.IsValid) throw new InvalidOperationException("维度区域尺寸无效 " + s.OwnerId);
                     DimensionSpaceRegion r = s.Region;
-                    if (r.ToRect().Intersects(main))
+                    if (r.X < main.Right + VoidGapTiles || r.Y < main.Bottom + VoidGapTiles)
                         throw new InvalidOperationException("维度区域与主世界矩形重叠: owner=" + s.OwnerId);
                     for (int j = 0; j < existing.Count; j++)
                     {
-                        if (r.ToRect().Intersects(existing[j].ToRect()))
+                        DimensionSpaceRegion other = existing[j];
+                        if (r.Y < other.Y + other.Height + VoidGapTiles && other.Y < r.Y + r.Height + VoidGapTiles)
                             throw new InvalidOperationException("维度区域互相重叠: owner=" + s.OwnerId);
                     }
                     int desiredW = Math.Max(r.Width, RegionSideForSize(s.Size));
                     if (desiredW != r.Width)
                     {
                         r.Width = desiredW;
-                        RefreshLandmarks(r);
+                        // 只雕刻新增条带，旧门与锚点必须留在原先的可通行地形上。
                     }
                     existing.Add(r);
                     if (r.X + r.Width > maxRight) maxRight = r.X + r.Width;
@@ -113,7 +123,6 @@ namespace Code.Dimension
                     RefreshLandmarks(region);
                     s.Region = region;
                     maxRight = Math.Max(maxRight, region.X + region.Width);
-                    maxBottom = Math.Max(maxBottom, region.Y + region.Height);
                     maxBottom = region.Y + region.Height;
                 }
             }
@@ -177,7 +186,7 @@ namespace Code.Dimension
 
         public static bool IsPassable(DimensionRegionTerrain pTerrain)
         {
-            return pTerrain != DimensionRegionTerrain.Void && pTerrain != DimensionRegionTerrain.Rock;
+            return pTerrain == DimensionRegionTerrain.Land || pTerrain == DimensionRegionTerrain.Forest;
         }
 
         public static bool IsPassableAt(DimensionSpaceRegion pRegion, int pAbsX, int pAbsY)
@@ -306,6 +315,15 @@ namespace Code.Dimension
                 for (int x = 0; x < oldW; x++)
                     plan.OldFlatToNewFlat[y * oldW + x] = y * newW + x;
 
+            if (pCarves != null)
+            {
+                foreach (CarveRequest request in pCarves)
+                {
+                    DimensionSpaceRegion region = request?.Region;
+                    if (region == null || !region.IsValid || region.X + region.Width > newW || region.Y + region.Height > newH)
+                        throw new InvalidOperationException("雕刻区域无效或超过新画布");
+                }
+            }
             var oldRows = DecodeRows(pOld, pPalette);
             var newMap = new DimensionRleTerrainMap
             {
@@ -335,12 +353,13 @@ namespace Code.Dimension
                     for (int c = 0; c < pCarves.Count; c++)
                     {
                         DimensionSpaceRegion r = pCarves[c].Region;
-                        if (r == null || !r.IsValid) continue;
                         if (y < r.Y || y >= r.Y + r.Height) continue;
                         int x0 = Math.Max(0, Math.Max(r.X, pCarves[c].CarveFromX));
                         int x1 = Math.Min(newW, r.X + r.Width);
                         for (int x = x0; x < x1; x++)
                         {
+                            if (row[x] != voidId)
+                                throw new InvalidOperationException($"扩图不能覆盖已有地形 ({x},{y}): {row[x]}");
                             DimensionRegionTerrain t = TerrainAt(r, x, y);
                             row[x] = pPalette.TileIdFor(t);
                         }
@@ -359,7 +378,8 @@ namespace Code.Dimension
         public static string[][] DecodeRows(DimensionRleTerrainMap pMap, DimensionTerrainPalette pPalette)
         {
             if (pMap == null) throw new ArgumentNullException(nameof(pMap));
-            if (pMap.TileArray == null || pMap.TileAmounts == null || pMap.TileArray.Length != pMap.HeightTiles)
+            if (pMap.TileArray == null || pMap.TileAmounts == null || pMap.TileArray.Length != pMap.HeightTiles ||
+                pMap.TileAmounts.Length != pMap.HeightTiles || pMap.TileIds == null)
                 throw new InvalidOperationException("SavedMap tileArray 行数与地图高度不一致");
             int w = pMap.WidthTiles;
             var rows = new string[pMap.HeightTiles][];
@@ -374,8 +394,10 @@ namespace Code.Dimension
                 for (int k = 0; k < idxRow.Length; k++)
                 {
                     int amount = amtRow[k];
-                    if (amount < 0 || x + amount > w)
+                    if (amount <= 0 || amount > w - x)
                         throw new InvalidOperationException("SavedMap 第 " + y + " 行 RLE 长度越界");
+                    if (idxRow[k] < 0 || idxRow[k] >= pMap.TileIds.Count || string.IsNullOrEmpty(pMap.TileIds[idxRow[k]]))
+                        throw new InvalidOperationException($"SavedMap 第 {y} 行地形索引或 id 无效: {idxRow[k]}");
                     string id = pMap.TileIds[idxRow[k]];
                     for (int n = 0; n < amount; n++) row[x++] = id;
                 }
@@ -425,12 +447,28 @@ namespace Code.Dimension
             return result;
         }
 
-        /// <summary>验证新地图：主世界旧画布每个 tile 与旧地图完全一致（扩图不丢档守卫）。</summary>
+        /// <summary>旧图逐格核对。仅允许本次条带内的隔离格变为计划指定的地形。</summary>
         public static bool VerifyOldCanvasPreserved(DimensionRleTerrainMap pOld, DimensionRleTerrainMap pNew,
-            DimensionTerrainPalette pPalette)
+            DimensionTerrainPalette pPalette, IList<CarveRequest> pCarves = null)
         {
             var oldRows = DecodeRows(pOld, pPalette);
             var newRows = DecodeRows(pNew, pPalette);
+            if (pNew.WidthTiles < pOld.WidthTiles || pNew.HeightTiles < pOld.HeightTiles) return false;
+            if (pCarves != null)
+            {
+                foreach (CarveRequest request in pCarves)
+                {
+                    DimensionSpaceRegion r = request.Region;
+                    int endX = Math.Min(r.X + r.Width, pOld.WidthTiles);
+                    int endY = Math.Min(r.Y + r.Height, pOld.HeightTiles);
+                    for (int y = r.Y; y < endY; y++)
+                        for (int x = Math.Max(r.X, request.CarveFromX); x < endX; x++)
+                        {
+                            if (oldRows[y][x] != pPalette.VoidTileId) return false;
+                            oldRows[y][x] = pPalette.TileIdFor(TerrainAt(r, x, y));
+                        }
+                }
+            }
             for (int y = 0; y < oldRows.Length; y++)
                 for (int x = 0; x < oldRows[y].Length; x++)
                     if (oldRows[y][x] != newRows[y][x]) return false;
