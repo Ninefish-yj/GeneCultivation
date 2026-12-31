@@ -13,9 +13,9 @@ namespace Code.UI
         public const string TabName = "DS_GeneTab";
 
         private static readonly FieldInfo TabsListField =
-            AccessTools.Field(typeof(WindowMetaTabButtonsContainer), "_tabs");
+            AccessTools.Field(typeof(WindowMetaTabButtonsContainer), nameof(WindowMetaTabButtonsContainer._tabs));
         private static readonly FieldInfo WorldTipField =
-            AccessTools.Field(typeof(WindowMetaTab), "_worldtip_text");
+            AccessTools.Field(typeof(WindowMetaTab), nameof(WindowMetaTab._worldtip_text));
         private static readonly FieldInfo ScrollWindowField =
             FindScrollWindowField();
 
@@ -377,7 +377,7 @@ namespace Code.UI
             if (_geneTabIcon != null) return;
             try
             {
-                var m = HarmonyLib.AccessTools.Method(typeof(WindowPreloader), "getWindowPrefab");
+                var m = HarmonyLib.AccessTools.Method(typeof(WindowPreloader), nameof(WindowPreloader.getWindowPrefab));
                 if (m == null) return;
                 var prefab = m.Invoke(null, new object[] { "subspecies" }) as ScrollWindow;
                 if (prefab == null || prefab.tabs == null) return;
@@ -432,14 +432,14 @@ namespace Code.UI
             }
             try
             {
-                FieldInfo containerField = AccessTools.Field(typeof(WindowMetaTab), "container");
+                FieldInfo containerField = AccessTools.Field(typeof(WindowMetaTab), nameof(WindowMetaTab.container));
                 containerField?.SetValue(tab, container);
             }
             catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitGeneTab", __safeEx); }
 
             try
             {
-                var mi = AccessTools.Method(typeof(WindowMetaTabButtonsContainer), "refillTabsWithContent");
+                var mi = AccessTools.Method(typeof(WindowMetaTabButtonsContainer), nameof(WindowMetaTabButtonsContainer.refillTabsWithContent));
                 mi?.Invoke(container, null);
             }
             catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitGeneTab", __safeEx); }

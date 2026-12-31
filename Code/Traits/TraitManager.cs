@@ -127,9 +127,10 @@ namespace Code.Traits
             RegisterSectTrait(SECT_HERITAGE, UILocalization.Get(SECT_HERITAGE), UILocalization.Get(SECT_HERITAGE + "_desc"), false);
             RegisterSectTrait(SECT_GUARDIAN, UILocalization.Get(SECT_GUARDIAN), UILocalization.Get(SECT_GUARDIAN + "_desc"), false);
             RegisterSectTrait(SECT_GUEST, UILocalization.Get(SECT_GUEST), UILocalization.Get(SECT_GUEST + "_desc"), false);
+            RegisterOrgNodeTraits();
 
             _registered = true;
-            DSDebug.Verbose("25个超能Trait注册完成（13境界+11组织+1纪元主宰），已创建3个特质分组");
+            DSDebug.Verbose("41个超能Trait注册完成（13境界+11组织职位+16组织研究节点+1纪元主宰），已创建4个特质分组");
         }
 
         private static void RegisterTraitGroups()
@@ -423,8 +424,59 @@ namespace Code.Traits
             if (actor.hasTrait(TIER_GENE_RESONANCE)) actor.removeTrait(TIER_GENE_RESONANCE);
         }
 
-        /// <summary>暴露组织特质 id 列表（逐出/清理等场景遍历用）。</summary>
-        public static string[] GetSectTraitIds() => _sectTraits;
+        private static string[] _orgNodeTraitIds;
+
+        /// <summary>注册 16 个组织研究节点特质（挂载/收回由 SectOrgService 按研究节点与资格档管理）。</summary>
+        private static void RegisterOrgNodeTraits()
+        {
+            var nodes = Code.Sect.SectResearchRules.AllNodes;
+            var ids = new string[nodes.Length];
+            for (int i = 0; i < nodes.Length; i++)
+            {
+                var def = nodes[i];
+                ids[i] = def.TraitId;
+                var stats = new BaseStats();
+                switch (def.Route)
+                {
+                    case Code.Sect.SectRoute.Analysis:
+                        stats["intelligence"] = 4 + def.Layer; stats["mana"] = 15 + def.Layer * 6; break;
+                    case Code.Sect.SectRoute.Combat:
+                        stats["damage"] = 4 + def.Layer * 2; stats["health"] = 20 + def.Layer * 10; break;
+                    case Code.Sect.SectRoute.MutualAid:
+                        stats["health"] = 30 + def.Layer * 12; stats["stamina"] = 10 + def.Layer * 5; break;
+                    default:
+                        stats["stewardship"] = 4 + def.Layer; stats["speed"] = 0.1f; stats["stamina"] = 8 + def.Layer * 4; break;
+                }
+                var trait = new ActorTrait
+                {
+                    id = def.TraitId,
+                    group_id = "ds_sect_group",
+                    can_be_removed = false,
+                    can_be_given = true,
+                    needs_to_be_explored = false,
+                    has_locales = true,
+                    has_description_1 = true,
+                    base_stats = stats,
+                    path_icon = def.Route == Code.Sect.SectRoute.Analysis ? "trait/" + SECT_GUEST
+                        : (def.Route == Code.Sect.SectRoute.Combat ? "trait/" + SECT_ELITE
+                        : (def.Route == Code.Sect.SectRoute.MutualAid ? "trait/" + SECT_GUARDIAN : "trait/" + SECT_CADRE)),
+                };
+                AssetManager.traits.add(trait);
+            }
+            _orgNodeTraitIds = ids;
+        }
+
+        public static string[] GetOrgNodeTraitIds() => _orgNodeTraitIds ?? new string[0];
+
+        /// <summary>暴露组织全部特质 id（11 职位 + 16 研究节点），逐出/离会清理时遍历。</summary>
+        public static string[] GetSectTraitIds()
+        {
+            var nodes = GetOrgNodeTraitIds();
+            var all = new string[_sectTraits.Length + nodes.Length];
+            _sectTraits.CopyTo(all, 0);
+            nodes.CopyTo(all, _sectTraits.Length);
+            return all;
+        }
 
         public static void ApplySectTrait(Actor actor, int rank, bool isFounder)
         {

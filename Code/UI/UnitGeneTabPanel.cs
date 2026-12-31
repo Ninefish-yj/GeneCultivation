@@ -90,7 +90,7 @@ namespace Code.UI
                     tab.tab_elements.Add(_container.transform);
                     try
                     {
-                        var mi = AccessTools.Method(typeof(WindowMetaTabButtonsContainer), "refillTabsWithContent");
+                        var mi = AccessTools.Method(typeof(WindowMetaTabButtonsContainer), nameof(WindowMetaTabButtonsContainer.refillTabsWithContent));
                         mi?.Invoke(scroll.tabs, null);
                     }
                     catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitGeneTabPanel", __safeEx); }

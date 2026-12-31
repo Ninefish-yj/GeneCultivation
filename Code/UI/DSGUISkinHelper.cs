@@ -111,6 +111,44 @@ namespace Code.UI
             return style;
         }
 
+        /// <summary>
+        /// 带前景色的标签样式（颜色进缓存键）：与 <see cref="Label"/> 同一套字号缩放与底色继承；
+        /// 不同前景色各存一份，共享实例上不回改颜色（避免污染同字号其它标签）。
+        /// 池随 <see cref="EnsureScale"/> 字号倍率变化整池清空重建，颜色键只在当前倍率内有效。
+        /// </summary>
+        public static GUIStyle LabelColored(int fontSize, FontStyle fontStyle, TextAnchor alignment,
+            Color color, bool wordWrap = true)
+        {
+            EnsureScale();
+            if (!SuppressFontScale) fontSize = Code.Core.GeneCultivationConfig.ScaleFont(fontSize);
+            string key = "c" + fontSize + "|" + (int)fontStyle + "|" + (wordWrap ? 1 : 0) + "|" + (int)alignment + "|" + ColorKey(color);
+            GUIStyle style;
+            if (!_labelPool.TryGetValue(key, out style))
+            {
+                style = new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = fontSize,
+                    fontStyle = fontStyle,
+                    wordWrap = wordWrap,
+                    alignment = alignment,
+                    clipping = TextClipping.Overflow
+                };
+                style.normal.textColor = color;
+                style.padding = new RectOffset(0, 0, 0, 0);
+                style.margin = new RectOffset(0, 0, 0, 0);
+                _labelPool[key] = style;
+            }
+            return style;
+        }
+
+        private static int ColorKey(Color c)
+        {
+            return ((int)(c.a * 255f) << 24)
+                 | ((int)(c.r * 255f) << 16)
+                 | ((int)(c.g * 255f) << 8)
+                 | (int)(c.b * 255f);
+        }
+
         public static GUIStyle Button(int fontSize, FontStyle fontStyle = FontStyle.Normal)
         {
             EnsureScale();

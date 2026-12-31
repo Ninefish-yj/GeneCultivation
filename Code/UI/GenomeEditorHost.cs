@@ -328,7 +328,7 @@ namespace Code.UI
                     if (wasActive || afterActivate.IndexOf("chrom渲染", StringComparison.Ordinal) < 0)
                     {
                         Step(6, "Load");
-                        var loadMethod = HarmonyLib.AccessTools.Method(typeof(GeneEditor), "load");
+                        var loadMethod = HarmonyLib.AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.load));
                         if (loadMethod != null) loadMethod.Invoke(_hostedEditor, null);
                     }
                     Step(7, "LayoutDirty");
@@ -353,9 +353,9 @@ namespace Code.UI
                         Transform[] anchors =
                         {
                             _hostedEditor.transform,
-                            HarmonyLib.AccessTools.Field(typeof(GeneEditor), "_transform_chromosomes")?.GetValue(_hostedEditor) as Transform,
-                            HarmonyLib.AccessTools.Field(typeof(GeneEditor), "_transform_loci")?.GetValue(_hostedEditor) as Transform,
-                            HarmonyLib.AccessTools.Field(typeof(GeneEditor), "_transform_gene_selector")?.GetValue(_hostedEditor) as Transform
+                            HarmonyLib.AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._transform_chromosomes))?.GetValue(_hostedEditor) as Transform,
+                            HarmonyLib.AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._transform_loci))?.GetValue(_hostedEditor) as Transform,
+                            HarmonyLib.AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._transform_gene_selector))?.GetValue(_hostedEditor) as Transform
                         };
                         for (int ai = 0; ai < anchors.Length; ai++)
                         {
@@ -449,7 +449,7 @@ namespace Code.UI
         {
             try
             {
-                var m = HarmonyLib.AccessTools.Method(typeof(WindowPreloader), "getWindowPrefab");
+                var m = HarmonyLib.AccessTools.Method(typeof(WindowPreloader), nameof(WindowPreloader.getWindowPrefab));
                 if (m == null) return;
                 var prefab = m.Invoke(null, new object[] { "subspecies" }) as ScrollWindow;
                 if (prefab == null || prefab.tabs == null) return;

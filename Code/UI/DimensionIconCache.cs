@@ -1,55 +1,34 @@
 using System;
 using Code.Dimension;
-using Code.Realm.AbilityCodex;
 using UnityEngine;
 
 namespace Code.UI
 {
     /// <summary>
-    /// 维度空间图标缓存：节点图标 = 空间主人主超能的专属维度空间图标 ui/dimension_icons/&lt;entryId&gt;。
-    /// 加载走 <see cref="GeneIconCache.GetUiIcon"/>（与能力/基因图标同一 Sprite 缓存路径，未命中结果也在其内缓存）。
-    /// 兜底顺序：dimension_icons → ui/ability_icons/&lt;entryId&gt;（仅兜底）→ ui/ds_dimension_space（未知/无主超能时的旧图标）。
+    /// 维度空间通用图标缓存：空间图标只按「阶段 + 状态」从 ui/dimension_icons/ 的 12 张通用图里取唯一一张。
+    /// 与主人主超能 entryId 无关、不按能力图标选图；加载走唯一 GeneIconCache.GetUiIcon 路径，
+    /// 未登记/资源缺失显式 DSDebug.Error 并抛异常，没有回退链或占位图。
     /// </summary>
     public static class DimensionIconCache
     {
-        /// <summary>按空间节点取图标：主人主超能 id 优先，无主遗迹沿用存档里的原主人超能 id。</summary>
+        /// <summary>按空间取图标：阶段 + 状态直接映射唯一通用图。</summary>
         public static Sprite Get(UnitDimensionSpace pSpace)
         {
-            string entryId = "";
-            try { entryId = DimensionRealmManager.GetSpaceIconEntryId(pSpace); }
-            catch (Exception e) { Code.Core.Safe.Report("DimensionIconCache", e); }
-            return GetByEntry(entryId);
-        }
-
-        /// <summary>按单位（单位面板/详情页）取维度空间图标：该单位主超能对应的维度空间图标。</summary>
-        public static Sprite GetByActor(Actor pActor)
-        {
-            string entryId = null;
-            try { entryId = AbilityCodexIdentity.GetId(pActor); }
-            catch (Exception e) { Code.Core.Safe.Report("DimensionIconCache", e); }
-            return GetByEntry(entryId);
-        }
-
-        /// <summary>按超能 entryId 取维度空间图标，带两级兜底。</summary>
-        public static Sprite GetByEntry(string pEntryId)
-        {
-            if (!string.IsNullOrEmpty(pEntryId))
+            if (pSpace == null) throw new ArgumentNullException(nameof(pSpace));
+            string name = DimensionIconDb.ResolveIconName(pSpace);
+            string rel = DimensionIconDb.GetPathByName(name);
+            if (string.IsNullOrEmpty(rel))
             {
-                try
-                {
-                    string path = DimensionIconDb.GetPath(pEntryId);
-                    if (!string.IsNullOrEmpty(path))
-                    {
-                        Sprite sp = GeneIconCache.GetUiIcon(path);
-                        if (sp != null) return sp;
-                    }
-                    Sprite fallbackAbility = AbilityIconCache.Get(pEntryId);
-                    if (fallbackAbility != null) return fallbackAbility;
-                }
-                catch (Exception e) { Code.Core.Safe.Report("DimensionIconCache", e); }
+                Code.Core.DSDebug.Error("[DimensionIconCache] 维度空间通用图标未登记: '" + name + "'");
+                throw new InvalidOperationException("DimensionIconCache: 未登记的通用图标 '" + name + "'");
             }
-            try { return GeneIconCache.GetUiIcon(DimensionIconDb.FallbackRel); }
-            catch (Exception e) { Code.Core.Safe.Report("DimensionIconCache", e); return null; }
+            Sprite sp = GeneIconCache.GetUiIcon(rel);
+            if (sp == null)
+            {
+                Code.Core.DSDebug.Error("[DimensionIconCache] 维度空间通用图标资源缺失: " + rel + ".png（阶段+状态唯一映射，无回退）");
+                throw new InvalidOperationException("DimensionIconCache: 通用图标资源缺失 " + rel + ".png");
+            }
+            return sp;
         }
     }
 }

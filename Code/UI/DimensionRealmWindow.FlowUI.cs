@@ -1,29 +1,21 @@
-
-using System;
 using System.Collections.Generic;
 using Code.UI;
 using UnityEngine;
-using Code.Data;
-using Code.Core;
 using Code.Dimension;
 
 namespace Code.UI
 {
     public partial class DimensionRealmWindow
     {
+        private DimensionRealmLayout _layout;
         private Rect _uiHeaderRect;
-        private Rect _uiRailRect;
         private Rect _uiPanelRect;
-        private Rect _uiMainRect;
+        private Rect _uiPanelContentRect;
+        private Rect _uiStageRect;
+        private Rect _uiTabsRect;
+        private Rect _uiDockRect;
+        private Rect _uiCloseRect;
         private readonly List<Rect> _uiChromeRects = new List<Rect>(10);
-
-        private static bool IsPortrait => Screen.height > Screen.width * 1.05f;
-
-        private Rect CloseOrbRect()
-        {
-            const float s = 46f;
-            return new Rect(Screen.width - s - 16f, 16f, s, s);
-        }
 
         private static string NavLabel(int pIndex)
         {
@@ -41,7 +33,7 @@ namespace Code.UI
             Touch t = Input.GetTouch(0);
             if (t.phase != TouchPhase.Moved && t.phase != TouchPhase.Stationary) return;
             Vector2 local = new Vector2(t.position.x, Screen.height - t.position.y);
-            if (!_uiPanelRect.Contains(local)) return;
+            if (!_uiPanelContentRect.Contains(local)) return;
             if (Event.current.type == EventType.MouseDrag) Event.current.Use();
             if (Event.current.type != EventType.Repaint) return;
             _panelScroll.y = Mathf.Max(0f, _panelScroll.y + t.deltaPosition.y);
@@ -54,229 +46,236 @@ namespace Code.UI
             return false;
         }
 
+        private DimensionRealmLayout ResolveLayout()
+        {
+            float w = Screen.width;
+            float h = Screen.height;
+            Rect sa = Screen.safeArea;
+            UiBox safe = TechniqueUiLayout.ScreenSafeArea(w, h, sa.x, sa.y, sa.width, sa.height);
+            float pref = TechniqueUiLayout.PreferredScale(h);
+            UiBox hud = TechniqueUiLayout.CornerHudReserve(safe, pref, Code.Core.GeneCultivationConfig.UiFontScale);
+            return DimensionRealmLayoutCore.Compute(w, h, safe, hud, (int)_page);
+        }
+
         private void DrawFlowUI()
         {
-            EnsureCosmosStyles();
-            float W = Screen.width;
-            float H = Screen.height;
-            const float margin = 14f;
-            float headerH = FlowHeaderHeight(W - margin * 2f);
+            DimensionRealmLayout l = ResolveLayout();
+            _layout = l;
+            if (l.Unit <= 0f || l.Header.IsDefault) return;
 
-            _uiHeaderRect = new Rect(margin, margin, W - margin * 2f, headerH);
+            _uiHeaderRect = ToRect(l.Header);
+            _uiCloseRect = ToRect(l.Close);
+            _uiPanelRect = ToRect(l.Panel);
+            _uiPanelContentRect = ToRect(l.PanelContent);
+            _uiStageRect = ToRect(l.Stage);
+            _uiTabsRect = ToRect(l.Tabs);
+            _uiDockRect = ToRect(l.Dock);
+
             _uiChromeRects.Clear();
             _uiChromeRects.Add(_uiHeaderRect);
-            _uiChromeRects.Add(CloseOrbRect());
-
-            if (IsPortrait)
-            {
-                _uiRailRect = new Rect(margin, _uiHeaderRect.yMax + 6f, W - margin * 2f, 58f);
-                _uiPanelRect = new Rect(margin, _uiRailRect.yMax + 8f, W - margin * 2f,
-                    Mathf.Max(120f, H - _uiRailRect.yMax - margin - 8f));
-                _uiMainRect = new Rect(0f, 0f, 0f, 0f);
-                _uiChromeRects.Add(_uiRailRect);
-                _uiChromeRects.Add(_uiPanelRect);
-
-                HandleTouchScroll();
-                DrawHeader(_uiHeaderRect);
-                DrawNavPortrait(_uiRailRect);
-                DrawPanelContent(_uiPanelRect);
-                DrawCloseOrb();
-                return;
-            }
-
-            float top = _uiHeaderRect.yMax + 8f;
-            float railH = Mathf.Max(160f, H - top - margin);
-            _uiRailRect = new Rect(margin, top, 122f, railH);
-            float panelW = Mathf.Clamp(W * 0.30f, 320f, 420f);
-            _uiPanelRect = new Rect(_uiRailRect.xMax + 10f, top, panelW, railH);
-            float mainX = _uiPanelRect.xMax + 12f;
-            _uiMainRect = new Rect(mainX, top, Mathf.Max(120f, W - mainX - margin), railH);
-            _uiChromeRects.Add(_uiRailRect);
+            _uiChromeRects.Add(_uiCloseRect);
             _uiChromeRects.Add(_uiPanelRect);
-            _uiChromeRects.Add(_uiMainRect);
+            _uiChromeRects.Add(_uiTabsRect);
+            _uiChromeRects.Add(_uiDockRect);
 
             HandleTouchScroll();
-            DrawSpaceCanvas(_uiMainRect);
-            DrawHeader(_uiHeaderRect);
-            DrawNavRail(_uiRailRect);
-            DrawPanelContent(_uiPanelRect);
-            DrawCloseOrb();
+            DrawSpaceCanvas(_uiStageRect);
+            DrawPanelShell(l);
+            DrawPanelContent(l);
+            DrawTabs(l);
+            DrawDock(l);
+            DrawHeader(l);
         }
 
-        #region 顶部徽记
-        private static int HeaderTitleBase(float pHeaderWidth)
+        #region 顶部标题栏（整条避让左上角演武/决斗按钮，关闭按钮并入右侧）
+        private int TitleFontPx()
         {
-            float chrome = UIScale.Px(2f) + Mathf.Max(54f, UIScale.Px(54f)) + UIScale.Px(12f);
-            float textW = Mathf.Max(160f, pHeaderWidth - chrome - 80f);
-            return textW >= 330f ? 34 : (textW >= 240f ? 27 : 21);
+            return Mathf.Max(18, Mathf.RoundToInt(_layout.TitleFontPx));
         }
 
-        private static float FlowHeaderHeight(float pHeaderWidth)
+        private void DrawHeader(DimensionRealmLayout pL)
         {
-            float titleFont = Code.Core.GeneCultivationConfig.ScaleFont(HeaderTitleBase(pHeaderWidth));
-            float statsLh = DSGUIStylePool.LineH(11);
-            float titleBottom = -UIScale.Px(2f) + Mathf.Max(titleFont * 1.15f, UIScale.Px(34f));
-            float statsY = Mathf.Max(UIScale.Px(38f), titleBottom);
-            float ownerY = Mathf.Max(UIScale.Px(58f), statsY + statsLh + UIScale.Px(2f));
-            return Mathf.Max(84f, ownerY + statsLh + UIScale.Px(6f));
-        }
+            Rect r = _uiHeaderRect;
+            DrawGlassCard(r, 16f * pL.Unit, true);
 
-        private void DrawHeader(Rect r)
-        {
-            float emblemSize = Mathf.Max(54f, UIScale.Px(54f));
-            Rect emblem = new Rect(r.x + UIScale.Px(2f), r.y + UIScale.Px(6f), emblemSize, emblemSize);
-            if (Event.current.type == EventType.Repaint)
+            if (pL.ShowEmblem)
             {
-                DrawTint(new Rect(emblem.x - 22f, emblem.y - 22f, emblemSize + 44f, emblemSize + 44f),
-                    _glowTex, new Color(1f, 0.84f, 0.46f, 0.32f));
-                DrawTint(emblem, _sparkTex, Cosmic.Gold);
+                Rect eb = ToRect(pL.Emblem);
+                Vector2 c = eb.center;
+                float er = eb.width * 0.5f;
+                DSUIRoundArt.DrawDisc(eb, DSUITheme.InputBg);
+                DrawRingExact(c, er, Alpha(DSUITheme.AccentGold, 0.72f));
+                DrawWorldCore(c, er * 0.27f, true);
             }
 
-            float textX = emblem.xMax + UIScale.Px(12f);
-            float textW = Mathf.Max(160f, r.width - (textX - r.x) - 80f);
-            int titleSize = Code.Core.GeneCultivationConfig.ScaleFont(HeaderTitleBase(r.width));
-            if (_cosArtTitleStyle.fontSize != titleSize) _cosArtTitleStyle.fontSize = titleSize;
-            float titleH = Mathf.Max(UIScale.Px(44f), _cosArtTitleStyle.fontSize * 1.5f);
-            Rect titleRect = new Rect(textX, r.y - UIScale.Px(2f), textW, titleH);
-            GUI.color = Cosmic.Text;
-            GUI.Label(titleRect, UILocalization.Get("dim_ui_title"), _cosArtTitleStyle);
+            Rect tr = ToRect(pL.Title);
+            int titlePx = TitleFontPx();
+            DrawText(tr, UILocalization.Get("dim_ui_title"), titlePx, DSUITheme.TitleText, TextAnchor.MiddleLeft,
+                FontStyle.Bold, false, true, true);
 
-            float lineH = DSGUIStylePool.LineH(11);
-            float statsY = Mathf.Max(r.y + UIScale.Px(38f), titleRect.y + Mathf.Max(_cosArtTitleStyle.fontSize * 1.15f, UIScale.Px(34f)));
+            if (pL.ShowHeaderStats)
+            {
+                float u = pL.Unit;
+                int px = Mathf.Max(11, Mathf.RoundToInt(13f * u));
+                float chipH = pL.Stats.H;
+                float y = pL.Stats.Y;
+                float x = pL.Stats.X;
+                float limit = pL.Stats.Right;
 
-            float veil = DimensionRealmManager.GetVeilIntegrity();
-            int spaceCount = DimensionRealmManager.GetSpaceCount();
-            int unstable = DimensionRealmManager.GetUnstableSpaceCount();
-            string stats = UILocalization.Get("dim_world_veil") + ": "
-                + string.Format(UILocalization.Get("dim_world_veil_fmt"), veil)
-                + "    " + string.Format(UILocalization.Get("dim_world_space_count_fmt"), spaceCount)
-                + "    " + string.Format(UILocalization.Get("dim_world_unstable_count_fmt"), unstable);
-            GUI.color = Cosmic.Body;
-            GUI.Label(new Rect(textX + UIScale.Px(2f), statsY, textW, lineH), stats,
-                DSGUIStylePool.Label(11, FontStyle.Normal, false, TextAnchor.MiddleLeft));
+                float veil = DimensionRealmManager.GetVeilIntegrity();
+                bool thin = DimensionRealmManager.IsVeilThin();
+                int spaces = DimensionRealmManager.GetSpaceCount();
+                int unstable = DimensionRealmManager.GetUnstableSpaceCount();
+                int residents = DimensionRealmManager.GetInhabitantCount();
 
-            float ownerY = Mathf.Max(r.y + UIScale.Px(58f), statsY + lineH + UIScale.Px(2f));
-            GUI.color = Cosmic.Muted;
-            GUI.Label(new Rect(textX + UIScale.Px(2f), ownerY, textW, lineH),
-                UILocalization.Get("dim_world_owner"),
-                DSGUIStylePool.Label(11, FontStyle.Normal, false, TextAnchor.MiddleLeft));
-            GUI.color = Color.white;
+                string sVeil = UILocalization.Get("dim_world_veil") + " " + Mathf.RoundToInt(veil) + "%";
+                string sSpaces = UILocalization.Get("dim_world_space_count") + " " + string.Format(UILocalization.Get("dim_world_space_count_fmt"), spaces);
+                string sUnstable = string.Format(UILocalization.Get("dim_world_unstable_count_fmt"), unstable);
+                string sResidents = string.Format(UILocalization.Get("dim_world_resident_total_fmt"), residents);
 
-            if (Event.current.type == EventType.Repaint)
-                DrawGoldFadeLine(new Rect(r.x, r.yMax - 1f, r.width * 0.62f, 1f));
+                DrawHeaderChip(ref x, y, chipH, limit, sVeil, px, thin ? DSUITheme.DangerRed : DSUITheme.SuccessGreen, thin ? DSUITheme.DangerRed : DSUITheme.SuccessGreen);
+                DrawHeaderChip(ref x, y, chipH, limit, sSpaces, px, DSUITheme.BodyText, DSUITheme.AccentGold);
+                DrawHeaderChip(ref x, y, chipH, limit, sUnstable, px, unstable > 0 ? DSUITheme.DangerRed : DSUITheme.SuccessGreen,
+                    unstable > 0 ? DSUITheme.DangerRed : DSUITheme.SuccessGreen);
+                DrawHeaderChip(ref x, y, chipH, limit, sResidents, px, DSUITheme.BodyText, DSUITheme.AccentPurple);
+            }
+
+            // 底部渐隐金线
+            float lineX = r.x + 18f * pL.Unit;
+            float lineW = Mathf.Max(0f, r.width - 36f * pL.Unit);
+            DrawTint(new Rect(lineX, r.yMax - 1.3f, lineW, 1.3f), Texture2D.whiteTexture, Alpha(DSUITheme.BorderLight, 0.65f));
+
+            DrawCloseButton(ToRect(pL.Close), pL.Unit);
+        }
+
+        private void DrawHeaderChip(ref float pX, float pY, float pH, float pLimit, string pText, int pPx, Color pFg, Color pDot)
+        {
+            float w = ChipWidth(pText, pPx, true);
+            if (pX + w > pLimit) return;
+            Rect cr = new Rect(pX, pY, w, pH);
+            DrawPillText(cr, pText, pPx, pFg, pDot);
+            pX += w + 8f * _layout.Unit;
+        }
+
+        private void DrawCloseButton(Rect pRect, float pUnit)
+        {
+            bool hover = pRect.Contains(Event.current.mousePosition);
+            Vector2 c = pRect.center;
+            float rad = pRect.width * 0.5f;
+            DSUIRoundArt.DrawRound(pRect, hover ? DSUITheme.HoverBg : DSUITheme.InputBg, rad, 12);
+            DrawRingExact(c, rad - 0.6f, hover ? DSUITheme.BorderLight : Alpha(DSUITheme.BorderLight, 0.55f));
+            int px = Mathf.Max(18, Mathf.RoundToInt(pRect.width * 0.44f));
+            DrawText(pRect, "×", px, hover ? DSUITheme.AccentGold : DSUITheme.TitleText, TextAnchor.MiddleCenter, FontStyle.Bold);
+            if (GUI.Button(pRect, GUIContent.none, GUIStyle.none))
+            {
+                Hide();
+                Event.current.Use();
+            }
         }
         #endregion
 
-        #region 左侧菱形导航
-        private void DrawNavRail(Rect r)
-        {
-            float itemH = UIScale.FitRow(15, 62f, 12f);
-            float y = r.y + UIScale.Px(10f);
-            for (int i = 0; i < 3; i++)
-            {
-                Rect item = new Rect(r.x + 4f, y, r.width - 8f, itemH);
-                if (DrawNavItem(item, NavLabel(i), (int)_page == i, NavEnabled(i)))
-                {
-                    _page = (RealmPage)i;
-                    _panelScroll = Vector2.zero;
-                }
-                y += itemH + 8f;
-            }
-        }
-
-        private void DrawNavPortrait(Rect r)
-        {
-            float cellW = r.width / 3f;
-            for (int i = 0; i < 3; i++)
-            {
-                Rect cell = new Rect(r.x + i * cellW, r.y, cellW - 4f, r.height);
-                if (DrawNavCell(cell, NavLabel(i), (int)_page == i, NavEnabled(i)))
-                {
-                    _page = (RealmPage)i;
-                    _panelScroll = Vector2.zero;
-                }
-            }
-        }
-
-        /// <summary>详情 / 操作页必须有选中空间；无选中时导航项禁用。</summary>
+        #region 面板底部页签（左下操作区）
         private bool NavEnabled(int pIndex)
         {
             if (pIndex == 0) return true;
             return CurrentSpace() != null;
         }
 
-        private bool DrawNavItem(Rect r, string label, bool active, bool enabled)
+        private void DrawTabs(DimensionRealmLayout pL)
         {
-            bool hover = r.Contains(Event.current.mousePosition);
-            Rect dia = new Rect(r.x + 10f, r.y + (r.height - 34f) * 0.5f, 34f, 34f);
-            if (active && Event.current.type == EventType.Repaint)
-                DrawTint(new Rect(dia.x - 12f, dia.y - 12f, dia.width + 24f, dia.height + 24f),
-                    _glowTex, new Color(1f, 0.86f, 0.50f, 0.30f));
-            DrawTint(dia, _diamondTex, active ? Cosmic.Gold : (hover ? Cosmic.Body : Cosmic.GoldDim));
-            if (active)
-                DrawTint(new Rect(dia.x + 10f, dia.y + 10f, 14f, 14f), _diamondTex, new Color(0.03f, 0.02f, 0.06f, 0.95f));
-
-            GUI.color = !enabled ? Cosmic.Muted : (active ? Cosmic.Gold : (hover ? Cosmic.Text : Cosmic.Muted));
-            GUI.Label(new Rect(dia.xMax + 8f, r.y, r.width - dia.width - 22f, r.height), label, _cosNavStyle);
-            GUI.color = Color.white;
-
-            if (active) DrawTint(new Rect(r.x, r.yMax - 1f, r.width, 2f), _cosWhiteTex, Cosmic.Gold);
-            if (!enabled) return false;
-            return GUI.Button(r, GUIContent.none, GUIStyle.none);
-        }
-
-        private bool DrawNavCell(Rect r, string label, bool active, bool enabled)
-        {
-            bool hover = r.Contains(Event.current.mousePosition);
-            Rect dia = new Rect(r.center.x - 15f, r.y + 4f, 30f, 30f);
-            if (active && Event.current.type == EventType.Repaint)
-                DrawTint(new Rect(dia.x - 10f, dia.y - 10f, dia.width + 20f, dia.height + 20f),
-                    _glowTex, new Color(1f, 0.86f, 0.50f, 0.30f));
-            DrawTint(dia, _diamondTex, active ? Cosmic.Gold : (hover ? Cosmic.Body : Cosmic.GoldDim));
-            if (active)
-                DrawTint(new Rect(dia.x + 9f, dia.y + 9f, 12f, 12f), _diamondTex, new Color(0.03f, 0.02f, 0.06f, 0.95f));
-
-            GUI.color = !enabled ? Cosmic.Muted : (active ? Cosmic.Gold : Cosmic.Text);
-            GUI.Label(new Rect(r.x, r.y + UIScale.Px(34f), r.width, DSGUIStylePool.LineH(12)), label,
-                DSGUIStylePool.Label(12, active ? FontStyle.Bold : FontStyle.Normal, false, TextAnchor.MiddleCenter));
-            GUI.color = Color.white;
-
-            if (active) DrawTint(new Rect(r.x + 8f, r.yMax - 2f, r.width - 16f, 2f), _cosWhiteTex, Cosmic.Gold);
-            if (!enabled) return false;
-            return GUI.Button(r, GUIContent.none, GUIStyle.none);
+            float u = pL.Unit;
+            int px = Mathf.Max(13, Mathf.RoundToInt(16f * u));
+            for (int i = 0; i < 3 && i < pL.TabCells.Length; i++)
+            {
+                Rect cell = ToRect(pL.TabCells[i]);
+                bool active = (int)_page == i;
+                bool enabled = NavEnabled(i);
+                bool hover = enabled && cell.Contains(Event.current.mousePosition);
+                float radius = 12f * u;
+                if (active)
+                {
+                    DSUIRoundArt.DrawRound(cell, DSUITheme.AccentGold, radius, 12);
+                    Rect inner = new Rect(cell.x + 1f, cell.y + 1f, cell.width - 2f, cell.height - 2f);
+                    DSUIRoundArt.DrawRound(inner, DSUITheme.CardBgActive, Mathf.Max(1f, radius - 1f), 12);
+                }
+                else
+                {
+                    DSUIRoundArt.DrawRound(cell, hover ? DSUITheme.BorderLight : Alpha(DSUITheme.BorderLight, 0.55f), radius, 12);
+                    Rect inner = new Rect(cell.x + 1f, cell.y + 1f, cell.width - 2f, cell.height - 2f);
+                    DSUIRoundArt.DrawRound(inner, hover ? DSUITheme.HoverBg : DSUITheme.InputBg, Mathf.Max(1f, radius - 1f), 12);
+                }
+                Color fg = !enabled ? Alpha(DSUITheme.SecondaryText, 0.55f) : (active ? DSUITheme.AccentGold : (hover ? DSUITheme.TitleText : DSUITheme.BodyText));
+                float ds = 4.2f * u;
+                Vector2 dc = new Vector2(cell.x + 16f * u, cell.center.y);
+                DrawDiscExact(dc, ds, enabled ? (active ? DSUITheme.AccentGold : DSUITheme.SecondaryText) : Alpha(DSUITheme.SecondaryText, 0.4f));
+                DrawText(new Rect(cell.x + 27f * u, cell.y, cell.width - 30f * u, cell.height),
+                    NavLabel(i), px, fg, TextAnchor.MiddleLeft, active ? FontStyle.Bold : FontStyle.Normal);
+                if (enabled && GUI.Button(cell, GUIContent.none, GUIStyle.none))
+                {
+                    _page = (RealmPage)i;
+                    _panelScroll = Vector2.zero;
+                    Event.current.Use();
+                }
+            }
         }
         #endregion
 
-        #region 圆形功能键 / 反馈
-        private bool DrawOrbButton(Rect r, string label, Color accent, int pFont = 11)
+        #region 右下操作 Dock
+        private void DrawDock(DimensionRealmLayout pL)
         {
-            bool hover = r.Contains(Event.current.mousePosition);
-            if (Event.current.type == EventType.Repaint)
-                DrawTint(new Rect(r.x - 8f, r.y - 8f, r.width + 16f, r.height + 16f),
-                    _glowTex, Alpha(accent, hover ? 0.40f : 0.18f));
-            DrawTint(r, _discTex, new Color(0.085f, 0.065f, 0.140f, 0.96f));
-            DrawTint(r, _ringTex, Alpha(accent, hover ? 0.95f : 0.65f));
+            float u = pL.Unit;
+            int px = Mathf.Max(13, Mathf.RoundToInt(17f * u));
+            Rect dock = ToRect(pL.Dock);
+            DSUIRoundArt.DrawRound(dock, DSUITheme.BorderLight, 14f * u, 12);
+            Rect inner = new Rect(dock.x + 1f, dock.y + 1f, dock.width - 2f, dock.height - 2f);
+            DSUIRoundArt.DrawRound(inner, DSUITheme.CardBg, 13f * u, 12);
 
-            GUI.color = hover ? accent : Cosmic.Text;
-            GUI.Label(new Rect(r.x + 3f, r.y + 3f, r.width - 6f, r.height - 6f), label,
-                DSGUIStylePool.Label(pFont, FontStyle.Bold, true, TextAnchor.MiddleCenter));
-            GUI.color = Color.white;
-            return GUI.Button(r, GUIContent.none, GUIStyle.none);
-        }
-
-        private void DrawCloseOrb()
-        {
-            if (DrawOrbButton(CloseOrbRect(), "×", Cosmic.Danger, 20))
+            if (!pL.DockSecondary.IsDefault)
             {
-                Hide();
+                Rect sec = ToRect(pL.DockSecondary);
+                bool hover = sec.Contains(Event.current.mousePosition);
+                string label = _page == RealmPage.Detail ? UILocalization.Get("dim_ui_back_world") : UILocalization.Get("dim_ui_nav_space");
+                DrawGhostButton(sec, label, px, hover);
+                if (GUI.Button(sec, GUIContent.none, GUIStyle.none))
+                {
+                    _page = _page == RealmPage.Detail ? RealmPage.World : RealmPage.Detail;
+                    _panelScroll = Vector2.zero;
+                    Event.current.Use();
+                }
+            }
+
+            Rect pri = ToRect(pL.DockPrimary);
+            bool pHover = pri.Contains(Event.current.mousePosition);
+            string pText;
+            if (_page == RealmPage.World) pText = UILocalization.Get("dim_ui_view_selected");
+            else if (_page == RealmPage.Detail) pText = UILocalization.Get("dim_ui_nav_actions");
+            else pText = UILocalization.Get("dim_ui_back_world");
+            DrawPrimaryButton(pri, pText, px, pHover);
+            if (GUI.Button(pri, GUIContent.none, GUIStyle.none))
+            {
+                if (_page == RealmPage.World)
+                {
+                    ViewSelectedActorSpace();
+                }
+                else if (_page == RealmPage.Detail)
+                {
+                    _page = RealmPage.Actions;
+                    _panelScroll = Vector2.zero;
+                }
+                else
+                {
+                    _page = RealmPage.World;
+                    _panelScroll = Vector2.zero;
+                }
                 Event.current.Use();
             }
         }
+        #endregion
 
+        #region 反馈
         private static void Notify(string pText)
         {
-            try { Code.Core.DSNotificationManager.NotifyInfo(pText); }
-            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionRealmWindow", __safeEx); }
+            Code.Core.DSNotificationManager.NotifyInfo(pText);
         }
 
         private static string _fbKey = "";

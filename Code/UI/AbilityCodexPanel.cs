@@ -64,6 +64,9 @@ public partial class AbilityCodexPanel : MonoBehaviour
 
 	private Vector2 _genericScroll;
 
+	/// <summary>阶位图鉴降级两栏形态下，进阶路径栏的单列滚动位置（三栏模式不使用）。</summary>
+	private Vector2 _realmPathScroll;
+
 	private int _selectedRealmTier;
 
 
@@ -88,6 +91,7 @@ public partial class AbilityCodexPanel : MonoBehaviour
 		_listScroll = Vector2.zero;
 		_detailScroll = Vector2.zero;
 		_genericScroll = Vector2.zero;
+		_realmPathScroll = Vector2.zero;
 		_selectedRealmTier = -1;
 		_newSectName = UILocalization.Get("new_sect_name");
 		_statusMessage = "";

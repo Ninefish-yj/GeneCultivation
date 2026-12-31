@@ -53,15 +53,15 @@ namespace Code.UI
             bool en = UILocalization.IsEnglishUI;
 
             AddPct(lines, en ? "Gene: ATK" : UILocalization.Get("boost_gene_atk"),
-                GeneExpressionSystem.GetIndividualEffectSum(actor, GeneEffectType.AttackBonus));
+                GeneEffectAggregator.GetIndividualEffectSum(actor, GeneEffectType.AttackBonus));
             AddPct(lines, en ? "Gene: DEF" : UILocalization.Get("boost_gene_def"),
-                GeneExpressionSystem.GetIndividualEffectSum(actor, GeneEffectType.DefenseBonus));
+                GeneEffectAggregator.GetIndividualEffectSum(actor, GeneEffectType.DefenseBonus));
             AddPct(lines, en ? "Gene: SPD" : UILocalization.Get("boost_gene_spd"),
-                GeneExpressionSystem.GetIndividualEffectSum(actor, GeneEffectType.SpeedBonus));
+                GeneEffectAggregator.GetIndividualEffectSum(actor, GeneEffectType.SpeedBonus));
             AddPct(lines, en ? "Gene: HP" : UILocalization.Get("boost_gene_hp"),
-                GeneExpressionSystem.GetIndividualEffectSum(actor, GeneEffectType.HealthBonus));
+                GeneEffectAggregator.GetIndividualEffectSum(actor, GeneEffectType.HealthBonus));
             AddPct(lines, en ? "Gene: Energy Max" : UILocalization.Get("boost_gene_enmax"),
-                GeneExpressionSystem.GetIndividualEffectSum(actor, GeneEffectType.EnergyMaxBonus));
+                GeneEffectAggregator.GetIndividualEffectSum(actor, GeneEffectType.EnergyMaxBonus));
 
             float atkSpd = Code.Core.AttackSpeedUtil.GetGenePercentBonus(GeneEnergyCalculator.GetAttackSpeedBonus(actor));
             float rng = Mathf.Min(0.3f, GeneEnergyCalculator.GetRangeBonus(actor) * 0.05f);

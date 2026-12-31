@@ -108,33 +108,61 @@ namespace Code.UI
 	private void DrawRealmCodexPage(Rect area)
 	{
 	    if (area.width < 120f || area.height < 100f) return;
-	    float padX = UIScale.Px(14f), padY = UIScale.Px(10f), gap = UIScale.Px(12f);
-	    float navMin = Mathf.Max(UIScale.Px(112f), DSGUIStylePool.LineH(13) * 3.6f + UIScale.Px(30f));
-	    float navW = Mathf.Clamp(Mathf.Max(area.width * 0.16f, navMin), UIScale.Px(112f), area.width * 0.26f);
-	    float midMin = Mathf.Max(UIScale.Px(200f), DSGUIStylePool.LineH(11) * 12f);
-	    float midW = Mathf.Clamp(Mathf.Max(area.width * 0.30f, midMin), UIScale.Px(200f), area.width * 0.40f);
 
-	    Rect nav = new Rect(area.x + padX, area.y + padY, navW, area.height - padY * 2f);
-	    Rect mid = new Rect(nav.xMax + gap, nav.y, midW, nav.height);
-	    Rect right = new Rect(mid.xMax + gap, nav.y, Mathf.Max(120f, area.xMax - padX - (mid.xMax + gap)), nav.height);
+	    float padX = UIScale.Px(14f), padY = UIScale.Px(10f), gap = UIScale.Px(12f);
+	    float cardGap = UIScale.Px(10f);
+	    float navMin = Mathf.Max(UIScale.Px(112f), DSGUIStylePool.LineH(13) * 3.6f + UIScale.Px(30f));
+	    float midMin = Mathf.Max(UIScale.Px(200f), DSGUIStylePool.LineH(11) * 12f);
+	    const float rightMin = 120f;
+	    float topCap = UIScale.Px(206f);
+	    float bottomCap = UIScale.Px(180f);
+	    float detailHeadH = Mathf.Max(18f, DSGUIStylePool.LineH(10) + UIScale.Px(6f)) + 8f;
+	    float detailRowH = Mathf.Clamp(DSGUIStylePool.LineH(12) + UIScale.Px(10f), 26f, 68f);
+
+	    // 移动端 / 横屏判定：与 DSConfigManager 的设备口径一致（isMobilePlatform，或触摸 + 高 DPI）；横屏按 Screen 宽 > 高。
+	    bool mobile = false, landscape = false;
+	    try
+	    {
+	        mobile = Application.isMobilePlatform || (Input.touchSupported && Screen.dpi > 100f);
+	        landscape = Screen.width > Screen.height;
+	    }
+	    catch (System.Exception ex) { Code.Core.Safe.Report("AbilityCodexPanel", ex); }
+
+	    RealmCodexLayoutPlan plan = RealmCodexLayout.Compute(
+	        area.width, area.height, UIScale.Factor,
+	        padX, padY, gap, cardGap, navMin, midMin, rightMin,
+	        topCap, bottomCap, detailHeadH, detailRowH, mobile, landscape);
+
+	    Rect nav = RealmCodexToRect(plan.Nav, area);
+	    Rect cards = RealmCodexToRect(plan.Cards, area);
+	    Rect detail = RealmCodexToRect(plan.Detail, area);
+	    Rect midTop = RealmCodexToRect(plan.CardTop, area);
+	    Rect midBottom = RealmCodexToRect(plan.CardBottom, area);
 
 	    using (CosmicCanvas.ClipScope.Begin(new Rect(area.x, area.y, area.width, area.height)))
 	    {
-	        Vector2 burst = new Vector2(mid.xMax + midW * 0.42f - area.x, nav.y + nav.height * 0.34f - area.y);
+	        Vector2 burst = new Vector2(cards.xMax + cards.width * 0.42f - area.x, nav.y + nav.height * 0.34f - area.y);
 	        CosmicCanvas.DrawStarBurst(burst, Mathf.Min(area.width, area.height) * 0.30f, 0.62f);
 	    }
 
 	    DrawRealmNavRail(nav);
-
-	    float cardGap = UIScale.Px(10f);
-	    float topH = Mathf.Min(nav.height * 0.46f, UIScale.Px(206f));
-	    Rect midTop = new Rect(mid.x, mid.y, mid.width, topH);
-	    Rect midBottom = new Rect(mid.x, midTop.yMax + cardGap, mid.width,
-	        Mathf.Max(60f, mid.height - topH - cardGap));
 	    DrawRealmProgressCard(midTop);
 	    DrawRealmTierCard(midBottom);
 
-	    DrawRealmPathPanel(right);
+	    if (plan.Mode == RealmCodexLayoutMode.DegradedTwoColumn)
+	    {
+	        DrawRealmPathPanelDegraded(detail, plan.DetailContentH, detailRowH);
+	    }
+	    else
+	    {
+	        DrawRealmPathPanel(detail);
+	    }
+	}
+
+	/// <summary>纯逻辑裁定器输出的局部矩形换算为面板绝对矩形（裁定器不依赖 UnityEngine）。</summary>
+	private static Rect RealmCodexToRect(UiBox box, Rect area)
+	{
+	    return new Rect(area.x + box.X, area.y + box.Y, box.W, box.H);
 	}
 
 	private void DrawRealmNavRail(Rect r)
@@ -160,6 +188,7 @@ namespace Code.UI
 	            _currentTab = tabId;
 	            _genericScroll = Vector2.zero;
 	            _leftScroll = Vector2.zero;
+	            _realmPathScroll = Vector2.zero;
 	        }
 	    }
 
@@ -302,6 +331,47 @@ namespace Code.UI
 	        }
 	    }
 	}
+
+	/// <summary>
+	/// 降级两栏形态：进阶路径栏改为单列滚动（复用 DSUIScroll/DSTouchScroll，不新造滚动器）。
+	/// 表头固定在可视区顶部，13 个阶位节点在内容区纵向排列、随滚动平移。
+	/// </summary>
+	private void DrawRealmPathPanelDegraded(Rect view, float contentH, float rowH)
+	{
+	    float headH = Mathf.Max(18f, DSGUIStylePool.LineH(10) + UIScale.Px(6f));
+	    using (CosmicCanvas.ClipScope.Begin(view))
+	    {
+	        DrawRealmPathHeaderRelative(view, headH);
+	    }
+
+	    Rect content = new Rect(0f, 0f, view.width, contentH);
+	    _realmPathScroll = DSTouchScroll.Handle(
+	        Code.UI.DSUIScroll.BeginGui(new Rect(view.x, view.y, view.width, view.height), _realmPathScroll, content),
+	        view);
+
+	    float top = headH + 8f;
+	    int unlocked = GetUnlockedRealmCount();
+	    int activeTier = _selectedRealmTier > 0 ? _selectedRealmTier : Mathf.Clamp(unlocked, 1, 13);
+	    for (int tier = 1; tier <= RealmCodexLayout.RealmTierCount; tier++)
+	    {
+	        Rect row = new Rect(4f, top + (tier - 1) * rowH, view.width - 8f, rowH);
+	        DrawRealmNode(row, tier, activeTier, unlocked);
+	    }
+	    Code.UI.DSUIScroll.End();
+	}
+
+	/// <summary>进阶路径表头（r-relative）：分隔线 / 标题 / 已解锁计数。供降级滚动区使用。</summary>
+	private void DrawRealmPathHeaderRelative(Rect r, float headH)
+	{
+	    CosmicCanvas.DrawVLine(new Rect(r.x, r.y, 1f, r.height), new Color(1f, 1f, 1f, 0.05f));
+	    CosmicWidgets.SectionLabel(new Rect(r.x + 4f, r.y, r.width * 0.5f, headH), "// PATH OF ASCENSION");
+	    GUIStyle cnt = DSGUIStylePool.Label(10, FontStyle.Bold, false, TextAnchor.MiddleRight);
+	    float lh = DSGUIStylePool.LineH(10);
+	    int cur = Mathf.Clamp(GetUnlockedRealmCount(), 1, 13);
+	    Label2(new Rect(r.x + r.width * 0.4f, r.y + (headH - lh) * 0.5f, r.width * 0.6f - 4f, lh),
+	        cur.ToString("00") + " / 13", cnt, CosmicCanvas.GoldDim);
+	}
+
 
 	private void DrawRealmNode(Rect r, int tier, int activeTier, int unlocked)
 	{

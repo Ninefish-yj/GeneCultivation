@@ -93,6 +93,10 @@ namespace Code.UI
         private readonly List<Node> _nodes = new List<Node>(160);
         private readonly List<int[]> _edges = new List<int[]>(160);
 
+        /// <summary>已构建布局对应的签名；<see cref="_layoutValid"/> 为 true 时签名未变，复用缓存节点/连线。</summary>
+        private AbilityTreeLayoutSignature _cachedSig;
+        private bool _layoutValid;
+
         private Rect _headerRect;
         private Rect _navRect;
         private Rect _cardRect;
@@ -177,7 +181,12 @@ namespace Code.UI
             bool wasVisible = w._visible;
             w._actor = pActor;
             w._visible = true;
-            if (wasVisible) return;
+            if (wasVisible)
+            {
+                // 复用窗口但单位可能已更换，布局签名由 EnsureLayout 比对，先置脏兜底。
+                w.InvalidateLayout();
+                return;
+            }
 
             w._pathMode = true;
             w._selected = "";
@@ -187,6 +196,7 @@ namespace Code.UI
             for (int i = 0; i < w._open.Length; i++) w._open[i] = false;
             w._cardCollapsed = false;
             w._prevSelected = "";
+            w.InvalidateLayout();
             try
             {
                 w._wasPaused = Config.paused;
@@ -209,6 +219,7 @@ namespace Code.UI
             w._visible = false;
             w._actor = null;
             w._dragging = false;
+            w.InvalidateLayout();
         }
 
         public static void Toggle(Actor pActor)
@@ -276,7 +287,7 @@ namespace Code.UI
             float cardH = collapsed ? Mathf.Max(CARD_COLLAPSED_H_MIN, Lh(12) + 18f) : Mathf.Clamp(Screen.height * 0.55f, Mathf.Max(300f, Lh(13) * 18f + Lh(12) * 6f + 60f), 640f);
             _cardRect = new Rect(pad, Screen.height - cardH - pad, cardW, cardH);
 
-            BuildNodes();
+            EnsureLayout();
             HandleInput();
             if (Event.current.type == EventType.Repaint) HandleTouchPolledInput();
             DrawEdges();
@@ -285,6 +296,38 @@ namespace Code.UI
             DrawNav();
             DrawCard();
             DrawNotice();
+        }
+
+        /// <summary>布局失效：下次 OnGUI 重建节点/连线。影响布局的状态改动（换单位/换超能/阶数/视图/展开系/分支/语言）后调用。</summary>
+        private void InvalidateLayout()
+        {
+            _layoutValid = false;
+        }
+
+        /// <summary>签名未变时直接复用缓存的节点/连线；签名变化才清空重建。</summary>
+        private void EnsureLayout()
+        {
+            AbilityTreeLayoutSignature sig = CollectLayoutSignature();
+            if (_layoutValid && !AbilityTreeLayoutCache.NeedsRebuild(_cachedSig, sig)) return;
+            BuildNodes();
+            _cachedSig = sig;
+            _layoutValid = true;
+        }
+
+        /// <summary>采集当前影响布局的状态签名（与 <see cref="AbilityTreeWindow.BuildNodes"/> 读取的状态一致）。</summary>
+        private AbilityTreeLayoutSignature CollectLayoutSignature()
+        {
+            AbilityCodexEntry cur = AbilityCodexIdentity.Get(_actor);
+            return new AbilityTreeLayoutSignature
+            {
+                ActorId = _actor != null ? _actor.getID() : -1L,
+                AbilityId = cur != null ? cur.Id : null,
+                Stage = AbilityCodexStages.StageOf(_actor),
+                PathMode = _pathMode,
+                OpenBits = AbilityTreeLayoutCache.EncodeOpen(_open),
+                OpenBranch = _openBranch,
+                English = UILocalization.IsEnglishUI
+            };
         }
 
         #endregion

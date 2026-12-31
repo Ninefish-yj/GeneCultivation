@@ -47,6 +47,8 @@ namespace PxfxRender
             bool mirror = false;
             string mode = "preview";
             string anchor = "self";
+            string scenePath = null;
+            int seed = 7;
 
             for (int i = 0; i < args.Length; i++)
             {
@@ -67,7 +69,9 @@ namespace PxfxRender
                     case "--fit-radius": fitRadius = float.Parse(args[++i], CultureInfo.InvariantCulture); break;
                     case "--at": atTime = float.Parse(args[++i], CultureInfo.InvariantCulture); break;
                     case "--mirror": mirror = true; break;
+                    case "--scene": scenePath = args[++i]; break;
                     case "--mode": mode = args[++i].ToLowerInvariant(); break;
+                    case "--seed": seed = int.Parse(args[++i], CultureInfo.InvariantCulture); break;
                     case "--anchor": anchor = args[++i].ToLowerInvariant(); break;
                     case "--world":
                     {
@@ -86,9 +90,19 @@ namespace PxfxRender
                         Console.WriteLine("  [--scale F] [--hue DEG] [--alpha 0..1] [--mirror] [--fit-radius TILES] [--anchor self|target|ground|hand]");
                         Console.WriteLine("  [--at SEC] 只出该时刻一帧（f0000.ppm）；[--world WxH] 按实机 1格=32px 世界取景并叠 32px 格网/锚点/单位剪影；");
                         Console.WriteLine("  [--mode preview|runtime] runtime=无头实机管线对照（需 --world）");
+                        Console.WriteLine("  [--scene FILE.json] 多图层时间轴场景渲染：按 JSON 里 layers 的 fx/t/scale/alpha/anchor 叠播逐帧出 PPM");
+                        Console.WriteLine("  [--mode trail|wave|terrain] 整屏演出离线烘帧；[--seed N] 可选");
+                        Console.WriteLine("  [--mode chain] 目标连锁逐跳接通（5 节点雷链）；[--mode scorch] 纯火 Circle 焦土改写+还原；[--mode waterland] 纯水 Arc 水面改写 水→陆");
                         return 0;
                 }
             }
+
+            if (scenePath != null)
+                return SceneRunner.Run(scenePath, outDir, bgName, fps, duration);
+
+            if (mode == "trail" || mode == "wave" || mode == "terrain"
+                || mode == "chain" || mode == "scorch" || mode == "waterland")
+                return BigFxRunner.Run(mode, outDir, fps, duration, seed, bgName);
 
             var meta = PxEffects.MetaOf(effect);
             if (meta == null)
@@ -234,7 +248,8 @@ namespace PxfxRender
             float diskRadius = 0f;
             var probe = PxEffects.Create(effect) as IPxDomainFieldEffect;
             if (probe != null) diskRadius = probe.DiskRadiusPx;
-            var layer = new RuntimeHeadlessLayer(effect, scale, fitRadius, diskRadius, hue, alpha, mirror);
+            var layer = new RuntimeHeadlessLayer(effect, scale, fitRadius, diskRadius, hue, alpha, mirror,
+                default(PxSealText));
             var aimFx = layer.Effect as IPxAimEffect;
             if (aimFx != null) aimFx.SetAim(aim, 0f, true);
 

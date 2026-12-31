@@ -1,4 +1,5 @@
 
+using System;
 using System.Collections.Generic;
 using Code.Realm.AbilityCodex;
 using UnityEngine;
@@ -12,6 +13,8 @@ namespace Code.UI
         private Vector2 _abilityScroll;
         private const int AbilityPageSize = 36;
         private int _abilityPage;
+        /// <summary>图鉴名称检索词（中文名 / 英文名 / 条目 id / 系列标签子串匹配，纯规则见 CodexQueryMatcher）。</summary>
+        private string _abilityQuery = string.Empty;
 
         private static readonly string[] SeriesZh =
         {
@@ -43,6 +46,30 @@ namespace Code.UI
             DSGUIHelper.ColoredLabel(Bi("已登记传承条目 " + AbilityCodexDb.Count + " 条", AbilityCodexDb.Count + " entries"),
                 DSUITheme.BodyText, _currentFontSize - 1);
             GUILayout.Space(6f);
+
+            // 名称检索：按中文名 / 英文名 / 条目 id / 系列标签子串过滤，纯规则见 CodexQueryMatcher。
+            GUILayout.BeginHorizontal();
+            string prevQuery = _abilityQuery;
+            _abilityQuery = GUILayout.TextField(_abilityQuery,
+                GUILayout.ExpandWidth(true), GUILayout.Height(UIScale.FitRow(_currentFontSize, 24f, 2f)));
+            if (_abilityQuery == null) _abilityQuery = string.Empty;
+            if (!string.Equals(prevQuery, _abilityQuery, StringComparison.Ordinal))
+            {
+                _abilityPage = 0;
+                _abilityExpandedId = null;
+                _abilityScroll = Vector2.zero;
+            }
+            if (!string.IsNullOrEmpty(_abilityQuery)
+                && PillBtn(Bi("清除", "Clear"), _currentFontSize - 2, false, 76f))
+            {
+                _abilityQuery = string.Empty;
+                _abilityPage = 0;
+                _abilityExpandedId = null;
+                _abilityScroll = Vector2.zero;
+            }
+            GUILayout.EndHorizontal();
+            GUILayout.Space(6f);
+
             DrawAbilityFilterButton(0, Bi("全部", "All"), AbilityCodexDb.Count);
             for (int i = 0; i < 12; i++)
             {
@@ -73,9 +100,12 @@ namespace Code.UI
         private void DrawTabAbilities()
         {
             GUILayout.Space(4f);
-            IReadOnlyList<AbilityCodexEntry> list = _abilitySeriesFilter <= 0
+            IReadOnlyList<AbilityCodexEntry> baseList = _abilitySeriesFilter <= 0
                 ? AbilityCodexDb.All
                 : AbilityCodexDb.BySeries((AbilitySeries)(_abilitySeriesFilter - 1));
+            List<AbilityCodexEntry> list = CodexQueryMatcher.Filter(baseList,
+                e => e.Name, e => e.NameEn, e => e.Id,
+                e => new[] { SeriesNameOf(e.Series) }, _abilityQuery);
 
             int total = list.Count;
             int pages = total <= AbilityPageSize ? 1 : (total + AbilityPageSize - 1) / AbilityPageSize;
@@ -90,6 +120,12 @@ namespace Code.UI
                 new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.Height(listH) }), GenericScrollArea());
 
             for (int i = from; i < to; i++) DrawAbilityRow(list[i]);
+
+            if (total == 0)
+            {
+                DSGUIHelper.ColoredLabel(Bi("没有匹配「" + _abilityQuery + "」的条目", "No entries match \"" + _abilityQuery + "\""),
+                    DSUITheme.SecondaryText, _currentFontSize - 2);
+            }
 
             Code.UI.DSUIScroll.End();
 
@@ -163,8 +199,7 @@ namespace Code.UI
                 + "  ·  " + SeriesNameOf(pEntry.Series) + "  ·  " + TierNameOf(pEntry), CosmicCanvas.Gold);
 
             {
-                var __chain = AbilityCodexDb.ByChain(pEntry.ChainKey);
-                DSGUIHelper.ColoredLabel(AbilityQuality.QualityLabel(pEntry, __chain), CosmicCanvas.GoldBright, _currentFontSize);
+                DSGUIHelper.ColoredLabel(AbilityQuality.QualityLabel(pEntry), CosmicCanvas.GoldBright, _currentFontSize);
                 string __hier = AbilityHierarchy.SummaryLine(pEntry);
                 if (!string.IsNullOrEmpty(__hier))
                     DSGUIHelper.ColoredLabel(__hier, DSUITheme.SecondaryText, _currentFontSize - 2);
@@ -202,7 +237,7 @@ namespace Code.UI
             for (int order = 1; order <= 3; order++) DrawSkillStage(set.StageAt(order), ref prevStageGate);
 
             DSGUIHelper.Separator();
-            Sprite passiveIcon = GeneIconCache.Get(AbilityCodexGenes.EssenceGeneOf(pEntry));
+            Sprite passiveIcon = GeneIconCache.Get(AbilityCodexGenes.PrimaryGeneOf(pEntry));
             DrawAbilityField(Bi("被动", "Passive"), set.Passive, passiveIcon);
             DrawAbilityField(Bi("被动说明", "Passive detail"), set.PassiveDesc);
             DrawAbilityField(Bi("触发", "Trigger"), set.Trigger);
@@ -287,14 +322,14 @@ namespace Code.UI
         private static string TierNameOf(AbilityCodexEntry pEntry)
         {
             if (pEntry == null) return string.Empty;
+            // 图鉴条目静态信息：初始阶位（单位持有后可在品质封顶内自进化逐阶 +1）· 条目自带品质。
             string tierText = pEntry.Tier + Bi("阶", "T");
-            var series = AbilityCodexDb.ByChain(pEntry.ChainKey);
-            return tierText + " · " + AbilityQuality.QualityLabel(pEntry, series);
+            return tierText + " · " + AbilityQuality.QualityLabel(pEntry);
         }
 
         private static string ChainNameOf(AbilityCodexEntry pEntry)
         {
-            return pEntry != null ? AbilityQuality.GradeOf(pEntry, AbilityCodexDb.ByChain(pEntry.ChainKey)) : string.Empty;
+            return pEntry != null ? AbilityQuality.GradeOf(pEntry) : string.Empty;
         }
 
         private static string SeriesNameOf(AbilitySeries pSeries)

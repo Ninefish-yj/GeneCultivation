@@ -18,7 +18,7 @@ namespace Code.UI
             _prepared = true;
             try
             {
-                var m = HarmonyLib.AccessTools.Method(typeof(WindowPreloader), "getWindowPrefab");
+                var m = HarmonyLib.AccessTools.Method(typeof(WindowPreloader), nameof(WindowPreloader.getWindowPrefab));
                 if (m == null) return;
                 var prefab = m.Invoke(null, new object[] { "subspecies" }) as ScrollWindow;
                 if (prefab == null) return;

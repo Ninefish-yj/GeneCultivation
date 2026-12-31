@@ -11,7 +11,8 @@ namespace Code.UI
     public static class UiFontAutoScale
     {
         public const float MinScale = 1.0f;
-        public const float MaxScale = 2.0f;
+        /// <summary>字形倍率上限：与 <c>GeneCultivationConfig.MaxFontScale</c>（3.0）对齐，否则 2.0–3.0 区间框放大而字不放大。</summary>
+        public const float MaxScale = 3.0f;
         public const int MinBaseFont = 12;
 
         public static float ClampScale(float pScale)

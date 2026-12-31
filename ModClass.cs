@@ -60,101 +60,122 @@ namespace Code
             var uiw = typeof(UnitWindow);
             var geneHarmony = _harmony;
             int ok = 0;
-            try
+            var failedPatches = new System.Collections.Generic.List<string>();
+            // 挂接失败必须同时留痕：P3Diag 给调试面板看，DSDebug/BootTrace 给 Player.log 看
+            System.Action<string, System.Action> attempt = (label, act) =>
             {
-                geneHarmony.Patch(HarmonyLib.AccessTools.Method(uiw, "OnEnable"),
-                    postfix: new HarmonyLib.HarmonyMethod(typeof(UI.UnitGeneTabPatches), "OnEnable_Postfix"));
-                ok++;
-            }
-            catch (System.Exception e) { Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] Patch OnEnable 失败: " + e.Message; }
-            try
-            {
-                geneHarmony.Patch(HarmonyLib.AccessTools.Method(uiw, "showInfo"),
-                    postfix: new HarmonyLib.HarmonyMethod(typeof(UI.UnitGeneTabPatches), "ShowInfo_Postfix"));
-                ok++;
-            }
-            catch (System.Exception e) { Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] Patch showInfo 失败: " + e.Message; }
-            try
-            {
-                geneHarmony.Patch(HarmonyLib.AccessTools.Method(uiw, "showStatsRows"),
-                    postfix: new HarmonyLib.HarmonyMethod(typeof(UI.UnitGeneTabPatches), "ShowStatsRows_Postfix"));
-                ok++;
-            }
-            catch (System.Exception e) { Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] Patch showStatsRows 失败: " + e.Message; }
-            try
-            {
-                geneHarmony.Patch(HarmonyLib.AccessTools.Method(uiw, "OnDisable"),
-                    postfix: new HarmonyLib.HarmonyMethod(typeof(UI.UnitGeneTabPatches), "OnDisable_Postfix"));
-                ok++;
-            }
-            catch (System.Exception e) { Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] Patch OnDisable 失败: " + e.Message; }
-            var bridge = new[]
-            {
-                new object[] { "loadGeneButtons", "Code.Realm.Genome.GenomeBridge_LoadGeneButtons" },
-                new object[] { "loadChromosomes", "Code.Realm.Genome.GenomeBridge_LoadChromosomes" },
-                new object[] { "chromosomeUpdatedEvent", "Code.Realm.Genome.GenomeBridge_ChromosomeUpdated" },
-                new object[] { "showGenes", "Code.Realm.Genome.GenomeBridge_ShowGenes" },
-                new object[] { "reloadButtons", "Code.Realm.Genome.GenomeBridge_ReloadButtons" },
-                new object[] { "clickGeneAssetAction", "Code.Realm.Genome.GenomeBridge_ClickGeneAsset" },
-                new object[] { "debugRandomizeGenes", "Code.Realm.Genome.GenomeBridge_DebugRandomize" },
-                new object[] { "debugShuffleGenes", "Code.Realm.Genome.GenomeBridge_DebugShuffle" },
-            };
-            foreach (var e in bridge)
-            {
-                try
+                try { act(); ok++; }
+                catch (System.Exception e)
                 {
-                    var targetType = typeof(GeneEditor);
-                    var patchType = System.Type.GetType((string)e[1]);
-                    if (patchType == null) { Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] 缺补丁类 " + e[1]; continue; }
-                    geneHarmony.Patch(HarmonyLib.AccessTools.Method(targetType, (string)e[0]),
-                        prefix: new HarmonyLib.HarmonyMethod(patchType, "Prefix"));
-                    ok++;
+                    failedPatches.Add(label);
+                    Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] Patch " + label + " 失败: " + e.Message;
+                    Code.Core.DSDebug.Warning("[GeneCultivation] 补丁挂接失败: " + label + " -> " + e.Message);
                 }
-                catch (System.Exception ex) { Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] Patch " + e[0] + " 失败: " + ex.Message; }
-            }
-            try
+            };
+            attempt(nameof(UnitWindow.OnEnable), () => geneHarmony.Patch(
+                HarmonyLib.AccessTools.Method(uiw, nameof(UnitWindow.OnEnable)),
+                postfix: new HarmonyLib.HarmonyMethod(typeof(UI.UnitGeneTabPatches), nameof(UI.UnitGeneTabPatches.OnEnable_Postfix))));
+            attempt(nameof(UnitWindow.showInfo), () => geneHarmony.Patch(
+                HarmonyLib.AccessTools.Method(uiw, nameof(UnitWindow.showInfo)),
+                postfix: new HarmonyLib.HarmonyMethod(typeof(UI.UnitGeneTabPatches), nameof(UI.UnitGeneTabPatches.ShowInfo_Postfix))));
+            attempt(nameof(UnitWindow.showStatsRows), () => geneHarmony.Patch(
+                HarmonyLib.AccessTools.Method(uiw, nameof(UnitWindow.showStatsRows)),
+                postfix: new HarmonyLib.HarmonyMethod(typeof(UI.UnitGeneTabPatches), nameof(UI.UnitGeneTabPatches.ShowStatsRows_Postfix))));
+            attempt(nameof(UnitWindow.OnDisable), () => geneHarmony.Patch(
+                HarmonyLib.AccessTools.Method(uiw, nameof(UnitWindow.OnDisable)),
+                postfix: new HarmonyLib.HarmonyMethod(typeof(UI.UnitGeneTabPatches), nameof(UI.UnitGeneTabPatches.OnDisable_Postfix))));
+
+            attempt(nameof(GeneEditor.loadGeneButtons), () => geneHarmony.Patch(
+                HarmonyLib.AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.loadGeneButtons)),
+                prefix: new HarmonyLib.HarmonyMethod(typeof(Code.Realm.Genome.GenomeBridge_LoadGeneButtons), nameof(Code.Realm.Genome.GenomeBridge_LoadGeneButtons.Prefix))));
+            attempt(nameof(GeneEditor.loadChromosomes), () => geneHarmony.Patch(
+                HarmonyLib.AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.loadChromosomes)),
+                prefix: new HarmonyLib.HarmonyMethod(typeof(Code.Realm.Genome.GenomeBridge_LoadChromosomes), nameof(Code.Realm.Genome.GenomeBridge_LoadChromosomes.Prefix))));
+            attempt(nameof(GeneEditor.chromosomeUpdatedEvent), () => geneHarmony.Patch(
+                HarmonyLib.AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.chromosomeUpdatedEvent)),
+                prefix: new HarmonyLib.HarmonyMethod(typeof(Code.Realm.Genome.GenomeBridge_ChromosomeUpdated), nameof(Code.Realm.Genome.GenomeBridge_ChromosomeUpdated.Prefix))));
+            attempt(nameof(GeneEditor.showGenes), () => geneHarmony.Patch(
+                HarmonyLib.AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.showGenes)),
+                prefix: new HarmonyLib.HarmonyMethod(typeof(Code.Realm.Genome.GenomeBridge_ShowGenes), nameof(Code.Realm.Genome.GenomeBridge_ShowGenes.Prefix))));
+            attempt(nameof(GeneEditor.reloadButtons), () => geneHarmony.Patch(
+                HarmonyLib.AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.reloadButtons)),
+                prefix: new HarmonyLib.HarmonyMethod(typeof(Code.Realm.Genome.GenomeBridge_ReloadButtons), nameof(Code.Realm.Genome.GenomeBridge_ReloadButtons.Prefix))));
+            attempt(nameof(GeneEditor.clickGeneAssetAction), () => geneHarmony.Patch(
+                HarmonyLib.AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.clickGeneAssetAction)),
+                prefix: new HarmonyLib.HarmonyMethod(typeof(Code.Realm.Genome.GenomeBridge_ClickGeneAsset), nameof(Code.Realm.Genome.GenomeBridge_ClickGeneAsset.Prefix))));
+            attempt(nameof(LocusElement.OnDrop), () => geneHarmony.Patch(
+                HarmonyLib.AccessTools.Method(typeof(LocusElement), nameof(LocusElement.OnDrop)),
+                prefix: new HarmonyLib.HarmonyMethod(typeof(Code.Realm.Genome.GenomeBridge_LocusDropGuard), nameof(Code.Realm.Genome.GenomeBridge_LocusDropGuard.Prefix))));
+            attempt(nameof(GeneEditor.debugRandomizeGenes), () => geneHarmony.Patch(
+                HarmonyLib.AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.debugRandomizeGenes)),
+                prefix: new HarmonyLib.HarmonyMethod(typeof(Code.Realm.Genome.GenomeBridge_DebugRandomize), nameof(Code.Realm.Genome.GenomeBridge_DebugRandomize.Prefix))));
+            attempt(nameof(GeneEditor.debugShuffleGenes), () => geneHarmony.Patch(
+                HarmonyLib.AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.debugShuffleGenes)),
+                prefix: new HarmonyLib.HarmonyMethod(typeof(Code.Realm.Genome.GenomeBridge_DebugShuffle), nameof(Code.Realm.Genome.GenomeBridge_DebugShuffle.Prefix))));
+
+            attempt(nameof(ScrollWindow.clickCloseButton), () => geneHarmony.Patch(
+                HarmonyLib.AccessTools.Method(typeof(ScrollWindow), nameof(ScrollWindow.clickCloseButton)),
+                prefix: new HarmonyLib.HarmonyMethod(typeof(Code.Realm.Genome.GenomeBridge_WindowClose), nameof(Code.Realm.Genome.GenomeBridge_WindowClose.Prefix))));
+            attempt(nameof(GeneEditor.Update), () => geneHarmony.Patch(
+                HarmonyLib.AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.Update)),
+                prefix: new HarmonyLib.HarmonyMethod(typeof(Code.Realm.Genome.GenomeBridge_Update), nameof(Code.Realm.Genome.GenomeBridge_Update.Prefix))));
+
+            if (failedPatches.Count > 0)
             {
-                geneHarmony.Patch(HarmonyLib.AccessTools.Method(typeof(ScrollWindow), "clickCloseButton"),
-                    prefix: new HarmonyLib.HarmonyMethod(typeof(Code.Realm.Genome.GenomeBridge_WindowClose), "Prefix"));
-                ok++;
+                Code.Core.DSDebug.Warning("[GeneCultivation] 显式补丁挂接失败数=" + failedPatches.Count + "/15: " + string.Join(",", failedPatches.ToArray()));
             }
-            catch (System.Exception e) { Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] Patch clickCloseButton 失败: " + e.Message; }
-            try
-            {
-                geneHarmony.Patch(HarmonyLib.AccessTools.Method(typeof(GeneEditor), "Update"),
-                    prefix: new HarmonyLib.HarmonyMethod(typeof(Code.Realm.Genome.GenomeBridge_Update), "Prefix"));
-                ok++;
-            }
-            catch (System.Exception e) { Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] Patch Update 失败: " + e.Message; }
-            Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] 显式Patch完成 ok=" + ok + "/14";
+            Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] 显式Patch完成 ok=" + ok + "/15 失败=" + failedPatches.Count +
+                (failedPatches.Count > 0 ? " (" + string.Join(",", failedPatches.ToArray()) + ")" : "");
+            Code.Core.BootTrace.Step("显式Patch完成 ok=" + ok + "/15 失败=" + failedPatches.Count);
 
             int bOk = 0;
-            var bTargets = new[] {
-                new object[] { typeof(GeneEditor), "loadGeneButtons" },
-                new object[] { typeof(GeneEditor), "loadChromosomes" },
-                new object[] { typeof(GeneEditor), "chromosomeUpdatedEvent" },
-                new object[] { typeof(GeneEditor), "showGenes" },
-                new object[] { typeof(GeneEditor), "reloadButtons" },
-                new object[] { typeof(GeneEditor), "clickGeneAssetAction" },
-                new object[] { typeof(GeneEditor), "debugRandomizeGenes" },
-                new object[] { typeof(GeneEditor), "debugShuffleGenes" },
-                new object[] { typeof(GeneEditor), "Update" },
-                new object[] { typeof(ScrollWindow), "clickCloseButton" },
+            var bTargets = new[]
+            {
+                HarmonyLib.AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.loadGeneButtons)),
+                HarmonyLib.AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.loadChromosomes)),
+                HarmonyLib.AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.chromosomeUpdatedEvent)),
+                HarmonyLib.AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.showGenes)),
+                HarmonyLib.AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.reloadButtons)),
+                HarmonyLib.AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.clickGeneAssetAction)),
+                HarmonyLib.AccessTools.Method(typeof(LocusElement), nameof(LocusElement.OnDrop)),
+                HarmonyLib.AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.debugRandomizeGenes)),
+                HarmonyLib.AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.debugShuffleGenes)),
+                HarmonyLib.AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.Update)),
+                HarmonyLib.AccessTools.Method(typeof(ScrollWindow), nameof(ScrollWindow.clickCloseButton)),
             };
-            foreach (var e in bTargets)
+            var bNames = new[]
+            {
+                nameof(GeneEditor.loadGeneButtons), nameof(GeneEditor.loadChromosomes), nameof(GeneEditor.chromosomeUpdatedEvent),
+                nameof(GeneEditor.showGenes), nameof(GeneEditor.reloadButtons), nameof(GeneEditor.clickGeneAssetAction), nameof(LocusElement.OnDrop),
+                nameof(GeneEditor.debugRandomizeGenes), nameof(GeneEditor.debugShuffleGenes), nameof(GeneEditor.Update),
+                nameof(ScrollWindow.clickCloseButton),
+            };
+            for (int bi = 0; bi < bTargets.Length; bi++)
             {
                 try
                 {
-                    var mi = HarmonyLib.AccessTools.Method((System.Type)e[0], (string)e[1]);
-                    if (mi == null) continue;
+                    var mi = bTargets[bi];
+                    if (mi == null)
+                    {
+                        Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] Bridge目标缺失 " + bNames[bi];
+                        Code.Core.DSDebug.Warning("[GeneCultivation] Bridge 复核目标缺失: " + bNames[bi]);
+                        continue;
+                    }
                     var pi = HarmonyLib.Harmony.GetPatchInfo(mi);
                     if (pi != null && pi.Prefixes != null && pi.Prefixes.Count > 0) bOk++;
-                    else Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] Bridge未挂 " + e[1];
+                    else
+                    {
+                        Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] Bridge未挂 " + bNames[bi];
+                        Code.Core.DSDebug.Warning("[GeneCultivation] Bridge 未挂: " + bNames[bi]);
+                    }
                 }
-                catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
+                catch (System.Exception __dsEx)
+                { Code.Core.DSDebug.Warning("[GeneCultivation] Bridge 复核异常 " + bNames[bi] + ": " + __dsEx.Message); }
             }
-            Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] Bridge挂载=" + bOk + "/10";
-            Code.Core.BootTrace.Step("Bridge挂载 " + bOk + "/10");
+            if (bOk < bTargets.Length)
+                Code.Core.DSDebug.Warning("[GeneCultivation] Bridge挂载不足: " + bOk + "/" + bTargets.Length);
+            Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] Bridge挂载=" + bOk + "/" + bTargets.Length;
+            Code.Core.BootTrace.Step("Bridge挂载 " + bOk + "/" + bTargets.Length);
             }
 
 
@@ -228,6 +249,8 @@ namespace Code
 
             Code.Sect.SectArchivePatcher.Init();
 
+            Code.Disaster.BarrierSavePatcher.Init();
+
 
             DSEventManager.Init();
 
@@ -289,6 +312,7 @@ namespace Code
             AnnualTickManager.ResetYearTracker();
             if (_tickDriver != null) _tickDriver.ResetTracker();
             Realm.RealmJudge.ResetPioneers();
+            Realm.RealmJudge.ResetRiskFailureLog();
             Realm.RealmJudge.ResetEras();
             SectManager.Init();
             DisasterManager.Init();
@@ -303,6 +327,19 @@ namespace Code
             try { Code.Realm.TitleSuffixManager.SanitizeSubspeciesNames(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
             try { Code.Realm.TrueGodManager.ReleaseOrphanDivineNames(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
             try { Code.Realm.TrueGodManager.MigrateOvergodRecordsToSanctuary(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
+
+            // 新手引导：首次进入世界弹一条简短概览提示（会话内只一次，门规则见 OnboardingGate）。
+            try
+            {
+                if (OnboardingGate.Take(OnboardingGate.KeyFirstWorld))
+                {
+                    DSNotificationManager.NotifyInfo(UILocalization.Tr(
+                        "点开单位查看境界与超能；图鉴查传承，技巧库配招式",
+                        "Open a unit to see realm and abilities; codex lists inheritances, library binds techniques"));
+                }
+            }
+            catch (System.Exception __dsEx) { Code.Core.Safe.Report("ModClass", __dsEx); }
+
             DSDebug.Verbose("[基因修炼] 世界加载完成");
         }
 

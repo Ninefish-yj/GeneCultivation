@@ -10,5 +10,11 @@
     </PropertyGroup>
     <ItemGroup>
         <Compile Include="../../Code/Combat/Fx/PixelFx/*.cs" Link="PixelFx/%(Filename)%(Extension)" Exclude="../../Code/Combat/Fx/PixelFx/PxSprite.cs" />
+        <!-- 整屏演出能力层纯逻辑核心（与实机/单测共用同一套口径） -->
+        <Compile Include="../../Code/Combat/Fx/BigFx/TiledFxGeometry.cs" Link="BigFx/TiledFxGeometry.cs" />
+        <Compile Include="../../Code/Combat/Fx/BigFx/LongTrailCore.cs" Link="BigFx/LongTrailCore.cs" />
+        <Compile Include="../../Code/Combat/Fx/BigFx/WaveArcCore.cs" Link="BigFx/WaveArcCore.cs" />
+        <Compile Include="../../Code/Combat/TerrainRewrite/TerrainRewriteCore.cs" Link="TerrainRewrite/TerrainRewriteCore.cs" />
+        <Compile Include="../../Code/Combat/TerrainRewrite/TerrainGridSim.cs" Link="TerrainRewrite/TerrainGridSim.cs" />
     </ItemGroup>
 </Project>

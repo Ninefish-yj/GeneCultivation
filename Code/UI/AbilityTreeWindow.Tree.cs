@@ -181,6 +181,7 @@ namespace Code.UI
             for (int i = 0; i < _open.Length; i++) _open[i] = false;
             _open[pSi] = next;
             _openBranch = "";
+            InvalidateLayout();
         }
 
         /// <summary>展开/收起某一分支（一次只展一支）；返回展开后是否处于展开态。</summary>
@@ -193,6 +194,7 @@ namespace Code.UI
                 for (int i = 0; i < _open.Length; i++) _open[i] = false;
                 if (pSi >= 0 && pSi < _open.Length) _open[pSi] = true;
             }
+            InvalidateLayout();
             return _openBranch == key;
         }
 
@@ -250,6 +252,7 @@ namespace Code.UI
                         for (int k = 0; k < _open.Length; k++) _open[k] = false;
                         _open[si] = true;
                         _openBranch = "";
+                        InvalidateLayout();
                         FocusSeries(si);
                     }
                     else

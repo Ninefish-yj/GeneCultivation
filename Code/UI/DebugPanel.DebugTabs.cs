@@ -269,7 +269,7 @@ namespace Code.UI
             if (GUILayout.Button(UILocalization.Get("debug_actor_unlock_truth"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 CultivationData.UnlockElement(actor, "gene_super_source");
-                SetStatus(UILocalization.IsEnglishUI ? "Source gene unlocked" : "本源基因已解锁");
+                SetStatus(UILocalization.IsEnglishUI ? "Gene unlocked" : "基因已解锁");
             }
             if (GUILayout.Button(UILocalization.Get("debug_actor_export"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {

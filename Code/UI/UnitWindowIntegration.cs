@@ -13,47 +13,58 @@ using Code.Realm.AbilityCodex;
 
 namespace Code.UI
 {
-    [HarmonyPatch(typeof(UnitWindow), "showStatsRows")]
+    [HarmonyPatch(typeof(UnitWindow), nameof(UnitWindow.showStatsRows))]
     public static class UnitWindowIntegration
     {
         private static float _lastExLog;
-        /// <summary>最近一次 showStatsRows 的 UnitWindow 实例；供技能栏取原版面板真实矩形（不可用时回退估算常量）。</summary>
+        /// <summary>
+        /// 最近一次 showStatsRows 的 UnitWindow 实例；供技能栏在「单位窗确实是当前窗口」时取真实面板矩形。
+        /// 原版在进入操控模式时会关闭单位窗，此时技能栏走底部居中 Docked，不再假造 460×430 面板。
+        /// </summary>
         internal static UnitWindow ActiveWindow;
 
-        /// <summary>尝试取当前原版单位面板的真实 GUI 矩形（左上原点）；拿不到（窗口未开/无 RectTransform/非 Overlay）返回 false。</summary>
+        /// <summary>
+        /// 取当前原版单位面板的真实 GUI 矩形（左上原点）；仅当单位窗是 ScrollWindow 的当前窗口时成立。
+        /// 反编译依据（ScrollWindow）：
+        ///   · 原版窗口根节点 localPosition 居中停靠（0,-6），根节点本身不等于可见面板尺寸；
+        ///   · 真实可见面板是 transform.GetChild(0) 的 _bg_rect（宽用于隐藏位计算），所以取它的世界角点；
+        ///   · canvas_windows 使用 CanvasScaler.ScaleWithScreenSize（285×420 基准），世界角点转屏幕像素已含缩放；
+        ///     用 Canvas 实际 renderMode 决定相机：Overlay 传 null，ScreenSpaceCamera/World 传 canvas.worldCamera（或主相机）。
+        /// 窗口未开 / 非当前窗口 / 无面板子节点 / 无可用相机时返回 false（调用方走 Docked，不硬贴估算常量）。
+        /// </summary>
         internal static bool TryGetActivePanelRect(out UiBox pGuiRect)
         {
             pGuiRect = default(UiBox);
-            try
+            UnitWindow win = ActiveWindow;
+            if (win == null || !win.gameObject.activeInHierarchy) return false;
+            if (!ScrollWindow.isWindowActive() || !ReferenceEquals(ScrollWindow.getCurrentWindow(), win)) return false;
+            if (win.transform.childCount == 0) return false;
+            RectTransform rt = win.transform.GetChild(0) as RectTransform;
+            if (rt == null) return false;
+
+            Canvas canvas = rt.GetComponentInParent<Canvas>();
+            if (canvas == null) return false;
+            Camera cam = null;
+            if (canvas.renderMode != RenderMode.ScreenSpaceOverlay)
             {
-                UnitWindow win = ActiveWindow;
-                if (win == null || !win.gameObject.activeInHierarchy) return false;
-                RectTransform rt = win.transform as RectTransform;
-                if (rt == null) return false;
-                var corners = new Vector3[4];
-                rt.GetWorldCorners(corners);
-                Vector2 min = new Vector2(float.MaxValue, float.MaxValue);
-                Vector2 max = new Vector2(float.MinValue, float.MinValue);
-                for (int i = 0; i < 4; i++)
-                {
-                    Vector2 sp = RectTransformUtility.WorldToScreenPoint(null, corners[i]);
-                    if (sp.x < min.x) min.x = sp.x;
-                    if (sp.y < min.y) min.y = sp.y;
-                    if (sp.x > max.x) max.x = sp.x;
-                    if (sp.y > max.y) max.y = sp.y;
-                }
-                float w = max.x - min.x;
-                float h = max.y - min.y;
-                if (w < 4f || h < 4f) return false;
-                // 屏幕坐标 y 向上 → GUI 坐标 y 向下。
-                pGuiRect = new UiBox(min.x, Screen.height - max.y, w, h);
-                return true;
+                cam = canvas.worldCamera != null ? canvas.worldCamera : Camera.main;
+                if (cam == null) return false;
             }
-            catch (System.Exception __safeEx)
+
+            var corners = new Vector3[4];
+            rt.GetWorldCorners(corners);
+            Vector2 min = new Vector2(float.MaxValue, float.MaxValue);
+            Vector2 max = new Vector2(float.MinValue, float.MinValue);
+            for (int i = 0; i < 4; i++)
             {
-                Code.Core.Safe.Report("UnitWindowIntegratio", __safeEx);
-                return false;
+                Vector2 sp = RectTransformUtility.WorldToScreenPoint(cam, corners[i]);
+                if (sp.x < min.x) min.x = sp.x;
+                if (sp.y < min.y) min.y = sp.y;
+                if (sp.x > max.x) max.x = sp.x;
+                if (sp.y > max.y) max.y = sp.y;
             }
+            return TechniqueUiLayout.TryScreenRectToGui(Screen.width, Screen.height,
+                min.x, min.y, max.x, max.y, out pGuiRect);
         }
 
         internal static Actor GetUnitActor(UnitWindow window)
@@ -156,9 +167,14 @@ namespace Code.UI
                         string.IsNullOrEmpty(stageName) ? codexName : stageName,
                         null, MetaType.None, -1L, false, null, null, null, false);
                     string qualityLabel = Safe(() => AbilityQuality.QualityLabel(codexEntry,
-                        AbilityCodexDb.ByChain(codexEntry.ChainKey), AbilityCodexIdentity.GetQuality(actor)));
+                        AbilityCodexIdentity.GetQuality(actor)));
                     if (!string.IsNullOrEmpty(qualityLabel))
                         ShowStatRow(__instance, UILocalization.Get("unit_ability_quality"), qualityLabel,
+                            null, MetaType.None, -1L, false, null, null, null, false);
+                    // 九律状态只读行：失律 / 烬期·涸期 / 供能如常 + 本源承认阶段（初承 / 加深承认 / 圆满承认）；不加新面板。
+                    string nineLawText = Safe(() => BuildNineLawStateText(actor, codexEntry.Id));
+                    if (!string.IsNullOrEmpty(nineLawText))
+                        ShowStatRow(__instance, UILocalization.Get("unit_ninelaw_state"), nineLawText,
                             null, MetaType.None, -1L, false, null, null, null, false);
                     float rage = Code.Combat.RageSystem.Current(actor, Time.realtimeSinceStartup);
                     ShowStatRow(__instance, UILocalization.Get("unit_rage"),
@@ -237,6 +253,12 @@ namespace Code.UI
                             null, MetaType.None, -1L, false, null, null, null, false);
                     }
                 }
+                string pairingText = Safe(() => BuildGenePairingText(actor));
+                if (!string.IsNullOrEmpty(pairingText))
+                {
+                    ShowStatRow(__instance, UILocalization.Get("unit_gene_pairing"), pairingText,
+                        null, MetaType.None, -1L, false, null, null, null, false);
+                }
                 string statusText = Safe(() => BuildStatusText(actor));
                 if (!string.IsNullOrEmpty(statusText))
                 {
@@ -314,6 +336,43 @@ namespace Code.UI
             catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitWindowIntegratio", __safeEx); return null; }
         }
 
+        /// <summary>
+        /// 九律状态只读文案：火 / 水 / 雷九律条目输出；失律断供 / 烬期·涸期虚弱 / 承用如常，后缀本源承认阶段。
+        /// 纯读取注册表快照与承认阶段规则，不触发任何结算 / 演出。
+        /// </summary>
+        private static string BuildNineLawStateText(Actor pActor, string pEntryId)
+        {
+            if (pActor == null || !NineLawSeverRegistry.IsNineLawEntry(pEntryId)) return null;
+            var snap = NineLawSeverRegistry.Snapshot(pActor, pEntryId);
+            bool fire = snap.Branch == NineLawSeverBranch.Fire;
+            bool water = snap.Branch == NineLawSeverBranch.Water;
+            string state;
+            if (snap.IsDisrupted)
+                state = fire ? UILocalization.Tr("失律断供·烬期", "Disrupted · Ember")
+                    : water ? UILocalization.Tr("失律断供·涸期", "Disrupted · Drought")
+                    : UILocalization.Tr("失律断供·雷竭", "Disrupted · Thunder Wane");
+            else if (snap.IsWeak)
+                state = fire ? UILocalization.Tr("承用虚弱·烬期", "Weary · Ember")
+                    : water ? UILocalization.Tr("承用虚弱·涸期", "Weary · Drought")
+                    : UILocalization.Tr("承用虚弱·雷竭", "Weary · Thunder Wane");
+            else
+                state = UILocalization.Tr("承用如常", "Steady");
+
+            string recog = RecognitionLabel(AbilityRecognition.StageOfActor(pActor));
+            return string.IsNullOrEmpty(recog) ? state : state + " · " + recog;
+        }
+
+        private static string RecognitionLabel(AbilityRecognitionStage pStage)
+        {
+            switch (pStage)
+            {
+                case AbilityRecognitionStage.Deepened: return UILocalization.Tr("加深承认", "Deepened");
+                case AbilityRecognitionStage.Full: return UILocalization.Tr("圆满承认", "Fully recognized");
+                case AbilityRecognitionStage.Initial: return UILocalization.Tr("初承", "Recognized");
+                default: return null;
+            }
+        }
+
         private static KeyValueField ShowStatRow(UnitWindow window, string label, object value, string value2, MetaType meta, long id, bool hasTooltip, string tipName, string tipDesc, TooltipDataGetter getter, bool showIfDefault)
         {
             if (window == null || string.IsNullOrEmpty(label)) return null;
@@ -327,6 +386,18 @@ namespace Code.UI
                 return null;
             }
         }
+        private static string BuildGenePairingText(Actor actor)
+        {
+            if (actor == null) return "";
+            if (!Code.Realm.Genome.GenomeData.IsInitialized(actor)) return "";
+            var progress = Code.Realm.Genome.PerfectLifeGrant.Evaluate(actor);
+            string state = progress.IsPerfect
+                ? UILocalization.Get("unit_gene_pairing_ok")
+                : UILocalization.Get("unit_gene_pairing_not");
+            return string.Format(UILocalization.Get("unit_gene_pairing_value"),
+                progress.MatchedPairs, progress.TotalPairs, state);
+        }
+
         private static string BuildGeneGraphText(Actor actor, int tier)
         {
             try
@@ -337,8 +408,6 @@ namespace Code.UI
                 bool isEnglish = UILocalization.IsEnglishUI;
                 List<string> nodeTexts = new List<string>();
                 int unlockedCount = 0;
-                string[] levelSymbols = { "", "+", "++", "+++", "\u2605", "\u25C6" };
-                string[] levelColors = { "#808080", "#99CC99", "#66CC66", "#33CC33", "#CC9933", "#E64D4D" };
                 foreach (var node in nodes)
                 {
                     bool unlocked = Data.CultivationData.IsGeneUnlocked(actor, node.Id);
@@ -349,9 +418,7 @@ namespace Code.UI
                         nodeTexts.Add(string.Format("<color=#808080>{0}</color>", nodeName));
                         continue;
                     }
-                    int exprLevel = Data.CultivationData.GetGeneExpressionLevel(actor, node.Id);
-                    string color = levelColors[exprLevel];
-                    nodeTexts.Add(string.Format("<color={0}>{1}{2}</color>", color, nodeName, levelSymbols[exprLevel]));
+                    nodeTexts.Add(string.Format("<color=#66CC66>{0}</color>", nodeName));
                 }
                 string progress = string.Format("{0}/{1}", unlockedCount, nodes.Count);
                 int totalUnlocked = Data.CultivationData.GetUnlockedGenes(actor).Count;
@@ -359,10 +426,7 @@ namespace Code.UI
                 string totalProgress = UILocalization.IsEnglishUI
                     ? string.Format("Total genes: {0}/{1}", totalUnlocked, totalGenes)
                     : string.Format("总基因: {0}/{1}", totalUnlocked, totalGenes);
-                string legend = isEnglish
-                    ? "<color=#99CC99>+Low</color> <color=#66CC66>++Med</color> <color=#33CC33>+++High</color> <color=#CC9933>\u2605Over</color> <color=#E64D4D>\u25C6Mutant</color>"
-                    : "<color=#99CC99>+低</color> <color=#66CC66>++中</color> <color=#33CC33>+++高</color> <color=#CC9933>\u2605过表达</color> <color=#E64D4D>\u25C6突变</color>";
-                return totalProgress + (isEnglish ? "  |  Current realm: " : "  |  本境界: ") + progress + "  " + string.Join(" ", nodeTexts.ToArray()) + "  |  " + legend;
+                return totalProgress + (isEnglish ? "  |  Current realm: " : "  |  本境界: ") + progress + "  " + string.Join(" ", nodeTexts.ToArray());
             }
             catch (Exception e)
             {
@@ -518,7 +582,7 @@ namespace Code.UI
         }
     }
 
-    [HarmonyPatch(typeof(UnitWindow), "OnEnable")]
+    [HarmonyPatch(typeof(UnitWindow), nameof(UnitWindow.OnEnable))]
     public static class UnitWindowTreeButtonPatch
     {
         private static GameObject _treeButton;

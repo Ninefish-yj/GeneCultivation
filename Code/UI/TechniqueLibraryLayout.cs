@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Code.UI
 {
@@ -7,13 +8,15 @@ namespace Code.UI
     {
         public float Scale;
         public UiBox Window, Title, Subtitle, Close, ListArea, SlotsArea;
+        /// <summary>检索输入框矩形；<see cref="SearchClear"/> 为同行右侧「清除」按钮矩形。</summary>
+        public UiBox Search, SearchClear;
         public UiBox[] Slots;
         public int VisibleRows;
         public int FirstRow;
         public int RowCount;
         public float RowHeight, HeadHeight, BottomHeight, TitleFont, SubFont, RowFont, SlotFont, CloseFont;
-        public float CloseSize;
-        public bool ShowEn, ShowTail, Compact;
+        public float CloseSize, SearchHeight;
+        public bool ShowEn, ShowTail, Compact, ShowQuery;
 
         // 行内列（相对行矩形左缘的 x 与宽度）
         public float IndexX, IndexW, NameX, NameW, EnX, EnW, TailX, TailW;
@@ -43,13 +46,15 @@ namespace Code.UI
         public const float CompactWidth = 380f;
 
         public static TechniqueLibraryLayout Compute(float pScreenW, float pScreenH, float pPreferredScale,
-            int pItemCount, int pCursor = 0, int pScroll = 0, float pSafeTop = 0f, float pSafeBottom = 0f)
+            int pItemCount, int pCursor = 0, int pScroll = 0, float pSafeTop = 0f, float pSafeBottom = 0f,
+            bool pShowQuery = true)
         {
             float s = Clamp(pPreferredScale, MinScale, MaxScale);
             float bw = 0f, bh = 0f;
             int rows = 1;
             float titleFont = 12f, subFont = 9f, rowFont = 10f, slotFont = 10f, closeFont = 14f;
             float titleLh = 16f, subLh = 13f, rowH = 34f, bottomH = 26f, headH = 50f, closeSize = 26f;
+            float searchH = 0f;
             float bodyBoxSpace = BaseWidth * s;
             float availableW = pScreenW, availableH = pScreenH;
 
@@ -74,9 +79,12 @@ namespace Code.UI
                 float headerBottom = 9f * s + Math.Max(closeSize, titleLh) + 2f * s + subLh;
                 headH = Math.Max(titleLh + subLh + 20f * s, headerBottom - 9f * s + 8f * s);
 
+                // 检索行预算：常驻一行（输入框 + 右侧清除按钮），高度随倍率联动；不占列表与槽位高度。
+                searchH = pShowQuery ? Math.Max(26f * s, Ceil(subFont * 1.4f) + 8f * s) : 0f;
+
                 float idealW = BaseWidth * s;
                 bw = Math.Min(idealW, availableW);
-                float fixedH = headH + bottomH + 14f * s;
+                float fixedH = headH + searchH + bottomH + 14f * s;
                 int byHeight = (int)Math.Floor((availableH - fixedH) / rowH);
                 int want = pItemCount > 0 ? pItemCount : 1;
                 if (byHeight < 1) byHeight = 1;
@@ -115,6 +123,7 @@ namespace Code.UI
                 Window = new UiBox(x, y, bw, bh),
                 TitleFont = titleFont, SubFont = subFont, RowFont = rowFont, SlotFont = slotFont, CloseFont = closeFont,
                 RowHeight = rowH, HeadHeight = headH, BottomHeight = bottomH, CloseSize = closeSize,
+                SearchHeight = searchH, ShowQuery = pShowQuery,
                 VisibleRows = rows, RowCount = pItemCount
             };
             L.Close = new UiBox(x + bw - pad * 0.75f - closeSize, y + 9f * s, closeSize, closeSize);
@@ -134,7 +143,17 @@ namespace Code.UI
 
             float innerX = x + 10f * s;
             float innerW = Math.Max(10f, bw - 20f * s);
-            L.ListArea = new UiBox(innerX, y + headH, innerW, rows * rowH);
+
+            // 检索行：副标题下方、列表上方；清除按钮固定在右侧，输入框占剩余宽度。
+            float searchGap = 6f * s;
+            float clearW = pShowQuery ? Math.Max(56f * s, Ceil(subFont * 1.4f) + 16f * s) : 0f;
+            float searchY = y + headH + 4f * s;
+            L.SearchClear = new UiBox(x + bw - pad * 0.75f - clearW, searchY, clearW, searchH);
+            float searchInputW = Math.Max(20f, innerW - (pShowQuery ? clearW + searchGap : 0f));
+            L.Search = new UiBox(innerX, searchY, searchInputW, searchH);
+
+            float listY = searchY + (pShowQuery ? searchH + 4f * s : 0f);
+            L.ListArea = new UiBox(innerX, listY, innerW, rows * rowH);
             L.SlotsArea = new UiBox(innerX, L.ListArea.Y + L.ListArea.H + 4f * s, innerW, bottomH);
 
             float slotGap = 4f * s;
@@ -202,5 +221,109 @@ namespace Code.UI
         private static float Round(float pV) { return (float)Math.Round(pV); }
         private static float Ceil(float pV) { return (float)Math.Ceiling(pV); }
         private static float MathMin(float pA, float pB) { return pA < pB ? pA : pB; }
+    }
+
+    /// <summary>
+    /// 技巧库检索视图（纯逻辑，无 UnityEngine 依赖，可单测）：
+    /// 源条目 → 按查询词过滤出 <see cref="Filtered"/>；光标 / 滚动下标始终指向过滤后集合，
+    /// 再由 <see cref="Selected"/> / <see cref="At"/> 映射回原始条目，保证选中 / 开域 / 绑槽都对应过滤后那条。
+    /// 匹配规则复用 <see cref="CodexQueryMatcher"/>（中英文名 / id / 标签子串 AND 语义）。
+    /// </summary>
+    public sealed class TechniqueQueryView<T>
+    {
+        private readonly List<T> _source = new List<T>();
+        private readonly List<T> _filtered = new List<T>();
+        private Func<T, string> _nameZh;
+        private Func<T, string> _nameEn;
+        private Func<T, string> _id;
+        private Func<T, string[]> _tags;
+        private object _sourceRef;
+        private int _sourceCount = -1;
+
+        /// <summary>过滤后集合（下标即光标 / 滚动使用的下标）。</summary>
+        public IReadOnlyList<T> Filtered { get { return _filtered; } }
+        /// <summary>原始全集（过滤前）。</summary>
+        public IReadOnlyList<T> Source { get { return _source; } }
+        public string Query { get; private set; } = string.Empty;
+        public int Cursor;
+        public int Scroll;
+
+        /// <summary>绑定条目取值访问器；绑定后立即按当前查询重建过滤集。</summary>
+        public void BindAccessors(Func<T, string> pNameZh, Func<T, string> pNameEn,
+            Func<T, string> pId, Func<T, string[]> pTags)
+        {
+            _nameZh = pNameZh;
+            _nameEn = pNameEn;
+            _id = pId;
+            _tags = pTags;
+            Rebuild();
+        }
+
+        /// <summary>替换原始全集（查询词不变），重建过滤集并保留光标；同一引用且数量不变时跳过重建（避免每帧重复过滤）。</summary>
+        public void SetSource(IEnumerable<T> pSource)
+        {
+            int count = 0;
+            if (pSource != null)
+            {
+                foreach (var x in pSource) count++;
+            }
+            if (object.ReferenceEquals(pSource, _sourceRef) && count == _sourceCount) return;
+            _sourceRef = pSource;
+            _sourceCount = count;
+
+            _source.Clear();
+            if (pSource != null)
+            {
+                foreach (var x in pSource) _source.Add(x);
+            }
+            Rebuild();
+        }
+
+        /// <summary>更新查询词：重建过滤集，滚动回顶；光标按新集合数量收拢。</summary>
+        public void SetQuery(string pQuery)
+        {
+            Query = pQuery ?? string.Empty;
+            Rebuild();
+            Scroll = 0;
+        }
+
+        /// <summary>清除查询：复位查询词 / 光标 / 滚动。</summary>
+        public void Clear()
+        {
+            Query = string.Empty;
+            Rebuild();
+            Cursor = 0;
+            Scroll = 0;
+        }
+
+        /// <summary>按当前访问器与查询词重建过滤集；光标越界时收拢到过滤集尾部。</summary>
+        public void Rebuild()
+        {
+            _filtered.Clear();
+            if (_nameZh == null || _nameEn == null || _id == null)
+            {
+                _filtered.AddRange(_source);
+            }
+            else
+            {
+                _filtered.AddRange(CodexQueryMatcher.Filter(_source, _nameZh, _nameEn, _id, _tags, Query));
+            }
+            if (Cursor >= _filtered.Count) Cursor = Math.Max(0, _filtered.Count - 1);
+        }
+
+        public int Count { get { return _filtered.Count; } }
+        public bool IsEmpty { get { return _filtered.Count == 0; } }
+
+        /// <summary>过滤后下标 → 条目（下标越界返回 default）。</summary>
+        public T At(int pFilteredIndex)
+        {
+            return pFilteredIndex >= 0 && pFilteredIndex < _filtered.Count ? _filtered[pFilteredIndex] : default(T);
+        }
+
+        /// <summary>光标当前指向的条目；无选中或过滤集为空返回 default。</summary>
+        public T Selected
+        {
+            get { return Cursor >= 0 && Cursor < _filtered.Count ? _filtered[Cursor] : default(T); }
+        }
     }
 }

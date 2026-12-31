@@ -7,7 +7,7 @@ using Code.Core;
 
 namespace Code.UI
 {
-    [HarmonyPatch(typeof(UnitWindow), "showStatsRows")]
+    [HarmonyPatch(typeof(UnitWindow), nameof(UnitWindow.showStatsRows))]
     public static class UnitWindowAbilityEnergyBarPatch
     {
         private static Type _barsType;
@@ -63,6 +63,7 @@ namespace Code.UI
         public static MethodBase TargetMethod()
         {
             if (_tabType == null) _tabType = AccessTools.TypeByName("SelectedUnitTab");
+            // 字面量例外：SelectedUnitTab 是运行期通过 TypeByName 解析的原版内部类型，编译期不可见，无法 nameof。
             return _tabType == null ? null : AccessTools.Method(_tabType, "showStatBars");
         }
 

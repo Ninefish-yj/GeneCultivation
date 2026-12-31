@@ -10,12 +10,12 @@ namespace Code.UI
     {
         public static bool Prepare()
         {
-            return AccessTools.Method(typeof(WindowFavorites), "getObjects", System.Type.EmptyTypes) != null;
+            return AccessTools.Method(typeof(WindowFavorites), nameof(WindowFavorites.getObjects), System.Type.EmptyTypes) != null;
         }
 
         public static MethodBase TargetMethod()
         {
-            return AccessTools.Method(typeof(WindowFavorites), "getObjects", System.Type.EmptyTypes);
+            return AccessTools.Method(typeof(WindowFavorites), nameof(WindowFavorites.getObjects), System.Type.EmptyTypes);
         }
 
         private static void Postfix(WindowFavorites __instance, ref List<Actor> __result)

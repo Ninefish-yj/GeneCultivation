@@ -252,7 +252,7 @@ namespace Code.UI
 
         /// <summary>
         /// 把单位主超能真的换成 <paramref name="pEntryId"/>。
-        /// 口径（用户拍板）：这是玩家手动换超能，不卡亲和/本源基因门槛；只有"没有单位 / 条目不存在"才不写。
+        /// 口径（用户拍板）：这是玩家手动换超能，不卡亲和/基因门槛；只有"没有单位 / 条目不存在"才不写。
         /// 成功时把切换前的主超能压进历史栈，供「返回上一个超能」撤销。
         /// </summary>
         private bool TrySwitchAbility(string pEntryId)
@@ -286,6 +286,7 @@ namespace Code.UI
             if (!_pathMode && bid != null) FocusBranch(si, bid);
             QueueSelect("entry:" + pEntryId);
             QueueCollapse(false);
+            InvalidateLayout();
             Notice(Bi("已换为：", "Switched to: ") + DisplayName(entry));
             return true;
         }
@@ -325,6 +326,7 @@ namespace Code.UI
             if (!_pathMode && bid != null) FocusBranch(si, bid);
             QueueSelect("entry:" + target);
             QueueCollapse(false);
+            InvalidateLayout();
             Notice(Bi("已换回：", "Reverted to: ") + DisplayName(entry));
         }
 
@@ -373,6 +375,7 @@ namespace Code.UI
             AbilityCodexEntry cur = AbilityCodexIdentity.Get(_actor);
             QueueSelect(cur != null ? "entry:" + cur.Id : "");
             _selectedSeries = cur != null ? (int)cur.Series : -1;
+            InvalidateLayout();
         }
 
         private void SetFullMap()
@@ -380,6 +383,7 @@ namespace Code.UI
             _pathMode = false;
             _zoom = FitRingZoom();
             _pan = Vector2.zero;
+            InvalidateLayout();
         }
 
         private void ResetView()
@@ -407,6 +411,7 @@ namespace Code.UI
                 for (int i = 0; i < _open.Length; i++) _open[i] = false;
                 _open[pSi] = true;
                 _openBranch = "";
+                InvalidateLayout();
                 FocusSeries(pSi);
             }
             else
@@ -577,11 +582,13 @@ namespace Code.UI
             AbilityCodexEntry e2 = AbilityCodexDb.Get(id);
             if (e2 == null) return;
             GUILayout.Label("#" + NumberOf(e2) + " " + DisplayName(e2), _titleStyle);
-            var __chain = AbilityCodexDb.ByChain(e2.ChainKey);
             string __branch = BranchNameOf(e2);
-            GUILayout.Label(SeriesName((int)e2.Series) + (__branch.Length > 0 ? " · " + __branch : "") + " · " + e2.Tier + Bi(" 阶", " tier"), _smallStyle);
-            string __stored = _actor != null && AbilityCodexIdentity.GetId(_actor) == e2.Id ? AbilityCodexIdentity.GetQuality(_actor) : null;
-            GUILayout.Label(AbilityQuality.QualityLabel(e2, __chain, __stored), _smallStyle);
+            bool __held = _actor != null && AbilityCodexIdentity.GetId(_actor) == e2.Id;
+            string __tierText = e2.Tier + Bi(" 阶", " tier");
+            if (__held) __tierText = Bi("当前 ", "now ") + AbilityCodexIdentity.GetTier(_actor) + Bi(" 阶", " tier") + " / " + Bi("初始 ", "base ") + __tierText;
+            GUILayout.Label(SeriesName((int)e2.Series) + (__branch.Length > 0 ? " · " + __branch : "") + " · " + __tierText, _smallStyle);
+            string __stored = __held ? AbilityCodexIdentity.GetQuality(_actor) : null;
+            GUILayout.Label(AbilityQuality.QualityLabel(e2, __stored), _smallStyle);
             string __hier = AbilityHierarchy.SummaryLine(e2);
             if (!string.IsNullOrEmpty(__hier)) GUILayout.Label(__hier, _smallStyle);
             GUILayout.Space(4f);

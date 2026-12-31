@@ -7,7 +7,7 @@ using Code.Core;
 
 namespace Code.UI
 {
-    [HarmonyPatch(typeof(UnitWindow), "showStatsRows")]
+    [HarmonyPatch(typeof(UnitWindow), nameof(UnitWindow.showStatsRows))]
     public static class UnitWindowOffhandRow
     {
         private const string OFFHAND_BLADE_NAME = "能量刃";
