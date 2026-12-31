@@ -20,6 +20,8 @@ namespace Code.UI
             public bool Enabled;
             public Color Accent;
             public Func<bool> Action;
+            public float Height, TitleHeight, DescriptionHeight, NoteHeight;
+            public float ButtonWidth, ButtonHeight;
         }
 
         private List<ActionCardSpec> BuildActionCards(UnitDimensionSpace space)
@@ -129,62 +131,55 @@ namespace Code.UI
             return cards;
         }
 
-        private void DrawActionsContent(float pWidth, float pViewH)
+        // 按钮与标题并排，正文和条件各占整行。测量结果只在本次绘制内使用。
+        private float MeasureActionsContent(float width, List<ActionCardSpec> cards)
         {
-            UnitDimensionSpace space = CurrentSpace();
-            if (space == null) return;
-            float u = _layout.Unit;
-            float gap = 11f * u;
-            List<ActionCardSpec> cards = BuildActionCards(space);
-            int count = cards.Count;
-            float[] cardH = new float[count];
-            float natural = 0f;
-            for (int i = 0; i < count; i++)
+            float u = _layout.Unit, total = 0f, textW = width - 28f * u;
+            int buttonPx = IPx(14f, 11f);
+            float buttonW = Mathf.Max(84f * u, SmallButtonWidth(UILocalization.Get("dim_window_execute"), buttonPx, u),
+                SmallButtonWidth(UILocalization.Get("dim_window_executed"), buttonPx, u));
+            foreach (ActionCardSpec c in cards)
             {
-                ActionCardSpec c = cards[i];
-                cardH[i] = MeasureActionCardHeight(pWidth, c.Desc, c.Enabled, c.Note);
-                natural += cardH[i] + (i > 0 ? gap : 0f);
+                c.ButtonWidth = Mathf.Min(textW * 0.40f, buttonW);
+                c.ButtonHeight = Mathf.Max(30f, 34f * u);
+                c.TitleHeight = Mathf.Max(c.ButtonHeight, TextH(c.Title, IPx(17f, 13f),
+                    textW - c.ButtonWidth - 12f * u, FontStyle.Bold));
+                c.DescriptionHeight = TextH(c.Desc, IPx(14f, 11f), textW);
+                if (!c.Enabled && !string.IsNullOrEmpty(c.Note) && c.Note != c.Desc)
+                    c.NoteHeight = TextH(c.Note, IPx(13f, 10f), textW);
+                c.Height = 34f * u + c.TitleHeight + c.DescriptionHeight
+                    + (c.NoteHeight > 0f ? 6f * u + c.NoteHeight : 0f);
+                total += c.Height + 10f * u;
             }
-            float footerH = 50f * u;
-            bool pinnedFooter = natural + gap + footerH <= pViewH;
+            return Mathf.Max(0f, total - 10f * u);
+        }
 
-            float y = 0f;
-            for (int i = 0; i < count; i++)
+        private void DrawActionsContent(float pWidth, List<ActionCardSpec> cards)
+        {
+            float u = _layout.Unit, y = 0f, pad = 14f * u, textW = pWidth - 2f * pad;
+            foreach (ActionCardSpec c in cards)
             {
-                ActionCardSpec c = cards[i];
-                Rect card = new Rect(0f, y, pWidth, cardH[i]);
-                bool hover = card.Contains(_panelLocalMouse);
-                DrawGlassCard(card, 14f * u, i == 1 || hover);
-                Color accent = c.Accent;
-                Vector2 bc = new Vector2(34f * u, y + 34f * u);
-                DSUIRoundArt.DrawDisc(new Rect(bc.x - 18f * u, bc.y - 18f * u, 36f * u, 36f * u), DSUITheme.InputBg);
-                DrawRingExact(bc, 18f * u, Alpha(accent, 0.68f));
-                DrawText(new Rect(card.x + 16f * u, card.y + 16f * u, 36f * u, 36f * u), (i + 1).ToString("00"), IPx(12.5f, 10f),
-                    accent, TextAnchor.MiddleCenter, FontStyle.Bold, false, true);
-                DrawText(new Rect(62f * u, y + 12f * u, pWidth - 80f * u, 26f * u), c.Title, IPx(18.5f, 13.5f),
-                    DSUITheme.AccentGold, TextAnchor.MiddleLeft, FontStyle.Bold);
-                float descY = y + 46f * u;
-                if (!c.Enabled && !string.IsNullOrEmpty(c.Note))
-                {
-                    int npx = IPx(10.5f, 9.5f);
-                    float nw = pWidth - 62f * u - 16f * u;
-                    float nh = TextH(c.Note, npx, nw);
-                    DrawText(new Rect(62f * u, y + 41f * u, nw, nh + 2f * u), c.Note, npx, DSUITheme.SecondaryText,
-                        TextAnchor.UpperLeft, FontStyle.Normal, true);
-                    descY = y + 41f * u + nh + 5f * u;
-                }
-                float descW = Mathf.Max(60f, pWidth - 78f * u - 96f * u);
-                DrawParagraph(62f * u, descY, descW, c.Desc, IPx(12.3f, 10.5f),
-                    c.Enabled ? DSUITheme.BodyText : DSUITheme.SecondaryText, 17.5f * u, 0);
-
-                float bw = 78f * u, bh = 26f * u;
-                Rect bb = new Rect(pWidth - 18f * u - bw, y + cardH[i] - 10f * u - bh, bw, bh);
+                var card = new Rect(0f, y, pWidth, c.Height);
+                var bb = new Rect(pWidth - pad - c.ButtonWidth, y + 12f * u + (c.TitleHeight - c.ButtonHeight) / 2f,
+                    c.ButtonWidth, c.ButtonHeight);
                 bool just = Fresh(c.Key);
-                string btnText = just ? UILocalization.Get("dim_window_executed") : UILocalization.Get("dim_window_execute");
+                DrawGlassCard(card, 8f * u, just || (c.Enabled && card.Contains(_panelLocalMouse)));
+                CosmicCanvas.DrawVLine(new Rect(1f, y + pad, 2f, c.Height - 2f * pad),
+                    c.Enabled ? c.Accent : DSUITheme.BorderDark);
+                DrawText(new Rect(pad, y + 12f * u, textW - c.ButtonWidth - 12f * u, c.TitleHeight),
+                    c.Title, IPx(17f, 13f), c.Enabled ? DSUITheme.TitleText : DSUITheme.SecondaryText,
+                    TextAnchor.MiddleLeft, FontStyle.Bold, true);
+                float descY = y + 20f * u + c.TitleHeight;
+                DrawText(new Rect(pad, descY, textW, c.DescriptionHeight), c.Desc, IPx(14f, 11f),
+                    c.Enabled ? DSUITheme.BodyText : DSUITheme.SecondaryText, TextAnchor.UpperLeft, FontStyle.Normal, true);
+                if (c.NoteHeight > 0f)
+                    DrawText(new Rect(pad, descY + c.DescriptionHeight + 6f * u, textW, c.NoteHeight),
+                        c.Note, IPx(13f, 10f), DSUITheme.WarningOrange, TextAnchor.UpperLeft, FontStyle.Normal, true);
+                string btnText = UILocalization.Get(just ? "dim_window_executed" : "dim_window_execute");
                 if (c.Enabled)
                 {
                     if (DrawSmallButton(bb, btnText, DSUITheme.AccentGold,
-                        DSUITheme.CardBgActive, Alpha(DSUITheme.AccentGold, 0.72f), IPx(12f, 10f)))
+                        DSUITheme.CardBgActive, Alpha(DSUITheme.AccentGold, 0.72f), IPx(14f, 11f)))
                     {
                         bool success = c.Action != null && c.Action();
                         DimensionRealmActionFeedback feedback = DimensionRealmActionFeedback.Apply(success);
@@ -197,21 +192,11 @@ namespace Code.UI
                 }
                 else
                 {
-                    DSUIRoundArt.DrawRound(bb, Alpha(DSUITheme.SecondaryText, 0.34f), 13f * u);
-                    DSUIRoundArt.DrawRound(new Rect(bb.x + 1f, bb.y + 1f, bb.width - 2f, bb.height - 2f), DSUITheme.InputBg, 12f * u);
-                    DrawText(bb, btnText, IPx(12f, 10f), DSUITheme.SecondaryText, TextAnchor.MiddleCenter, FontStyle.Bold);
+                    DSUIRoundArt.DrawFrame(bb, DSUITheme.InputBg, DSUITheme.BorderDark, 7f * u);
+                    DrawText(bb, btnText, IPx(14f, 11f), DSUITheme.DimText, TextAnchor.MiddleCenter, FontStyle.Bold);
                 }
-                y += cardH[i] + gap;
+                y += c.Height + 10f * u;
             }
-
-            float footerY = pinnedFooter ? pViewH - footerH : natural + gap;
-            Rect ft = new Rect(0f, footerY, pWidth, footerH);
-            DSUIRoundArt.DrawRound(ft, Alpha(DSUITheme.BorderLight, 0.55f), 12f * u);
-            DSUIRoundArt.DrawRound(new Rect(ft.x + 1f, ft.y + 1f, ft.width - 2f, ft.height - 2f), DSUITheme.InputBg, 11f * u);
-            DrawText(new Rect(12f * u, footerY + 9f * u, pWidth - 24f * u, 18f * u), UILocalization.Get("dim_ui_nav_actions"),
-                IPx(11.5f, 10f), DSUITheme.BorderLight, TextAnchor.MiddleLeft, FontStyle.Bold);
-            DrawText(new Rect(12f * u, footerY + 27f * u, pWidth - 24f * u, 18f * u), UILocalization.Get("dim_window_executed"),
-                IPx(11f, 9.5f), DSUITheme.SecondaryText, TextAnchor.MiddleLeft);
         }
         #endregion
     }

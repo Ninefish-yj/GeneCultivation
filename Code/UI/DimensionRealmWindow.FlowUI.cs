@@ -79,93 +79,63 @@ namespace Code.UI
             _uiChromeRects.Add(_uiDockRect);
 
             HandleTouchScroll();
-            DrawSpaceCanvas(_uiStageRect);
+            var spaces = _page == RealmPage.World ? DimensionRealmManager.GetAllSpaces() : null;
+            DrawSpaceCanvas(_uiStageRect, spaces);
             DrawPanelShell(l);
-            DrawPanelContent(l);
+            DrawPanelContent(l, spaces);
             DrawTabs(l);
             DrawDock(l);
             DrawHeader(l);
         }
 
         #region 顶部标题栏（整条避让左上角演武/决斗按钮，关闭按钮并入右侧）
-        private int TitleFontPx()
-        {
-            return Mathf.Max(18, Mathf.RoundToInt(_layout.TitleFontPx));
-        }
-
         private void DrawHeader(DimensionRealmLayout pL)
         {
             Rect r = _uiHeaderRect;
-            DrawGlassCard(r, 16f * pL.Unit, true);
-
-            if (pL.ShowEmblem)
+            float u = pL.Unit;
+            if (Event.current.type == EventType.Repaint)
             {
-                Rect eb = ToRect(pL.Emblem);
-                Vector2 c = eb.center;
-                float er = eb.width * 0.5f;
-                DSUIRoundArt.DrawDisc(eb, DSUITheme.InputBg);
-                DrawRingExact(c, er, Alpha(DSUITheme.AccentGold, 0.72f));
-                DrawWorldCore(c, er * 0.27f, true);
+                CosmicCanvas.DrawHairlineWithDiamond(new Rect(r.x, r.yMax - 1f, r.width, 1f),
+                    CosmicCanvas.HairlineLit, 6f * u);
+                if (pL.ShowEmblem)
+                {
+                    Rect mark = ToRect(pL.Emblem);
+                    CosmicCanvas.DrawDiamondOutline(mark, CosmicCanvas.GoldDim, 1.5f);
+                    DrawDiamondExact(mark.center, mark.width * 0.24f, CosmicCanvas.GoldBright);
+                }
             }
 
-            Rect tr = ToRect(pL.Title);
-            int titlePx = TitleFontPx();
-            DrawText(tr, UILocalization.Get("dim_ui_title"), titlePx, DSUITheme.TitleText, TextAnchor.MiddleLeft,
-                FontStyle.Bold, false, true, true);
+            Rect title = ToRect(pL.Title);
+            DrawText(title, UILocalization.Get("dim_ui_title"), Mathf.RoundToInt(pL.TitleFontPx),
+                CosmicCanvas.GoldBright, TextAnchor.MiddleLeft, FontStyle.Bold);
 
             if (pL.ShowHeaderStats)
             {
-                float u = pL.Unit;
-                int px = Mathf.Max(11, Mathf.RoundToInt(13f * u));
-                float chipH = pL.Stats.H;
-                float y = pL.Stats.Y;
-                float x = pL.Stats.X;
-                float limit = pL.Stats.Right;
-
-                float veil = DimensionRealmManager.GetVeilIntegrity();
-                bool thin = DimensionRealmManager.IsVeilThin();
-                int spaces = DimensionRealmManager.GetSpaceCount();
-                int unstable = DimensionRealmManager.GetUnstableSpaceCount();
-                int residents = DimensionRealmManager.GetInhabitantCount();
-
-                string sVeil = UILocalization.Get("dim_world_veil") + " " + Mathf.RoundToInt(veil) + "%";
-                string sSpaces = UILocalization.Get("dim_world_space_count") + " " + string.Format(UILocalization.Get("dim_world_space_count_fmt"), spaces);
-                string sUnstable = string.Format(UILocalization.Get("dim_world_unstable_count_fmt"), unstable);
-                string sResidents = string.Format(UILocalization.Get("dim_world_resident_total_fmt"), residents);
-
-                DrawHeaderChip(ref x, y, chipH, limit, sVeil, px, thin ? DSUITheme.DangerRed : DSUITheme.SuccessGreen, thin ? DSUITheme.DangerRed : DSUITheme.SuccessGreen);
-                DrawHeaderChip(ref x, y, chipH, limit, sSpaces, px, DSUITheme.BodyText, DSUITheme.AccentGold);
-                DrawHeaderChip(ref x, y, chipH, limit, sUnstable, px, unstable > 0 ? DSUITheme.DangerRed : DSUITheme.SuccessGreen,
-                    unstable > 0 ? DSUITheme.DangerRed : DSUITheme.SuccessGreen);
-                DrawHeaderChip(ref x, y, chipH, limit, sResidents, px, DSUITheme.BodyText, DSUITheme.AccentPurple);
+                // 左侧总览已有详细统计。这里仅列当前页和天幕读数，留出完整的标题列。
+                string veil = UILocalization.Get("dim_world_veil") + "  " +
+                    Mathf.RoundToInt(DimensionRealmManager.GetVeilIntegrity()) + "%";
+                Rect stats = ToRect(pL.Stats);
+                int px = IPx(15f, 12f);
+                float valueW = Mathf.Min(stats.width * 0.64f, TextW(veil, px, FontStyle.Bold));
+                float x = stats.xMax - valueW;
+                DrawText(new Rect(x, stats.y, valueW, stats.height), veil, px,
+                    DimensionRealmManager.IsVeilThin() ? DSUITheme.DangerRed : DSUITheme.AccentGold,
+                    TextAnchor.MiddleRight, FontStyle.Bold);
+                DrawDiamondExact(new Vector2(x - 18f * u, stats.center.y), 3f * u, CosmicCanvas.GoldDim);
+                DrawText(new Rect(stats.x, stats.y, x - stats.x - 36f * u, stats.height),
+                    NavLabel((int)_page), px, DSUITheme.BodyText, TextAnchor.MiddleRight);
             }
 
-            // 底部渐隐金线
-            float lineX = r.x + 18f * pL.Unit;
-            float lineW = Mathf.Max(0f, r.width - 36f * pL.Unit);
-            DrawTint(new Rect(lineX, r.yMax - 1.3f, lineW, 1.3f), Texture2D.whiteTexture, Alpha(DSUITheme.BorderLight, 0.65f));
-
-            DrawCloseButton(ToRect(pL.Close), pL.Unit);
-        }
-
-        private void DrawHeaderChip(ref float pX, float pY, float pH, float pLimit, string pText, int pPx, Color pFg, Color pDot)
-        {
-            float w = ChipWidth(pText, pPx, true);
-            if (pX + w > pLimit) return;
-            Rect cr = new Rect(pX, pY, w, pH);
-            DrawPillText(cr, pText, pPx, pFg, pDot);
-            pX += w + 8f * _layout.Unit;
+            DrawCloseButton(ToRect(pL.Close), u);
         }
 
         private void DrawCloseButton(Rect pRect, float pUnit)
         {
             bool hover = pRect.Contains(Event.current.mousePosition);
-            Vector2 c = pRect.center;
-            float rad = pRect.width * 0.5f;
-            DSUIRoundArt.DrawRound(pRect, hover ? DSUITheme.HoverBg : DSUITheme.InputBg, rad);
-            DrawRingExact(c, rad - 0.6f, hover ? DSUITheme.BorderLight : Alpha(DSUITheme.BorderLight, 0.55f));
-            int px = Mathf.Max(18, Mathf.RoundToInt(pRect.width * 0.44f));
-            DrawText(pRect, "×", px, hover ? DSUITheme.AccentGold : DSUITheme.TitleText, TextAnchor.MiddleCenter, FontStyle.Bold);
+            DSUIRoundArt.DrawFrame(pRect, hover ? DSUITheme.HoverBg : CosmicCanvas.Panel,
+                hover ? DSUITheme.AccentGold : CosmicCanvas.Hairline, pRect.width * 0.5f);
+            DrawText(pRect, "×", Mathf.Max(18, Mathf.RoundToInt(22f * pUnit)),
+                hover ? CosmicCanvas.GoldBright : DSUITheme.BodyText, TextAnchor.MiddleCenter);
             if (GUI.Button(pRect, GUIContent.none, GUIStyle.none))
             {
                 Hide();
@@ -185,31 +155,20 @@ namespace Code.UI
         {
             float u = pL.Unit;
             int px = Mathf.Max(13, Mathf.RoundToInt(16f * u));
+            Rect tabs = ToRect(pL.Tabs);
+            DSUIRoundArt.DrawRound(tabs, CosmicCanvas.VoidDeep, 7f * u);
             for (int i = 0; i < 3 && i < pL.TabCells.Length; i++)
             {
                 Rect cell = ToRect(pL.TabCells[i]);
                 bool active = (int)_page == i;
                 bool enabled = NavEnabled(i);
                 bool hover = enabled && cell.Contains(Event.current.mousePosition);
-                float radius = 12f * u;
-                if (active)
-                {
-                    DSUIRoundArt.DrawRound(cell, DSUITheme.AccentGold, radius);
-                    Rect inner = new Rect(cell.x + 1f, cell.y + 1f, cell.width - 2f, cell.height - 2f);
-                    DSUIRoundArt.DrawRound(inner, DSUITheme.CardBgActive, Mathf.Max(1f, radius - 1f));
-                }
-                else
-                {
-                    DSUIRoundArt.DrawRound(cell, hover ? DSUITheme.BorderLight : Alpha(DSUITheme.BorderLight, 0.55f), radius);
-                    Rect inner = new Rect(cell.x + 1f, cell.y + 1f, cell.width - 2f, cell.height - 2f);
-                    DSUIRoundArt.DrawRound(inner, hover ? DSUITheme.HoverBg : DSUITheme.InputBg, Mathf.Max(1f, radius - 1f));
-                }
-                Color fg = !enabled ? Alpha(DSUITheme.SecondaryText, 0.55f) : (active ? DSUITheme.AccentGold : (hover ? DSUITheme.TitleText : DSUITheme.BodyText));
-                float ds = 4.2f * u;
-                Vector2 dc = new Vector2(cell.x + 16f * u, cell.center.y);
-                DrawDiscExact(dc, ds, enabled ? (active ? DSUITheme.AccentGold : DSUITheme.SecondaryText) : Alpha(DSUITheme.SecondaryText, 0.4f));
-                DrawText(new Rect(cell.x + 27f * u, cell.y, cell.width - 30f * u, cell.height),
-                    NavLabel(i), px, fg, TextAnchor.MiddleLeft, active ? FontStyle.Bold : FontStyle.Normal);
+                if (active || hover)
+                    DSUIRoundArt.DrawFrame(cell, active ? CosmicCanvas.PanelActive : DSUITheme.HoverBg,
+                        active ? CosmicCanvas.HairlineLit : CosmicCanvas.Hairline, 7f * u);
+                Color fg = !enabled ? DSUITheme.DimText : active ? CosmicCanvas.GoldBright : DSUITheme.BodyText;
+                DrawText(new Rect(cell.x + 4f * u, cell.y, cell.width - 8f * u, cell.height),
+                    NavLabel(i), px, fg, TextAnchor.MiddleCenter, active ? FontStyle.Bold : FontStyle.Normal);
                 if (enabled && GUI.Button(cell, GUIContent.none, GUIStyle.none))
                 {
                     _page = (RealmPage)i;
@@ -225,10 +184,9 @@ namespace Code.UI
         {
             float u = pL.Unit;
             int px = Mathf.Max(13, Mathf.RoundToInt(17f * u));
-            Rect dock = ToRect(pL.Dock);
-            DSUIRoundArt.DrawRound(dock, DSUITheme.BorderLight, 14f * u);
-            Rect inner = new Rect(dock.x + 1f, dock.y + 1f, dock.width - 2f, dock.height - 2f);
-            DSUIRoundArt.DrawRound(inner, DSUITheme.CardBg, 13f * u);
+            if (Event.current.type == EventType.Repaint)
+                CosmicCanvas.DrawHairlineWithDiamond(new Rect(pL.StageInner.X, pL.Dock.Y - 12f * u,
+                    pL.StageInner.W, 1f), CosmicCanvas.Hairline, 5f);
 
             if (!pL.DockSecondary.IsDefault)
             {

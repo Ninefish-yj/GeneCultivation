@@ -16,9 +16,9 @@ namespace Code.UI
 
         private const int WindowId = 0xD5C6;
         private static float BrandH => Mathf.Max(UIScale.Px(44f), DSGUIStylePool.LineH(10) + DSGUIStylePool.LineH(17) + UIScale.Px(8f));
-        private static float ChainH => Mathf.Max(UIScale.Px(26f), DSGUIStylePool.LineH(10) + UIScale.Px(8f));
+        private static float TabsH => UIScale.AtLeast(36f, 12, 12f);
         private static float FooterH => Mathf.Max(UIScale.Px(46f), DSGUIStylePool.LineH(11) + UIScale.Px(16f));
-        private static float NavW => UIScale.Px(96f);
+        private bool _center;
         private static float RowH => UIScale.AtLeast(54f, 13, 18f);
 
         private bool _visible;
@@ -43,7 +43,7 @@ namespace Code.UI
         public static void Toggle() { if (Instance._visible) Instance.Close(); else Instance.Show(); }
         public static void ShowWindow() { Instance.Show(); }
 
-        public void Show() { _visible = true; RebuildSnapshot(); }
+        public void Show() { _center = true; _visible = true; RebuildSnapshot(); }
 
         public void Close()
         {
@@ -66,12 +66,11 @@ namespace Code.UI
         public void OnGUI()
         {
             if (!_visible) return;
-            float maxW = Mathf.Max(420f, Screen.width - 40f);
-            float maxH = Mathf.Max(360f, Screen.height - 40f);
-            if (_windowRect.width > maxW) _windowRect.width = maxW;
-            if (_windowRect.height > maxH) _windowRect.height = maxH;
-            if (_windowRect.xMax > Screen.width - 8f) _windowRect.x = Screen.width - _windowRect.width - 8f;
-            if (_windowRect.yMax > Screen.height - 8f) _windowRect.y = Screen.height - _windowRect.height - 8f;
+            Rect sa = Screen.safeArea;
+            UiBox safe = TechniqueUiLayout.ScreenSafeArea(Screen.width, Screen.height, sa.x, sa.y, sa.width, sa.height);
+            UiBox bounds = RankFrameLayout.Resolve(safe, UIScale.Factor, _windowRect.x, _windowRect.y, _center);
+            _windowRect = new Rect(bounds.X, bounds.Y, bounds.W, bounds.H);
+            _center = false;
 
             GUI.color = Color.white;
             _windowRect = GUI.Window(WindowId, _windowRect, DrawWindow, "");
@@ -86,28 +85,28 @@ namespace Code.UI
 
             CosmicCanvas.DrawBackdrop(new Rect(0f, 0f, w, h), 0.76f, 0.20f, 0.08f);
 
+            bool wide = w >= UIScale.Px(560f);
             CosmicWidgets.BrandBar(new Rect(0f, 0f, w, BrandH),
-                "RANKING · PATH OF ASCENSION", Bi("排 行 榜", "RANKING"),
-                "RANKING // " + (_sortMode + 1).ToString("00"), "LIVE SNAPSHOT", _closeAction);
+                wide ? "GENE CULTIVATION" : "", Bi("排行榜", "Ranking"),
+                wide ? "LIVE SNAPSHOT" : "", "", _closeAction);
 
-            int picked = CosmicWidgets.NodeChain(new Rect(UIScale.Px(96f), BrandH + UIScale.Px(6f), Mathf.Max(60f, w - UIScale.Px(136f)), ChainH), 3, _sortMode, true);
-            if (picked >= 0) SwitchSort(picked);
+            float pad = Mathf.Min(UIScale.Px(16f), w * 0.035f);
+            float gap = Mathf.Min(UIScale.Px(10f), h * 0.018f);
+            float tabW = (w - 2f * (pad + gap)) / 3f;
+            float tabsY = BrandH + gap;
+            for (int i = 0; i < 3; i++)
+            {
+                Rect tab = new Rect(pad + i * (tabW + gap), tabsY, tabW, TabsH);
+                if (CosmicWidgets.PillButton(tab, DimName(i), 12, _sortMode == i)) SwitchSort(i);
+            }
 
-            float headH = Mathf.Max(UIScale.Px(26f), DSGUIStylePool.LineH(11) + UIScale.Px(10f));
-            float headY = BrandH + UIScale.Px(6f) + ChainH + UIScale.Px(2f);
-            DrawListHeader(new Rect(UIScale.Px(9f), headY, w - UIScale.Px(18f), headH));
-
-            float bodyTop = headY + headH;
-            float bodyH = h - bodyTop - FooterH - UIScale.Px(6f);
-            GUILayout.BeginArea(new Rect(UIScale.Px(9f), bodyTop, w - UIScale.Px(18f), bodyH));
-            GUILayout.BeginHorizontal();
-
-            DrawNavRail();
-
-            GUILayout.Space(UIScale.Px(10f));
-            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+            float bodyTop = tabsY + TabsH + gap;
+            var viewport = new Rect(pad, bodyTop, w - 2f * pad, Mathf.Max(1f, h - bodyTop - FooterH - gap));
+            GUILayout.BeginArea(viewport);
+            Rect screenArea = new Rect(viewport.x + _windowRect.x, viewport.y + _windowRect.y, viewport.width, viewport.height);
+            _scroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_scroll, false, true), screenArea);
             float maxMetric = ComputeMaxMetric();
-            float rowW = w - UIScale.Px(26f) - NavW - UIScale.Px(16f);
+            float rowW = viewport.width - Mathf.Max(16f, GUI.skin.verticalScrollbar.fixedWidth + GUI.skin.verticalScrollbar.margin.left) - 4f;
             if (_snapshot.Count == 0) DrawEmptyState(rowW);
             for (int i = 0; i < _snapshot.Count; i++)
             {
@@ -119,10 +118,9 @@ namespace Code.UI
             GUILayout.Space(UIScale.Px(6f));
             GUILayout.EndScrollView();
 
-            GUILayout.EndHorizontal();
             GUILayout.EndArea();
 
-            string topVal = _snapshot.Count > 0 ? FormatMetric(TopMetric()) : "—";
+            string topVal = _snapshot.Count > 0 ? FormatMetric(_snapshot[0].Metric) : "—";
             CosmicWidgets.InfoFooter(new Rect(0f, h - FooterH, w, FooterH),
                 Bi("在榜 " + _snapshot.Count + " 人 · 榜首 " + topVal, "Entries " + _snapshot.Count + " · Top " + topVal), null, _refreshAction, _closeAction);
 
@@ -135,47 +133,14 @@ namespace Code.UI
             return UILocalization.IsEnglishUI ? en : zh;
         }
 
-        private string DimName()
+        private static string DimName(int mode)
         {
-            switch (_sortMode)
+            switch (mode)
             {
-                case 1: return Bi("境界", "REALM");
-                case 2: return Bi("最稳固", "STABILITY");
-                default: return Bi("综合战力", "POWER");
+                case 1: return Bi("境界", "Realm");
+                case 2: return Bi("最稳固", "Stability");
+                default: return Bi("综合战力", "Power");
             }
-        }
-
-        private float TopMetric()
-        {
-            if (_snapshot.Count == 0) return 0f;
-            return _sortMode == 2 ? _snapshot[_snapshot.Count - 1].Metric : _snapshot[0].Metric;
-        }
-
-        private void DrawListHeader(Rect r)
-        {
-            GUIStyle cap = DSGUIStylePool.Label(10, FontStyle.Normal, false, TextAnchor.MiddleLeft);
-            GUIStyle dim = DSGUIStylePool.Label(12, FontStyle.Bold, false, TextAnchor.MiddleLeft);
-            GUIStyle right = DSGUIStylePool.Label(10, FontStyle.Normal, false, TextAnchor.MiddleRight);
-            float lh = DSGUIStylePool.LineH(11);
-            float y = r.y + (r.height - lh) * 0.5f;
-
-            CosmicCanvas.DrawVLine(new Rect(r.x, y + 2f, 2f, Mathf.Max(6f, lh - 4f)), CosmicCanvas.GoldDim);
-
-            string capText = "// LIST";
-            float capW = cap.CalcSize(new GUIContent(capText)).x;
-            Color prev = GUI.color;
-            GUI.color = CosmicCanvas.Muted;
-            GUI.Label(new Rect(r.x + UIScale.Px(8f), y, capW + 2f, lh), capText, cap);
-            GUI.color = CosmicCanvas.GoldBright;
-            GUI.Label(new Rect(r.x + UIScale.Px(8f) + capW + UIScale.Px(10f), y, Mathf.Max(60f, r.width * 0.4f), lh), DimName(), dim);
-
-            string topVal = _snapshot.Count > 0 ? FormatMetric(TopMetric()) : "—";
-            GUI.color = CosmicCanvas.Muted;
-            GUI.Label(new Rect(r.x, y, r.width - UIScale.Px(6f), lh),
-                Bi("在榜 ", "Entries ") + _snapshot.Count + Bi(" 人 · 榜首 ", " · Top ") + topVal, right);
-            GUI.color = prev;
-
-            CosmicCanvas.DrawHLine(new Rect(r.x, r.yMax - 1f, r.width, 1f), CosmicCanvas.Hairline);
         }
 
         private void DrawEmptyState(float rowW)
@@ -183,44 +148,21 @@ namespace Code.UI
             GUIStyle t = DSGUIStylePool.Label(13, FontStyle.Bold, false, TextAnchor.MiddleCenter);
             GUIStyle s = DSGUIStylePool.Label(10, FontStyle.Normal, true, TextAnchor.UpperCenter);
             float th = DSGUIStylePool.LineH(13);
-            float sh = DSGUIStylePool.LineH(10);
-            float bh = Mathf.Max(UIScale.Px(96f), th + sh * 2 + UIScale.Px(34f));
+            string description = Bi("榜单只收录已完成觉醒（1 阶及以上）的单位。在单位面板完成觉醒后即可上榜。",
+                "Only awakened units (tier 1+) are listed. Awaken a unit first.");
+            float pad = UIScale.Px(18f);
+            float gap = UIScale.Px(6f);
+            float sh = DSUIText.Height(description, s, rowW - 2f * pad);
+            float bh = Mathf.Max(UIScale.Px(96f), th + gap + sh + 2f * pad);
             Rect box = GUILayoutUtility.GetRect(rowW, bh, GUILayout.Width(rowW), GUILayout.Height(bh));
             CosmicCanvas.DrawGlass(box, CosmicCanvas.Panel, CosmicCanvas.Hairline, 8f, 1f);
-
-            float y0 = box.y + Mathf.Max(UIScale.Px(12f), (box.height - (th + sh * 2 + UIScale.Px(10f))) * 0.5f);
+            float y0 = box.center.y - (th + gap + sh) * 0.5f;
             Color prev = GUI.color;
             GUI.color = CosmicCanvas.Body;
-            GUI.Label(new Rect(box.x, y0, box.width, th), Bi("暂无踏入修行的单位", "No cultivators yet"), t);
+            GUI.Label(new Rect(box.x, y0, box.width, th), Bi("暂无上榜单位", "No entries yet"), t);
             GUI.color = CosmicCanvas.Muted;
-            GUI.Label(new Rect(box.x + UIScale.Px(18f), y0 + th + UIScale.Px(6f), box.width - UIScale.Px(36f), sh * 2 + 4f),
-                Bi("榜单只收录已完成觉醒（1 阶及以上）的单位；在单位面板完成觉醒后才会出现在这里。",
-                   "Only awakened units (tier 1+) are listed. Awaken a unit first."), s);
+            GUI.Label(new Rect(box.x + pad, y0 + th + gap, box.width - pad * 2f, sh), description, s);
             GUI.color = prev;
-        }
-
-
-        private void DrawNavRail()
-        {
-            GUILayout.BeginVertical(GUILayout.Width(NavW));
-
-            Rect cap = GUILayoutUtility.GetRect(NavW, DSGUIStylePool.LineH(10), GUILayout.Width(NavW), GUILayout.Height(DSGUIStylePool.LineH(10)));
-            CosmicWidgets.SectionLabel(cap, "// NAV");
-            GUILayout.Space(UIScale.Px(6f));
-
-            string[] cn = { "综合战力", "境界", "最稳固" };
-            string[] en = { "POWER", "REALM", "STABLE" };
-            for (int i = 0; i < 3; i++)
-            {
-                float navRowH = Mathf.Max(UIScale.Px(48f), DSGUIStylePool.LineH(13) + DSGUIStylePool.LineH(9) + UIScale.Px(14f));
-                Rect r = GUILayoutUtility.GetRect(NavW, navRowH, GUILayout.Width(NavW), GUILayout.Height(navRowH));
-                int mode = i;
-                if (CosmicWidgets.NavItem(r, new CosmicWidgets.NavEntry(Bi(cn[i], en[i]), en[i]), _sortMode == i))
-                    SwitchSort(mode);
-                GUILayout.Space(UIScale.Px(4f));
-            }
-
-            GUILayout.EndVertical();
         }
 
 

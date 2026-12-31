@@ -185,6 +185,60 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
+        public void SharedHeaderColumnsAndMap_StayOutsideTheWorkingArea()
+        {
+            foreach (var screen in new[] { (360, 640), (640, 360), (768, 1024), (1024, 768), (1280, 720),
+                (1366, 768), (1920, 1080), (2560, 1080), (2560, 1440), (3840, 2160) })
+            {
+                int w = screen.Item1, h = screen.Item2;
+                var safe = new UiBox(0, 0, w, h);
+                var hud = Hd();
+                var l = DimensionRealmLayoutCore.Compute(w, h, safe, hud);
+                AssertInside(l.Title, l.Header, "title");
+                Assert.False(l.Panel.Overlaps(hud));
+                Assert.False(l.Stage.Overlaps(hud));
+                Assert.False(l.PanelContent.Overlaps(l.Tabs));
+                AssertInside(l.StageInner, l.Stage, "stage");
+                if (l.ShowHeaderStats)
+                {
+                    AssertInside(l.Stats, l.Header, "stats");
+                    Assert.False(l.Stats.Overlaps(l.Title));
+                    Assert.False(l.Stats.Overlaps(l.Close));
+                }
+                if (l.Landscape) Assert.Equal(l.Dock.Bottom, l.Tabs.Bottom, 2);
+                if (w >= 1920) Assert.False(l.SideMap.IsDefault);
+                if (w <= 768) Assert.True(l.SideMap.IsDefault);
+                if (l.SideMap.IsDefault) continue;
+                AssertInside(l.SideMap, l.StageInner, "side map");
+                Assert.True(l.SideMap.X > l.RingCenterX + l.OrbitRadius * 1.25f);
+            }
+        }
+
+        [Theory]
+        [InlineData(360, 640)]
+        [InlineData(640, 360)]
+        [InlineData(1024, 768)]
+        [InlineData(1920, 1080)]
+        [InlineData(2560, 1080)]
+        public void OrbitNodes_HaveDistinctPositionsInsideStageEvenAfterTwentySpaces(int w, int h)
+        {
+            var l = DimensionRealmLayoutCore.Compute(w, h, new UiBox(0, 0, w, h), Hd());
+            foreach (int count in new[] { 1, 2, 5, 8, 9, 10, 20, 21, 30, 48, 96 })
+            {
+                var plan = new DimensionOrbitLayout(l, count);
+                for (int i = 0; i < count; ++i)
+                {
+                    var node = plan.Node(i);
+                    AssertInside(node, l.StageInner, "node");
+                    Assert.False(node.Overlaps(l.Dock));
+                    if (!l.SideMap.IsDefault) Assert.False(node.Overlaps(l.SideMap));
+                    for (int j = 0; j < i; ++j)
+                        Assert.False(node.Overlaps(plan.Node(j)), $"count={count}, {i} overlaps {j}");
+                }
+            }
+        }
+
+        [Fact]
         public void Compute_PageChangesDockButtonArrangement_NotStarMap()
         {
             UiBox safe = new UiBox(0f, 0f, 2400f, 1080f);

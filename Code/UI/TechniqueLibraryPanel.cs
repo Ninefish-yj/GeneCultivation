@@ -106,21 +106,19 @@ namespace Code.UI
             return false;
         }
 
-        private TechniqueLibraryLayout CurrentLayout()
+        private TechniqueLibraryLayout CurrentLayout(bool followSelection = false)
         {
-            return TechniqueLibraryLayoutCore.Compute(Screen.width, Screen.height, TechniqueBarLayout.Scale,
-                _view.Count, _view.Cursor, _view.Scroll);
-        }
-
-        private int MaxScroll()
-        {
-            return Mathf.Max(0, _view.Count - CurrentLayout().VisibleRows);
+            UiBox safe = TechniqueBarLayout.SafeArea;
+            float scale = Mathf.Max(1f, TechniqueBarLayout.Scale, GeneCultivationConfig.UiFontScale);
+            return TechniqueLibraryLayoutCore.Compute(safe.W, Screen.height, scale,
+                _view.Count, followSelection ? _view.Cursor : -1, _view.Scroll,
+                safe.Y, Screen.height - safe.Bottom, true, safe.X, _view.Source.Count, UILocalization.IsEnglishUI);
         }
 
         /// <summary>保证光标所在行落在当前可视窗口内（可见行数随屏幕高度动态计算）。</summary>
         private void ClampScroll()
         {
-            _view.Scroll = CurrentLayout().FirstRow;
+            _view.Scroll = CurrentLayout(true).FirstRow;
         }
 
         private static Rect R(UiBox pBox)
@@ -160,13 +158,32 @@ namespace Code.UI
         private void OnGUI()
         {
             if (!_open) return;
+            // 布局已计入字体倍率，绘制时只应用一次。
+            bool previous = DSGUIStylePool.SuppressFontScale;
+            DSGUIStylePool.SuppressFontScale = true;
             try { Draw(); }
             catch (Exception ex) { Code.Core.Safe.Report("TechniqueLibraryPane", ex); }
+            finally { DSGUIStylePool.SuppressFontScale = previous; }
         }
 
-        private static int FontPx(int pBase, float pScale)
+        private static void SingleLine(Rect rect, string text, GUIStyle style)
         {
-            return Code.Core.GeneCultivationConfig.ScaleFont(Mathf.Max(1, Mathf.RoundToInt(pBase * pScale)));
+            var content = new GUIContent(text);
+            if (!string.IsNullOrEmpty(text) && style.CalcSize(content).x > rect.width)
+            {
+                int left = 0, right = text.Length;
+                while (left < right)
+                {
+                    int n = (left + right + 1) / 2;
+                    content.text = text.Substring(0, n) + "…";
+                    if (style.CalcSize(content).x <= rect.width) left = n;
+                    else right = n - 1;
+                }
+                if (left > 0 && char.IsHighSurrogate(text[left - 1])) left--;
+                content.text = text.Substring(0, left) + "…";
+                content.tooltip = text;
+            }
+            GUI.Label(rect, content, style);
         }
 
         private void Draw()
@@ -188,13 +205,12 @@ namespace Code.UI
             DSUIRoundArt.DrawShadow(new Rect(box.x, box.y + 5f * s, box.width, box.height), new Color(0f, 0f, 0f, 0.5f), 12f * s);
             DSUIRoundArt.DrawFrame(box, DSUITheme.WindowBg, DSUITheme.BorderLight, 10f * s, s);
 
-            GUI.Label(R(L.Title), TitleText(L), TitleStyle(s));
-            GUI.Label(R(L.Subtitle),
-                UILocalization.IsEnglishUI
-                    ? (L.Compact ? "Select then 1~9 / slot to bind; F for domains; R/Esc close"
-                                 : "Select a row then 1~9 / a slot below to bind; F opens domains; R/Esc or × closes")
-                    : (L.Compact ? "点选按 1~9 / 槽位绑定；域技按 F；R/Esc 关闭"
-                                 : "点选一条按 1~9 / 下方槽位绑定；域技按 F 开域；R/Esc 或点 × 关闭"), SubStyle(s));
+            SingleLine(R(L.Title), TitleText(L), TitleStyle(s));
+            string help = L.Compact
+                ? UILocalization.Tr("1–9 绑定   F 开域   R/Esc 关闭", "1–9 Bind   F Domain   R/Esc Close")
+                : UILocalization.Tr("选择技巧后，按 1–9 或点击槽位绑定　·　F 开域　·　R/Esc 关闭",
+                    "Select a technique   ·   1–9 or click a slot to bind   ·   F Domain   ·   R/Esc Close");
+            SingleLine(R(L.Subtitle), help, SubStyle(s));
 
             // 关闭按钮：触屏没有 Esc，必须有个能点掉的；矩形由响应式布局算好，始终在窗口内。
             Rect closeR = R(L.Close);
@@ -221,12 +237,13 @@ namespace Code.UI
 
             if (_view.IsEmpty)
             {
-                Rect empty = new Rect(L.ListArea.X + 6f * s, L.ListArea.Y + 8f * s,
-                    Mathf.Max(10f, L.ListArea.W - 12f * s), Mathf.Max(16f * s, L.RowHeight - 10f * s));
+                Rect empty = R(L.ListArea);
+                empty.xMin += 8f * s;
+                empty.xMax -= 8f * s;
                 string msg = _view.Source.Count == 0
                     ? UILocalization.Tr("该单位当前没有可列出的技巧", "No techniques available for this unit")
                     : UILocalization.Tr("没有匹配「" + _view.Query + "」的技巧", "No techniques match \"" + _view.Query + "\"");
-                GUI.Label(empty, msg, SubStyle(s));
+                SingleLine(empty, msg, SubStyle(s));
             }
 
             // 底部九个槽位按钮：矩形随可用宽度等分，始终落在窗口内（窄屏自动变窄）。
@@ -251,12 +268,18 @@ namespace Code.UI
         {
             if (!pLayout.ShowQuery) return;
             Rect searchR = R(pLayout.Search);
+            if (string.IsNullOrEmpty(_view.Query)) searchR.xMax = pLayout.SearchClear.Right;
             bool searchHover = searchR.Contains(Event.current.mousePosition);
             DSUIRoundArt.DrawFrame(searchR, searchHover ? DSUITheme.HoverBg : DSUITheme.InputBg,
                 searchHover ? DSUITheme.AccentBlue : DSUITheme.BorderDark, 6f * pScale, pScale);
 
             string prevQuery = _view.Query;
+            searchR.xMin += 10f * pScale;
+            searchR.xMax -= 10f * pScale;
+            GUI.SetNextControlName("GC.Technique.Search");
             string next = GUI.TextField(searchR, prevQuery, QueryStyle(pScale));
+            if (string.IsNullOrEmpty(next) && GUI.GetNameOfFocusedControl() != "GC.Technique.Search")
+                SingleLine(searchR, UILocalization.Tr("搜索技巧名称、编号或类别", "Search by name, ID or type"), SubStyle(pScale));
             if (next == null) next = string.Empty;
             if (!string.Equals(prevQuery, next, StringComparison.Ordinal))
             {
@@ -271,7 +294,7 @@ namespace Code.UI
                 bool clearHover = clearR.Contains(Event.current.mousePosition);
                 DSUIRoundArt.DrawFrame(clearR, clearHover ? DSUITheme.HoverBg : DSUITheme.InputBg,
                     clearHover ? DSUITheme.AccentBlue : DSUITheme.BorderDark, 6f * pScale, pScale);
-                GUI.Label(clearR, UILocalization.Tr("清除", "Clear"), CloseStyle(pScale));
+                GUI.Label(clearR, UILocalization.Tr("清除", "Clear"), SlotBtnStyle(pScale));
                 if (GUI.Button(clearR, GUIContent.none, GUIStyle.none))
                 {
                     _view.Clear();
@@ -282,19 +305,19 @@ namespace Code.UI
 
         private static GUIStyle CloseStyle(float pScale)
         {
-            return DSGUIStylePool.LabelColored(Mathf.RoundToInt(18f * pScale), FontStyle.Bold,
+            return DSGUIStylePool.LabelColored(Mathf.Max(14, Mathf.RoundToInt(18f * pScale)), FontStyle.Bold,
                 TextAnchor.MiddleCenter, DSUITheme.BodyText);
         }
 
         private static GUIStyle SlotBtnStyle(float pScale)
         {
-            return DSGUIStylePool.LabelColored(Mathf.RoundToInt(13f * pScale), FontStyle.Bold,
+            return DSGUIStylePool.LabelColored(Mathf.Max(12, Mathf.RoundToInt(14f * pScale)), FontStyle.Bold,
                 TextAnchor.MiddleCenter, DSUITheme.BodyText);
         }
 
         private static GUIStyle QueryStyle(float pScale)
         {
-            return DSGUIStylePool.LabelColored(Mathf.RoundToInt(13f * pScale), FontStyle.Normal,
+            return DSGUIStylePool.LabelColored(Mathf.Max(12, Mathf.RoundToInt(14f * pScale)), FontStyle.Normal,
                 TextAnchor.MiddleLeft, DSUITheme.BodyText, false);
         }
 
@@ -303,14 +326,12 @@ namespace Code.UI
             if (_unit == null) return UILocalization.Tr("技巧", "Techniques");
             string entry = AbilityCodexIdentity.GetId(_unit);
             if (string.IsNullOrEmpty(entry)) return UILocalization.Tr("技巧", "Techniques");
-            int visible = pLayout != null ? pLayout.VisibleRows : VisibleRowsFallback;
+            int visible = pLayout.VisibleRows;
             if (_view.Count <= visible) return UILocalization.Tr("技巧 · " + _view.Count + " 条", "Techniques · " + _view.Count);
-            int first = pLayout != null ? pLayout.FirstRow : Mathf.Clamp(_view.Scroll, 0, MaxScroll());
+            int first = pLayout.FirstRow;
             int last = Mathf.Min(_view.Count, first + visible);
             return UILocalization.Tr("技巧 · " + _view.Count + " 条（" + (first + 1) + "-" + last + "）", "Techniques · " + _view.Count + " (" + (first + 1) + "-" + last + ")");
         }
-
-        private const int VisibleRowsFallback = 12;
 
         private void DrawRow(int pIndex, Rect pRect, float pScale, TechniqueLibraryLayout pLayout)
         {
@@ -319,7 +340,7 @@ namespace Code.UI
             bool hover = pRect.Contains(Event.current.mousePosition);
             bool usable = TechniqueDb.CanUse(_unit, def);
 
-            Color bg = cur ? DSUITheme.CardBgActive : hover ? DSUITheme.HoverBg : DSUITheme.InputBg;
+            Color bg = cur ? DSUITheme.CardBgActive : hover ? DSUITheme.HoverBg : DSUITheme.CardBg;
             DSUIRoundArt.DrawFrame(pRect, bg, cur ? DSUITheme.AccentGold : hover ? DSUITheme.AccentBlue
                 : DSUITheme.BorderDark, 7f * pScale, pScale);
 
@@ -329,13 +350,13 @@ namespace Code.UI
             GUI.Label(new Rect(pRect.x + pLayout.IndexX, pRect.y + 2f * pScale, pLayout.IndexW, pRect.height - 4f * pScale),
                 (pIndex + 1).ToString(), IndexStyle(pScale, tint));
 
-            if (pLayout.NameW > 0f)
-                GUI.Label(new Rect(pRect.x + pLayout.NameX, pRect.y + 1f * pScale, pLayout.NameW, pRect.height - 2f * pScale),
-                    DisplayName(def), NameStyle(pScale, usable));
-            if (pLayout.ShowEn && pLayout.EnW > 20f && !UILocalization.IsEnglishUI)
-                GUI.Label(new Rect(pRect.x + pLayout.EnX, pRect.y + 1f * pScale, pLayout.EnW, pRect.height - 2f * pScale),
+            Rect name = R(pLayout.NameBox);
+            name.position += pRect.position;
+            SingleLine(name, DisplayName(def), NameStyle(pScale, usable));
+            if (pLayout.ShowEn)
+                SingleLine(new Rect(pRect.x + pLayout.EnX, pRect.y, pLayout.EnW, pRect.height),
                     def.NameEn, SubStyle(pScale));
-            if (pLayout.ShowTail && pLayout.TailW > 20f)
+            if (pLayout.ShowTail || pLayout.Compact)
             {
                 string rageTail = def.RageCost > 0f
                     ? (UILocalization.IsEnglishUI ? "  Rage " + Mathf.RoundToInt(def.RageCost) : "　怒气 " + Mathf.RoundToInt(def.RageCost))
@@ -343,8 +364,9 @@ namespace Code.UI
                 string tail = UILocalization.IsEnglishUI
                     ? (TechniqueDb.IsDomain(def) ? "Domain  " : "") + def.Kind + "  T" + def.RequireRealmTier + "  CD " + Mathf.RoundToInt(def.Cooldown) + "s" + rageTail
                     : (TechniqueDb.IsDomain(def) ? "域技　" : "") + def.Kind + "　" + def.RequireRealmTier + "阶　冷 " + Mathf.RoundToInt(def.Cooldown) + "s" + rageTail;
-                GUI.Label(new Rect(pRect.x + pLayout.TailX, pRect.y + 1f * pScale, pLayout.TailW, pRect.height - 2f * pScale),
-                    tail, SubRightStyle(pScale));
+                Rect detail = R(pLayout.DetailBox);
+                detail.position += pRect.position;
+                SingleLine(detail, tail, pLayout.Compact ? SubStyle(pScale) : SubRightStyle(pScale));
             }
 
             if (GUI.Button(pRect, GUIContent.none, GUIStyle.none))
@@ -363,32 +385,32 @@ namespace Code.UI
 
         private static GUIStyle TitleStyle(float pScale)
         {
-            return DSGUIStylePool.LabelColored(Mathf.RoundToInt(16f * pScale), FontStyle.Bold,
-                TextAnchor.UpperLeft, DSUITheme.TitleText);
+            return DSGUIStylePool.LabelColored(Mathf.Max(14, Mathf.RoundToInt(18f * pScale)), FontStyle.Bold,
+                TextAnchor.MiddleLeft, DSUITheme.TitleText, false);
         }
 
         private static GUIStyle SubStyle(float pScale)
         {
-            return DSGUIStylePool.LabelColored(Mathf.RoundToInt(11f * pScale), FontStyle.Normal,
-                TextAnchor.UpperLeft, DSUITheme.DimText);
+            return DSGUIStylePool.LabelColored(Mathf.Max(12, Mathf.RoundToInt(12f * pScale)), FontStyle.Normal,
+                TextAnchor.MiddleLeft, DSUITheme.DimText, false);
         }
 
         private static GUIStyle SubRightStyle(float pScale)
         {
-            return DSGUIStylePool.LabelColored(Mathf.RoundToInt(11f * pScale), FontStyle.Normal,
-                TextAnchor.MiddleRight, DSUITheme.DimText);
+            return DSGUIStylePool.LabelColored(Mathf.Max(12, Mathf.RoundToInt(12f * pScale)), FontStyle.Normal,
+                TextAnchor.MiddleRight, DSUITheme.SecondaryText, false);
         }
 
         private static GUIStyle IndexStyle(float pScale, Color pTint)
         {
-            return DSGUIStylePool.LabelColored(Mathf.RoundToInt(14f * pScale), FontStyle.Bold,
-                TextAnchor.MiddleCenter, pTint);
+            return DSGUIStylePool.LabelColored(Mathf.RoundToInt(12f * pScale), FontStyle.Bold,
+                TextAnchor.MiddleCenter, pTint, false);
         }
 
         private static GUIStyle NameStyle(float pScale, bool pUsable)
         {
-            return DSGUIStylePool.LabelColored(Mathf.RoundToInt(13f * pScale), FontStyle.Normal,
-                TextAnchor.UpperLeft, pUsable ? DSUITheme.BodyText : DSUITheme.DimText);
+            return DSGUIStylePool.LabelColored(Mathf.Max(12, Mathf.RoundToInt(14f * pScale)), FontStyle.Normal,
+                TextAnchor.MiddleLeft, pUsable ? DSUITheme.BodyText : DSUITheme.DimText, false);
         }
     }
 }

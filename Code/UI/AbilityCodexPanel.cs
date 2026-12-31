@@ -64,8 +64,10 @@ public partial class AbilityCodexPanel : MonoBehaviour
 
 	private Vector2 _genericScroll;
 
-	/// <summary>阶位图鉴降级两栏形态下，进阶路径栏的单列滚动位置（三栏模式不使用）。</summary>
+	/// <summary>导航和阶位路径独立滚动，适配小屏及大字号。</summary>
 	private Vector2 _realmPathScroll;
+	private Vector2 _realmCardsScroll;
+	private Vector2 _navScroll;
 
 	private int _selectedRealmTier;
 
@@ -91,7 +93,7 @@ public partial class AbilityCodexPanel : MonoBehaviour
 		_listScroll = Vector2.zero;
 		_detailScroll = Vector2.zero;
 		_genericScroll = Vector2.zero;
-		_realmPathScroll = Vector2.zero;
+		_realmCardsScroll = _realmPathScroll = Vector2.zero;
 		_selectedRealmTier = -1;
 		_newSectName = UILocalization.Get("new_sect_name");
 		_statusMessage = "";
@@ -150,29 +152,20 @@ public partial class AbilityCodexPanel : MonoBehaviour
 	}
 
 
-	private float NavWidth => 136f;
-	private float LeftPanelWidth => 246f;
+	private Rect _archiveArea;
+	private Rect _listArea;
+	private float LeftPanelWidth => _archiveArea.width;
 	/// <summary>
 	/// 底部信息条高度：设计下限 28 屏素，字号放大到信息条里的字（以及关闭/刷新圆键）装不下时自动顶开。
 	/// 口径与 CultivationRankWindow.FooterH 一致，1.0 档仍是 28（LineH(13)=20 + 8 = 28）。
 	/// </summary>
 	private float FooterH => Mathf.Max(28f, DSGUIStylePool.LineH(13) + UIScale.Px(8f));
-	private float _titleBarH = 30f;
 	private Vector2 _leftScroll = Vector2.zero;
 	private Rect _contentScreenRect;
-	private float ContentHeight => Mathf.Max(120f, (_windowRect).height - _titleBarH - FooterH - 12f);
-
-	private Rect LeftScrollArea()
-	{
-		return new Rect(_contentScreenRect.x + NavWidth, _contentScreenRect.y,
-			LeftPanelWidth, Mathf.Max(50f, _contentScreenRect.height));
-	}
-
-	private Rect GenericScrollArea()
-	{
-		return new Rect(_contentScreenRect.x + NavWidth + LeftPanelWidth, _contentScreenRect.y,
-			Mathf.Max(50f, _contentScreenRect.width - NavWidth - LeftPanelWidth), Mathf.Max(50f, _contentScreenRect.height));
-	}
+	private float ContentHeight => _listArea.height;
+	private Rect ScreenRect(Rect local) => new Rect(_contentScreenRect.x + local.x, _contentScreenRect.y + local.y, local.width, local.height);
+	private Rect LeftScrollArea() => ScreenRect(_archiveArea);
+	private Rect GenericScrollArea() => ScreenRect(_listArea);
 
 	private float SpacingSmall => Mathf.Max(6f, (float)_currentFontSize * 0.4f);
 

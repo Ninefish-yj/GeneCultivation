@@ -84,7 +84,8 @@ namespace Code.UI
         private void DrawAbilityFilterButton(int pFilter, string pLabel, int pCount)
         {
             bool on = _abilitySeriesFilter == pFilter;
-            string text = (on ? "● " : "") + pLabel + "  (" + pCount + ")";
+            string text = pLabel + "  (" + pCount + ")";
+            GUILayout.Space(3f);
             if (PillBtnFill(text, _currentFontSize - 2, on))
             {
                 if (_abilitySeriesFilter != pFilter)
@@ -114,7 +115,7 @@ namespace Code.UI
             int from = _abilityPage * AbilityPageSize;
             int to = Mathf.Min(total, from + AbilityPageSize);
             float pagerH = pages > 1 ? CosmicWidgets.PillH(_currentFontSize - 2) + 10f : 0f;
-            float listH = ContentHeight - 24f - pagerH;
+            float listH = Mathf.Max(28f, ContentHeight - 6f - pagerH);
 
             _abilityScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_abilityScroll,
                 new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.Height(listH) }), GenericScrollArea());
@@ -158,27 +159,39 @@ namespace Code.UI
         {
             bool expanded = _abilityExpandedId == pEntry.Id;
             string tierName = TierNameOf(pEntry);
-            float rowH = UIScale.AtLeast(36f, _currentFontSize, 12f);
-            Rect rowRect = GUILayoutUtility.GetRect(0f, rowH, GUILayout.ExpandWidth(true));
-
+            string number = "#" + NumberOf(pEntry).ToString("000");
+            string name = DisplayNameOf(pEntry);
+            string arrow = expanded ? "▼" : "▶";
+            int small = Mathf.Max(9, _currentFontSize - 3);
+            FontStyle weight = expanded ? FontStyle.Bold : FontStyle.Normal;
+            GUIStyle indexStyle = DSGUIStylePool.Label(small, FontStyle.Bold, false, TextAnchor.MiddleLeft);
+            GUIStyle nameStyle = DSGUIStylePool.Label(_currentFontSize, weight, false, TextAnchor.MiddleLeft);
+            GUIStyle tierStyle = DSGUIStylePool.Label(small, FontStyle.Normal, false, TextAnchor.MiddleRight);
+            float gap = Mathf.Min(12f, UIScale.Px(8f));
+            // Layout 事件没有最终行宽，预留滚动条后按本页可用宽度决定行高。
+            float available = Mathf.Max(1f, _listArea.width - ScrollGutter());
+            float left = Mathf.Min(available * 0.28f, indexStyle.CalcSize(new GUIContent("#888")).x + gap * 2.5f);
+            float right = Mathf.Min(available * 0.17f, gap * 2f + nameStyle.fontSize);
+            RealmCodexLayout.SplitLabel(available - left - right, gap,
+                nameStyle.CalcSize(new GUIContent(name)).x, DSGUIStylePool.LineH(_currentFontSize),
+                tierStyle.CalcSize(new GUIContent(tierName)).x, DSGUIStylePool.LineH(small),
+                out UiBox title, out UiBox meta);
+            float rowH = Mathf.Max(38f, meta.Bottom + 14f);
+            Rect rowRect = GUILayoutUtility.GetRect(0f, rowH, GUILayout.ExpandWidth(true), GUILayout.Height(rowH));
             CosmicWidgets.CardRow(rowRect, expanded);
-
-            GUIStyle idxStyle = DSGUIStylePool.Label(Mathf.Max(9, _currentFontSize - 3), FontStyle.Bold, false, TextAnchor.MiddleLeft);
-            GUI.color = DSUITheme.AccentLime;
-            GUI.Label(new Rect(rowRect.x + UIScale.Px(10f), rowRect.y, UIScale.Px(46f), rowRect.height), "#" + NumberOf(pEntry).ToString("000"), idxStyle);
-
-            GUIStyle nameStyle = DSGUIStylePool.Label(_currentFontSize, expanded ? FontStyle.Bold : FontStyle.Normal, false, TextAnchor.MiddleLeft);
-            GUI.color = DSUITheme.TitleText;
-            GUI.Label(new Rect(rowRect.x + UIScale.Px(60f), rowRect.y, Mathf.Max(UIScale.Px(60f), rowRect.width - UIScale.Px(250f)), rowRect.height), DisplayNameOf(pEntry), nameStyle);
-
-            GUIStyle tierStyle = DSGUIStylePool.Label(Mathf.Max(9, _currentFontSize - 3), FontStyle.Normal, false, TextAnchor.MiddleRight);
-            GUI.color = DSUITheme.SecondaryText;
-            GUI.Label(new Rect(rowRect.xMax - UIScale.Px(184f), rowRect.y, UIScale.Px(164f), rowRect.height), "[" + tierName + "]", tierStyle);
-
-            GUIStyle triStyle = DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, false, TextAnchor.MiddleRight);
-            GUI.color = DSUITheme.AccentLime;
-            GUI.Label(new Rect(rowRect.xMax - UIScale.Px(16f), rowRect.y, UIScale.Px(12f), rowRect.height), expanded ? "▼" : "▶", triStyle);
-            GUI.color = Color.white;
+            float x = rowRect.x + left;
+            float y = rowRect.center.y - meta.Bottom * 0.5f;
+            float indexW = Mathf.Max(1f, left - gap * 1.5f);
+            Label2(new Rect(rowRect.x + gap, rowRect.y, indexW, rowH), number,
+                CosmicWidgets.FitLabel(small, FontStyle.Bold, TextAnchor.MiddleLeft, number, indexW),
+                expanded ? CosmicCanvas.GoldBright : CosmicCanvas.GoldDim);
+            Label2(new Rect(x, y, title.W, title.H), name,
+                CosmicWidgets.FitLabel(_currentFontSize, weight, TextAnchor.MiddleLeft, name, title.W), DSUITheme.TitleText);
+            TextAnchor alignment = meta.Y > 0f ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
+            Label2(new Rect(x + meta.X, y + meta.Y, meta.W, meta.H), tierName,
+                CosmicWidgets.FitLabel(small, FontStyle.Normal, alignment, tierName, meta.W), DSUITheme.SecondaryText);
+            Label2(new Rect(rowRect.xMax - right, rowRect.y, right, rowH), arrow,
+                CosmicWidgets.FitLabel(small, FontStyle.Normal, TextAnchor.MiddleCenter, arrow, right), CosmicCanvas.Gold);
 
             if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && rowRect.Contains(Event.current.mousePosition))
             {
@@ -193,10 +206,8 @@ namespace Code.UI
         private void DrawAbilityDetail(AbilityCodexEntry pEntry)
         {
             GUILayout.BeginVertical(CosmicWidgets.PanelStyle());
-            float __dh = Mathf.Max(20f, DSGUIStylePool.LineH(13));
-            Rect __dr = GUILayoutUtility.GetRect(10f, __dh, GUILayout.ExpandWidth(true), GUILayout.Height(__dh));
-            CosmicWidgets.BlockTitle(__dr, "#" + NumberOf(pEntry).ToString("000") + "  " + DisplayNameOf(pEntry)
-                + "  ·  " + SeriesNameOf(pEntry.Series) + "  ·  " + TierNameOf(pEntry), CosmicCanvas.Gold);
+            DSGUIHelper.ColoredLabel(DisplayNameOf(pEntry) + "  ·  " + SeriesNameOf(pEntry.Series),
+                CosmicCanvas.Gold, _currentFontSize, FontStyle.Bold);
 
             {
                 DSGUIHelper.ColoredLabel(AbilityQuality.QualityLabel(pEntry), CosmicCanvas.GoldBright, _currentFontSize);

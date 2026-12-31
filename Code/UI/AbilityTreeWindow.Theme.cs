@@ -8,18 +8,17 @@ namespace Code.UI
     {
         private static class Theme
         {
-            public static readonly Color InkBg     = new Color(0.050f, 0.050f, 0.054f, 0.97f);
-            public static readonly Color NavBg     = new Color(0.050f, 0.050f, 0.054f, 1.00f);
-            public static readonly Color PanelBg   = new Color(0.090f, 0.090f, 0.096f, 0.92f);
-            public static readonly Color PanelSoft = new Color(0.075f, 0.075f, 0.080f, 0.90f);
-            public static readonly Color Border    = new Color(0.300f, 0.300f, 0.315f, 0.70f);
-            public static readonly Color BorderDim = new Color(0.170f, 0.170f, 0.180f, 0.65f);
-            public static readonly Color TitleText = new Color(0.960f, 0.950f, 0.920f, 1.00f);
-            public static readonly Color BodyText  = new Color(0.790f, 0.790f, 0.775f, 1.00f);
-            public static readonly Color DimText   = new Color(0.700f, 0.680f, 0.650f, 1.00f);
-            public static readonly Color FaintText = new Color(0.545f, 0.530f, 0.510f, 1.00f);
+            public static readonly Color NavBg     = CosmicCanvas.Panel;
+            public static readonly Color PanelBg   = CosmicCanvas.Panel;
+            public static readonly Color PanelSoft = DSUITheme.PanelBg;
+            public static readonly Color Border    = CosmicCanvas.GoldDim;
+            public static readonly Color BorderDim = CosmicCanvas.Hairline;
+            public static readonly Color TitleText = DSUITheme.TitleText;
+            public static readonly Color BodyText  = DSUITheme.BodyText;
+            public static readonly Color DimText   = DSUITheme.SecondaryText;
+            public static readonly Color FaintText = DSUITheme.DimText;
             public static readonly Color AccentRed = new Color(0.800f, 0.205f, 0.180f, 1.00f);
-            public static readonly Color LineGray  = new Color(0.260f, 0.260f, 0.275f, 0.45f);
+            public static readonly Color LineGray  = CosmicCanvas.Hairline;
             public static readonly Color InkWater  = new Color(0.930f, 0.920f, 0.890f, 0.045f);
         }
 
@@ -83,7 +82,7 @@ namespace Code.UI
             _navTitleStyle.normal.textColor = Theme.DimText;
 
             _navItemActive = new GUIStyle(_bodyStyle) { alignment = TextAnchor.MiddleLeft };
-            _navItemActive.normal.textColor = Theme.TitleText;
+            _navItemActive.normal.textColor = DSUITheme.AccentGold;
 
             _navItemNormal = new GUIStyle(_bodyStyle) { alignment = TextAnchor.MiddleLeft };
             _navItemNormal.normal.textColor = Theme.BodyText;
@@ -92,7 +91,7 @@ namespace Code.UI
             _displayStyle.normal.textColor = Theme.TitleText;
 
             _kickerStyle = new GUIStyle(GUI.skin.label) { fontSize = Code.Core.GeneCultivationConfig.ScaleFont(10), fontStyle = FontStyle.Bold, wordWrap = false };
-            _kickerStyle.normal.textColor = Theme.AccentRed;
+            _kickerStyle.normal.textColor = DSUITheme.AccentGold;
 
             _indexStyle = new GUIStyle(GUI.skin.label) { fontSize = Code.Core.GeneCultivationConfig.ScaleFont(22), fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperRight };
             _indexStyle.normal.textColor = Theme.FaintText;

@@ -24,15 +24,26 @@ namespace Code.UI
 
         private void DrawPanelShell(DimensionRealmLayout pL)
         {
-            DrawGlassCard(ToRect(pL.Panel), 18f * pL.Unit, false);
+            if (Event.current.type != EventType.Repaint) return;
+            Rect panel = ToRect(pL.Panel);
+            CosmicCanvas.DrawGlassPanel(panel, CosmicCanvas.Panel, CosmicCanvas.Hairline, 8f * pL.Unit);
+            CosmicCanvas.DrawCornerBrackets(panel, CosmicCanvas.HairlineLit, 14f * pL.Unit, 1.5f);
         }
 
-        private void DrawPanelContent(DimensionRealmLayout pL)
+        private void DrawPanelContent(DimensionRealmLayout pL, List<UnitDimensionSpace> spaces)
         {
             Rect view = _uiPanelContentRect;
             if (view.width <= 1f || view.height <= 1f) return;
 
-            float contentH = MeasurePanelContent(view.width, view.height);
+            UnitDimensionSpace selected = CurrentSpace();
+            List<ActionCardSpec> cards = _page == RealmPage.Actions ? BuildActionCards(selected) : null;
+            float natural = _page == RealmPage.World ? WorldContent(view.width, spaces, false)
+                : _page == RealmPage.Detail ? MeasureDetailContent(view.width)
+                : MeasureActionsContent(view.width, cards);
+            UnitDimensionSpace mapSpace = selected ?? (spaces != null && spaces.Count > 0 ? spaces[0] : null);
+            float mapY = natural + 12f * pL.Unit;
+            float mapH = pL.SideMap.IsDefault && mapSpace != null ? Mathf.Min(view.width, 230f * pL.Unit) + 130f * pL.Unit : 0f;
+            float contentH = Mathf.Max(view.height, mapH > 0f ? mapY + mapH : natural);
             float maxScroll = Mathf.Max(0f, contentH - view.height);
             _panelScroll.y = Mathf.Clamp(_panelScroll.y, 0f, maxScroll);
 
@@ -52,17 +63,26 @@ namespace Code.UI
             GUI.BeginGroup(new Rect(0f, -_panelScroll.y, view.width, contentH));
             try
             {
+                if (mapH > 0f && mapY < _panelScroll.y + view.height)
+                    DrawLiveMiniMap(new Rect(0f, mapY, view.width, mapH), mapSpace, _page == RealmPage.World);
                 switch (_page)
                 {
-                    case RealmPage.World: DrawWorldContent(view.width, view.height); break;
+                    case RealmPage.World: WorldContent(view.width, spaces, true); break;
                     case RealmPage.Detail: DrawDetailContent(view.width, view.height); break;
-                    default: DrawActionsContent(view.width, view.height); break;
+                    default: DrawActionsContent(view.width, cards); break;
                 }
             }
             finally
             {
                 GUI.EndGroup();
                 GUI.EndClip();
+            }
+            if (maxScroll > 0f)
+            {
+                float thumb = Mathf.Min(view.height, Mathf.Max(24f * pL.Unit, view.height * view.height / contentH));
+                float y = view.y + _panelScroll.y / maxScroll * (view.height - thumb);
+                DSUIRoundArt.DrawRound(new Rect(view.xMax + 4f * pL.Unit, y, 3f * pL.Unit, thumb),
+                    CosmicCanvas.HairlineLit, 2f);
             }
         }
 
@@ -88,71 +108,16 @@ namespace Code.UI
                 TextAnchor.MiddleLeft, FontStyle.Bold);
         }
 
-        private void DrawChipAt(float pX, float pY, string pText, int pPx, Color pFg, Color pBg, Color pBorder, Color? pDot)
-        {
-            float w = ChipWidth(pText, pPx, pDot.HasValue);
-            float h = pPx + 10f * _layout.Unit;
-            DrawChip(new Rect(pX, pY, w, h), pText, pPx, pFg, pBg, pBorder, pDot);
-        }
-
-        private void DrawChipRight(float pRight, float pY, string pText, int pPx, Color pFg, Color pBg, Color pBorder, Color? pDot)
-        {
-            float w = ChipWidth(pText, pPx, pDot.HasValue);
-            float h = pPx + 10f * _layout.Unit;
-            DrawChip(new Rect(pRight - w, pY, w, h), pText, pPx, pFg, pBg, pBorder, pDot);
-        }
-
         private static string StageDescKey(UnitDimensionSpace pSpace)
         {
             return DimensionRealmRules.StageLocaleKey(pSpace.StageEnum) + "_desc";
         }
 
         #region 内容高度测量（与绘制共用同一套卡片高度公式）
-        private float MeasurePanelContent(float pWidth, float pViewH)
-        {
-            if (_page == RealmPage.World) return MeasureWorldContent(pWidth, pViewH);
-            if (_page == RealmPage.Detail) return MeasureDetailContent(pWidth, pViewH);
-            return MeasureActionsContent(pWidth, pViewH);
-        }
-
-        private float WorldHintHeight(float pWidth)
-        {
-            float u = _layout.Unit;
-            int px = IPx(11.5f, 10f);
-            float tw = Mathf.Max(80f, pWidth - 32f * u);
-            float h1 = Mathf.Max(17f * u, TextH(UILocalization.Get("dim_world_owner"), px, tw));
-            float h2 = Mathf.Max(17f * u, TextH(UILocalization.Get("dim_world_hint"), px, tw));
-            return 14f * u + h1 + 6f * u + h2 + 12f * u;
-        }
-
-        private float WorldNaturalHeight(float pWidth, out bool pHasList)
-        {
-            float u = _layout.Unit;
-            float gap = 12f * u;
-            List<UnitDimensionSpace> spaces = DimensionRealmManager.GetAllSpaces();
-            int count = spaces == null ? 0 : spaces.Count;
-            pHasList = count > 0;
-            float listH = pHasList ? 44f * u + count * 60f * u + 8f * u : 24f * u + 3f * 56f * u + 6f * u;
-            return 120f * u + gap + 104f * u + gap + listH;
-        }
-
-        private float MeasureWorldContent(float pWidth, float pViewH)
-        {
-            float u = _layout.Unit;
-            bool hasList;
-            float natural = WorldNaturalHeight(pWidth, out hasList);
-            float hintH = WorldHintHeight(pWidth);
-            float total = natural + 14f * u + hintH;
-            return total <= pViewH ? pViewH : total;
-        }
-
         private float MeasureCardAHeight(float pWidth, UnitDimensionSpace pSpace)
         {
-            float u = _layout.Unit;
-            int px = IPx(12.5f, 10.5f);
-            float descH = TextH(UILocalization.Get(StageDescKey(pSpace)), px, Mathf.Max(80f, pWidth - 32f * u));
-            descH = Mathf.Min(descH, 3f * 19f * u);
-            return Mathf.Max(196f * u, 140f * u + descH + 14f * u);
+            return 94f * _layout.Unit + TextH(UILocalization.Get(StageDescKey(pSpace)),
+                IPx(14f, 11f), pWidth - 28f * _layout.Unit);
         }
 
         private bool DetailSingleColumn(float pWidth)
@@ -206,217 +171,174 @@ namespace Code.UI
             return h;
         }
 
-        private float MeasureDetailContent(float pWidth, float pViewH)
+        private float MeasureDetailContent(float pWidth)
         {
             UnitDimensionSpace space = CurrentSpace();
-            if (space == null) return pViewH;
+            if (space == null) return 0f;
             float u = _layout.Unit;
             float gap = 11f * u;
             float h = MeasureCardAHeight(pWidth, space) + gap + MeasureMetricsHeight(pWidth) + gap + StatusHeight(pWidth, space) + gap
                 + MeasureResidentsHeight(pWidth, space) + gap + MeasureBannedHeight(space) + gap + MeasureEligibleHeight(pWidth, space);
-            return Mathf.Max(pViewH, h);
+            return h;
         }
 
-        private float MeasureActionCardHeight(float pWidth, string pDesc, bool pEnabled, string pDisabledNote)
-        {
-            float u = _layout.Unit;
-            float descW = Mathf.Max(60f, pWidth - 78f * u - 96f * u);
-            int px = IPx(12.3f, 10.5f);
-            float descH = TextH(pDesc, px, descW);
-            float noteH = pEnabled ? 0f : TextH(pDisabledNote ?? "", IPx(10.5f, 9.5f), pWidth - 62f * u - 16f * u);
-            float top = pEnabled ? 46f * u : 41f * u + noteH + 5f * u;
-            return Mathf.Max(148f * u, top + descH + 48f * u);
-        }
-
-        private float ActionsNaturalHeight(float pWidth, out float[] pHeights)
-        {
-            float u = _layout.Unit;
-            UnitDimensionSpace space = CurrentSpace();
-            if (space == null) { pHeights = new float[0]; return 0f; }
-            List<ActionCardSpec> cards = BuildActionCards(space);
-            pHeights = new float[cards.Count];
-            float natural = 0f;
-            for (int i = 0; i < cards.Count; i++)
-            {
-                pHeights[i] = MeasureActionCardHeight(pWidth, cards[i].Desc, cards[i].Enabled, cards[i].Note);
-                natural += pHeights[i] + (i > 0 ? 11f * u : 0f);
-            }
-            return natural;
-        }
-
-        private float MeasureActionsContent(float pWidth, float pViewH)
-        {
-            float[] hs;
-            float natural = ActionsNaturalHeight(pWidth, out hs);
-            if (natural <= 0f) return pViewH;
-            float u = _layout.Unit;
-            float total = natural + 11f * u + 50f * u;
-            return total <= pViewH ? pViewH : total;
-        }
         #endregion
 
-        #region 世界主维度空间概览
-        private void DrawWorldContent(float pWidth, float pViewH)
+        // 测量与绘制共用同一条纵向排版路径，避免不同语言、字号下卡片与滚动范围错位。
+        private float WorldContent(float width, List<UnitDimensionSpace> spaces, bool paint)
         {
-            float u = _layout.Unit;
-            float gap = 12f * u;
-            float y = 0f;
+            float u = _layout.Unit, pad = 14f * u, textW = width - pad * 2f;
+            int px = IPx(14f, 11f);
+            int count = spaces.Count;
             float veil = DimensionRealmManager.GetVeilIntegrity();
             bool thin = DimensionRealmManager.IsVeilThin();
-            List<UnitDimensionSpace> spaces = DimensionRealmManager.GetAllSpaces();
-            int spaceCount = spaces == null ? 0 : spaces.Count;
-
-            // ── 卡片 A：天幕稳定度
-            Rect ca = new Rect(0f, y, pWidth, 120f * u);
-            DrawGlassCard(ca, 14f * u, true);
-            DrawCardTitle(10f * u, y + 10f * u, ca.width - 20f * u, UILocalization.Get("dim_world_veil"));
-            DrawText(new Rect(10f * u, y + 36f * u, 200f * u, 46f * u), Mathf.RoundToInt(veil) + "%",
-                IPx(34f, 24f), DSUITheme.AccentGold, TextAnchor.MiddleLeft, FontStyle.Bold, false, true);
-            if (!thin)
-            {
-                DrawChipRight(ca.width - 6f * u, y + 34f * u, UILocalization.Get("dim_world_veil_steady"), IPx(12f, 10.5f),
-                    DSUITheme.SuccessGreen, DSUITheme.InputBg, Alpha(DSUITheme.SuccessGreen, 0.50f), DSUITheme.SuccessGreen);
-            }
-            // 进度条
-            float barX = 10f * u, barY = y + 76f * u, barW = ca.width - 20f * u, barH = 5f * u;
-            DSUIRoundArt.DrawRound(new Rect(barX, barY, barW, barH), DSUITheme.InputBg, barH * 0.5f);
-            float fill = Mathf.Clamp01(veil / 100f);
-            DSUIRoundArt.DrawRound(new Rect(barX, barY, barW * fill, barH), thin ? DSUITheme.DangerRed : DSUITheme.AccentGold, barH * 0.5f);
-            string veilCaption = thin ? UILocalization.Get("dim_world_veil_thin")
+            string caption = thin ? UILocalization.Get("dim_world_veil_thin")
                 : string.Format(UILocalization.Get("dim_world_veil_fmt"), veil);
-            DrawParagraph(10f * u, y + 86f * u, ca.width - 20f * u, veilCaption, IPx(12.3f, 10.5f),
-                thin ? DSUITheme.DangerRed : DSUITheme.SecondaryText, 17f * u, 2);
-            y += ca.height + gap;
-
-            // ── 卡片 B：三枚统计格
-            Rect cb = new Rect(0f, y, pWidth, 104f * u);
-            DrawGlassCard(cb, 14f * u, false);
-            float tileW = cb.width / 3f;
-            string countFmt = UILocalization.Get("dim_world_space_count_fmt");
-            string residentFmt = UILocalization.Get("dim_world_resident_total_fmt");
-            string residentLabel = PrefixBeforeFormat(residentFmt);
-            string residentUnit = SuffixAfterFormat(residentFmt);
-            DrawStatTile(cb, 0, tileW, string.Format(countFmt, spaceCount), UILocalization.Get("dim_world_space_count"), DSUITheme.AccentGold);
-            DrawStatTile(cb, 1, tileW, string.Format(countFmt, DimensionRealmManager.GetUnstableSpaceCount()),
-                UILocalization.Get("dim_world_node_unstable"), DimensionRealmManager.GetUnstableSpaceCount() > 0 ? DSUITheme.DangerRed : DSUITheme.SuccessGreen);
-            DrawStatTile(cb, 2, tileW, DimensionRealmManager.GetInhabitantCount() + residentUnit, residentLabel, DSUITheme.AccentGold);
-            y += cb.height + gap;
-
-            // ── 卡片 C：节点列表 / 空间形态图例
-            if (spaceCount > 0)
+            float captionH = TextH(caption, px, textW);
+            float statsY = 86f * u + captionH;
+            string residents = UILocalization.Get("dim_world_resident_total_fmt");
+            int start = residents.IndexOf('{'), end = residents.IndexOf('}');
+            string residentLabel = (start > 0 ? residents.Substring(0, start) : residents.Substring(end + 1)).Trim();
+            string spaceLabel = UILocalization.Get("dim_world_space_count");
+            string unstableLabel = UILocalization.Get("dim_world_node_unstable");
+            float labelWidth = width / 3f - 10f * u;
+            int labelPx = IPx(13f, 10f);
+            float labelH = Mathf.Max(26f * u,
+                Mathf.Max(TextH(spaceLabel, labelPx, labelWidth), Mathf.Max(TextH(unstableLabel, labelPx, labelWidth),
+                    TextH(residentLabel, labelPx, labelWidth))));
+            float summaryH = statsY + 58f * u + labelH;
+            if (paint)
             {
-                float listH = 44f * u + spaceCount * 60f * u + 8f * u;
-                Rect cc = new Rect(0f, y, pWidth, listH);
-                DrawGlassCard(cc, 14f * u, false);
-                DrawCardTitle(10f * u, y + 8f * u, cc.width - 20f * u, UILocalization.Get("dim_world_space_count"));
-                float ry = y + 40f * u;
-                for (int i = 0; i < spaces.Count; i++)
-                {
-                    UnitDimensionSpace space = spaces[i];
-                    Rect row = new Rect(8f * u, ry, pWidth - 16f * u, 54f * u);
-                    bool selected = space.OwnerId == _selectedOwnerId;
-                    bool hover = row.Contains(_panelLocalMouse);
-                    Color rowFill = selected ? DSUITheme.CardBgActive : (hover ? DSUITheme.HoverBg : DSUITheme.InputBg);
-                    Color border = selected ? Alpha(DSUITheme.AccentGold, 0.62f) : Alpha(DSUITheme.BorderDark, 0.42f);
-                    DSUIRoundArt.DrawRound(row, border, 11f * u);
-                    DSUIRoundArt.DrawRound(new Rect(row.x + 1f, row.y + 1f, row.width - 2f, row.height - 2f), rowFill, 10f * u);
-                    if (selected)
-                        DSUIRoundArt.DrawRound(new Rect(row.x, row.y + 10f * u, 3f * u, row.height - 20f * u), DSUITheme.AccentGold, 1.5f * u);
-                    Vector2 ic = new Vector2(row.x + 28f * u, row.center.y);
-                    float ir = 19f * u;
-                    DrawUnifiedIcon(new Rect(ic.x - ir, ic.y - ir, ir * 2f, ir * 2f), space, 1.5f);
-                    string ownerName = DimensionRealmManager.GetOwnerDisplayName(space);
-                    string stageName = DimensionRealmManager.GetStageName(space);
-                    if (space.IsHeirlessRuin)
-                        stageName += " · " + string.Format(UILocalization.Get("dim_world_heirless_fmt"), space.HeirlessYears);
-                    DrawText(new Rect(row.x + 56f * u, row.y + 7f * u, row.width - 150f * u, 20f * u),
-                        ownerName, IPx(15.5f, 12f), DSUITheme.TitleText, TextAnchor.MiddleLeft, FontStyle.Bold);
-                    DrawText(new Rect(row.x + 56f * u, row.y + 27f * u, row.width - 150f * u, 18f * u),
-                        stageName, IPx(11.5f, 10f), DSUITheme.SecondaryText, TextAnchor.MiddleLeft, FontStyle.Normal);
-                    Color stCol = SpaceStateColor(space);
-                    float dotR = Mathf.Max(2.6f, 3.2f * u);
-                    DrawDiscExact(new Vector2(row.xMax - 16f * u, row.y + 18f * u), dotR, stCol);
-                    DrawText(new Rect(row.xMax - 120f * u, row.y + 8f * u, 96f * u, 18f * u),
-                        SpaceStateLabel(space), IPx(11f, 9.5f),
-                        stCol, TextAnchor.MiddleRight, FontStyle.Normal);
-                    DrawText(new Rect(row.xMax - 80f * u, row.y + 28f * u, 64f * u, 18f * u),
-                        "Lv." + space.Level, IPx(12.5f, 10f), DSUITheme.AccentGold, TextAnchor.MiddleRight, FontStyle.Bold);
-                    if (GUI.Button(row, GUIContent.none, GUIStyle.none))
-                    {
-                        SelectSpace(space);
-                        _page = RealmPage.Detail;
-                        _panelScroll = Vector2.zero;
-                        Event.current.Use();
-                        return;
-                    }
-                    ry += 60f * u;
-                }
-                y += cc.height;
+                var summary = new Rect(0, 0, width, summaryH);
+                DrawGlassCard(summary, 8f * u);
+                Color color = thin ? DSUITheme.DangerRed : DSUITheme.EnergyColor;
+                DrawCardTitle(pad, pad, textW - 88f * u, UILocalization.Get("dim_world_veil"));
+                DrawText(new Rect(width - pad - 86f * u, 8f * u, 86f * u, 36f * u),
+                    Mathf.RoundToInt(veil) + "%", IPx(24f, 17f), color, TextAnchor.MiddleRight, FontStyle.Bold);
+                var track = new Rect(pad, 49f * u, textW, 6f * u);
+                DSUIRoundArt.DrawRound(track, DSUITheme.InputBg, track.height / 2f);
+                track.width *= Mathf.Clamp01(veil / 100f);
+                DSUIRoundArt.DrawRound(track, color, track.height / 2f);
+                DrawText(new Rect(pad, 66f * u, textW, captionH), caption, px,
+                    thin ? color : DSUITheme.SecondaryText, TextAnchor.UpperLeft, FontStyle.Normal, true);
+                CosmicCanvas.DrawHairlineWithDiamond(new Rect(pad, statsY, textW, 1f), CosmicCanvas.Hairline, 5f);
+                int unstable = DimensionRealmManager.GetUnstableSpaceCount();
+                DrawStatTile(width, statsY, labelH, 0, count, spaceLabel, DSUITheme.AccentGold);
+                DrawStatTile(width, statsY, labelH, 1, unstable, unstableLabel,
+                    unstable > 0 ? DSUITheme.DangerRed : DSUITheme.SuccessGreen);
+                DrawStatTile(width, statsY, labelH, 2, DimensionRealmManager.GetInhabitantCount(), residentLabel, DSUITheme.TitleText);
+            }
+            float y = summaryH + 12f * u;
+            if (count > 0)
+            {
+                float rowH = Mathf.Max(54f, 67f * u);
+                float listH = 48f * u + count * rowH;
+                if (paint) DrawWorldRows(width, y, listH, rowH, spaces);
+                y += listH;
             }
             else
             {
-                float legendH = 24f * u + 3f * 56f * u + 6f * u;
-                Rect cc = new Rect(0f, y, pWidth, legendH);
-                DrawGlassCard(cc, 14f * u, false);
-                float ly = y + 12f * u;
-                DimensionSpaceStage[] stages = { DimensionSpaceStage.Embryo, DimensionSpaceStage.Projection, DimensionSpaceStage.Solidified };
-                for (int i = 0; i < stages.Length; i++)
+                for (int i = 0; i < WorldStages.Length; i++)
                 {
-                    Color col = StageColor(stages[i]);
-                    string key = DimensionRealmRules.StageLocaleKey(stages[i]);
-                    Vector2 ic = new Vector2(28f * u, ly + 24f * u);
-                    DrawDiscExact(ic, 11f * u, DSUITheme.InputBg);
-                    DrawRingExact(ic, 11f * u, Alpha(col, 0.86f));
-                    DrawDiscExact(ic, 4.5f * u, col);
-                    DrawText(new Rect(50f * u, ly + 6f * u, pWidth - 62f * u, 20f * u), UILocalization.Get(key),
-                        IPx(14f, 11.5f), DSUITheme.AccentGold, TextAnchor.MiddleLeft, FontStyle.Bold);
-                    DrawParagraph(50f * u, ly + 25f * u, pWidth - 62f * u, UILocalization.Get(key + "_desc"),
-                        IPx(11.3f, 10f), DSUITheme.SecondaryText, 17f * u, 1);
-                    ly += 56f * u;
+                    var stage = WorldStages[i];
+                    string key = DimensionRealmRules.StageLocaleKey(stage);
+                    string desc = UILocalization.Get(key + "_desc");
+                    float h = TextH(desc, px, textW - 28f * u);
+                    if (paint)
+                    {
+                        DrawDiamondExact(new Vector2(pad + 6f * u, y + 18f * u), 6f * u, StageColor(stage));
+                        DrawCardTitle(pad + 28f * u, y + 6f * u, textW - 28f * u, UILocalization.Get(key));
+                        DrawText(new Rect(pad + 28f * u, y + 36f * u, textW - 28f * u, h), desc, px,
+                            DSUITheme.SecondaryText, TextAnchor.UpperLeft, FontStyle.Normal, true);
+                    }
+                    y += 52f * u + h;
                 }
-                y += cc.height;
             }
-
-            // ── 提示卡：自然流式 / 视口够高时钉在底部
-            bool hasList;
-            float natural = WorldNaturalHeight(pWidth, out hasList);
-            float hintH = WorldHintHeight(pWidth);
-            float total = natural + 14f * u + hintH;
-            float hintY = total <= pViewH ? pViewH - hintH : natural + 14f * u;
-            Rect hcR = new Rect(0f, hintY, pWidth, hintH);
-            DSUIRoundArt.DrawRound(hcR, Alpha(DSUITheme.BorderLight, 0.55f), 12f * u);
-            DSUIRoundArt.DrawRound(new Rect(hcR.x + 1f, hcR.y + 1f, hcR.width - 2f, hcR.height - 2f), DSUITheme.InputBg, 11f * u);
-            int spx = IPx(11.5f, 10f);
-            DrawText(new Rect(12f * u, hintY + 10f * u, pWidth - 24f * u, 17f * u), UILocalization.Get("dim_world_owner"),
-                spx, DSUITheme.BorderLight, TextAnchor.MiddleLeft, FontStyle.Bold);
-            DrawParagraph(12f * u, hintY + 10f * u + 17f * u + 6f * u, pWidth - 24f * u,
-                UILocalization.Get("dim_world_hint"), spx, DSUITheme.SecondaryText, 17f * u, 2);
+            string owner = UILocalization.Get("dim_world_owner");
+            string hint = UILocalization.Get("dim_world_hint");
+            float titleH = TextH(owner, px, textW, FontStyle.Bold);
+            float hintH = TextH(hint, px, textW);
+            y += 12f * u;
+            if (paint)
+            {
+                CosmicCanvas.DrawHLine(new Rect(pad, y, textW, 1f), CosmicCanvas.Hairline);
+                DrawText(new Rect(pad, y + pad, textW, titleH), owner, px, CosmicCanvas.GoldDim,
+                    TextAnchor.UpperLeft, FontStyle.Bold, true);
+                DrawText(new Rect(pad, y + pad + titleH + 6f * u, textW, hintH), hint, px,
+                    DSUITheme.SecondaryText, TextAnchor.UpperLeft, FontStyle.Normal, true);
+            }
+            return y + 2f * pad + titleH + 6f * u + hintH;
         }
 
-        private static string PrefixBeforeFormat(string pFmt)
-        {
-            int i = pFmt.IndexOf('{');
-            return i > 0 ? pFmt.Substring(0, i).Trim() : pFmt;
-        }
+        private static readonly DimensionSpaceStage[] WorldStages =
+            { DimensionSpaceStage.Embryo, DimensionSpaceStage.Projection, DimensionSpaceStage.Solidified };
 
-        private static string SuffixAfterFormat(string pFmt)
-        {
-            int i = pFmt.IndexOf('}');
-            return i >= 0 && i + 1 < pFmt.Length ? pFmt.Substring(i + 1).Trim() : "";
-        }
-
-        private void DrawStatTile(Rect pCard, int pIndex, float pTileW, string pValue, string pLabel, Color pColor)
+        private void DrawWorldRows(float pWidth, float y, float height, float rowHeight, List<UnitDimensionSpace> spaces)
         {
             float u = _layout.Unit;
-            float tx = pIndex * pTileW;
-            if (pIndex > 0)
-                DrawTint(new Rect(pCard.x + tx - 1f, pCard.y + 20f * u, 1f, pCard.height - 40f * u), Texture2D.whiteTexture, Alpha(DSUITheme.BorderDark, 0.42f));
-            DrawText(new Rect(pCard.x + tx, pCard.y + 16f * u, pTileW, 38f * u), pValue, IPx(25f, 18f),
-                pColor, TextAnchor.MiddleCenter, FontStyle.Bold, false, true);
-            DrawText(new Rect(pCard.x + tx + 4f * u, pCard.y + 58f * u, pTileW - 8f * u, 22f * u), pLabel,
-                IPx(11.5f, 10f), DSUITheme.SecondaryText, TextAnchor.MiddleCenter);
+            DrawGlassCard(new Rect(0f, y, pWidth, height), 8f * u);
+            DrawCardTitle(14f * u, y + 10f * u, pWidth - 28f * u, UILocalization.Get("dim_world_space_count"));
+            float ry = y + 42f * u;
+            for (int i = 0; i < spaces.Count; i++)
+            {
+                UnitDimensionSpace space = spaces[i];
+                Rect row = new Rect(8f * u, ry, pWidth - 16f * u, rowHeight - 6f * u);
+                if (Event.current.type == EventType.Repaint && row.yMax >= _panelScroll.y
+                    && row.y <= _panelScroll.y + _uiPanelContentRect.height)
+                    DrawWorldRow(row, space, u);
+                if (GUI.Button(row, GUIContent.none, GUIStyle.none))
+                {
+                    SelectSpace(space);
+                    _page = RealmPage.Detail;
+                    _panelScroll = Vector2.zero;
+                    Event.current.Use();
+                    return;
+                }
+                ry += rowHeight;
+            }
         }
 
-        #endregion
+        private void DrawWorldRow(Rect row, UnitDimensionSpace space, float u)
+        {
+            bool selected = space.OwnerId == _selectedOwnerId;
+            bool hover = row.Contains(_panelLocalMouse);
+            Color rowFill = selected ? DSUITheme.CardBgActive : (hover ? DSUITheme.HoverBg : DSUITheme.InputBg);
+            Color border = selected ? Alpha(DSUITheme.AccentGold, 0.62f) : Alpha(DSUITheme.BorderDark, 0.42f);
+            DSUIRoundArt.DrawRound(row, border, 11f * u);
+            DSUIRoundArt.DrawRound(new Rect(row.x + 1f, row.y + 1f, row.width - 2f, row.height - 2f), rowFill, 10f * u);
+            if (selected)
+                DSUIRoundArt.DrawRound(new Rect(row.x, row.y + 10f * u, 3f * u, row.height - 20f * u), DSUITheme.AccentGold, 1.5f * u);
+            Vector2 ic = new Vector2(row.x + 28f * u, row.center.y);
+            float ir = 19f * u;
+            DrawUnifiedIcon(new Rect(ic.x - ir, ic.y - ir, ir * 2f, ir * 2f), space);
+            string ownerName = DimensionRealmManager.GetOwnerDisplayName(space);
+            string stageName = DimensionRealmManager.GetStageName(space);
+            if (space.IsHeirlessRuin)
+                stageName += " · " + string.Format(UILocalization.Get("dim_world_heirless_fmt"), space.HeirlessYears);
+            float rightW = Mathf.Min(130f * u, row.width * 0.35f);
+            float textW = row.width - 64f * u - rightW;
+            DrawText(new Rect(row.x + 56f * u, row.center.y - 22f * u, textW, 22f * u),
+                ownerName, IPx(15.5f, 12f), DSUITheme.TitleText, TextAnchor.MiddleLeft, FontStyle.Bold);
+            DrawText(new Rect(row.x + 56f * u, row.center.y + 2f * u, textW, 20f * u),
+                stageName, IPx(11.5f, 10f), DSUITheme.SecondaryText, TextAnchor.MiddleLeft, FontStyle.Normal);
+            Color stCol = SpaceStateColor(space);
+            float dotR = Mathf.Max(2.6f, 3.2f * u);
+            DrawDiscExact(new Vector2(row.xMax - 16f * u, row.center.y - 11f * u), dotR, stCol);
+            DrawText(new Rect(row.xMax - rightW, row.center.y - 22f * u, rightW - 26f * u, 22f * u),
+                SpaceStateLabel(space), IPx(11f, 9.5f),
+                stCol, TextAnchor.MiddleRight, FontStyle.Normal);
+            DrawText(new Rect(row.xMax - rightW, row.center.y + 2f * u, rightW - 16f * u, 20f * u),
+                "Lv." + space.Level, IPx(12.5f, 10f), DSUITheme.AccentGold, TextAnchor.MiddleRight, FontStyle.Bold);
+        }
+
+        private void DrawStatTile(float width, float y, float labelH, int index, int count, string label, Color color)
+        {
+            float u = _layout.Unit, cell = width / 3f, x = cell * index;
+            if (index > 0) CosmicCanvas.DrawVLine(new Rect(x, y + 18f * u, 1f, 50f * u), CosmicCanvas.Hairline);
+            DrawText(new Rect(x, y + 12f * u, cell, 34f * u), count.ToString(), IPx(24f, 18f),
+                color, TextAnchor.MiddleCenter, FontStyle.Bold);
+            DrawText(new Rect(x + 5f * u, y + 44f * u, cell - 10f * u, labelH), label,
+                IPx(13f, 10f), DSUITheme.SecondaryText, TextAnchor.MiddleCenter, FontStyle.Normal, true);
+        }
     }
 }

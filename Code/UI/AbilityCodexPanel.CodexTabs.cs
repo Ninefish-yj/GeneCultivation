@@ -21,11 +21,8 @@ namespace Code.UI
 	{
 		GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Width(LeftPanelWidth) });
 		_leftScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_leftScroll,
-			(GUILayoutOption[])(object)new GUILayoutOption[2] { GUILayout.Width(LeftPanelWidth), GUILayout.Height(ContentHeight) }), LeftScrollArea());
+			(GUILayoutOption[])(object)new GUILayoutOption[2] { GUILayout.Width(LeftPanelWidth), GUILayout.Height(_archiveArea.height) }), LeftScrollArea());
 		GUILayout.BeginVertical(CosmicWidgets.PanelStyle(), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
-		Rect archiveCap = GUILayoutUtility.GetRect(10f, Mathf.Max(16f, DSGUIStylePool.LineH(9)),
-			GUILayout.ExpandWidth(true), GUILayout.Height(Mathf.Max(16f, DSGUIStylePool.LineH(9))));
-		CosmicWidgets.SectionLabel(archiveCap, "// ARCHIVE");
 		DSGUIHelper.ColoredLabel(UILocalization.Get(TabKeys[(int)_currentTab]), DSUITheme.TitleText, _currentFontSize + 1, FontStyle.Bold);
 		DSGUIHelper.Separator();
 		switch (_currentTab)
@@ -100,12 +97,7 @@ namespace Code.UI
 		GUILayout.EndVertical();
 	}
 
-	private void DrawTabRealmCodex()
-	{
-	    DrawRealmCodexPage(new Rect(0f, 0f, _contentScreenRect.width, ContentHeight));
-	}
-
-	private void DrawRealmCodexPage(Rect area)
+	private void DrawCodexPage(Rect area)
 	{
 	    if (area.width < 120f || area.height < 100f) return;
 
@@ -117,7 +109,7 @@ namespace Code.UI
 	    float topCap = UIScale.Px(206f);
 	    float bottomCap = UIScale.Px(180f);
 	    float detailHeadH = Mathf.Max(18f, DSGUIStylePool.LineH(10) + UIScale.Px(6f)) + 8f;
-	    float detailRowH = Mathf.Clamp(DSGUIStylePool.LineH(12) + UIScale.Px(10f), 26f, 68f);
+	    float detailRowH = Mathf.Max(30f, DSGUIStylePool.LineH(16) + 6f);
 
 	    // 移动端 / 横屏判定：与 DSConfigManager 的设备口径一致（isMobilePlatform，或触摸 + 高 DPI）；横屏按 Screen 宽 > 高。
 	    bool mobile = false, landscape = false;
@@ -134,10 +126,15 @@ namespace Code.UI
 	        topCap, bottomCap, detailHeadH, detailRowH, mobile, landscape);
 
 	    Rect nav = RealmCodexToRect(plan.Nav, area);
+	    DrawRealmNavRail(nav);
+	    if (_currentTab != Tab.RealmCodex)
+	    {
+	        DrawArchiveAndList(plan);
+	        return;
+	    }
+
 	    Rect cards = RealmCodexToRect(plan.Cards, area);
 	    Rect detail = RealmCodexToRect(plan.Detail, area);
-	    Rect midTop = RealmCodexToRect(plan.CardTop, area);
-	    Rect midBottom = RealmCodexToRect(plan.CardBottom, area);
 
 	    using (CosmicCanvas.ClipScope.Begin(new Rect(area.x, area.y, area.width, area.height)))
 	    {
@@ -145,18 +142,9 @@ namespace Code.UI
 	        CosmicCanvas.DrawStarBurst(burst, Mathf.Min(area.width, area.height) * 0.30f, 0.62f);
 	    }
 
-	    DrawRealmNavRail(nav);
-	    DrawRealmProgressCard(midTop);
-	    DrawRealmTierCard(midBottom);
-
-	    if (plan.Mode == RealmCodexLayoutMode.DegradedTwoColumn)
-	    {
-	        DrawRealmPathPanelDegraded(detail, plan.DetailContentH, detailRowH);
-	    }
-	    else
-	    {
-	        DrawRealmPathPanel(detail);
-	    }
+	    cards.height = plan.CardBottom.Bottom - plan.CardTop.Y;
+	    DrawRealmCards(cards, plan);
+	    DrawRealmPathPanel(detail, detailHeadH, detailRowH, plan.DetailScrollNeeded);
 	}
 
 	/// <summary>纯逻辑裁定器输出的局部矩形换算为面板绝对矩形（裁定器不依赖 UnityEngine）。</summary>
@@ -167,44 +155,89 @@ namespace Code.UI
 
 	private void DrawRealmNavRail(Rect r)
 	{
-	    CosmicWidgets.SectionLabel(new Rect(r.x, r.y, r.width, Mathf.Max(16f, DSGUIStylePool.LineH(10))), "// NAV");
-
-	    int tabCount = VisibleTabCount();
-	    float top = r.y + DSGUIStylePool.LineH(10) + UIScale.Px(8f);
-	    float itemIdeal = Mathf.Max(UIScale.Px(54f),
-	        DSGUIStylePool.LineH(13) + DSGUIStylePool.LineH(9) + UIScale.Px(18f));
-	    float itemRoom = Mathf.Max(40f, (r.yMax - top - DSGUIStylePool.LineH(9) - UIScale.Px(16f)) / Mathf.Max(1, tabCount) - UIScale.Px(4f));
-	    float itemH = Mathf.Min(itemIdeal, itemRoom);
-	    for (int i = 0; i < tabCount; i++)
+	    int count = VisibleTabCount();
+	    float ideal = Mathf.Max(50f, DSGUIStylePool.LineH(13) + DSGUIStylePool.LineH(9) + 16f);
+	    float height = Mathf.Clamp((r.height + 4f) / count - 4f, Mathf.Max(36f, DSGUIStylePool.LineH(13) + 10f), ideal);
+	    float contentH = count * (height + 4f) - 4f;
+	    bool scroll = contentH > r.height + 0.5f;
+	    float width = scroll ? Mathf.Max(1f, r.width - ScrollGutter()) : r.width;
+	    Rect content = new Rect(0f, 0f, width, Mathf.Max(r.height, contentH));
+	    _navScroll = DSTouchScroll.Handle(DSUIScroll.BeginGui(r, scroll ? _navScroll : Vector2.zero, content), ScreenRect(r));
+	    for (int i = 0; i < count; i++)
 	    {
 	        Tab tabId = VisibleTabAt(i);
-	        Rect itemRect = new Rect(r.x, top + i * (itemH + 4f), r.width, itemH);
-	        if (itemRect.yMax > r.yMax) break;
-	        CosmicWidgets.NavEntry entry = new CosmicWidgets.NavEntry(
-	            UILocalization.Get(TabKeys[(int)tabId]), TabCodes[(int)tabId]);
-	        bool active = _currentTab == tabId;
-	        if (CosmicWidgets.NavItem(itemRect, entry, active) && !active)
+	        Rect itemRect = new Rect(0f, i * (height + 4f), width, height);
+	        var entry = new CosmicWidgets.NavEntry(UILocalization.Get(TabKeys[(int)tabId]), TabCodes[(int)tabId]);
+	        if (CosmicWidgets.NavItem(itemRect, entry, _currentTab == tabId) && _currentTab != tabId)
 	        {
 	            _currentTab = tabId;
-	            _genericScroll = Vector2.zero;
-	            _leftScroll = Vector2.zero;
-	            _realmPathScroll = Vector2.zero;
+	            _genericScroll = _leftScroll = _realmPathScroll = _realmCardsScroll = Vector2.zero;
 	        }
 	    }
-
-	    GUIStyle foot = DSGUIStylePool.Label(9, FontStyle.Normal, false, TextAnchor.MiddleLeft);
-	    float lh = DSGUIStylePool.LineH(9);
-	    CosmicCanvas.DrawHLine(new Rect(r.x, r.yMax - lh - 10f, r.width, 1f), CosmicCanvas.Hairline);
-	    Label2(new Rect(r.x, r.yMax - lh - 6f, r.width, lh), "PATH // " + TabCodes[(int)_currentTab], foot, CosmicCanvas.Muted);
+	    DSUIScroll.End();
 	}
 
-	private void DrawRealmProgressCard(Rect r)
+	private static float ScrollGutter()
+	{
+	    GUIStyle bar = GUI.skin.verticalScrollbar;
+	    return Mathf.Max(16f, bar.fixedWidth + bar.margin.left + bar.margin.right);
+	}
+
+	private void DrawRealmCards(Rect view, RealmCodexLayoutPlan plan)
+	{
+	    int unlocked = GetUnlockedRealmCount();
+	    int tier = _selectedRealmTier > 0 ? _selectedRealmTier : Mathf.Clamp(unlocked, 1, 13);
+	    string hint = Bi("选择阶位节点查看详情", "Select a tier to view details");
+	    string desc = RealmFeatures.GetRealmFeatureDescription(tier);
+	    string stats = BuildRealmStatsText(tier);
+	    float width = view.width;
+	    MeasureRealmCards(plan, width, hint, desc, stats, out UiBox top, out UiBox bottom);
+	    bool scroll = bottom.Bottom > view.height + 0.5f;
+	    if (scroll)
+	    {
+	        width = Mathf.Max(1f, width - ScrollGutter());
+	        MeasureRealmCards(plan, width, hint, desc, stats, out top, out bottom);
+	    }
+	    var content = new Rect(0f, 0f, width, scroll ? bottom.Bottom : view.height);
+	    _realmCardsScroll = DSTouchScroll.Handle(
+	        DSUIScroll.BeginGui(view, scroll ? _realmCardsScroll : Vector2.zero, content), ScreenRect(view));
+	    DrawRealmProgressCard(RealmCodexToRect(top, content), hint);
+	    DrawRealmTierCard(RealmCodexToRect(bottom, content), tier, tier <= unlocked, desc, stats);
+	    DSUIScroll.End();
+	}
+
+	private static float CardPadding(float width) => Mathf.Min(UIScale.Px(16f), width * 0.09f);
+
+	private static float WrappedHeight(string text, int font, float width)
+	{
+	    if (string.IsNullOrEmpty(text)) return 0f;
+	    return DSUIText.Height(text, DSGUIStylePool.Label(font, FontStyle.Normal, true, TextAnchor.UpperLeft), width) + 2f;
+	}
+
+	private static void MeasureRealmCards(RealmCodexLayoutPlan plan, float width, string hint, string desc,
+	    string stats, out UiBox top, out UiBox bottom)
+	{
+	    float pad = CardPadding(width);
+	    float w = Mathf.Max(1f, width - pad * 2f - 2f);
+	    float frame = 2f * pad + 2f + UIScale.Px(18f) + UIScale.Px(4f);
+	    float progressH = frame + Mathf.Max(DSGUIStylePool.LineH(17), UIScale.Px(24f))
+	        + Mathf.Max(UIScale.Px(46f), DSGUIStylePool.LineH(40))
+	        + UIScale.Px(2f) + UIScale.Px(12f) + UIScale.Px(8f) + WrappedHeight(hint, 10, w);
+	    float tierH = frame + Mathf.Max(DSGUIStylePool.LineH(20), UIScale.Px(28f))
+	        + DSGUIStylePool.LineH(10) + UIScale.Px(8f)
+	        + 3f * Mathf.Max(24f, DSGUIStylePool.LineH(12) + UIScale.Px(10f)) + UIScale.Px(10f);
+	    if (!string.IsNullOrEmpty(desc)) tierH += WrappedHeight(desc, 11, w) + UIScale.Px(8f);
+	    if (!string.IsNullOrEmpty(stats)) tierH += UIScale.Px(18f) + WrappedHeight(stats, 10, w);
+	    RealmCodexLayout.StackCards(plan, width, progressH, tierH, out top, out bottom);
+	}
+
+	private void DrawRealmProgressCard(Rect r, string hint)
 	{
 	    CosmicCanvas.DrawGlassPanel(r, CosmicCanvas.Panel, CosmicCanvas.Hairline, 10f);
 	    using (CosmicCanvas.ClipScope.Begin(new Rect(r.x + 1f, r.y + 1f, r.width - 2f, r.height - 2f)))
 	    {
-	        float pad = UIScale.Px(16f);
-	        float x = pad, w = Mathf.Max(40f, r.width - pad * 2f), y = pad;
+	        float pad = CardPadding(r.width);
+	        float x = pad, w = Mathf.Max(1f, r.width - pad * 2f - 2f), y = pad;
 
 	        CosmicWidgets.SectionLabel(new Rect(x, y, w, UIScale.Px(14f)), "// ARCHIVE");
 	        y += UIScale.Px(18f);
@@ -235,22 +268,17 @@ namespace Code.UI
 	        CosmicCanvas.DrawHairlineWithDiamond(new Rect(x, y, w, 1f), CosmicCanvas.Hairline, UIScale.Px(4f));
 	        y += UIScale.Px(8f);
 
-	        DrawWrapped(x, ref y, w, Bi("选择右侧阶位节点查看详情", "Select a tier on the right to view details"), 10, CosmicCanvas.Muted);
+	        DrawWrapped(x, ref y, w, hint, 10, CosmicCanvas.Muted);
 	    }
 	}
 
-	private void DrawRealmTierCard(Rect r)
+	private void DrawRealmTierCard(Rect r, int shownTier, bool isUnlocked, string desc, string stats)
 	{
 	    CosmicCanvas.DrawGlassPanel(r, CosmicCanvas.Panel, CosmicCanvas.Hairline, 10f);
 	    using (CosmicCanvas.ClipScope.Begin(new Rect(r.x + 1f, r.y + 1f, r.width - 2f, r.height - 2f)))
 	    {
-	        float pad = UIScale.Px(16f);
-	        float x = pad, w = Mathf.Max(40f, r.width - pad * 2f), y = pad;
-	        float bottom = r.height - pad;
-
-	        int unlocked = GetUnlockedRealmCount();
-	        int shownTier = _selectedRealmTier > 0 ? _selectedRealmTier : Mathf.Clamp(unlocked, 1, 13);
-	        bool isUnlocked = shownTier <= unlocked;
+	        float pad = CardPadding(r.width);
+	        float x = pad, w = Mathf.Max(1f, r.width - pad * 2f - 2f), y = pad;
 	        Color tierColor = DSUITheme.GetTierColor(shownTier);
 
 	        CosmicWidgets.SectionLabel(new Rect(x, y, w, UIScale.Px(14f)), isUnlocked ? "// CURRENT TIER" : "// LOCKED TIER");
@@ -269,8 +297,7 @@ namespace Code.UI
 	            DSGUIStylePool.Label(10, FontStyle.Normal, false, TextAnchor.MiddleLeft), CosmicCanvas.Muted);
 	        y += capH + UIScale.Px(8f);
 
-	        string desc = RealmFeatures.GetRealmFeatureDescription(shownTier);
-	        if (!string.IsNullOrEmpty(desc) && y < bottom - UIScale.Px(80f))
+	        if (!string.IsNullOrEmpty(desc))
 	        {
 	            DrawWrapped(x, ref y, w, desc, 11, isUnlocked ? CosmicCanvas.Body : CosmicCanvas.Muted);
 	            y += UIScale.Px(8f);
@@ -287,8 +314,7 @@ namespace Code.UI
 	            "x" + RealmFeatures.GetRealmCultivationEfficiency(shownTier).ToString("F1"), new Color(0.66f, 0.86f, 0.66f));
 	        y += rowH + UIScale.Px(10f);
 
-	        string stats = BuildRealmStatsText(shownTier);
-	        if (!string.IsNullOrEmpty(stats) && y < bottom - UIScale.Px(40f))
+	        if (!string.IsNullOrEmpty(stats))
 	        {
 	            CosmicWidgets.SectionLabel(new Rect(x, y, w, UIScale.Px(14f)), "// BASE STATS");
 	            y += UIScale.Px(18f);
@@ -297,81 +323,31 @@ namespace Code.UI
 	    }
 	}
 
-	private void DrawRealmPathPanel(Rect r)
+	private void DrawRealmPathPanel(Rect r, float headH, float minRowH, bool scroll)
 	{
-	    using (CosmicCanvas.ClipScope.Begin(r))
-	    {
-	        Rect local = new Rect(0f, 0f, r.width, r.height);
-
-	        Vector2 c = new Vector2(local.width * 0.72f, local.height * 0.34f);
-	        float rad = Mathf.Min(local.width, local.height) * 0.30f;
-	        CosmicCanvas.DrawHalo(c, rad * 1.10f, new Color(CosmicCanvas.Gold.r, CosmicCanvas.Gold.g, CosmicCanvas.Gold.b, 0.07f));
-
-	        CosmicCanvas.DrawVLine(new Rect(0f, 0f, 1f, local.height), new Color(1f, 1f, 1f, 0.05f));
-
-	        float headH = Mathf.Max(18f, DSGUIStylePool.LineH(10) + UIScale.Px(6f));
-	        CosmicWidgets.SectionLabel(new Rect(4f, 0f, local.width * 0.5f, headH), "// PATH OF ASCENSION");
-	        GUIStyle cnt = DSGUIStylePool.Label(10, FontStyle.Bold, false, TextAnchor.MiddleRight);
-	        float lh = DSGUIStylePool.LineH(10);
-	        int cur = Mathf.Clamp(GetUnlockedRealmCount(), 1, 13);
-	        Label2(new Rect(local.width * 0.4f, (headH - lh) * 0.5f, local.width * 0.6f - 4f, lh),
-	            cur.ToString("00") + " / 13", cnt, CosmicCanvas.GoldDim);
-
-	        float top = headH + 8f;
-	        float avail = Mathf.Max(13f * 26f, local.height - top - 6f);
-	        float rowH = Mathf.Clamp(avail / 13f, 26f, 68f);
-	        int unlocked = GetUnlockedRealmCount();
-	        int activeTier = _selectedRealmTier > 0 ? _selectedRealmTier : Mathf.Clamp(unlocked, 1, 13);
-
-	        for (int tier = 1; tier <= 13; tier++)
-	        {
-	            Rect row = new Rect(4f, top + (tier - 1) * rowH, local.width - 8f, rowH);
-	            if (row.yMax > local.height) break;
-	            DrawRealmNode(row, tier, activeTier, unlocked);
-	        }
-	    }
-	}
-
-	/// <summary>
-	/// 降级两栏形态：进阶路径栏改为单列滚动（复用 DSUIScroll/DSTouchScroll，不新造滚动器）。
-	/// 表头固定在可视区顶部，13 个阶位节点在内容区纵向排列、随滚动平移。
-	/// </summary>
-	private void DrawRealmPathPanelDegraded(Rect view, float contentH, float rowH)
-	{
-	    float headH = Mathf.Max(18f, DSGUIStylePool.LineH(10) + UIScale.Px(6f));
-	    using (CosmicCanvas.ClipScope.Begin(view))
-	    {
-	        DrawRealmPathHeaderRelative(view, headH);
-	    }
-
-	    Rect content = new Rect(0f, 0f, view.width, contentH);
+	    // 表头与滚动内容使用相邻矩形，滚动不会将节点画到标题上。
+	    headH = Mathf.Min(headH, r.height * 0.38f);
+	    string title = UILocalization.Get(TabKeys[(int)Tab.RealmCodex]);
+	    string count = GetUnlockedRealmCount().ToString("00") + " / 13";
+	    float countW = Mathf.Min(r.width * 0.40f, UIScale.FitTextW(DSGUIStylePool.Label(10, FontStyle.Bold), count, 44f));
+	    float titleW = r.width - countW - 4f;
+	    Label2(new Rect(r.x, r.y, titleW, headH), title,
+	        CosmicWidgets.FitLabel(12, FontStyle.Bold, TextAnchor.MiddleLeft, title, titleW), CosmicCanvas.GoldBright);
+	    Label2(new Rect(r.xMax - countW, r.y, countW, headH), count,
+	        CosmicWidgets.FitLabel(10, FontStyle.Bold, TextAnchor.MiddleRight, count, countW), CosmicCanvas.GoldDim);
+	    CosmicCanvas.DrawHLine(new Rect(r.x, r.y + headH - 1f, r.width, 1f), CosmicCanvas.Hairline);
+	    Rect view = new Rect(r.x, r.y + headH, r.width, r.height - headH);
+	    float rowH = Mathf.Max(minRowH, view.height / RealmCodexLayout.RealmTierCount);
+	    float width = scroll ? Mathf.Max(1f, view.width - ScrollGutter()) : view.width;
+	    Rect content = new Rect(0f, 0f, width, scroll ? rowH * RealmCodexLayout.RealmTierCount : view.height);
 	    _realmPathScroll = DSTouchScroll.Handle(
-	        Code.UI.DSUIScroll.BeginGui(new Rect(view.x, view.y, view.width, view.height), _realmPathScroll, content),
-	        view);
-
-	    float top = headH + 8f;
+	        DSUIScroll.BeginGui(view, scroll ? _realmPathScroll : Vector2.zero, content), ScreenRect(view));
 	    int unlocked = GetUnlockedRealmCount();
 	    int activeTier = _selectedRealmTier > 0 ? _selectedRealmTier : Mathf.Clamp(unlocked, 1, 13);
 	    for (int tier = 1; tier <= RealmCodexLayout.RealmTierCount; tier++)
-	    {
-	        Rect row = new Rect(4f, top + (tier - 1) * rowH, view.width - 8f, rowH);
-	        DrawRealmNode(row, tier, activeTier, unlocked);
-	    }
-	    Code.UI.DSUIScroll.End();
+	        DrawRealmNode(new Rect(0f, (tier - 1) * rowH, width, rowH), tier, activeTier, unlocked);
+	    DSUIScroll.End();
 	}
-
-	/// <summary>进阶路径表头（r-relative）：分隔线 / 标题 / 已解锁计数。供降级滚动区使用。</summary>
-	private void DrawRealmPathHeaderRelative(Rect r, float headH)
-	{
-	    CosmicCanvas.DrawVLine(new Rect(r.x, r.y, 1f, r.height), new Color(1f, 1f, 1f, 0.05f));
-	    CosmicWidgets.SectionLabel(new Rect(r.x + 4f, r.y, r.width * 0.5f, headH), "// PATH OF ASCENSION");
-	    GUIStyle cnt = DSGUIStylePool.Label(10, FontStyle.Bold, false, TextAnchor.MiddleRight);
-	    float lh = DSGUIStylePool.LineH(10);
-	    int cur = Mathf.Clamp(GetUnlockedRealmCount(), 1, 13);
-	    Label2(new Rect(r.x + r.width * 0.4f, r.y + (headH - lh) * 0.5f, r.width * 0.6f - 4f, lh),
-	        cur.ToString("00") + " / 13", cnt, CosmicCanvas.GoldDim);
-	}
-
 
 	private void DrawRealmNode(Rect r, int tier, int activeTier, int unlocked)
 	{
@@ -392,12 +368,12 @@ namespace Code.UI
 	{
 	    if (string.IsNullOrEmpty(text)) return;
 	    GUIStyle st = DSGUIStylePool.Label(font, FontStyle.Normal, true, TextAnchor.UpperLeft);
-	    float h = DSUIText.Height(text, st, w);
+	    float h = WrappedHeight(text, font, w);
 	    Color prev = GUI.color;
 	    GUI.color = color;
-	    GUI.Label(new Rect(x, y, w, h + 2f), text, st);
+	    GUI.Label(new Rect(x, y, w, h), text, st);
 	    GUI.color = prev;
-	    y += h + 2f;
+	    y += h;
 	}
 
 	private static void Label2(Rect r, string text, GUIStyle style, Color c)
@@ -509,9 +485,6 @@ namespace Code.UI
 	{
 		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), GenericScrollArea());
 		CultivationStats statsSnapshot = AnnualTickManager.GetStatsSnapshot();
-		int num = _currentFontSize + 8;
-		int num2 = _currentFontSize + 10;
-		float num3 = Mathf.Clamp(((_windowRect).width - NavWidth - LeftPanelWidth) * 0.4f, 180f, 380f);
 		GUILayout.Label(string.Format(UILocalization.Get("stats_summary_fmt"), statsSnapshot.TotalCultivators, statsSnapshot.AverageTurbulence), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		GUILayout.Label(string.Format(UILocalization.Get("last_settlement_fmt"), AnnualTickManager.LastSettledCount, AnnualTickManager.LastSettleDurationMs), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		if (World.world != null)
@@ -553,15 +526,15 @@ namespace Code.UI
 				num7 = tierDist[i];
 			}
 		}
-		float num8 = Mathf.Clamp(((_windowRect).width - NavWidth - LeftPanelWidth) * 0.3f, 100f, 250f);
+		float trackW = Mathf.Min(250f, _listArea.width * 0.32f);
 		for (int j = 0; j < 13; j++)
 		{
 			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			GUILayout.Label($"{j + 1,2}. {array[j]}: {tierDist[j]}", DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
-			float distW = Mathf.Max(2f, (float)tierDist[j] / (float)num7 * num8);
-			float distH = Mathf.Max(5f, (float)(num2 - 6));
-			Rect distBar = GUILayoutUtility.GetRect(distW, distH, GUILayout.Width(distW), GUILayout.Height(distH));
-			CosmicWidgets.ProgressTrack(distBar, 1f, DSUITheme.GetTierColor(j + 1));
+			float lineH = DSGUIStylePool.LineH(_currentFontSize);
+			Rect track = GUILayoutUtility.GetRect(trackW, lineH, GUILayout.Width(trackW), GUILayout.Height(lineH));
+			CosmicWidgets.ProgressTrack(new Rect(track.x, track.center.y - 2.5f, track.width, 5f),
+			    (float)tierDist[j] / num7, DSUITheme.GetTierColor(j + 1));
 			GUILayout.EndHorizontal();
 		}
 		GUILayout.Space(SpacingMedium);

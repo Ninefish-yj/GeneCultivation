@@ -18,6 +18,12 @@ namespace Code.UI
         public float CloseSize, SearchHeight;
         public bool ShowEn, ShowTail, Compact, ShowQuery;
 
+        // 窄屏详情另起一行，与名称共用一条左对齐线。
+        public UiBox NameBox => new UiBox(NameX, 0f, NameW, (RowHeight - 4f * Scale) * (Compact ? 0.52f : 1f));
+        public UiBox DetailBox => Compact
+            ? new UiBox(NameX, NameBox.Bottom, NameW, RowHeight - 4f * Scale - NameBox.H)
+            : new UiBox(TailX, 0f, TailW, RowHeight - 4f * Scale);
+
         // 行内列（相对行矩形左缘的 x 与宽度）
         public float IndexX, IndexW, NameX, NameW, EnX, EnW, TailX, TailW;
 
@@ -38,24 +44,24 @@ namespace Code.UI
     public static class TechniqueLibraryLayoutCore
     {
         public const int SlotCount = 9;
-        public const float BaseWidth = 460f;
+        public const float BaseWidth = 600f;
         public const float MinScale = 0.5f;
         public const float MaxScale = 1.7f;
         public const float OuterMargin = 12f;
         public const int MaxVisibleRows = 16;
-        public const float CompactWidth = 380f;
+        public const float CompactWidth = 480f;
 
         public static TechniqueLibraryLayout Compute(float pScreenW, float pScreenH, float pPreferredScale,
             int pItemCount, int pCursor = 0, int pScroll = 0, float pSafeTop = 0f, float pSafeBottom = 0f,
-            bool pShowQuery = true)
+            bool pShowQuery = true, float pSafeX = 0f, int pSourceCount = 0, bool pEnglish = false)
         {
-            float s = Clamp(pPreferredScale, MinScale, MaxScale);
+            float s = Clamp(Math.Min(pPreferredScale, pScreenW / 320f), MinScale, MaxScale);
             float bw = 0f, bh = 0f;
             int rows = 1;
             float titleFont = 12f, subFont = 9f, rowFont = 10f, slotFont = 10f, closeFont = 14f;
             float titleLh = 16f, subLh = 13f, rowH = 34f, bottomH = 26f, headH = 50f, closeSize = 26f;
             float searchH = 0f;
-            float bodyBoxSpace = BaseWidth * s;
+            bool compact = false;
             float availableW = pScreenW, availableH = pScreenH;
 
             for (int iter = 0; iter < 24; iter++)
@@ -66,31 +72,29 @@ namespace Code.UI
                 if (availableW < 40f) availableW = 40f;
                 if (availableH < 40f) availableH = 40f;
 
-                titleFont = Math.Max(11f, Round(16f * s));
-                subFont = Math.Max(8f, Round(11f * s));
-                rowFont = Math.Max(8f, Round(13f * s));
-                slotFont = Math.Max(8f, Round(13f * s));
-                closeFont = Math.Max(12f, Round(18f * s));
+                compact = availableW < Math.Max(380f, CompactWidth * s);
+                titleFont = closeFont = Math.Max(14f, Round(18f * s));
+                subFont = Math.Max(12f, Round(12f * s));
+                rowFont = slotFont = Math.Max(12f, Round(14f * s));
                 titleLh = Ceil(titleFont * 1.4f);
                 subLh = Ceil(subFont * 1.4f);
-                rowH = Math.Max(32f * s, Ceil(rowFont * 1.55f) + 8f * s);
-                bottomH = Math.Max(26f * s, Ceil(rowFont * 1.5f) + 8f * s);
-                closeSize = Math.Max(28f * s, titleLh);
-                float headerBottom = 9f * s + Math.Max(closeSize, titleLh) + 2f * s + subLh;
-                headH = Math.Max(titleLh + subLh + 20f * s, headerBottom - 9f * s + 8f * s);
+                rowH = Math.Max((compact ? 54f : 40f) * s, Ceil(rowFont * 1.55f) + (compact ? subLh : 0f) + 10f * s);
+                bottomH = Math.Max(34f * s, Ceil(rowFont * 1.5f) + 8f * s);
+                closeSize = Math.Max(30f * s, titleLh);
+                headH = 24f * s + closeSize + subLh;
 
                 // 检索行预算：常驻一行（输入框 + 右侧清除按钮），高度随倍率联动；不占列表与槽位高度。
-                searchH = pShowQuery ? Math.Max(26f * s, Ceil(subFont * 1.4f) + 8f * s) : 0f;
+                searchH = pShowQuery ? bottomH : 0f;
 
                 float idealW = BaseWidth * s;
                 bw = Math.Min(idealW, availableW);
-                float fixedH = headH + searchH + bottomH + 14f * s;
+                float fixedH = headH + searchH + bottomH + (pShowQuery ? 34f : 24f) * s;
                 int byHeight = (int)Math.Floor((availableH - fixedH) / rowH);
-                int want = pItemCount > 0 ? pItemCount : 1;
+                // 检索后保持输入框和底栏位置不变。
+                int want = Math.Max(1, Math.Max(pItemCount, pSourceCount));
                 if (byHeight < 1) byHeight = 1;
                 rows = Math.Min(want, Math.Min(byHeight, MaxVisibleRows));
                 bh = fixedH + rows * rowH;
-                bodyBoxSpace = bw;
 
                 if (bw <= availableW + 0.01f && bh <= availableH + 0.01f) break;
                 if (s <= MinScale + 0.0001f)
@@ -116,6 +120,7 @@ namespace Code.UI
             if (y < pSafeTop + marginF) y = pSafeTop + marginF;
             if (y + bh > pScreenH - pSafeBottom - marginF) y = Math.Max(pSafeTop + marginF, pScreenH - pSafeBottom - marginF - bh);
 
+            x += pSafeX;
             float pad = 16f * s;
             var L = new TechniqueLibraryLayout
             {
@@ -126,9 +131,9 @@ namespace Code.UI
                 SearchHeight = searchH, ShowQuery = pShowQuery,
                 VisibleRows = rows, RowCount = pItemCount
             };
-            L.Close = new UiBox(x + bw - pad * 0.75f - closeSize, y + 9f * s, closeSize, closeSize);
-            L.Title = new UiBox(x + pad, y + 9f * s, Math.Max(10f, bw - pad * 2f - closeSize - 8f * s), titleLh);
-            L.Subtitle = new UiBox(x + pad, Math.Max(L.Title.Y + titleLh + 2f * s, L.Close.Bottom + 2f * s),
+            L.Close = new UiBox(x + bw - pad - closeSize, y + pad, closeSize, closeSize);
+            L.Title = new UiBox(x + pad, y + pad, Math.Max(10f, bw - pad * 2f - closeSize - 8f * s), closeSize);
+            L.Subtitle = new UiBox(x + pad, L.Close.Bottom,
                 Math.Max(10f, bw - pad * 2f), subLh);
 
             int maxScroll = Math.Max(0, pItemCount - rows);
@@ -141,20 +146,20 @@ namespace Code.UI
             }
             L.FirstRow = first;
 
-            float innerX = x + 10f * s;
-            float innerW = Math.Max(10f, bw - 20f * s);
+            float innerX = x + pad;
+            float innerW = Math.Max(10f, bw - 2f * pad);
 
             // 检索行：副标题下方、列表上方；清除按钮固定在右侧，输入框占剩余宽度。
             float searchGap = 6f * s;
-            float clearW = pShowQuery ? Math.Max(56f * s, Ceil(subFont * 1.4f) + 16f * s) : 0f;
-            float searchY = y + headH + 4f * s;
-            L.SearchClear = new UiBox(x + bw - pad * 0.75f - clearW, searchY, clearW, searchH);
+            float clearW = pShowQuery ? Math.Max(68f * s, 54f) : 0f;
+            float searchY = y + headH;
+            L.SearchClear = new UiBox(x + bw - pad - clearW, searchY, clearW, searchH);
             float searchInputW = Math.Max(20f, innerW - (pShowQuery ? clearW + searchGap : 0f));
             L.Search = new UiBox(innerX, searchY, searchInputW, searchH);
 
-            float listY = searchY + (pShowQuery ? searchH + 4f * s : 0f);
+            float listY = searchY + (pShowQuery ? searchH + 10f * s : 0f);
             L.ListArea = new UiBox(innerX, listY, innerW, rows * rowH);
-            L.SlotsArea = new UiBox(innerX, L.ListArea.Y + L.ListArea.H + 4f * s, innerW, bottomH);
+            L.SlotsArea = new UiBox(innerX, L.ListArea.Bottom + 8f * s, innerW, bottomH);
 
             float slotGap = 4f * s;
             float cellW = Math.Max(1f, (innerW - slotGap * (SlotCount - 1)) / SlotCount);
@@ -163,16 +168,16 @@ namespace Code.UI
                 L.Slots[i] = new UiBox(innerX + i * (cellW + slotGap), L.SlotsArea.Y, cellW, bottomH);
 
             // 列分配：编号固定，名称主列；够宽才显示英文副列；窄屏（Compact）与信息列按优先级让位。
-            L.Compact = bw < CompactWidth || innerW < 300f;
+            L.Compact = compact;
             float indexX = 6f * s;
-            float indexW = 24f * s;
+            float indexW = Math.Max(25f, 32f * s);
             float gap = 6f * s;
-            float rightPad = 4f * s;
+            float rightPad = 10f * s;
             float nameMin = 90f * s;
-            bool showEn = !L.Compact;
+            bool showEn = !L.Compact && !pEnglish;
             bool showTail = true;
             float enW = showEn ? innerW * 0.24f : 0f;
-            float tailW = Math.Min(200f * s, innerW * 0.38f);
+            float tailW = innerW * 0.42f;
             if (showEn && innerW - indexX - indexW - gap * 2f - enW - tailW - rightPad < nameMin)
             {
                 showEn = false;
@@ -187,9 +192,9 @@ namespace Code.UI
             }
             if (L.Compact)
             {
-                showTail = innerW >= 220f;
-                tailW = showTail ? Math.Min(150f, innerW * 0.38f) : 0f;
-                nameW = innerW - indexX - indexW - gap - rightPad - (showTail ? tailW + gap : 0f);
+                showTail = false;
+                tailW = 0f;
+                nameW = innerW - indexX - indexW - gap - rightPad;
             }
             if (nameW < 20f) nameW = 20f;
 

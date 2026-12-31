@@ -29,8 +29,8 @@ namespace Code.UI
         {
             bool pending = DimensionRealmManager.IsTravelPending;
             bool hover = !pending && rect.Contains(Event.current.mousePosition);
-            DSUIRoundArt.DrawFrame(rect, hover ? DSUITheme.HoverBg : DSUITheme.CardBgActive,
-                pending ? DSUITheme.BorderLight : DSUITheme.AccentGold, 6f);
+            DSUIRoundArt.DrawFrame(rect, hover ? DSUITheme.CardBgActive : CosmicCanvas.Panel,
+                pending ? CosmicCanvas.Hairline : CosmicCanvas.HairlineLit, 7f);
             DrawText(rect, label, px, pending ? DSUITheme.SecondaryText : DSUITheme.TitleText, TextAnchor.MiddleCenter, FontStyle.Bold);
             if (!pending && GUI.Button(rect, GUIContent.none, GUIStyle.none))
             {
@@ -63,7 +63,9 @@ namespace Code.UI
             bool showMap = mapH >= 130f * u;
             float height = baseH + (showMap ? mapH + pad : 0f);
             var card = new Rect(safe.center.x - width * 0.5f, safe.center.y - height * 0.5f, width, height);
-            DrawGlassCard(card, 14f * u);
+            DrawGlassCard(card, 8f * u);
+            if (Event.current.type == EventType.Repaint)
+                CosmicCanvas.DrawCornerBrackets(card, CosmicCanvas.HairlineLit, 14f * u, 1.5f);
             float left = card.x + pad;
             DrawText(new Rect(left, card.y + pad, innerW - controlH - pad, controlH), title,
                 IPx(18f, 13f), DSUITheme.AccentGold, TextAnchor.MiddleLeft, FontStyle.Bold);

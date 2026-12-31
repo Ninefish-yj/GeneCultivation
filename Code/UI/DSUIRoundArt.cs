@@ -127,6 +127,29 @@ namespace Code.UI
             GUI.color = old;
         }
 
+        // 按屏幕直径分档，共用三种线宽接近一个像素的圆环，避免放大柔边光圈。
+        private static readonly Texture2D[] OutlineRings = new Texture2D[3];
+
+        public static void DrawCircleOutline(Vector2 center, float radius, Color color)
+        {
+            if (Event.current.type != EventType.Repaint || radius <= 0f) return;
+            int bucket = radius <= 46f ? 0 : radius <= 130f ? 1 : 2;
+            int size = bucket == 0 ? 64 : bucket == 1 ? 160 : 448;
+            float mid = size * 0.5f;
+            float rim = mid - 2f;
+            if (OutlineRings[bucket] == null)
+                OutlineRings[bucket] = Make(size, size, (x, y) =>
+                {
+                    float dx = x + 0.5f - mid, dy = y + 0.5f - mid;
+                    return 1.2f - Mathf.Abs(Mathf.Sqrt(dx * dx + dy * dy) - rim);
+                });
+            float half = radius * mid / rim;
+            Color old = GUI.color;
+            GUI.color = color;
+            GUI.DrawTexture(new Rect(center.x - half, center.y - half, half * 2f, half * 2f), OutlineRings[bucket]);
+            GUI.color = old;
+        }
+
         public static void DrawRing(Rect pRect, Color pColor)
         {
             EnsureBuilt();

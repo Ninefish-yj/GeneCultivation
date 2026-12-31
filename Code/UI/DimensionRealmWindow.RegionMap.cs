@@ -63,7 +63,7 @@ namespace Code.UI
             Vector2 anchor = LocalMapPoint(overview, region, region.AnchorX, region.AnchorY);
             DrawLine(gate, anchor, Mathf.Max(1f, u), Alpha(DSUITheme.AccentGold, 0.68f));
             DrawDiscExact(gate, 4f * u, DSUITheme.AccentCyan);
-            DrawRingExact(anchor, 5f * u, DSUITheme.AccentGold, 1.5f);
+            DrawRingExact(anchor, 5f * u, DSUITheme.AccentGold);
             if (tile != null) DrawDiscExact(LocalMapPoint(overview, region, tile.pos.x, tile.pos.y), 2.6f * u, DSUITheme.TitleText);
 
             float fy = mapBox.yMax + 6f * u;
@@ -75,22 +75,13 @@ namespace Code.UI
         }
 
         /// <summary>星盘侧卡展示所选维度的门与锚点。尚未选中时展示列表第一项。</summary>
-        private void DrawSideLiveMiniMap(Rect pStage)
+        private void DrawSideLiveMiniMap(List<UnitDimensionSpace> spaces)
         {
-            if (pStage.width <= 10f || pStage.height <= 10f) return;
-            float u = _layout.Unit;
+            if (_layout.SideMap.IsDefault) return;
             UnitDimensionSpace space = CurrentSpace();
-            if (space == null)
-            {
-                List<UnitDimensionSpace> all = DimensionRealmManager.GetAllSpaces();
-                if (all != null && all.Count > 0) space = all[0];
-            }
+            if (space == null && spaces != null && spaces.Count > 0) space = spaces[0];
             if (space == null) return;
-            bool compact = _page == RealmPage.World;
-            float w = compact ? Mathf.Clamp(pStage.width * 0.25f, 150f * u, 220f * u) : Mathf.Clamp(pStage.width * 0.30f, 180f * u, 260f * u);
-            float h = Mathf.Min(pStage.height - 12f * u, w + (compact ? 58f * u : 78f * u));
-            Rect card = new Rect(pStage.x + 8f * u, pStage.y + 8f * u, w, h);
-            DrawLiveMiniMap(card, space, compact);
+            DrawLiveMiniMap(ToRect(_layout.SideMap), space, _page == RealmPage.World);
         }
     }
 }

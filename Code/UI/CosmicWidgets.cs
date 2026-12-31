@@ -151,7 +151,7 @@ namespace Code.UI
             GUI.color = prev;
         }
 
-        private static GUIStyle FitLabel(int font, FontStyle fs, TextAnchor anchor, string text, float maxW)
+        internal static GUIStyle FitLabel(int font, FontStyle fs, TextAnchor anchor, string text, float maxW)
         {
             GUIStyle style = DSGUIStylePool.Label(font, fs, false, anchor);
             if (string.IsNullOrEmpty(text) || maxW <= 0f) return style;
@@ -161,44 +161,47 @@ namespace Code.UI
             return DSGUIStylePool.LabelExact(px, fs, false, anchor);
         }
 
+        internal static Rect BrandCloseRect(Rect r)
+        {
+            float size = Mathf.Min(r.height - 6f, Mathf.Max(28f, DSGUIStylePool.LineH(13) + 6f));
+            return new Rect(r.xMax - size - 12f, r.center.y - size * 0.5f, size, size);
+        }
+
         public static void BrandBar(Rect r, string eyebrow, string title, string rightTop, string rightBottom, Action onClose)
         {
-            CosmicCanvas.DrawHairlineWithDiamond(new Rect(r.x + 16f, r.yMax - 1f, r.width - 32f, 1f),
-                CosmicCanvas.Hairline, 5f);
-
-            CosmicCanvas.DrawVLine(new Rect(r.x + 12f, r.y + r.height * 0.26f, 2f, r.height * 0.48f), CosmicCanvas.Gold);
-
-            Rect mark = new Rect(r.x + UIScale.Px(24f), r.y + (r.height - UIScale.Px(16f)) * 0.5f, UIScale.Px(16f), UIScale.Px(16f));
-            CosmicCanvas.DrawDiamondGlow(mark, CosmicCanvas.Gold,
-                new Color(CosmicCanvas.Gold.r, CosmicCanvas.Gold.g, CosmicCanvas.Gold.b, 0.20f));
+            CosmicCanvas.DrawHairlineWithDiamond(new Rect(r.x + 14f, r.yMax - 1f, r.width - 28f, 1f),
+                CosmicCanvas.HairlineLit, 5f);
+            float size = Mathf.Min(r.height * 0.38f, UIScale.Px(18f));
+            Rect mark = new Rect(r.x + 18f, r.center.y - size * 0.5f, size, size);
+            CosmicCanvas.DrawDiamondGlow(mark, CosmicCanvas.Gold, CosmicCanvas.Hairline);
             CosmicCanvas.DrawDiamond(new Rect(mark.center.x - 3f, mark.center.y - 3f, 6f, 6f), CosmicCanvas.VoidDeep);
 
-            float tx = mark.xMax + UIScale.Px(12f);
-            GUIStyle es = DSGUIStylePool.Label(10, FontStyle.Normal, false, TextAnchor.MiddleLeft);
-            GUIStyle ts = Serif(17, TextAnchor.MiddleLeft);
-            float eh = DSGUIStylePool.LineH(10);
-            float th = Mathf.Max(DSGUIStylePool.LineH(17), r.height * 0.5f);
-            float total = eh + th;
-            float y0 = r.y + (r.height - total) * 0.5f;
-            Label(new Rect(tx, y0, r.width * 0.55f, eh), eyebrow, es, CosmicCanvas.Muted);
-            Label(new Rect(tx, y0 + eh, r.width * 0.55f, th), title, ts, CosmicCanvas.GoldBright);
-
-            float bx = r.xMax - 40f;
-            if (onClose != null)
+            Rect close = BrandCloseRect(r);
+            float x = mark.xMax + 12f;
+            float right = onClose != null ? close.x - 12f : r.xMax - 14f;
+            bool status = !string.IsNullOrEmpty(rightTop) || !string.IsNullOrEmpty(rightBottom);
+            float w = (right - x) * (status ? 0.62f : 1f);
+            float smallH = Mathf.Min(DSGUIStylePool.LineH(10), r.height * 0.43f);
+            float eyebrowH = string.IsNullOrEmpty(eyebrow) ? 0f : smallH;
+            float titleH = Mathf.Min(DSGUIStylePool.LineH(17), r.height - eyebrowH);
+            float y = r.center.y - (titleH + eyebrowH) * 0.5f;
+            if (eyebrowH > 0f)
+                Label(new Rect(x, y, w, eyebrowH), eyebrow,
+                    FitLabel(10, FontStyle.Normal, TextAnchor.MiddleLeft, eyebrow, w), CosmicCanvas.Muted);
+            GUIStyle heading = Serif(17, TextAnchor.MiddleLeft);
+            if (heading.CalcSize(new GUIContent(title)).x > w)
+                heading = FitLabel(17, FontStyle.Normal, TextAnchor.MiddleLeft, title, w);
+            Label(new Rect(x, y + eyebrowH, w, titleH), title, heading, CosmicCanvas.GoldBright);
+            if (status)
             {
-                float rb = Mathf.Max(UIScale.Px(28f), DSGUIStylePool.LineH(13) + UIScale.Px(6f));
-                RoundButton(new Rect(bx, r.y + (r.height - rb) * 0.5f, rb, rb), "×", false, onClose);
-                bx -= 40f;
+                float sx = x + w + 8f;
+                float sw = right - sx;
+                Label(new Rect(sx, r.center.y - smallH, sw, smallH), rightTop,
+                    FitLabel(10, FontStyle.Normal, TextAnchor.MiddleRight, rightTop, sw), CosmicCanvas.Muted);
+                Label(new Rect(sx, r.center.y, sw, smallH), rightBottom,
+                    FitLabel(10, FontStyle.Bold, TextAnchor.MiddleRight, rightBottom, sw), CosmicCanvas.GoldDim);
             }
-            if (!string.IsNullOrEmpty(rightTop) || !string.IsNullOrEmpty(rightBottom))
-            {
-                GUIStyle rs = DSGUIStylePool.Label(10, FontStyle.Normal, false, TextAnchor.MiddleRight);
-                GUIStyle rb = DSGUIStylePool.Label(10, FontStyle.Bold, false, TextAnchor.MiddleRight);
-                float rw = Mathf.Max(90f, bx - (tx + r.width * 0.55f) + 40f);
-                float lh = DSGUIStylePool.LineH(10);
-                Label(new Rect(bx - rw, r.y + r.height * 0.5f - lh - 1f, rw, lh), rightTop, rs, CosmicCanvas.Muted);
-                Label(new Rect(bx - rw, r.y + r.height * 0.5f + 1f, rw, lh), rightBottom, rb, CosmicCanvas.GoldDim);
-            }
+            if (onClose != null) RoundButton(close, "×", false, onClose);
         }
 
         public static int NodeChain(Rect r, int count, int active, bool clickable)
@@ -242,7 +245,7 @@ namespace Code.UI
             {
                 bool hover = Hover(r);
                 float gap = Mathf.Min(UIScale.Px(6f), r.width * 0.06f);
-                Rect card = new Rect(r.x + gap, r.y + 2f, r.width - gap * 1.5f, r.height - 4f);
+                Rect card = new Rect(r.x, r.y + 2f, r.width, r.height - 4f);
                 if (active || hover)
                     CosmicCanvas.DrawGlass(card, active ? CosmicCanvas.PanelActive : CosmicCanvas.VoidLift,
                         active ? CosmicCanvas.HairlineLit : CosmicCanvas.Hairline, gap);
@@ -324,7 +327,7 @@ namespace Code.UI
             Color vFill = active ? CosmicCanvas.Gold : CosmicCanvas.PanelSoft;
             Color vText = active ? CosmicCanvas.VoidDeep : CosmicCanvas.Gold;
             CosmicCanvas.DrawGlass(vr, vFill, active ? CosmicCanvas.Gold : CosmicCanvas.Hairline, 5f, 1f);
-            Label(vr, value, vs, vText);
+            Label(vr, value, FitLabel(11, FontStyle.Bold, TextAnchor.MiddleCenter, value, vr.width - 8f), vText);
 
             ProgressTrack(new Rect(r.x + padL, r.yMax - 5f, r.width - padL * 2f, 2f), progress, accent);
 
@@ -352,7 +355,7 @@ namespace Code.UI
         public static bool StageNode(Rect r, string tierText, string name, string state,
             bool unlocked, bool active, bool first, bool last, Color accent)
         {
-            float cx = r.x + UIScale.Px(17f);
+            float cx = r.x + Mathf.Min(UIScale.Px(17f), r.width * 0.12f);
             float cy = r.y + r.height * 0.5f;
 
             if (active)
@@ -378,53 +381,27 @@ namespace Code.UI
             else if (unlocked) CosmicCanvas.DrawDiamond(nr, CosmicCanvas.Gold);
             else CosmicCanvas.DrawDiamondOutline(nr, CosmicCanvas.GoldDim, 1f);
 
-            float tx = cx + UIScale.Px(16f);
-            float tw = Mathf.Max(UIScale.Px(50f), r.xMax - tx - UIScale.Px(12f));
-
-            GUIStyle ts = DSGUIStylePool.Label(10, FontStyle.Normal, false, TextAnchor.MiddleLeft);
-            GUIStyle ns = FitLabel(active ? 16 : 14, active ? FontStyle.Bold : FontStyle.Normal,
-                TextAnchor.MiddleLeft, name, tw);
-            GUIStyle ss = DSGUIStylePool.Label(11, FontStyle.Normal, false, TextAnchor.MiddleRight);
-            float th = DSGUIStylePool.LineH(10);
-            float nh = DSGUIStylePool.LineH(active ? 16 : 14);
-            float sh = DSGUIStylePool.LineH(11);
-
-            // 行数取舍必须按"放大后的字实际要多高"来定：原来写死 54/40 屏素，2.0 档三行合计 111px
-            // 还被当成三行画，直接压到下一行节点上。0.95/0.92 这两个系数在 1.0 档等价于原来的 54/40。
-            bool threeLine = r.height >= (th + nh + sh) * 0.95f;
-            bool twoLine = !threeLine && r.height >= (nh + th) * 0.92f;
-            if (threeLine)
-            {
-                float total = th + nh + sh;
-                float ty = r.y + (r.height - total) * 0.5f;
-                Label(new Rect(tx, ty, tw, th), tierText, ts, unlocked ? CosmicCanvas.GoldDim : CosmicCanvas.Muted);
-                Label(new Rect(tx, ty + th, tw, nh), name, ns,
-                    active ? CosmicCanvas.GoldBright : (unlocked ? CosmicCanvas.Text : CosmicCanvas.Muted));
-                Label(new Rect(tx, ty + th + nh, tw, sh), state, DSGUIStylePool.Label(11, FontStyle.Normal, false, TextAnchor.MiddleLeft),
-                    active ? CosmicCanvas.GoldDim : CosmicCanvas.Muted);
-            }
-            else if (twoLine)
-            {
-                float total = nh + th;
-                float ty = r.y + (r.height - total) * 0.5f;
-                Label(new Rect(tx, ty, tw, nh), name, ns,
-                    active ? CosmicCanvas.GoldBright : (unlocked ? CosmicCanvas.Text : CosmicCanvas.Muted));
-                Label(new Rect(tx, ty + nh, tw * 0.55f, th), tierText, ts, unlocked ? CosmicCanvas.GoldDim : CosmicCanvas.Muted);
-                Label(new Rect(tx + tw * 0.45f, ty + nh, tw * 0.55f, th), state, ss,
-                    unlocked ? CosmicCanvas.GoldDim : CosmicCanvas.Muted);
-            }
-            else
-            {
-                Label(new Rect(tx, r.y, tw * 0.7f, r.height), name, ns,
-                    active ? CosmicCanvas.GoldBright : (unlocked ? CosmicCanvas.Text : CosmicCanvas.Muted));
-                Label(new Rect(tx + tw * 0.6f, r.y, tw * 0.4f, r.height), state, ss,
-                    unlocked ? CosmicCanvas.GoldDim : CosmicCanvas.Muted);
-            }
-
-            if (active && threeLine)
-            {
-                CosmicCanvas.DrawVLine(new Rect(r.xMax - 9f, r.y + 10f, 2f, r.height - 20f), CosmicCanvas.Gold);
-            }
+            float tx = cx + Mathf.Min(UIScale.Px(16f), r.width * 0.12f);
+            float tw = Mathf.Max(1f, r.xMax - tx - Mathf.Min(r.width * 0.08f, UIScale.Px(12f)));
+            int font = active ? 16 : 14;
+            FontStyle weight = active ? FontStyle.Bold : FontStyle.Normal;
+            Color color = active ? CosmicCanvas.GoldBright : unlocked ? CosmicCanvas.Text : CosmicCanvas.Muted;
+            Color hint = unlocked ? CosmicCanvas.GoldDim : CosmicCanvas.Muted;
+            float nh = DSGUIStylePool.LineH(font);
+            float sh = DSGUIStylePool.LineH(10);
+            bool stacked = r.height >= nh + sh + 2f;
+            float gap = Mathf.Min(8f, tw * 0.06f);
+            float stateW = Mathf.Min(tw * 0.42f,
+                DSGUIStylePool.Label(10).CalcSize(new GUIContent(state)).x + 2f);
+            float nameW = stacked ? tw : tw - stateW - gap;
+            float top = stacked ? cy - (nh + sh) * 0.5f : r.y;
+            Label(new Rect(tx, top, nameW, stacked ? nh : r.height), name,
+                FitLabel(font, weight, TextAnchor.MiddleLeft, name, nameW), color);
+            if (stacked)
+                Label(new Rect(tx, top + nh, tw - stateW - gap, sh), tierText,
+                    FitLabel(10, FontStyle.Normal, TextAnchor.MiddleLeft, tierText, tw - stateW - gap), hint);
+            Label(new Rect(tx + tw - stateW, stacked ? top + nh : r.y, stateW, stacked ? sh : r.height),
+                state, FitLabel(10, FontStyle.Normal, TextAnchor.MiddleRight, state, stateW), hint);
 
             if (Clicked(r)) return true;
             return false;
@@ -432,10 +409,10 @@ namespace Code.UI
 
         public static void StatRow(Rect r, string label, string value, Color accent)
         {
-            GUIStyle ls = DSGUIStylePool.Label(11, FontStyle.Normal, false, TextAnchor.MiddleLeft);
-            GUIStyle vs = DSGUIStylePool.Label(12, FontStyle.Bold, false, TextAnchor.MiddleRight);
+            GUIStyle ls = FitLabel(11, FontStyle.Normal, TextAnchor.MiddleLeft, label, r.width * 0.55f);
+            GUIStyle vs = FitLabel(12, FontStyle.Bold, TextAnchor.MiddleRight, value, r.width * 0.41f);
             Label(new Rect(r.x, r.y, r.width * 0.55f, r.height), label, ls, CosmicCanvas.Muted);
-            Label(new Rect(r.x + r.width * 0.45f, r.y, r.width * 0.55f, r.height), value, vs, accent);
+            Label(new Rect(r.x + r.width * 0.59f, r.y, r.width * 0.41f, r.height), value, vs, accent);
             CosmicCanvas.DrawHLine(new Rect(r.x, r.yMax - 1f, r.width, 1f), new Color(1f, 1f, 1f, 0.05f));
         }
 

@@ -389,6 +389,43 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
+        public void Library_AlignedControlsAndStableQueryPosition()
+        {
+            var all = TechniqueLibraryLayoutCore.Compute(960f, 620f, 1.2f, 90, 0, 0, 18f, 30f, true, 48f, 90);
+            var hit = TechniqueLibraryLayoutCore.Compute(960f, 620f, 1.2f, 1, 0, 0, 18f, 30f, true, 48f, 90);
+            AssertInside(all.Window, new UiBox(48f, 18f, 960f, 572f), "notch");
+            Assert.Equal(all.Window, hit.Window);
+            Assert.Equal(all.Search, hit.Search);
+            Assert.Equal(all.Search.X, all.Title.X, 2);
+            Assert.Equal(all.Search.X, all.ListArea.X, 2);
+            Assert.Equal(all.Close.Right, all.SearchClear.Right, 2);
+            Assert.Equal(all.Close.Right, all.Slots[8].Right, 2);
+            Assert.False(all.Subtitle.Overlaps(all.Search));
+            Assert.True(all.ShowEn);
+            var en = TechniqueLibraryLayoutCore.Compute(960f, 620f, 1.2f, 90, pEnglish: true);
+            Assert.False(en.ShowEn);
+            Assert.True(en.NameBox.W > all.NameBox.W);
+        }
+
+        [Theory]
+        [InlineData(360f, 640f, 1.35f)]
+        [InlineData(320f, 480f, 1f)]
+        [InlineData(430f, 850f, 3f)]
+        public void Library_StackedCardDetailsStayInRow(float width, float height, float scale)
+        {
+            var l = TechniqueLibraryLayoutCore.Compute(width, height, scale, 20, -1, 3, 20, 20);
+            Assert.True(l.Compact);
+            var row = l.RowBox(0);
+            var local = new UiBox(0, 0, row.W, row.H);
+            AssertInside(l.DetailBox, local, "detail");
+            AssertInside(l.NameBox, local, "name");
+            Assert.False(l.DetailBox.Overlaps(l.NameBox));
+            Assert.Equal(l.NameBox.X, l.DetailBox.X);
+            Assert.Equal(3, l.FirstRow);
+            AssertInside(l.SlotsArea, l.Window, "slots");
+        }
+
+        [Fact]
         public void LibraryLayout_QueryRow_BudgetsHeightAndCompressesList()
         {
             // 同一屏幕：检索行占用一行高度，可视行数不超过无检索行的情形。

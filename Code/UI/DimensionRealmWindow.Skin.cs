@@ -6,9 +6,6 @@ namespace Code.UI
 {
     public partial class DimensionRealmWindow
     {
-        // 统一皮肤：全部颜色/字体/卡片/按钮/边框都取现役公共 DSUITheme + DSGUIStylePool + DSUIRoundArt，
-        // 本文件不再保留任何自造紫色宇宙色板、程序化背景/星云/发光贴图或旧 Cosmos 主题分支。
-
         private static Color Alpha(Color pColor, float pAlpha)
         {
             return new Color(pColor.r, pColor.g, pColor.b, pAlpha);
@@ -20,45 +17,56 @@ namespace Code.UI
         }
 
         /// <summary>与公共控件同一套像素字号样式；窗口布局已按字体倍率算好 px，这里不再二次缩放。</summary>
-        private GUIStyle Style(int pPx, FontStyle pStyle, TextAnchor pAnchor, bool pWrap = false, bool pArt = false)
+        private GUIStyle Style(int pPx, FontStyle pStyle, TextAnchor pAnchor, bool pWrap = false)
         {
             return DSGUIStylePool.LabelExact(Mathf.Max(9, pPx), pStyle, pWrap, pAnchor);
         }
 
-        private float TextW(string pText, int pPx, FontStyle pStyle = FontStyle.Normal, bool pArt = false)
+        private float TextW(string pText, int pPx, FontStyle pStyle = FontStyle.Normal)
         {
             if (string.IsNullOrEmpty(pText)) return 0f;
             return Style(pPx, pStyle, TextAnchor.MiddleLeft, false).CalcSize(new GUIContent(pText)).x;
         }
 
-        private float TextH(string pText, int pPx, float pWidth, FontStyle pStyle = FontStyle.Normal, bool pArt = false)
+        private float TextH(string pText, int pPx, float pWidth, FontStyle pStyle = FontStyle.Normal)
         {
             if (string.IsNullOrEmpty(pText)) return pPx * 1.5f;
             return Style(pPx, pStyle, TextAnchor.UpperLeft, true).CalcHeight(new GUIContent(pText), Mathf.Max(10f, pWidth));
         }
 
         private void DrawText(Rect pRect, string pText, int pPx, Color pColor, TextAnchor pAnchor,
-            FontStyle pStyle = FontStyle.Normal, bool pWrap = false, bool pArt = false, bool pShadow = false)
+            FontStyle pStyle = FontStyle.Normal, bool pWrap = false)
         {
-            if (string.IsNullOrEmpty(pText)) return;
+            if (Event.current.type != EventType.Repaint || string.IsNullOrEmpty(pText) || pRect.width < 1f) return;
             GUIStyle st = Style(pPx, pStyle, pAnchor, pWrap);
+            GUIContent label = new GUIContent(pText);
+            if (!pWrap)
+            {
+                // 公共样式允许溢出。先按可用宽度适配，极长姓名保留可读字号并在字符边界省略。
+                float width = st.CalcSize(label).x;
+                if (width > pRect.width)
+                {
+                    int px = Mathf.Max(10, Mathf.FloorToInt(pPx * pRect.width / width));
+                    st = Style(Mathf.Min(px, pPx), pStyle, pAnchor);
+                    if (st.CalcSize(label).x > pRect.width)
+                    {
+                        int lo = 0, hi = pText.Length;
+                        while (lo < hi)
+                        {
+                            int n = (lo + hi + 1) / 2;
+                            label.text = pText.Substring(0, n) + "…";
+                            if (st.CalcSize(label).x > pRect.width) hi = n - 1;
+                            else lo = n;
+                        }
+                        if (lo > 0 && char.IsHighSurrogate(pText[lo - 1])) lo--;
+                        label.text = pText.Substring(0, lo) + "…";
+                    }
+                }
+            }
+            Color previous = GUI.color;
             GUI.color = pColor;
-            GUI.Label(pRect, pText, st);
-            GUI.color = Color.white;
-        }
-
-        /// <summary>按宽度逐行折行绘制（用于卡片正文，返回绘制后的 y）。</summary>
-        private float DrawParagraph(float pX, float pY, float pWidth, string pText, int pPx, Color pColor,
-            float pLineH, int pMaxLines = 0, FontStyle pStyle = FontStyle.Normal)
-        {
-            if (string.IsNullOrEmpty(pText)) return pY;
-            GUIStyle st = Style(pPx, pStyle, TextAnchor.UpperLeft, true);
-            float h = st.CalcHeight(new GUIContent(pText), Mathf.Max(10f, pWidth));
-            if (pMaxLines > 0) h = Mathf.Min(h, pLineH * pMaxLines);
-            GUI.color = pColor;
-            GUI.Label(new Rect(pX, pY, pWidth, h + 2f), pText, st);
-            GUI.color = Color.white;
-            return pY + Mathf.Ceil(h);
+            GUI.Label(pRect, label, st);
+            GUI.color = previous;
         }
 
         private void DrawTint(Rect pRect, Texture2D pTex, Color pColor)
@@ -71,59 +79,28 @@ namespace Code.UI
             GUI.color = old;
         }
 
-        /// <summary>公共卡片：DSUITheme.CardBg/CardBgActive + BorderLight 圆角，无发光/高光/渐变装饰。</summary>
         private void DrawGlassCard(Rect pRect, float pRadius, bool pElevated = false)
         {
-            if (pRect.width <= 0f || pRect.height <= 0f) return;
-            Color border = pElevated ? DSUITheme.BorderLight : Alpha(DSUITheme.BorderLight, 0.55f);
-            Color fill = pElevated ? DSUITheme.CardBgActive : DSUITheme.CardBg;
-            DSUIRoundArt.DrawFrame(pRect, fill, border, pRadius);
+            if (Event.current.type != EventType.Repaint || pRect.width <= 0f || pRect.height <= 0f) return;
+            Color fill = pElevated ? Color.Lerp(CosmicCanvas.VoidLift, DSUITheme.CardBg, 0.45f) : CosmicCanvas.Panel;
+            Color edge = pElevated ? CosmicCanvas.HairlineLit : Alpha(DSUITheme.BorderLight, 0.32f);
+            DSUIRoundArt.DrawFrame(pRect, fill, edge, Mathf.Min(pRadius, 8f * _layout.Unit));
         }
 
-        private void DrawChip(Rect pRect, string pText, int pPx, Color pFg, Color pBg, Color pBorder, Color? pDot = null)
+        private void DrawPrimaryButton(Rect rect, string text, int px, bool hover)
         {
-            DSUIRoundArt.DrawRound(pRect, pBorder, pRect.height * 0.5f);
-            Rect inner = new Rect(pRect.x + 1f, pRect.y + 1f, pRect.width - 2f, pRect.height - 2f);
-            DSUIRoundArt.DrawRound(inner, pBg, inner.height * 0.5f);
-            float tx = pRect.x + 9f * _layout.Unit;
-            if (pDot.HasValue)
-            {
-                float dr = Mathf.Max(2.2f, 3f * _layout.Unit);
-                DSUIRoundArt.DrawDisc(new Rect(tx, pRect.center.y - dr, dr * 2f, dr * 2f), pDot.Value);
-                tx += dr * 2f + 5f * _layout.Unit;
-            }
-            DrawText(new Rect(tx, pRect.y, pRect.xMax - tx - 6f, pRect.height), pText, pPx, pFg, TextAnchor.MiddleLeft, FontStyle.Bold);
+            DSUIRoundArt.DrawFrame(rect, hover ? DSUITheme.CardBgActive : CosmicCanvas.PanelActive,
+                hover ? CosmicCanvas.GoldBright : CosmicCanvas.Gold, 7f * _layout.Unit);
+            DrawText(new Rect(rect.x + 8f, rect.y, rect.width - 16f, rect.height),
+                text, px, CosmicCanvas.GoldBright, TextAnchor.MiddleCenter, FontStyle.Bold);
         }
 
-        private float ChipWidth(string pText, int pPx, bool pDot = false)
+        private void DrawGhostButton(Rect rect, string text, int px, bool hover)
         {
-            return TextW(pText, pPx, FontStyle.Bold) + 18f * _layout.Unit + (pDot ? 11f * _layout.Unit : 0f);
-        }
-
-        /// <summary>主按钮：公共 CardBgActive/HoverBg + AccentGold 边框与标题字，无渐变/发光。</summary>
-        private void DrawPrimaryButton(Rect pRect, string pText, int pPx, bool pHover)
-        {
-            float radius = Mathf.Min(6f * _layout.Unit, pRect.height * 0.42f);
-            DSUIRoundArt.DrawRound(pRect, DSUITheme.AccentGold, radius);
-            Rect inner = new Rect(pRect.x + 1f, pRect.y + 1f, pRect.width - 2f, pRect.height - 2f);
-            DSUIRoundArt.DrawRound(inner, pHover ? DSUITheme.HoverBg : DSUITheme.CardBgActive, Mathf.Max(1f, radius - 1f));
-            DrawText(new Rect(pRect.x + 12f, pRect.y, pRect.width - 24f, pRect.height), pText, pPx,
-                DSUITheme.TitleText, TextAnchor.MiddleCenter, FontStyle.Bold);
-        }
-
-        /// <summary>次按钮：公共 InputBg/CardBg + BorderLight 边框。</summary>
-        private void DrawGhostButton(Rect pRect, string pText, int pPx, bool pHover, bool pActive = false)
-        {
-            float radius = Mathf.Min(6f * _layout.Unit, pRect.height * 0.42f);
-            DSUIRoundArt.DrawRound(pRect, pHover || pActive ? DSUITheme.BorderLight : Alpha(DSUITheme.BorderLight, 0.55f), radius);
-            Rect inner = new Rect(pRect.x + 1f, pRect.y + 1f, pRect.width - 2f, pRect.height - 2f);
-            DSUIRoundArt.DrawRound(inner, pHover ? DSUITheme.HoverBg : DSUITheme.InputBg, Mathf.Max(1f, radius - 1f));
-            DrawText(pRect, pText, pPx, pActive ? DSUITheme.TitleText : DSUITheme.BodyText, TextAnchor.MiddleCenter, FontStyle.Bold);
-        }
-
-        private void DrawPillText(Rect pRect, string pText, int pPx, Color pColor, Color pDot)
-        {
-            DrawChip(pRect, pText, pPx, pColor, DSUITheme.InputBg, Alpha(DSUITheme.BorderLight, 0.65f), pDot);
+            DSUIRoundArt.DrawFrame(rect, hover ? DSUITheme.HoverBg : CosmicCanvas.Panel,
+                hover ? CosmicCanvas.HairlineLit : CosmicCanvas.Hairline, 7f * _layout.Unit);
+            DrawText(new Rect(rect.x + 6f, rect.y, rect.width - 12f, rect.height),
+                text, px, DSUITheme.BodyText, TextAnchor.MiddleCenter);
         }
 
         private void DrawDiscExact(Vector2 pCenter, float pRadius, Color pColor)
@@ -135,20 +112,19 @@ namespace Code.UI
         private void DrawDiamondExact(Vector2 pCenter, float pHalf, Color pColor)
         {
             if (pHalf <= 0.1f) return;
-            DSUIRoundArt.DrawDisc(new Rect(pCenter.x - pHalf, pCenter.y - pHalf, pHalf * 2f, pHalf * 2f), pColor);
+            CosmicCanvas.DrawDiamond(new Rect(pCenter.x - pHalf, pCenter.y - pHalf, pHalf * 2f, pHalf * 2f), pColor);
         }
 
-        private void DrawRingExact(Vector2 pCenter, float pRadius, Color pColor, float pThicknessScale = 1f)
+        private void DrawRingExact(Vector2 pCenter, float pRadius, Color pColor)
         {
             if (pRadius <= 0f) return;
-            // 公共 DSUIRoundArt 环半径是贴图半宽的 0.81，这里换算成精确视觉半径。
+            if (pRadius >= 20f)
+            {
+                DSUIRoundArt.DrawCircleOutline(pCenter, pRadius, pColor);
+                return;
+            }
             float half = pRadius / 0.81f;
             DSUIRoundArt.DrawRing(new Rect(pCenter.x - half, pCenter.y - half, half * 2f, half * 2f), pColor);
-            if (pThicknessScale > 1.4f)
-            {
-                float h2 = (pRadius + Mathf.Max(0.8f, pThicknessScale * 0.8f)) / 0.81f;
-                DSUIRoundArt.DrawRing(new Rect(pCenter.x - h2, pCenter.y - h2, h2 * 2f, h2 * 2f), Alpha(pColor, pColor.a * 0.55f));
-            }
         }
 
         private void DrawLine(Vector2 pA, Vector2 pB, float pWidth, Color pColor)

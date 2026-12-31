@@ -23,6 +23,7 @@ namespace Code.UI
 		private readonly List<BookPage> _pages = new List<BookPage>(32);
 		private BookPage _buildPage;
 		private float _buildUsed;
+		private const float BlockGap = 18f;
 		private string[] _tocNames = new string[0];
 		private int[] _tocPageNos = new int[0];
 		private bool _pagesBuilt;
@@ -82,7 +83,7 @@ namespace Code.UI
 			_pagesFont = _fontSize;
 			_pagesBuilt = true;
 
-			if (_pageIndex >= _pages.Count) _pageIndex = Mathf.Max(0, _pages.Count - 2);
+			_pageIndex = _book.SpreadStart(_pageIndex, _pages.Count);
 		}
 
 		private BookBlock NewBlock(string pTitle, int pFont, bool pNoteLines)
@@ -105,22 +106,19 @@ namespace Code.UI
 			int start = _pages.Count;
 			if (_buildPage == null) _buildPage = new BookPage();
 			_buildPage.Blocks.Add(pBlock);
-			_buildUsed += blockH + 18f;
+			_buildUsed += blockH + BlockGap;
 			return start;
 		}
 
 		private void SplitBlock(BookBlock pBlock)
 		{
-			GUIStyle bodyStyle = DSGUIStylePool.Label(_fontSize, pBlock.NoteLines ? FontStyle.Italic : FontStyle.Normal);
 			var part = NewBlock(pBlock.Title, pBlock.TitleFont, pBlock.NoteLines);
 			float used = TitleBlockHeight(part.Title, part.TitleFont);
 
 			for (int i = 0; i < pBlock.Lines.Count; i++)
 			{
 				string line = pBlock.Lines[i];
-				float h = string.IsNullOrEmpty(line)
-					? 8f
-					: DSUIText.Height(line, bodyStyle, _pagesW) + 6f;
+				float h = BodyLineHeight(line);
 
 				if (used + h > _pagesH && part.Lines.Count > 0)
 				{
@@ -137,7 +135,7 @@ namespace Code.UI
 
 			_buildPage = new BookPage();
 			_buildPage.Blocks.Add(part);
-			_buildUsed = used;
+			_buildUsed = used + BlockGap;
 		}
 
 		private void FlushBuildPage()
@@ -147,15 +145,18 @@ namespace Code.UI
 			_buildUsed = 0f;
 		}
 
+		private float BodyLineHeight(string line)
+		{
+			if (string.IsNullOrEmpty(line)) return 8f;
+			var style = DSGUIStylePool.Label(_fontSize, line.StartsWith("▸") ? FontStyle.Italic : FontStyle.Normal);
+			return DSUIText.Height(line, style, _pagesW) + 6f;
+		}
+
 		private float BlockHeight(BookBlock pBlock)
 		{
 			float h = TitleBlockHeight(pBlock.Title, pBlock.TitleFont);
-			GUIStyle st = DSGUIStylePool.Label(_fontSize, pBlock.NoteLines ? FontStyle.Italic : FontStyle.Normal);
 			for (int i = 0; i < pBlock.Lines.Count; i++)
-			{
-				string line = pBlock.Lines[i];
-				h += string.IsNullOrEmpty(line) ? 8f : DSUIText.Height(line, st, _pagesW) + 6f;
-			}
+				h += BodyLineHeight(pBlock.Lines[i]);
 			return h;
 		}
 

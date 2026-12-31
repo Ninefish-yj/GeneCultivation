@@ -102,7 +102,7 @@ namespace Code.UI
         private Rect _cardRect;
         private bool _cardCollapsed;
         private string _prevSelected = "";
-        private const float CARD_COLLAPSED_H_MIN = 46f;
+        private Rect _mapRect;
         private static float Lh(int pBaseFont) { return DSGUIStylePool.LineH(pBaseFont); }
         private static float LabelH { get { return Mathf.Max(26f, Lh(12) + 6f); } }
 
@@ -192,6 +192,7 @@ namespace Code.UI
             w._selected = "";
             w._pan = Vector2.zero;
             w._zoom = 1f;
+            w._navScroll = Vector2.zero;
             w._openBranch = "";
             for (int i = 0; i < w._open.Length; i++) w._open[i] = false;
             w._cardCollapsed = false;
@@ -271,27 +272,34 @@ namespace Code.UI
         private void DoGUI()
         {
             InitStyles();
-            DrawRect(new Rect(0f, 0f, Screen.width, Screen.height), Theme.InkBg);
+            CosmicCanvas.DrawBackdrop(new Rect(0f, 0f, Screen.width, Screen.height), 0.67f, 0.23f, 0.32f, false);
             InputBlocker.ReportWindowRect(new Rect(0f, 0f, Screen.width, Screen.height));
 
-            float navW = Mathf.Clamp(Screen.width * 0.21f, Mathf.Max(200f, Lh(13) * 11f), 290f);
-            float pad = 24f;
-            float headerH = Lh(10) + Lh(30) + Lh(12) * 2f + 22f;
-            _headerRect = new Rect(pad, 12f, Screen.width - navW - pad * 2f, headerH);
-            _navRect = new Rect(Screen.width - navW, 0f, navW, Screen.height);
-            float cardW = Mathf.Clamp(Screen.width * 0.40f, 380f, 640f);
             bool hasSel = !string.IsNullOrEmpty(_selected);
-            if (hasSel && _selected != _prevSelected) _cardCollapsed = false;
+            if (hasSel && _selected != _prevSelected)
+            {
+                _cardCollapsed = false;
+                _cardScroll = Vector2.zero;
+            }
             _prevSelected = _selected;
             bool collapsed = _cardCollapsed || !hasSel;
-            float cardH = collapsed ? Mathf.Max(CARD_COLLAPSED_H_MIN, Lh(12) + 18f) : Mathf.Clamp(Screen.height * 0.55f, Mathf.Max(300f, Lh(13) * 18f + Lh(12) * 6f + 60f), 640f);
-            _cardRect = new Rect(pad, Screen.height - cardH - pad, cardW, cardH);
-
+            Rect sa = Screen.safeArea;
+            UiBox safe = TechniqueUiLayout.ScreenSafeArea(Screen.width, Screen.height, sa.x, sa.y, sa.width, sa.height);
+            var frame = AbilityTreeFrameLayout.Resolve(safe, UIScale.Factor, collapsed);
+            _headerRect = FrameRect(frame.Header);
+            _navRect = FrameRect(frame.Navigation);
+            _cardRect = FrameRect(frame.Card);
+            Rect nextMap = FrameRect(frame.Map);
+            bool resized = _mapRect.size != nextMap.size;
+            _mapRect = nextMap;
             EnsureLayout();
+            if (resized && _pathMode) FitPath();
             HandleInput();
             if (Event.current.type == EventType.Repaint) HandleTouchPolledInput();
+            GUI.BeginGroup(_mapRect);
             DrawEdges();
             DrawNodes();
+            GUI.EndGroup();
             DrawHeader();
             DrawNav();
             DrawCard();
@@ -310,6 +318,7 @@ namespace Code.UI
             AbilityTreeLayoutSignature sig = CollectLayoutSignature();
             if (_layoutValid && !AbilityTreeLayoutCache.NeedsRebuild(_cachedSig, sig)) return;
             BuildNodes();
+            if (_pathMode) FitPath();
             _cachedSig = sig;
             _layoutValid = true;
         }
@@ -377,7 +386,7 @@ namespace Code.UI
 
         private bool IsOverChrome(Vector2 p)
         {
-            return _headerRect.Contains(p) || _navRect.Contains(p) || _cardRect.Contains(p);
+            return !_mapRect.Contains(p);
         }
 
         private void ApplyZoomAt(Vector2 anchor, float factor)
@@ -444,12 +453,26 @@ namespace Code.UI
 
         #region 坐标与工具
 
-        private Vector2 ViewCenter()
+        private static Rect FrameRect(UiBox box) => new Rect(box.X, box.Y, box.W, box.H);
+
+        private Vector2 ViewCenter() => _mapRect.center;
+
+        // 路径从根向上生长，按首尾节点的位置居中，不在每帧重置手动缩放。
+        private void FitPath()
         {
-            float left = _cardRect.xMax + 20f;
-            float right = _navRect.x;
-            if (right - left < 320f) return new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-            return new Vector2((left + right) * 0.5f, Screen.height * 0.52f);
+            if (AbilityCodexIdentity.Get(_actor) == null)
+            {
+                FocusWorld(Vector2.zero, FitRingZoom());
+                return;
+            }
+            float top = 0f, halfW = 0f;
+            foreach (Node node in _nodes)
+            {
+                top = Mathf.Min(top, node.Pos.y - node.R);
+                halfW = Mathf.Max(halfW, Mathf.Abs(node.Pos.x) + node.W * 0.5f);
+            }
+            float bottom = R_ROOT + LabelH;
+            FocusWorld(new Vector2(0f, (top + bottom) * 0.5f), FitZoom(halfW * 2f + 48f, bottom - top + 48f));
         }
 
         private Vector2 ToWorld(Vector2 pScreen)
@@ -474,18 +497,6 @@ namespace Code.UI
             return pNode.R * _zoom;
         }
 
-        /// <summary>树画布可用宽（详情卡右侧到右栏之间）。</summary>
-        private float ViewAvailW()
-        {
-            return Mathf.Max(220f, _navRect.x - (_cardRect.xMax + 20f));
-        }
-
-        /// <summary>树画布可用高（标题区下方到屏底）。</summary>
-        private float ViewAvailH()
-        {
-            return Mathf.Max(220f, Screen.height - _headerRect.yMax - 16f);
-        }
-
         /// <summary>把世界坐标 <paramref name="pWorld"/> 居中到视口，并设缩放（夹在 ZOOM_MIN..ZOOM_MAX）。</summary>
         private void FocusWorld(Vector2 pWorld, float pZoom)
         {
@@ -496,7 +507,7 @@ namespace Code.UI
         /// <summary>内容占 pSpanW×pSpanH 时能整幅放下的缩放（上限 1，保证不放得过大）。</summary>
         private float FitZoom(float pSpanW, float pSpanH)
         {
-            float z = Mathf.Min(ViewAvailW() / Mathf.Max(1f, pSpanW), ViewAvailH() / Mathf.Max(1f, pSpanH));
+            float z = Mathf.Min(_mapRect.width / Mathf.Max(1f, pSpanW), _mapRect.height / Mathf.Max(1f, pSpanH));
             return Mathf.Clamp(z, ZOOM_MIN, ZOOM_READABLE);
         }
 

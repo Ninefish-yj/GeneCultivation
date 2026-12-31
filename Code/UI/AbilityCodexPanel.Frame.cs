@@ -36,12 +36,7 @@ namespace Code.UI
 
 		if (_visible)
 		{
-			GUIStyle titleStyle = CosmicWidgets.SerifTitle(16, TextAnchor.UpperLeft);
-			float titleTextH = Code.UI.DSUIText.Height(UILocalization.Get("panel_title"), titleStyle, _windowRect.width - 180f);
-			float titleBarH = Mathf.Max(44f, titleTextH + 24f);
-			_titleBarH = titleBarH;
-			Rect titleRect = new Rect(_windowRect.x, _windowRect.y, _windowRect.width, titleBarH);
-			Rect closeRect = new Rect(_windowRect.xMax - Mathf.Max(44f, titleBarH + 14f), _windowRect.y + 1f, Mathf.Max(40f, titleBarH - 2f), titleBarH - 2f);
+			float titleBarH = Mathf.Max(50f, DSGUIStylePool.LineH(17) + 20f);
 			Event current = Event.current;
 			if (current != null && current.type == EventType.MouseDrag && _isDragging)
 			{
@@ -53,48 +48,15 @@ namespace Code.UI
 				_isDragging = false;
 				current.Use();
 			}
+			_windowRect.width = Mathf.Min(_windowRect.width, Screen.width - 12f);
+			_windowRect.height = Mathf.Min(_windowRect.height, Screen.height - 12f);
+			_windowRect.x = Mathf.Clamp(_windowRect.x, 6f, Screen.width - _windowRect.width - 6f);
+			_windowRect.y = Mathf.Clamp(_windowRect.y, 6f, Screen.height - _windowRect.height - 6f);
+			Rect titleRect = new Rect(_windowRect.x, _windowRect.y, _windowRect.width, titleBarH);
+			Rect closeRect = CosmicWidgets.BrandCloseRect(titleRect);
 			CosmicCanvas.DrawBackdrop(_windowRect, 0.86f, 0.12f, 0.10f, _currentTab != Tab.RealmCodex);
-			CosmicCanvas.DrawHairlineWithDiamond(new Rect(titleRect.x + 12f, titleRect.yMax - 1f,
-				titleRect.width - 24f, 1f), CosmicCanvas.HairlineLit, 5f);
 			DrawHudFrame(_windowRect);
-
-			float logoSize = Mathf.Min(30f, titleBarH - 14f);
-			Rect logoRect = new Rect(titleRect.x + 14f, titleRect.y + (titleBarH - logoSize) / 2f, logoSize, logoSize);
-			DrawBrandMark(logoRect);
-
-			float textX = logoRect.xMax + 12f;
-			float textW = Mathf.Max(120f, closeRect.x - textX - 150f);
-			GUIStyle subStyle = DSGUIStylePool.Label(Mathf.Max(9, _currentFontSize - 5), FontStyle.Normal, false, TextAnchor.UpperLeft);
-			float subH = DSGUIStylePool.LineH(Mathf.Max(9, _currentFontSize - 5));
-			GUI.color = DSUITheme.SecondaryText;
-			Code.UI.DSUIText.Draw(new Rect(textX, titleRect.y + 5f, textW, subH), "DIVINE  CODEX", subStyle);
-			GUI.color = DSUITheme.TitleText;
-			Code.UI.DSUIText.Draw(new Rect(textX, titleRect.y + 5f + subH, textW, titleTextH), UILocalization.Get("panel_title"), titleStyle);
-			GUI.color = Color.white;
-
-			string code = TabCodes[(int)_currentTab];
-			GUIStyle statusStyle = DSGUIStylePool.Label(Mathf.Max(9, _currentFontSize - 5), FontStyle.Normal, false, TextAnchor.UpperRight);
-			GUIStyle codeStyle = DSGUIStylePool.Label(Mathf.Max(8, _currentFontSize - 6), FontStyle.Normal, false, TextAnchor.UpperRight);
-			float statusW = Mathf.Max(120f, closeRect.x - titleRect.x - 16f);
-			float statusLh = DSGUIStylePool.LineH(Mathf.Max(9, _currentFontSize - 5));
-			float codeLh = DSGUIStylePool.LineH(Mathf.Max(8, _currentFontSize - 6));
-			float statusTotal = statusLh + codeLh;
-			Rect statusRect = new Rect(closeRect.x - statusW, titleRect.y + (titleBarH - statusTotal) * 0.5f, statusW, statusTotal);
-			GUI.color = DSUITheme.SecondaryText;
-			Code.UI.DSUIText.Draw(new Rect(statusRect.x, statusRect.y, statusRect.width, statusLh), "SECTOR // " + code, statusStyle);
-			GUI.color = CosmicCanvas.GoldDim;
-			Code.UI.DSUIText.Draw(new Rect(statusRect.x, statusRect.y + statusLh, statusRect.width, codeLh), "SEI-" + ((int)_currentTab + 1).ToString("00") + "A", codeStyle);
-			GUI.color = Color.white;
-
-			GUI.color = new Color(0.9f, 0.3f, 0.3f);
-			// 关闭圆键：28 屏素是设计下限，字号放大后按键里的「×」（基准 13）要跟着变大，否则 2.0 档会顶满。
-			float closeBtn = Mathf.Max(28f, DSGUIStylePool.LineH(13) + UIScale.Px(4f));
-			if (CosmicWidgets.RoundButton(new Rect(closeRect.x + (closeRect.width - closeBtn) * 0.5f, closeRect.y + (closeRect.height - closeBtn) * 0.5f, closeBtn, closeBtn), "×", false, null))
-			{
-				_visible = false;
-				Event.current.Use();
-			}
-			GUI.color = Color.white;
+			CosmicWidgets.BrandBar(titleRect, null, UILocalization.Get("panel_title"), null, null, () => _visible = false);
 			Rect contentRect = new Rect(_windowRect.x, _windowRect.y + titleBarH, _windowRect.width,
 				Mathf.Max(80f, _windowRect.height - titleBarH - FooterH));
 			_contentScreenRect = contentRect;
@@ -110,11 +72,10 @@ namespace Code.UI
 			}
 			Code.Core.Safe.Run("AbilityCodexPanel", () => { GUILayout.EndArea(); });
 
-			string footerLeft = "SECTOR " + TabCodes[(int)_currentTab] + "  ·  " + UILocalization.Get(TabKeys[(int)_currentTab]);
+			string footerLeft = UILocalization.Get(TabKeys[(int)_currentTab]);
 			if (_currentTab == Tab.RealmCodex) footerLeft += "  ·  " + GetUnlockedRealmCount() + " / 13";
 			CosmicWidgets.InfoFooter(new Rect(_windowRect.x, _windowRect.yMax - FooterH, _windowRect.width, FooterH),
 				footerLeft, null, null, null);
-			Rect resizeHandle = new Rect(_windowRect.xMax - 22f, _windowRect.yMax - 22f, 20f, 20f);
 			if (current != null && current.type == EventType.MouseDown && current.button == 0
 			    && titleRect.Contains(current.mousePosition)
 			    && !closeRect.Contains(current.mousePosition))
@@ -135,23 +96,11 @@ namespace Code.UI
 				Vector2 val2 = tipStyle.CalcSize(val);
 				float num3 = Mathf.Min(val2.x + 16f, (_windowRect).width - 20f);
 				float num4 = Code.UI.DSUIText.Height(tooltip, tipStyle, num3 - 16f) + 10f;
-				float num5 = mousePosition.x + 12f;
-				float num6 = mousePosition.y + 12f;
-				if (num5 + num3 > (_windowRect).width - 5f)
-				{
-					num5 = mousePosition.x - num3 - 12f;
-				}
-				if (num6 + num4 > (_windowRect).height - 5f)
-				{
-					num6 = mousePosition.y - num4 - 12f;
-				}
-				GUI.color = DSUITheme.PanelBg;
-				GUI.DrawTexture(new Rect(num5, num6, num3, num4), (Texture)(object)Texture2D.whiteTexture);
-				GUI.color = DSUITheme.BorderLight;
-				GUI.DrawTexture(new Rect(num5, num6, num3, 1f), (Texture)(object)Texture2D.whiteTexture);
-				GUI.DrawTexture(new Rect(num5, num6 + num4 - 1f, num3, 1f), (Texture)(object)Texture2D.whiteTexture);
-				GUI.DrawTexture(new Rect(num5, num6, 1f, num4), (Texture)(object)Texture2D.whiteTexture);
-				GUI.DrawTexture(new Rect(num5 + num3 - 1f, num6, 1f, num4), (Texture)(object)Texture2D.whiteTexture);
+				float num5 = mousePosition.x + num3 + 12f <= _windowRect.xMax ? mousePosition.x + 12f : mousePosition.x - num3 - 12f;
+				float num6 = mousePosition.y + num4 + 12f <= _windowRect.yMax ? mousePosition.y + 12f : mousePosition.y - num4 - 12f;
+				num5 = Mathf.Clamp(num5, _windowRect.x + 5f, _windowRect.xMax - num3 - 5f);
+				num6 = Mathf.Clamp(num6, _windowRect.y + 5f, Mathf.Max(_windowRect.y + 5f, _windowRect.yMax - num4 - 5f));
+				DSUIRoundArt.DrawFrame(new Rect(num5, num6, num3, num4), DSUITheme.PanelBg, DSUITheme.BorderLight, 6f);
 				GUI.color = DSUITheme.BodyText;
 				Code.UI.DSUIText.Draw(new Rect(num5 + 8f, num6 + 5f, num3 - 16f, num4 - 10f), tooltip, tipStyle);
 				GUI.color = Color.white;
@@ -175,22 +124,8 @@ namespace Code.UI
 		_currentFontSize = Mathf.Min(num, num2);
 		using (DSGUISkinInjector.Inject(_currentFontSize))
 		{
-			if (_currentTab == Tab.RealmCodex)
-			{
-				DrawRealmCodexPage(new Rect(0f, 0f, _contentScreenRect.width, _contentScreenRect.height));
-				return;
-			}
-			GUILayout.BeginVertical(Array.Empty<GUILayoutOption>());
-			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-			DrawSideNav();
-			GUILayout.Space(SpacingSmall);
-			DrawLeftInfoPanel();
-			GUILayout.Space(SpacingSmall);
-			GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
-			DrawActiveTabContent();
-			GUILayout.EndVertical();
-			GUILayout.EndHorizontal();
-			GUILayout.EndVertical();
+			if (!IsTabVisible(_currentTab)) _currentTab = Tab.RealmCodex;
+			DrawCodexPage(new Rect(0f, 0f, _contentScreenRect.width, _contentScreenRect.height));
 		}
 
 	}
@@ -250,54 +185,23 @@ namespace Code.UI
 		GUI.DrawTexture(new Rect(r.xMax - t, r.y, t, r.height), Texture2D.whiteTexture);
 	}
 
-	private void DrawBrandMark(Rect r)
+	private void DrawArchiveAndList(RealmCodexLayoutPlan plan)
 	{
-		float s = Mathf.Min(r.width, r.height);
-		Rect mark = new Rect(r.center.x - s * 0.42f, r.center.y - s * 0.42f, s * 0.84f, s * 0.84f);
-		CosmicCanvas.DrawDiamondGlow(mark, CosmicCanvas.Gold,
-			new Color(CosmicCanvas.Gold.r, CosmicCanvas.Gold.g, CosmicCanvas.Gold.b, 0.22f));
-		CosmicCanvas.DrawDiamond(new Rect(mark.center.x - s * 0.14f, mark.center.y - s * 0.14f, s * 0.28f, s * 0.28f),
-			CosmicCanvas.VoidDeep);
+		RealmCodexLayout.SplitBody(plan, out var archive, out var list);
+		_archiveArea = new Rect(archive.X, archive.Y, archive.W, archive.H);
+		_listArea = new Rect(list.X, list.Y, list.W, list.H);
+		GUILayout.BeginArea(_archiveArea);
+		try { DrawLeftInfoPanel(); }
+		finally { DSUIScroll.CloseAll(); GUILayout.EndArea(); }
+		GUILayout.BeginArea(_listArea);
+		try { DrawActiveTabContent(); }
+		finally { DSUIScroll.CloseAll(); GUILayout.EndArea(); }
 	}
 
-	private void DrawSideNav()
-	{
-	    if (!IsTabVisible(_currentTab)) _currentTab = Tab.RealmCodex;
-	    int tabCount = VisibleTabCount();
-
-	    GUILayout.BeginVertical(new GUILayoutOption[] { GUILayout.Width(NavWidth), GUILayout.ExpandHeight(true) });
-
-	    Rect capRect = GUILayoutUtility.GetRect(NavWidth, Mathf.Max(16f, DSGUIStylePool.LineH(9)),
-	        GUILayout.Width(NavWidth), GUILayout.Height(Mathf.Max(16f, DSGUIStylePool.LineH(9))));
-	    CosmicWidgets.SectionLabel(capRect, "// NAV");
-	    GUILayout.Space(SpacingSmall);
-
-	    float navItemH = Mathf.Max(46f, DSGUIStylePool.LineH(13) + DSGUIStylePool.LineH(8) + 18f);
-	    for (int i = 0; i < tabCount; i++)
-	    {
-	        Tab tabId = VisibleTabAt(i);
-	        Rect itemRect = GUILayoutUtility.GetRect(NavWidth, navItemH, GUILayout.Width(NavWidth), GUILayout.Height(navItemH));
-	        bool isActive = _currentTab == tabId;
-	        CosmicWidgets.NavEntry entry = new CosmicWidgets.NavEntry(
-	            UILocalization.Get(TabKeys[(int)tabId]), TabCodes[(int)tabId]);
-	        if (CosmicWidgets.NavItem(itemRect, entry, isActive) && _currentTab != tabId)
-	        {
-	            _currentTab = tabId;
-	            _genericScroll = Vector2.zero;
-	            _leftScroll = Vector2.zero;
-	        }
-	        GUILayout.Space(5f);
-	    }
-
-	    GUILayout.EndVertical();
-	}
 	private void DrawActiveTabContent()
 	{
 		switch (_currentTab)
 		{
-		case Tab.RealmCodex:
-			DrawTabRealmCodex();
-			break;
 		case Tab.Abilities:
 			DrawTabAbilities();
 			break;

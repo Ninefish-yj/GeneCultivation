@@ -295,8 +295,8 @@ namespace Code.UI
                     ? new Color(Theme.AccentRed.r, Theme.AccentRed.g, Theme.AccentRed.b, 0.6f)
                     : Theme.LineGray;
 
-                Vector2 ca = NodeCenter(a);
-                Vector2 cb = NodeCenter(b);
+                Vector2 ca = NodeCenter(a) - _mapRect.position;
+                Vector2 cb = NodeCenter(b) - _mapRect.position;
                 Vector2 dir = cb - ca;
                 if (dir.sqrMagnitude < 0.001f) continue;
                 dir.Normalize();
@@ -322,7 +322,7 @@ namespace Code.UI
                 bool sel = _selected == n.Id || (n.Kind == KIND_ENTRY && _selected.StartsWith("stage:") &&
                     _selected.Substring(6, _selected.Length - 8) == n.Id.Substring(6));
                 bool hot = n.Gold || sel;
-                Vector2 c = NodeCenter(n);
+                Vector2 c = NodeCenter(n) - _mapRect.position;
                 float r = NodeRadius(n);
 
                 switch (n.Kind)

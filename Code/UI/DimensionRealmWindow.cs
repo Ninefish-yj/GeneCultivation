@@ -195,13 +195,16 @@ namespace Code.UI
             InputBlocker.ReportWindowRect(new Rect(0f, 0f, Screen.width, Screen.height));
         }
 
-        /// <summary>公共窗口底板：与图鉴/单位面板/技巧库同一套 DSUITheme 深灰窗口底色，无宇宙背景/星云/程序化装饰。</summary>
+        /// <summary>沿用图鉴的星空图层，星盘自身承担视觉中心。</summary>
         private void DrawWindowBackdrop()
         {
-            Color prev = GUI.color;
-            GUI.color = Alpha(Color.white, 0.96f);
-            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), DSUITheme.WindowBgTexture, ScaleMode.StretchToFill, true);
-            GUI.color = prev;
+            if (Event.current.type != EventType.Repaint) return;
+            var screen = new Rect(0f, 0f, Screen.width, Screen.height);
+            DrawTint(screen, DSUITheme.WindowBgTexture, Color.white);
+            DrawTint(screen, Texture2D.whiteTexture, Alpha(CosmicCanvas.VoidDeep, 0.82f));
+            CosmicCanvas.DrawNebulae(screen);
+            CosmicCanvas.DrawStars(screen);
+            CosmicCanvas.DrawVignette(screen, 0.52f);
         }
         #endregion
     }

@@ -8,19 +8,20 @@ namespace Code.UI
 		private static PactCodexWindow _instance;
 		public static PactCodexWindow Instance => _instance;
 		private bool _visible;
-		private Rect _windowRect = new Rect(60f, 60f, 780f, 540f);
-		private Rect _contentScreenRect;
+		private Rect _windowRect;
+		private PactBookGeometry _book;
+		private bool _positioned;
 		private bool _isDragging;
-	private float _userW, _userH;
-	private bool _resizing;
-	private Vector2 _resizeStartMouse, _resizeStartSize;
+		private float _userW, _userH;
+		private bool _resizing;
+		private Vector2 _resizeStartMouse, _resizeStartSize;
 		private Vector2 _dragStartMouse;
 		private Vector2 _dragStartWindowPos;
 		private int _fontSize = 15;
 		private float _turnStart = -99f;
 		private int _turnDir = 1;
 		private const float TurnDuration = 0.26f;
-		private const float TitleBarH = 30f;
+		private const float TitleBarH = 46f;
 		private const float CloseBtnW = 40f;
 		private const float CloseBtnH = 30f;
 
@@ -64,29 +65,27 @@ namespace Code.UI
 			}
 		}
 
+		private static Rect ToRect(UiBox box) => new Rect(box.X, box.Y, box.W, box.H);
+
+		private void FitWindow(UiBox safe)
+		{
+			var desired = new UiBox(_windowRect.x, _windowRect.y, _userW, _userH);
+			_windowRect = ToRect(PactBookGeometry.FitWindow(safe, desired, _positioned));
+		}
+
 		private void OnGUI()
 		{
+            if (!_visible) return;
             bool oldSuppress = DSGUISkinHelper.SuppressFontScale;
             DSGUISkinHelper.SuppressFontScale = true;
             try
             {
 
             Code.UI.DSUIScroll.CloseAll();
-            {
-                float wantW = Mathf.Min(780f, Screen.width - 40f);
-                float wantH = wantW * (540f / 780f);
-                if (wantH > Screen.height - 60f) { wantH = Screen.height - 60f; wantW = wantH * (780f / 540f); }
-                if (_userW > 0f && _userH > 0f) { wantW = _userW; wantH = _userH; }
-                _windowRect.width = wantW;
-                _windowRect.height = wantH;
-                float pageW = (_windowRect.width - 20f) * 0.5f - 41f;
-                float uiScale = Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, Code.Core.GeneCultivationConfig.MaxFontScale);
-                _fontSize = Mathf.Clamp(Mathf.FloorToInt(pageW / 17f * uiScale), 12, 32);
-            }
-			if (!_visible)
-			{
-				return;
-			}
+			Rect screen = Screen.safeArea;
+			UiBox safe = TechniqueUiLayout.ScreenSafeArea(Screen.width, Screen.height,
+				screen.x, screen.y, screen.width, screen.height);
+			FitWindow(safe);
 			Event current = Event.current;
 			try
 			{
@@ -94,6 +93,7 @@ namespace Code.UI
 				if (current != null && current.type == EventType.MouseDown && grip.Contains(current.mousePosition))
 				{
 					_resizing = true;
+					_positioned = true;
 					_resizeStartMouse = current.mousePosition;
 					_resizeStartSize = new Vector2(_windowRect.width, _windowRect.height);
 					current.Use();
@@ -101,10 +101,9 @@ namespace Code.UI
 				else if (current != null && current.type == EventType.MouseDrag && _resizing)
 				{
 					Vector2 d = current.mousePosition - _resizeStartMouse;
-					_userW = Mathf.Clamp(_resizeStartSize.x + d.x, 420f, Screen.width - 20f);
-					_userH = Mathf.Clamp(_resizeStartSize.y + d.y, 280f, Screen.height - 20f);
-					_windowRect.width = _userW;
-					_windowRect.height = _userH;
+					_userW = Mathf.Clamp(_resizeStartSize.x + d.x, 360f, Mathf.Max(360f, safe.Right - _windowRect.x - 12f));
+					_userH = Mathf.Clamp(_resizeStartSize.y + d.y, 320f, Mathf.Max(320f, safe.Bottom - _windowRect.y - 12f));
+					FitWindow(safe);
 					current.Use();
 				}
 				else if (current != null && current.type == EventType.MouseUp && _resizing)
@@ -117,6 +116,8 @@ namespace Code.UI
 			if (current != null && current.type == EventType.MouseDrag && _isDragging)
 			{
 				_windowRect.position = _dragStartWindowPos + (current.mousePosition - _dragStartMouse);
+				_positioned = true;
+				FitWindow(safe);
 				current.Use();
 			}
 			else if (current != null && current.type == EventType.MouseUp && _isDragging)
@@ -133,18 +134,18 @@ namespace Code.UI
 			GUI.DrawTexture(new Rect(_windowRect.x + 4f, _windowRect.y + 4f, 2f, _windowRect.height - 8f), Texture2D.whiteTexture);
 			GUI.DrawTexture(new Rect(_windowRect.xMax - 6f, _windowRect.y + 4f, 2f, _windowRect.height - 8f), Texture2D.whiteTexture);
 			GUI.color = Color.white;
-			GUIStyle pactTitleStyle = DSGUIStylePool.Label(16, FontStyle.Bold);
-			float pactTitleH = Code.UI.DSUIText.Height(UILocalization.Get("pact_title"), pactTitleStyle, _windowRect.width - 60f);
+			GUIStyle pactTitleStyle = DSGUIStylePool.Label(16, FontStyle.Bold, true, TextAnchor.MiddleLeft);
+			float pactTitleH = Code.UI.DSUIText.Height(UILocalization.Get("pact_title"), pactTitleStyle, _windowRect.width - 78f);
 			float pactBarH = Mathf.Max(TitleBarH, pactTitleH + 14f);
 			Rect titleRect = new Rect(_windowRect.x, _windowRect.y, _windowRect.width, pactBarH);
 			GUI.color = BookWoodDark;
 			GUI.DrawTexture(titleRect, Texture2D.whiteTexture);
 			GUI.color = BookGold;
 			GUI.DrawTexture(new Rect(titleRect.x + 4f, titleRect.yMax - 2f, titleRect.width - 8f, 2f), Texture2D.whiteTexture);
-			Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 7f, titleRect.width - 60f, pactTitleH),
+			Code.UI.DSUIText.Draw(new Rect(titleRect.x + 16f, titleRect.y, titleRect.width - 78f, pactBarH),
 				UILocalization.Get("pact_title"), pactTitleStyle);
 			GUI.color = Color.white;
-			Rect closeRect = new Rect(_windowRect.xMax - DSGUIStylePool.BtnWidth(CloseBtnW) - 4f, _windowRect.y + 1f, DSGUIStylePool.BtnWidth(CloseBtnW), Mathf.Max(CloseBtnH, pactBarH - 2f, DSGUIStylePool.BtnHeight(18)));
+			Rect closeRect = new Rect(_windowRect.xMax - CloseBtnW - 10f, titleRect.center.y - CloseBtnH * 0.5f, CloseBtnW, CloseBtnH);
 			if (GUI.Button(closeRect, "×", BookButton(18)))
 			{
 				_visible = false;
@@ -152,7 +153,12 @@ namespace Code.UI
 			}
 			GUI.color = Color.white;
 			Rect contentRect = new Rect(_windowRect.x, _windowRect.y + pactBarH, _windowRect.width, _windowRect.height - pactBarH);
-			_contentScreenRect = contentRect;
+			_book = PactBookGeometry.Compute(contentRect.width, contentRect.height, 36f);
+			float textWidth = _book.Left.W - _book.PadX * 2f;
+			float textHeight = _book.Left.H - _book.PadY * 2f;
+			float uiScale = Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, Code.Core.GeneCultivationConfig.MaxFontScale);
+			int fontLimit = Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(textWidth / 14f, textHeight / 13f)), 12, 30);
+			_fontSize = Mathf.Clamp(Mathf.RoundToInt(16f * uiScale), 12, fontLimit);
 			if (current != null && current.type == EventType.MouseDown && current.button == 0
 			    && contentRect.Contains(current.mousePosition))
 			{
@@ -180,7 +186,7 @@ namespace Code.UI
 			{
 			using (DSGUISkinInjector.Inject(_fontSize))
 			{
-				DrawBookContent(new Rect(0f, 0f, contentRect.width, contentRect.height));
+				DrawBookContent();
 			}
 			}
 			catch (Exception ex)
@@ -212,31 +218,23 @@ namespace Code.UI
 			}
 			if (_mode == ModeSupport)
 			{
-				if (dir < 0) { _mode = ModeInterior; _pageIndex = Mathf.Max(0, _pages.Count - 2); }
+				if (dir < 0) { _mode = ModeInterior; _pageIndex = _book.SpreadStart(_pages.Count - 1, _pages.Count); }
 				return;
 			}
 
-			int next = _pageIndex + dir * 2;
+			int next = _pageIndex + dir * _book.Step;
 			if (_pages.Count == 0) return;
 			if (next < 0) { _mode = ModeCover; _pageIndex = 0; }
 			else if (next >= _pages.Count) { _mode = ModeSupport; }
 			else { _pageIndex = next; }
 		}
 
-		private void DrawBookContent(Rect contentRect)
+		private void DrawBookContent()
 		{
-			// 底栏：前后翻页/目录按钮与页码行共用同一高度，取设计下限、按钮字号行高、页码字号行高三者较大者。
-			int pageNoBase = Mathf.Max(9, _fontSize - 2);
-			float barH = Mathf.Max(36f,
-				DSGUIStylePool.BtnHeight(_fontSize),
-				DSGUIStylePool.LineH(pageNoBase) + UIScale.Px(6f));
 			bool isCover = _mode == ModeCover;
-			Rect pageArea = isCover
-				? new Rect(contentRect.x, contentRect.y, contentRect.width, contentRect.height - barH - 2f)
-				: new Rect(contentRect.x + 10f, contentRect.y + 10f, contentRect.width - 20f, contentRect.height - 10f - barH - 4f);
+			Rect pageArea = ToRect(_book.Paper);
 			float spineX = pageArea.x + pageArea.width / 2f;
-			Rect leftPage = new Rect(pageArea.x, pageArea.y, pageArea.width / 2f - 9f, pageArea.height);
-			Rect rightPage = new Rect(spineX + 9f, pageArea.y, pageArea.width / 2f - 9f, pageArea.height);
+			Rect leftPage = ToRect(_book.Left);
 
 
 			if (isCover)
@@ -245,19 +243,22 @@ namespace Code.UI
 			}
 			else if (_mode == ModeSupport)
 			{
-				DrawSupportPage(new Rect(pageArea.x, pageArea.y, pageArea.width, pageArea.height));
+				// 封面可直达本页，返回时需要当前尺寸对应的最后一页。
+				EnsurePages(leftPage.width - 2f * _book.PadX, leftPage.height - 2f * _book.PadY);
+				DrawSupportPage(pageArea);
 			}
 			else
 			{
-				EnsurePages(leftPage.width - UIScale.Px(48f), leftPage.height - UIScale.Px(40f));
-				GUI.color = BookWoodDark;
-				GUI.DrawTexture(new Rect(spineX - 2f, pageArea.y, 4f, pageArea.height), Texture2D.whiteTexture);
-				GUI.color = BookGoldDim;
-				GUI.DrawTexture(new Rect(spineX - 4f, pageArea.y, 1f, pageArea.height), Texture2D.whiteTexture);
-				GUI.DrawTexture(new Rect(spineX + 3f, pageArea.y, 1f, pageArea.height), Texture2D.whiteTexture);
-				GUI.color = Color.white;
-				DrawParchmentPage(leftPage, true, _pageIndex < _pages.Count ? _pages[_pageIndex] : null);
-				DrawParchmentPage(rightPage, false, _pageIndex + 1 < _pages.Count ? _pages[_pageIndex + 1] : null);
+				EnsurePages(leftPage.width - 2f * _book.PadX, leftPage.height - 2f * _book.PadY);
+				_pageIndex = _book.SpreadStart(_pageIndex, _pages.Count);
+				DrawParchmentPage(leftPage, _book.Step == 1 ? 0 : 1, _pages[_pageIndex]);
+				if (_book.Step == 2)
+				{
+					CosmicCanvas.DrawVLine(new Rect(spineX - 2f, pageArea.y, 4f, pageArea.height), BookWoodDark);
+					CosmicCanvas.DrawVLine(new Rect(spineX - 4f, pageArea.y, 1f, pageArea.height), BookGoldDim);
+					CosmicCanvas.DrawVLine(new Rect(spineX + 3f, pageArea.y, 1f, pageArea.height), BookGoldDim);
+					DrawParchmentPage(ToRect(_book.Right), -1, _pageIndex + 1 < _pages.Count ? _pages[_pageIndex + 1] : null);
+				}
 			}
 			{
 				float k = (Time.unscaledTime - _turnStart) / TurnDuration;
@@ -279,42 +280,41 @@ namespace Code.UI
 				}
 			}
 
-			Rect barRect = new Rect(pageArea.x, contentRect.yMax - barH - 6f, pageArea.width, barH);
-			GUIStyle navStyle = BookButton(_fontSize);
+			GUIStyle navStyle = BookButton(Mathf.Min(17, _fontSize));
 			bool canPrev = _mode != ModeCover;
 			bool canNext = _mode != ModeSupport;
 			using (new GUIEnabledScope(canPrev))
 			{
-				if (GUI.Button(new Rect(barRect.x, barRect.y, DSGUIStylePool.BtnWidth(60f), barRect.height), "◀", navStyle)) TurnPage(-1);
+				if (GUI.Button(ToRect(_book.Previous), "◀", navStyle)) TurnPage(-1);
 			}
 			using (new GUIEnabledScope(canNext))
 			{
-				if (GUI.Button(new Rect(barRect.xMax - DSGUIStylePool.BtnWidth(100f), barRect.y, DSGUIStylePool.BtnWidth(60f), barRect.height), "▶", navStyle)) TurnPage(1);
+				if (GUI.Button(ToRect(_book.Next), "▶", navStyle)) TurnPage(1);
 			}
 			using (new GUIEnabledScope(canNext))
 			{
-				if (GUI.Button(new Rect(barRect.xMax - DSGUIStylePool.BtnWidth(40f), barRect.y, DSGUIStylePool.BtnWidth(40f), barRect.height), ">>", navStyle))
+				if (GUI.Button(ToRect(_book.Last), ">>", navStyle))
 				{
 					_mode = ModeSupport;
 					_isDragging = false;
 				}
 			}
-			GUIStyle pageNoStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Normal, true, TextAnchor.MiddleCenter);
+			GUIStyle pageNoStyle = DSGUIStylePool.Label(Mathf.Clamp(_fontSize - 2, 12, _book.Counter.W < 90f ? 13 : 16), FontStyle.Normal, false, TextAnchor.MiddleCenter);
 			GUI.color = BookGold;
 			string pageLabel;
-			if (isCover) pageLabel = "";
+			if (isCover) pageLabel = UILocalization.Get("pact_page_cover");
 			else if (_mode == ModeSupport) pageLabel = UILocalization.IsEnglishUI ? "Support" : "支持作者";
-			else pageLabel = (_pageIndex + 1) + " – " + Mathf.Min(_pageIndex + 2, _pages.Count) + " / " + _pages.Count;
-			GUI.Label(new Rect(barRect.x + DSGUIStylePool.BtnWidth(60f), barRect.y, barRect.width - DSGUIStylePool.BtnWidth(160f), barRect.height), pageLabel, pageNoStyle);
+			else if (_book.Step == 1 || _pageIndex + 1 == _pages.Count) pageLabel = (_pageIndex + 1) + " / " + _pages.Count;
+			else pageLabel = (_pageIndex + 1) + " – " + (_pageIndex + 2) + " / " + _pages.Count;
+			GUI.Label(ToRect(_book.Counter), pageLabel, pageNoStyle);
 			GUI.color = Color.white;
 		}
 
-		private void DrawParchmentPage(Rect r, bool left, BookPage page)
+		private void DrawParchmentPage(Rect r, int spineSide, BookPage page)
 		{
-			DrawPaper(r, left ? 1 : -1);
+			DrawPaper(r, spineSide);
 
-			GUILayout.BeginArea(new Rect(r.x + UIScale.Px(24f), r.y + UIScale.Px(20f),
-				r.width - UIScale.Px(48f), r.height - UIScale.Px(40f)));
+			GUILayout.BeginArea(new Rect(r.x + _book.PadX, r.y + _book.PadY, _pagesW, _pagesH));
 			if (page != null)
 			{
 				if (page.Toc) DrawTocPage();
@@ -329,7 +329,7 @@ namespace Code.UI
 			GUILayout.Space(8f);
 			for (int b = 0; b < pPage.Blocks.Count; b++)
 			{
-				if (b > 0) GUILayout.Space(18f);
+				if (b > 0) GUILayout.Space(BlockGap);
 				BookBlock block = pPage.Blocks[b];
 				if (!string.IsNullOrEmpty(block.Title))
 				{
@@ -360,34 +360,33 @@ namespace Code.UI
 
 		private void DrawTocPage()
 		{
-			GUILayout.Space(8f);
-			GUIStyle tocTitle = DSGUIStylePool.Label(_fontSize + 2, FontStyle.Bold);
+			string title = UILocalization.Get("pact_toc_title");
+			var heading = DSGUIStylePool.Label(_fontSize + 2, FontStyle.Bold);
+			float top = DSUIText.Height(title, heading, _pagesW) + 16f;
 			GUI.color = BookInk;
-			GUILayout.Label(UILocalization.Get("pact_toc_title"), tocTitle);
+			GUI.Label(new Rect(0, 0, _pagesW, top - 16f), title, heading);
 			GUI.color = Color.white;
-			GUILayout.Space(12f);
-			DrawGoldRule();
-			GUILayout.Space(18f);
-			string[] tocNames = _tocNames;
-			int[] tocPages = _tocPageNos;
-			GUIStyle nameStyle = DSGUIStylePool.Label(_fontSize, FontStyle.Bold);
-			GUIStyle dotStyle = DSGUIStylePool.Label(_fontSize - 3, FontStyle.Normal, true, TextAnchor.MiddleRight);
-			GUIStyle noStyle = DSGUIStylePool.Label(_fontSize - 1, FontStyle.Bold, true, TextAnchor.MiddleRight);
-			for (int i = 0; i < tocNames.Length; i++)
+			CosmicCanvas.DrawHLine(new Rect(0f, top - 8f, _pagesW, 1f), BookGoldDim);
+
+			float row = Mathf.Min((_pagesH - top) / _tocNames.Length, _fontSize * 3.1f);
+			float gutter = Mathf.Max(28f, _fontSize * 2f);
+			GUIStyle number = DSGUIStylePool.Label(_fontSize, FontStyle.Bold, false, TextAnchor.MiddleRight);
+			for (int i = 0; i < _tocNames.Length; i++)
 			{
-				GUILayout.BeginHorizontal();
+				string name = _tocNames[i];
+				GUIStyle text = DSGUIStylePool.Label(_fontSize, FontStyle.Normal, true, TextAnchor.MiddleLeft);
+				for (int size = _fontSize; size > 10 && DSUIText.Height(name, text, _pagesW - gutter) > row; size--)
+					text = DSGUIStylePool.Label(size - 1, FontStyle.Normal, true, TextAnchor.MiddleLeft);
+				float y = top + i * row;
 				GUI.color = BookInk;
-				GUILayout.Label(tocNames[i], nameStyle);
+				GUI.Label(new Rect(0f, y, _pagesW - gutter, row), name, text);
 				GUI.color = BookInkNote;
-				GUILayout.FlexibleSpace();
-				GUILayout.Label("· · · · · · · · · ·", dotStyle);
-				GUILayout.Label("  " + tocPages[i], noStyle);
+				GUI.Label(new Rect(_pagesW - gutter, y, gutter, row), _tocPageNos[i].ToString(), number);
 				GUI.color = Color.white;
-				GUILayout.EndHorizontal();
-				GUILayout.Space(16f);
+				float start = text.CalcSize(new GUIContent(name)).x + 12f;
+				if (start < _pagesW - gutter)
+					CosmicCanvas.DrawHLine(new Rect(start, y + row * 0.5f, _pagesW - gutter - start, 1f), BookPaperEdge);
 			}
-			GUILayout.Space(14f);
-			DrawGoldRule();
 		}
 
 		private void DrawNotePage()
@@ -479,7 +478,7 @@ namespace Code.UI
 		{
 			GUI.color = BookCoverBg;
 			GUI.DrawTexture(r, Texture2D.whiteTexture);
-			float inset = Mathf.Max(12f, r.width * 0.035f);
+			float inset = Mathf.Max(12f, Mathf.Min(r.height, r.width) * 0.045f);
 			GUI.color = BookGoldDim;
 			GUI.DrawTexture(new Rect(r.x + inset, r.y + inset, r.width - inset * 2f, 1.5f), Texture2D.whiteTexture);
 			GUI.DrawTexture(new Rect(r.x + inset, r.yMax - inset, r.width - inset * 2f, 1.5f), Texture2D.whiteTexture);
@@ -569,8 +568,11 @@ namespace Code.UI
 			Sprite qr = GeneIconCache.GetUiIcon("ui/qr_support");
 			if (qr != null && qr.texture != null)
 			{
-				float qrMax = Mathf.Min(r.width - 96f, r.height * 0.52f);
-				float side = Mathf.Min(qrMax, qr.texture.width);
+				GUIStyle caption = DSGUIStylePool.Label(_fontSize, FontStyle.Italic, true, TextAnchor.MiddleCenter);
+				float remaining = r.height - 92f - DSUIText.Height(UILocalization.Get("pact_support_title"), titleStyle, r.width - 48f)
+					- DSUIText.Height(UILocalization.Get("pact_support_note"), caption, r.width - 48f);
+				float maxHeight = Mathf.Min(r.height * 0.52f, Mathf.Max(1f, remaining));
+				float side = Mathf.Min(r.width - 96f, maxHeight * qr.texture.width / qr.texture.height, qr.texture.width);
 				float qh = side * (qr.texture.height / (float)Mathf.Max(1, qr.texture.width));
 				Rect slot = GUILayoutUtility.GetRect(side, qh, GUILayout.Width(r.width - 48f), GUILayout.Height(qh));
 				Rect qrRect = new Rect(slot.x + (slot.width - side) * 0.5f, slot.y, side, qh);
@@ -596,10 +598,8 @@ namespace Code.UI
 
 		private void DrawGoldRule()
 		{
-			GUIStyle ruleStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Normal, true, TextAnchor.MiddleCenter);
-			GUI.color = BookInkNote;
-			GUILayout.Label("— — — — — — —", ruleStyle);
-			GUI.color = Color.white;
+			Rect slot = GUILayoutUtility.GetRect(1f, 2f, GUILayout.ExpandWidth(true));
+			CosmicCanvas.DrawHLine(new Rect(slot.x, slot.y, slot.width, 1f), BookGoldDim);
 		}
 	}
 

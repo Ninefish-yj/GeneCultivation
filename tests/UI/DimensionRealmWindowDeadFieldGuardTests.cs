@@ -66,13 +66,17 @@ namespace GeneCultivation.Tests.UI
             // 窗口底板取公共 DSUITheme，不再绘制自造宇宙背景。
             Assert.Contains("DSUITheme.WindowBg", window);
             Assert.Contains("DSUITheme.WindowBgTexture", window);
+            Assert.Contains("CosmicCanvas.DrawStars", window);
+            Assert.Contains("CosmicCanvas.DrawHairlineWithDiamond", flow);
             Assert.DoesNotContain("CosmicCanvas.DrawBackdrop", window);
 
             // 样式与颜色全部来自公共池/主题。
             Assert.Contains("DSGUIStylePool.LabelExact", theme);
             Assert.Contains("DSUITheme.CardBg", theme);
             Assert.Contains("DSUITheme.BorderLight", theme);
-            Assert.Contains("DSUIRoundArt.DrawRound", theme);
+            Assert.Contains("DSUIRoundArt.DrawFrame", theme);
+            Assert.Contains("DSUIRoundArt.DrawCircleOutline", theme);
+            Assert.Contains("DSUIRoundArt.DrawRound", panels);
             Assert.Contains("DSUITheme.CardBg", canvas);
             Assert.Contains("DSUITheme.AccentGold", flow);
             Assert.Contains("DSUITheme.InputBg", panels);
@@ -80,7 +84,8 @@ namespace GeneCultivation.Tests.UI
             Assert.Contains("DSUITheme.CardBg", actions);
             Assert.Contains("DSUITheme.WindowBg", miniMap);
 
-            // 小地图与星盘走干净卡片（统一 DrawGlassCard / 公共圆角底板），无程序化装饰。
+            // 小地图和空状态共用卡片样式，星盘的装饰不进入小地图。
+            Assert.Contains("DrawSideLiveMiniMap(spaces)", canvas);
             Assert.Contains("DrawGlassCard(pArea", miniMap);
             Assert.Contains("DrawGlassCard(pRect", canvas);
             Assert.DoesNotContain("new GUIStyle(", theme);

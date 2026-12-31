@@ -113,6 +113,8 @@
     <Compile Include="../Code/Realm/AbilityCodex/Runtime/AbilityResolutionPlan.cs" Link="Source/AbilityResolutionPlan.cs" />
     <Compile Include="../Code/UI/OrgTabLayout.cs" Link="Source/OrgTabLayout.cs" />
     <Compile Include="../Code/UI/DimensionRealmLayout.cs" Link="Source/DimensionRealmLayout.cs" />
+    <Compile Include="../Code/UI/AbilityTreeWindow.Layout.cs" Link="Source/AbilityTreeWindow.Layout.cs" />
+    <Compile Include="../Code/UI/PactCodexWindow.Geometry.cs" Link="Source/PactCodexWindow.Geometry.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Runtime/AbilityPrepareGate.cs" Link="Source/AbilityPrepareGate.cs" />
     <Compile Include="../Code/UI/DimensionRealmActionFeedback.cs" Link="Source/DimensionRealmActionFeedback.cs" />
     <Compile Include="../Code/UI/AbilityTreeLayoutCache.cs" Link="Source/AbilityTreeLayoutCache.cs" />

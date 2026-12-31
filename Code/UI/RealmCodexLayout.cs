@@ -36,10 +36,10 @@ namespace Code.UI
         /// <summary>当前阶位卡（选中阶位详情）。</summary>
         public UiBox CardBottom;
 
-        /// <summary>详情栏单列滚动内容总高（降级模式 > 可视高即需滚动；三栏等于可视高，行在绘制处裁剪）。</summary>
+        /// <summary>详情栏总高，包含固定表头与全部节点。</summary>
         public float DetailContentH;
 
-        /// <summary>详情栏是否超出可视区、需要滚动（降级模式下由内容高与可视高比较得出）。</summary>
+        /// <summary>详情栏是否超出可视区、需要滚动。</summary>
         public bool DetailScrollNeeded;
     }
 
@@ -70,14 +70,12 @@ namespace Code.UI
 
         // ---- 三栏中栏卡片上下分栏比例 / 高度上限（设计像素，缩放由调用方换算后传入）----
         private const float ThreeColumnTopRatio = 0.46f;
-        private const float CardBottomMinH = 60f;
 
         // ---- 降级两栏：导航栏占比 / 卡片栈分栏比例 ----
         private const float DegNavRatioMin = 0.20f;
         private const float DegNavRatioMax = 0.30f;
         private const float DegCardTopRatio = 0.30f;
         private const float DegCardBottomRatio = 0.30f;
-        private const float DegCardMinH = 60f;
 
         /// <summary>阶位路径节点总数（13 阶）。</summary>
         public const int RealmTierCount = 13;
@@ -120,6 +118,10 @@ namespace Code.UI
         {
             RealmCodexLayoutPlan plan = default(RealmCodexLayoutPlan);
             if (areaW <= 0f || areaH <= 0f) return plan;
+            padX = Min(padX, areaW * 0.035f);
+            padY = Min(padY, areaH * 0.04f);
+            gap = Min(gap, areaW * 0.025f);
+            cardGap = Min(cardGap, areaH * 0.04f);
 
             // 倍率超阈值即降级（宽屏也降级）；移动端横屏单独再触发一条降级。
             bool degraded = scaleFactor > DegradeScaleThreshold || (pMobile && pLandscape);
@@ -128,13 +130,15 @@ namespace Code.UI
             if (plan.Mode == RealmCodexLayoutMode.DegradedTwoColumn)
             {
                 plan = BuildDegraded(areaW, areaH, padX, padY, gap, cardGap,
-                    navMinW, rightMinW, topHeightCap, bottomHeightCap, detailHeadH, detailRowH);
+                    navMinW, topHeightCap, bottomHeightCap);
             }
             else
             {
                 plan = BuildThreeColumn(areaW, areaH, padX, padY, gap, cardGap,
                     navMinW, midMinW, rightMinW, topHeightCap);
             }
+            plan.DetailContentH = Max(plan.Detail.H, detailHeadH + RealmTierCount * detailRowH);
+            plan.DetailScrollNeeded = plan.DetailContentH > plan.Detail.H + 0.5f;
             return plan;
         }
 
@@ -145,42 +149,39 @@ namespace Code.UI
             RealmCodexLayoutPlan plan = default(RealmCodexLayoutPlan);
             plan.Mode = RealmCodexLayoutMode.ThreeColumn;
 
-            float navW = Clamp(Max(areaW * NavRatioMin, navMinW), navMinW, areaW * NavRatioMax);
+            // 先为详情留出列宽。字号放大时，参考宽度不能将后两列推到窗口外。
+            float available = areaW - 2f * (padX + gap);
+            float navW = Min(Max(areaW * NavRatioMin, navMinW), available * NavRatioMax);
             plan.Nav = new UiBox(padX, padY, navW, areaH - padY * 2f);
 
             float midX = plan.Nav.Right + gap;
-            float midW = Clamp(Max(areaW * MidRatioMin, midMinW), midMinW, areaW * MidRatioMax);
+            float room = available - navW - Min(rightMinW, available * 0.40f);
+            float midW = Min(Max(areaW * MidRatioMin, midMinW), Min(room, available * MidRatioMax));
             plan.Cards = new UiBox(midX, padY, midW, plan.Nav.H);
 
             float rightX = plan.Cards.Right + gap;
-            float rightW = Max(rightMinW, areaW - padX - rightX);
+            float rightW = areaW - padX - rightX;
             plan.Detail = new UiBox(rightX, padY, rightW, plan.Nav.H);
 
             float topH = Min(plan.Nav.H * ThreeColumnTopRatio, topHeightCap);
             plan.CardTop = new UiBox(plan.Cards.X, plan.Cards.Y, plan.Cards.W, topH);
             plan.CardBottom = new UiBox(plan.Cards.X, plan.CardTop.Bottom + cardGap, plan.Cards.W,
-                Max(CardBottomMinH, plan.Nav.H - topH - cardGap));
-
-            // 三栏不滚动：节点行在绘制处按可视高裁剪，内容高等于可视高。
-            plan.DetailContentH = plan.Detail.H;
-            plan.DetailScrollNeeded = false;
+                plan.Nav.H - topH - cardGap);
             return plan;
         }
 
         private static RealmCodexLayoutPlan BuildDegraded(float areaW, float areaH,
             float padX, float padY, float gap, float cardGap,
-            float navMinW, float rightMinW,
-            float topHeightCap, float bottomHeightCap,
-            float detailHeadH, float detailRowH)
+            float navMinW, float topHeightCap, float bottomHeightCap)
         {
             RealmCodexLayoutPlan plan = default(RealmCodexLayoutPlan);
             plan.Mode = RealmCodexLayoutMode.DegradedTwoColumn;
 
-            float navW = Clamp(Max(areaW * DegNavRatioMin, navMinW), navMinW, areaW * DegNavRatioMax);
+            float navW = Min(Max(areaW * DegNavRatioMin, navMinW), areaW * DegNavRatioMax);
             plan.Nav = new UiBox(padX, padY, navW, areaH - padY * 2f);
 
             float colX = plan.Nav.Right + gap;
-            float colW = Max(rightMinW, areaW - padX - colX);
+            float colW = areaW - padX - colX;
             plan.Cards = new UiBox(colX, padY, colW, plan.Nav.H);
 
             // 右栏纵向堆叠：进度卡 → 阶位卡 → 进阶路径（底部单列滚动）。
@@ -191,22 +192,47 @@ namespace Code.UI
 
             float detailY = plan.CardBottom.Bottom + cardGap;
             float availH = plan.Nav.H - topH - bottomH - cardGap * 2f;
-            float detailH = Max(DegCardMinH, availH);
-            if (detailH > availH) detailH = Max(0f, availH);
-            plan.Detail = new UiBox(colX, detailY, colW, detailH);
-
-            float contentH = detailHeadH + RealmTierCount * detailRowH;
-            plan.DetailContentH = Max(contentH, detailH);
-            plan.DetailScrollNeeded = plan.DetailContentH > plan.Detail.H + 0.5f;
+            plan.Detail = new UiBox(colX, detailY, colW, availH);
             return plan;
         }
 
-        private static float Clamp(float pValue, float pMin, float pMax)
+        /// <summary>两张卡共用滚动区。保留进度卡的原定高度，长说明和属性可向下展开。</summary>
+        public static void StackCards(RealmCodexLayoutPlan plan, float width, float progressH, float tierH,
+            out UiBox progress, out UiBox tier)
         {
-            if (pMin > pMax) pMax = pMin;
-            if (pValue < pMin) return pMin;
-            if (pValue > pMax) return pMax;
-            return pValue;
+            float gap = plan.CardBottom.Y - plan.CardTop.Bottom;
+            float viewH = plan.CardBottom.Bottom - plan.CardTop.Y;
+            float top = Max(progressH, Min(plan.CardTop.H, viewH - gap - tierH));
+            progress = new UiBox(0f, 0f, width, top);
+            tier = new UiBox(0f, top + gap, width, Max(tierH, viewH - top - gap));
+        }
+
+        /// <summary>图鉴其他页沿用相同导航、边距和列间距。筛选栏与列表过窄时上下排列，各自滚动。</summary>
+        public static void SplitBody(RealmCodexLayoutPlan plan, out UiBox archive, out UiBox list)
+        {
+            archive = plan.Cards;
+            list = plan.Detail;
+            if (plan.Mode == RealmCodexLayoutMode.ThreeColumn && archive.W >= 160f && list.W >= 210f)
+                return;
+            float gap = plan.CardBottom.Y - plan.CardTop.Bottom;
+            archive.W = plan.Detail.Right - archive.X;
+            archive.H = Min(plan.Nav.H * 0.34f, plan.CardTop.H);
+            list = new UiBox(archive.X, archive.Bottom + gap, archive.W, plan.Nav.Bottom - archive.Bottom - gap);
+        }
+
+        /// <summary>条目名与品质信息能同行时两端对齐，否则按上下两行排版。</summary>
+        public static void SplitLabel(float width, float gap, float nameW, float nameH, float metaW, float metaH,
+            out UiBox name, out UiBox meta)
+        {
+            if (width >= nameW + gap + metaW)
+            {
+                float height = Max(nameH, metaH);
+                name = new UiBox(0f, 0f, width - metaW - gap, height);
+                meta = new UiBox(width - metaW, 0f, metaW, height);
+                return;
+            }
+            name = new UiBox(0f, 0f, width, nameH);
+            meta = new UiBox(0f, name.Bottom + gap * 0.25f, width, metaH);
         }
         private static float Max(float pA, float pB) { return pA > pB ? pA : pB; }
         private static float Min(float pA, float pB) { return pA < pB ? pA : pB; }
