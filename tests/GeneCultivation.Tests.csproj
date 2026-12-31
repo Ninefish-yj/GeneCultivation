@@ -23,8 +23,12 @@
     <Compile Include="../Code/Realm/Genome/GenomeDef.cs" Link="Source/GenomeDef.cs" />
     <Compile Include="../Code/Realm/Genome/GenomeCodec.cs" Link="Source/GenomeCodec.cs" />
     <Compile Include="../Code/Realm/Genome/GenomeModel.Pure.cs" Link="Source/GenomeModel.Pure.cs" />
+    <Compile Include="../Code/Realm/Genome/GenomeLayoutCore.cs" Link="Source/GenomeLayoutCore.cs" />
+    <Compile Include="../Code/Realm/Genome/GenomeBasePairing.cs" Link="Source/GenomeBasePairing.cs" />
     <Compile Include="../Code/Realm/Genome/GeneRegulationCore.cs" Link="Source/GeneRegulationCore.cs" />
     <Compile Include="../Code/Core/Safe.cs" Link="Source/Safe.cs" />
+    <Compile Include="../Code/Core/AtomicFile.cs" Link="Source/AtomicFile.cs" />
+    <Compile Include="../Code/Core/SidecarSchema.cs" Link="Source/SidecarSchema.cs" />
     <Compile Include="../Code/Core/AttackSpeedUtil.cs" Link="Source/AttackSpeedUtil.cs" />
     <Compile Include="../Code/UI/UiFontAutoScale.cs" Link="Source/UiFontAutoScale.cs" />
     <Compile Include="../Code/UI/AbilitySwitchHistory.cs" Link="Source/AbilitySwitchHistory.cs" />
@@ -33,22 +37,52 @@
     <Compile Include="../Code/Combat/CombatPowerCalculator.Core.cs" Link="Source/CombatPowerCalculator.Core.cs" />
     <Compile Include="../Code/Combat/CombatBalance.Tiers.cs" Link="Source/CombatBalance.Tiers.cs" />
     <Compile Include="../Code/Combat/TerrainDestructionCore.cs" Link="Source/TerrainDestructionCore.cs" />
+    <!-- 整屏演出能力层：纯逻辑核心（瓦片几何 / 长轨迹 / 浪弧 / 地形改写规则与仿真） -->
+    <Compile Include="../Code/Combat/Fx/BigFx/TiledFxGeometry.cs" Link="Source/BigFx/TiledFxGeometry.cs" />
+    <Compile Include="../Code/Combat/Fx/BigFx/LongTrailCore.cs" Link="Source/BigFx/LongTrailCore.cs" />
+    <Compile Include="../Code/Combat/Fx/BigFx/WaveArcCore.cs" Link="Source/BigFx/WaveArcCore.cs" />
+    <Compile Include="../Code/Combat/TerrainRewrite/TerrainRewriteCore.cs" Link="Source/TerrainRewrite/TerrainRewriteCore.cs" />
+    <Compile Include="../Code/Combat/TerrainRewrite/TerrainGridSim.cs" Link="Source/TerrainRewrite/TerrainGridSim.cs" />
+    <Compile Include="../Code/Combat/RageSystemCore.cs" Link="Source/RageSystemCore.cs" />
     <Compile Include="../Code/Dimension/DimensionRealmRules.cs" Link="Source/DimensionRealmRules.cs" />
     <Compile Include="../Code/Dimension/DimensionSpaceModels.cs" Link="Source/DimensionSpaceModels.cs" />
+    <Compile Include="../Code/Dimension/DimensionMiniMapModels.cs" Link="Source/DimensionMiniMapModels.cs" />
+    <Compile Include="../Code/Dimension/DimensionPromotionRules.cs" Link="Source/DimensionPromotionRules.cs" />
+    <Compile Include="../Code/Dimension/DimensionRealMapModels.cs" Link="Source/DimensionRealMapModels.cs" />
+    <Compile Include="../Code/Dimension/DimensionRealMapRules.cs" Link="Source/DimensionRealMapRules.cs" />
+
+    <!-- 组织系统纯规则（不依赖 Unity / Actor） -->
+    <Compile Include="../Code/Sect/SectRank.cs" Link="Source/SectRank.cs" />
+    <Compile Include="../Code/Sect/Org/SectOrgModels.cs" Link="Source/Org/SectOrgModels.cs" />
+    <Compile Include="../Code/Sect/Org/SectRouteRules.cs" Link="Source/Org/SectRouteRules.cs" />
+    <Compile Include="../Code/Sect/Org/SectPolicyRules.cs" Link="Source/Org/SectPolicyRules.cs" />
+    <Compile Include="../Code/Sect/Org/SectResearchRules.cs" Link="Source/Org/SectResearchRules.cs" />
+    <Compile Include="../Code/Sect/Org/SectActionRules.cs" Link="Source/Org/SectActionRules.cs" />
+    <Compile Include="../Code/Sect/Org/SectRelationRules.cs" Link="Source/Org/SectRelationRules.cs" />
+    <Compile Include="../Code/Sect/Org/SectSuccessionRules.cs" Link="Source/Org/SectSuccessionRules.cs" />
+    <Compile Include="../Code/Sect/Org/SectOrgMigration.cs" Link="Source/Org/SectOrgMigration.cs" />
+    <Compile Include="../Code/Sect/Org/SectOrgBonusRules.cs" Link="Source/Org/SectOrgBonusRules.cs" />
+    <Compile Include="../Code/Sect/SectLevel.cs" Link="Source/SectLevel.cs" />
     <Compile Include="../Code/Dimension/DimensionIconDb.cs" Link="Source/DimensionIconDb.cs" />
     <Compile Include="../Code/Combat/Moves/MotionCurve.cs" Link="Source/MotionCurve.cs" />
+    <Compile Include="../Code/Combat/Moves/HitFlashThrottle.cs" Link="Source/HitFlashThrottle.cs" />
     <Compile Include="../Code/Combat/Moves/PostureTrack.cs" Link="Source/PostureTrack.cs" />
     <Compile Include="../Code/Combat/Moves/PostureRuntime.cs" Link="Source/PostureRuntime.cs" />
+    <Compile Include="../Code/Combat/Moves/Show/ActionClip.cs" Link="Source/ActionClip.cs" />
+    <Compile Include="../Code/Combat/Moves/Show/ActionClips.cs" Link="Source/ActionClips.cs" />
+    <Compile Include="../Code/Combat/Moves/Show/ActionShowRuntime.cs" Link="Source/ActionShowRuntime.cs" />
     <Compile Include="../Code/Combat/Moves/PostureTracks*.cs" Link="Source/PostureTracks.%(Filename).cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTypes.cs" Link="Source/AbilityCodexTypes.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexBranches.cs" Link="Source/AbilityCodexBranches.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityQuality.cs" Link="Source/AbilityQuality.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/AbilityRecognitionRules.cs" Link="Source/AbilityRecognitionRules.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityHierarchy.cs" Link="Source/AbilityHierarchy.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityAffinityRules.cs" Link="Source/AbilityAffinityRules.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Technique/TechniqueLibrary.Core.cs" Link="Source/TechniqueLibrary.Core.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexData.*.cs" Link="Source/AbilityCodexData.%(Filename).cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexDb.cs" Link="Source/AbilityCodexDb.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityIconDb.cs" Link="Source/AbilityIconDb.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexDisplay.cs" Link="Source/AbilityCodexDisplay.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexGenes.cs" Link="Source/AbilityCodexGenes.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexGenes.Design.cs" Link="Source/AbilityCodexGenes.Design.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/CodexSkill.cs" Link="Source/CodexSkill.cs" />
@@ -57,17 +91,48 @@
     <Compile Include="../Code/Realm/AbilityCodex/CodexTechnique.cs" Link="Source/CodexTechnique.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Technique/TechniqueRow.cs" Link="Source/TechniqueRow.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Technique/TechniqueDef.cs" Link="Source/TechniqueDef.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/SummonAssetTable.cs" Link="Source/SummonAssetTable.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/SummonIntent.cs" Link="Source/SummonIntent.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/RevivalRules.cs" Link="Source/RevivalRules.cs" />
+    <!-- 原创单位帧加载器 · 纯逻辑核心（帧名解析 / 清单校验 / PNG 头判定 / 路径安全；Unity 解码与反射注入不进测试） -->
+    <Compile Include="../Code/Realm/Prototype/UnitFrames/UnitFrameModels.cs" Link="Source/UnitFrameModels.cs" />
+    <Compile Include="../Code/Realm/Prototype/UnitFrames/UnitFrameNameParser.cs" Link="Source/UnitFrameNameParser.cs" />
+    <Compile Include="../Code/Realm/Prototype/UnitFrames/PngHeaderInspector.cs" Link="Source/PngHeaderInspector.cs" />
+    <Compile Include="../Code/Realm/Prototype/UnitFrames/UnitFrameManifestValidator.cs" Link="Source/UnitFrameManifestValidator.cs" />
+    <Compile Include="../Code/Realm/Prototype/UnitFrames/UnitFramePathGuard.cs" Link="Source/UnitFramePathGuard.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Technique/TechniqueCombatRule.cs" Link="Source/TechniqueCombatRule.cs" />
+    <!-- 战斗手感升级 · 样板：情境选招纯规则（不依赖 Unity / Actor） -->
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/TechniqueCombatSituation.cs" Link="Source/TechniqueCombatSituation.cs" Condition="Exists('../Code/Realm/AbilityCodex/Technique/TechniqueCombatSituation.cs')" />
+    <!-- 战斗手感升级 · 样板：1v1 决斗台纯规则（不依赖 Unity / Actor） -->
+    <Compile Include="../Code/Combat/Duel/DuelArenaRules.cs" Link="Source/DuelArenaRules.cs" Condition="Exists('../Code/Combat/Duel/DuelArenaRules.cs')" />
     <Compile Include="../Code/Realm/AbilityCodex/Runtime/AbilityResolutionPlan.cs" Link="Source/AbilityResolutionPlan.cs" />
+    <Compile Include="../Code/UI/DimensionRealmLayout.cs" Link="Source/DimensionRealmLayout.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Runtime/AbilityPrepareGate.cs" Link="Source/AbilityPrepareGate.cs" />
+    <Compile Include="../Code/UI/DimensionRealmActionFeedback.cs" Link="Source/DimensionRealmActionFeedback.cs" />
+    <Compile Include="../Code/UI/AbilityTreeLayoutCache.cs" Link="Source/AbilityTreeLayoutCache.cs" />
+    <Compile Include="../Code/Combat/StatusControlRules.cs" Link="Source/StatusControlRules.cs" />
+    <Compile Include="../Code/Realm/MetamorphosisDataCopy.cs" Link="Source/MetamorphosisDataCopy.cs" Condition="Exists('../Code/Realm/MetamorphosisDataCopy.cs')" />
+    <Compile Include="../Code/Combat/Duel/DuelRestorePlan.cs" Link="Source/DuelRestorePlan.cs" Condition="Exists('../Code/Combat/Duel/DuelRestorePlan.cs')" />
+    <Compile Include="../Code/Patches/DeityRowCallbackRegistry.cs" Link="Source/DeityRowCallbackRegistry.cs" />
+    <Compile Include="../Code/Realm/Genome/GeneStatBonusCore.cs" Link="Source/GeneStatBonusCore.cs" />
     <Compile Include="../Code/UI/TechniqueUiLayout.cs" Link="Source/TechniqueUiLayout.cs" />
+    <Compile Include="../Code/UI/UltimateInputMap.cs" Link="Source/UltimateInputMap.cs" />
+    <Compile Include="../Code/UI/UltimateBarLayout.cs" Link="Source/UltimateBarLayout.cs" />
     <Compile Include="../Code/UI/TechniqueLibraryLayout.cs" Link="Source/TechniqueLibraryLayout.cs" />
+    <Compile Include="../Code/UI/RealmCodexLayout.cs" Link="Source/RealmCodexLayout.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Technique/TechniqueRoster.cs" Link="Source/TechniqueRoster.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Technique/TechniqueDomainScope.cs" Link="Source/TechniqueDomainScope.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Technique/AbilityDomainRegistry.cs" Link="Source/AbilityDomainRegistry.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/AbilityDomainRegistry.Thunder.cs" Link="Source/AbilityDomainRegistry.Thunder.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/AbilityDomainRegistry.ThunderFire.cs" Link="Source/AbilityDomainRegistry.ThunderFire.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/AbilityDomainLegacyDefs.cs" Link="Source/AbilityDomainLegacyDefs.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/TechniqueIdMigration.cs" Link="Source/TechniqueIdMigration.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Technique/TechniqueDomainRule.cs" Link="Source/TechniqueDomainRule.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Technique/DomainSustain.cs" Link="Source/DomainSustain.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Technique/Fire/TechniqueRows*.cs" Link="Source/TechniqueRows.%(Filename).cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Technique/Water/TechniqueRows*.cs" Link="Source/TechniqueRowsWater.%(Filename).cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/Thunder/TechniqueRows*.cs" Link="Source/TechniqueRowsThunder.%(Filename).cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/ThunderFire/TechniqueRows*.cs" Link="Source/TechniqueRowsThunderFire.%(Filename).cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Element.cs" Link="Source/AbilityCodexVariantData.Element.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Beast.cs" Link="Source/AbilityCodexVariantData.Beast.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Body.cs" Link="Source/AbilityCodexVariantData.Body.cs" />
@@ -86,12 +151,31 @@
     <Compile Include="../Code/Realm/AbilityCodex/Variants/VariantResolver.cs" Link="Source/VariantResolver.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Runtime/RootedStatusResolver.cs" Link="Source/RootedStatusResolver.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Runtime/AbilityAnchor.cs" Link="Source/AbilityAnchor.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Runtime/Unique/ByEntry/Element/NineLawSever/NineLawSeverRules.cs" Link="Source/NineLawSeverRules.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Runtime/Unique/ByEntry/Element/NineLawSever/NineLawBacklashRules.cs" Link="Source/NineLawBacklashRules.cs" />
     <Compile Include="../Code/Realm/BreakthroughResult.cs" Link="Source/BreakthroughResult.cs" />
+    <Compile Include="../Code/Realm/RealmBroadcastPolicy.cs" Link="Source/RealmBroadcastPolicy.cs" />
+    <Compile Include="../Code/Realm/RiskFailureReport.cs" Link="Source/RiskFailureReport.cs" />
     <Compile Include="../Code/Realm/RealmTalentLimit.cs" Link="Source/RealmTalentLimit.cs" />
     <Compile Include="../Code/Realm/RealmUnitFeedback.cs" Link="Source/RealmUnitFeedback.cs" />
     <Compile Include="../Code/Realm/RealmTalentHint.cs" Link="Source/RealmTalentHint.cs" />
+    <Compile Include="../Code/UI/CodexQueryMatcher.cs" Link="Source/CodexQueryMatcher.cs" />
+    <Compile Include="../Code/Core/FeedbackThrottle.cs" Link="Source/FeedbackThrottle.cs" />
+    <Compile Include="../Code/Core/OnboardingGate.cs" Link="Source/OnboardingGate.cs" />
     <Compile Include="../Code/UI/UnitHintLayout.cs" Link="Source/UnitHintLayout.cs" />
+    <Compile Include="../Code/Combat/DamageChain.cs" Link="Source/DamageChain.cs" Condition="Exists('../Code/Combat/DamageChain.cs')" />
+    <Compile Include="../Code/Core/SidecarJson.cs" Link="Source/SidecarJson.cs" Condition="Exists('../Code/Core/SidecarJson.cs')" />
+    <Compile Include="../Code/Disaster/BarrierSaveCore.cs" Link="Source/BarrierSaveCore.cs" Condition="Exists('../Code/Disaster/BarrierSaveCore.cs')" />
+
     <Compile Include="../Code/Realm/EraDominatorCore.cs" Link="Source/EraDominatorCore.cs" />
+
+    <!-- 终极技 · 纯规则 / 数据 / 编排表（不依赖 Unity / Actor） -->
+    <Compile Include="../Code/Combat/Moves/Ultimate/UltimateDeliver.cs" Link="Source/UltimateDeliver.cs" />
+    <Compile Include="../Code/Combat/Moves/Ultimate/UltimateBand.cs" Link="Source/UltimateBand.cs" />
+    <Compile Include="../Code/Combat/Moves/Ultimate/UltimateMechanic.cs" Link="Source/UltimateMechanic.cs" />
+    <Compile Include="../Code/Combat/Moves/Ultimate/UltimateChoreography.cs" Link="Source/UltimateChoreography.cs" />
+    <Compile Include="../Code/Combat/Moves/Ultimate/UltimateDb.cs" Link="Source/UltimateDb.cs" />
+    <Compile Include="../Code/Combat/Moves/Ultimate/UltimateRule.cs" Link="Source/UltimateRule.cs" />
   </ItemGroup>
 
 </Project>

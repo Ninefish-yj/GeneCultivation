@@ -6,7 +6,7 @@ using Xunit;
 namespace GeneCultivation.Tests
 {
     /// <summary>
-    /// 其余超能（火系 sprite_010~135 共 394 条 + 水系九律 sprite_137~145 共 55 条）的像素特效冒烟：
+    /// 其余超能（火系 sprite_010~135 共 394 条 + 水系 sprite_137~152 共 79 条：九律 55 + 泉脉链 24）的像素特效冒烟：
     /// 每条技巧都有一层自绘 px-tech；抽 6 个代表帧确认有像素，并按分支查色相：
     /// 火系整帧无偏蓝（B≤R+8），水系整帧无偏暖（R≤B+8）且有水色像素。
     /// 其中严格裁定的 17 条真域技（IsDomain，纯领域场）画幅 384×288 / 时长 4.2s，契约由 PixelFxDomainFieldTests 全套守着，这里跳过；
@@ -63,7 +63,7 @@ namespace GeneCultivation.Tests
                 Assert.True(PxTechniqueTable.TryGet(row.Id, out layers), row.Id + " 不在技巧演出表");
                 Assert.Single(layers);
                 string fxId = layers[0].Fx;
-                Assert.Equal("px-tech-" + row.Id.Substring(3), fxId);
+                Assert.StartsWith("px-tech-", fxId); // 已注册即可；主超能直控组可复用既有特效
                 PxEffectMeta meta = PxEffects.MetaOf(fxId);
                 Assert.NotNull(meta);
                 // 视频帧书/手写旗舰样板（兽形/通用）已统一升到 480×270 高分辨率画布（与凤翼 v3 同级），
@@ -74,7 +74,7 @@ namespace GeneCultivation.Tests
                 Assert.True(meta.Duration >= 1.2f && meta.Duration <= 3.6f, fxId + " 时长=" + meta.Duration);
                 Assert.True(meta.Ox > 0 && meta.Ox < meta.W && meta.Oy > 0 && meta.Oy < meta.H, fxId + " 锚点越界");
 
-                bool water = AbilityCodexBranches.BranchIdOf(AbilityCodexDb.Get(row.RequireEntryId)) == "water";
+                bool cold = AbilityCodexBranches.BranchIdOf(AbilityCodexDb.Get(row.RequireEntryId)) != "fire";
                 int frames = Math.Max(2, (int)Math.Round(meta.Duration * meta.Fps));
                 // 前 4 个代表帧必须实有像素；收尾两帧只查配色（母题可按 Dur*0.72 提前收束，空帧属正常淡出）。
                 int[] liveSamples = { 0, frames / 4, frames / 2, (int)(frames * 0.62f) };
@@ -83,10 +83,10 @@ namespace GeneCultivation.Tests
                     int nz, bl, wm;
                     StepSample(fxId, Math.Max(0, Math.Min(frames - 1, liveSamples[s])), out nz, out bl, out wm);
                     Assert.True(nz > 0, fxId + " 第 " + liveSamples[s] + " 帧无像素");
-                    if (water)
+                    if (cold)
                     {
                         Assert.True(wm == 0, fxId + " 第 " + liveSamples[s] + " 帧有偏暖像素 " + wm);
-                        Assert.True(bl > 0, fxId + " 第 " + liveSamples[s] + " 帧缺水色像素");
+                        Assert.True(bl > 0, fxId + " 第 " + liveSamples[s] + " 帧缺冷色像素");
                     }
                     else Assert.True(bl == 0, fxId + " 第 " + liveSamples[s] + " 帧有偏蓝像素 " + bl);
                 }
@@ -95,11 +95,11 @@ namespace GeneCultivation.Tests
                 {
                     int nz, bl, wm;
                     StepSample(fxId, Math.Max(0, Math.Min(frames - 1, tailSamples[s])), out nz, out bl, out wm);
-                    if (water) Assert.True(wm == 0, fxId + " 第 " + tailSamples[s] + " 帧有偏暖像素 " + wm);
+                    if (cold) Assert.True(wm == 0, fxId + " 第 " + tailSamples[s] + " 帧有偏暖像素 " + wm);
                     else Assert.True(bl == 0, fxId + " 第 " + tailSamples[s] + " 帧有偏蓝像素 " + bl);
                 }
             }
-            Assert.Equal(440, checkedRows); // 火系 385 + 水系九律 55
+            Assert.Equal(1396, checkedRows); // 1444 条 − 火之九律 sprite_001..009 的 48 条（旧 907 = 火 390 + 水 499；新增火/雷 489 条复用现役 px-tech-*）
         }
     }
 }

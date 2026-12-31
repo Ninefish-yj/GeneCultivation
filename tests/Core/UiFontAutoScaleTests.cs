@@ -74,8 +74,9 @@ namespace GeneCultivation.Tests.Core
             Assert.Equal(UiFontAutoScale.LineHeight(13, 2.0f) + 16f, at2, 3);
             // 设计下限本身更大时（如 96px 卡片）保持设计值
             Assert.Equal(96f, UiFontAutoScale.FitRow(96f, 13, 1.35f));
-            // 倍率越界按 1.0~2.0 钳制
-            Assert.Equal(UiFontAutoScale.FitRow(34f, 13, 2.0f), UiFontAutoScale.FitRow(34f, 13, 9f));
+            // 倍率越界按 1.0~3.0 钳制（上限与 GeneCultivationConfig.MaxFontScale 对齐）
+            Assert.Equal(UiFontAutoScale.FitRow(34f, 13, 3.0f), UiFontAutoScale.FitRow(34f, 13, 9f));
+            Assert.Equal(3.0f, UiFontAutoScale.MaxScale);
         }
 
         [Fact]

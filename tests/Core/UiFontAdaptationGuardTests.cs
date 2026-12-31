@@ -11,7 +11,7 @@ namespace GeneCultivation.Tests.Core
     /// <summary>
     /// 字号适配静态自检（不依赖 Unity，纯源码扫描）。
     ///
-    /// 背景：模组 IMGUI 的字号由 <c>GeneCultivationConfig.UiFontScale</c>（1.0~2.0）统一放大，
+    /// 背景：模组 IMGUI 的字号由 <c>GeneCultivationConfig.UiFontScale</c>（1.0~3.0）统一放大，
     /// 但"字变大、框没变大"的老写法会直接表现为文字被裁/被压。靠人肉走查会漏，所以把三条硬规则
     /// 固化成用例，改一次跑一次：
     ///   1. 文本绘制（GUI.Label / DSUIText.Draw）的矩形高度不许是纯字面量——必须由 Lh/RowH/Px/

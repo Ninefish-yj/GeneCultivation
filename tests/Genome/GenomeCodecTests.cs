@@ -24,29 +24,28 @@ namespace GeneCultivation.Tests.Genome
         [Fact]
         public void Encode_UsesExpectedFormat()
         {
-            var c = Chromosome("m", new LocusSlot("gene_a", 3), LocusSlot.Empty());
+            var c = Chromosome("m", new LocusSlot("gene_a"), LocusSlot.Empty());
             c.AmplifierIndices.AddRange(new[] { 1, 2 });
             c.VoidIndices.Add(4);
 
             var encoded = GenomeCodec.EncodeNucleus(new List<GenomeChromosome> { c });
 
-            Assert.Equal("m@gene_a:3,empty@1;2@4", encoded);
+            Assert.Equal("chromosome_medium@gene_a,empty@1;2@4", encoded);
         }
 
         [Fact]
         public void EncodeDecode_RoundTrip_PreservesData()
         {
-            var c = Chromosome("s", new LocusSlot("gene_x", 5), LocusSlot.Empty());
+            var c = Chromosome("s", new LocusSlot("gene_x"), LocusSlot.Empty());
             c.AmplifierIndices.Add(0);
             c.VoidIndices.Add(17);
 
             var decoded = GenomeCodec.DecodeNucleus(GenomeCodec.EncodeNucleus(new List<GenomeChromosome> { c }));
 
             Assert.Single(decoded);
-            Assert.Equal("s", decoded[0].TypeCode);
+            Assert.Equal(GenomeDef.VanillaSmall, decoded[0].VanillaTypeId);
             Assert.Equal(2, decoded[0].Loci.Count);
             Assert.Equal("gene_x", decoded[0].Loci[0].GeneId);
-            Assert.Equal(5, decoded[0].Loci[0].ExprLevel);
             Assert.True(decoded[0].Loci[1].IsEmpty);
             Assert.Equal(new List<int> { 0 }, decoded[0].AmplifierIndices);
             Assert.Equal(new List<int> { 17 }, decoded[0].VoidIndices);
@@ -55,22 +54,31 @@ namespace GeneCultivation.Tests.Genome
         [Fact]
         public void Decode_MalformedBlocks_AreDropped()
         {
-            var decoded = GenomeCodec.DecodeNucleus("x@a|m@bad|m@gene:abc|s@gene_a:1");
+            var decoded = GenomeCodec.DecodeNucleus("x@a|novalid|m@bad|m@gene:abc|s@gene_a:1");
 
-            Assert.Single(decoded);
-            Assert.Equal("s", decoded[0].TypeCode);
-            Assert.Equal("gene_a", decoded[0].Loci[0].GeneId);
+            // 未知载体 x@a 与无字段块丢弃；旧 geneId:数字 后缀兼容保留基因，不丢数据。
+            Assert.Equal(3, decoded.Count);
+            Assert.Equal("bad", decoded[0].Loci[0].GeneId);
+            Assert.Equal("gene", decoded[1].Loci[0].GeneId);
+            Assert.Equal(GenomeDef.VanillaSmall, decoded[2].VanillaTypeId);
+            Assert.Equal("gene_a", decoded[2].Loci[0].GeneId);
         }
 
         [Fact]
-        public void Decode_TooManyChromosomes_Truncates()
+        public void Decode_ManyChromosomes_ArbitraryTypes_RoundTripsAll()
         {
             var list = new List<GenomeChromosome>();
-            for (int i = 0; i < 10; i++) list.Add(Chromosome("m", new LocusSlot("g" + i, 1)));
+            string[] types = { "chromosome_tiny", "chromosome_small", "chromosome_medium", "chromosome_big" };
+            for (int i = 0; i < 12; i++) list.Add(Chromosome(types[i % types.Length], new LocusSlot("g" + i)));
 
             var decoded = GenomeCodec.DecodeNucleus(GenomeCodec.EncodeNucleus(list));
 
-            Assert.Equal(GenomeDef.MaxChromosomeCount, decoded.Count);
+            Assert.Equal(12, decoded.Count);
+            for (int i = 0; i < 12; i++)
+            {
+                Assert.Equal(types[i % types.Length], decoded[i].VanillaTypeId);
+                Assert.Equal("g" + i, decoded[i].Loci[0].GeneId);
+            }
         }
 
         [Fact]
@@ -105,7 +113,7 @@ namespace GeneCultivation.Tests.Genome
         public void Meta_ClampsAndFallsBack()
         {
             var high = GenomeCodec.DecodeMeta("99;2;7");
-            Assert.Equal(GenomeDef.MaxChromosomeCount, high.UnlockedCount);
+            Assert.Equal(99, high.UnlockedCount);
             Assert.Equal(1f, high.FillProgress);
 
             var low = GenomeCodec.DecodeMeta("0;-1;x");
@@ -117,11 +125,20 @@ namespace GeneCultivation.Tests.Genome
         }
 
         [Fact]
-        public void LocusSlot_ClampsExpressionLevel()
+        public void LocusSlot_KeepsOnlyGeneId()
         {
-            Assert.Equal(GenomeDef.MaxExpressionLevel, new LocusSlot("g", 99).ExprLevel);
-            Assert.Equal(GenomeDef.MinExpressionLevel, new LocusSlot("g", -1).ExprLevel);
-            Assert.Equal("", new LocusSlot(null, 2).GeneId);
+            Assert.Equal("g", new LocusSlot("g").GeneId);
+            Assert.Equal("", new LocusSlot(null).GeneId);
+            Assert.True(new LocusSlot("").IsEmpty);
+        }
+
+        [Fact]
+        public void Decode_LegacyGeneExpressionSuffix_KeepsGene_NoDataLoss()
+        {
+            var decoded = GenomeCodec.DecodeNucleus("m@gene_ess_fire_2:4,empty");
+            Assert.Single(decoded);
+            Assert.Equal("gene_ess_fire_2", decoded[0].Loci[0].GeneId);
+            Assert.True(decoded[0].Loci[1].IsEmpty);
         }
 
         [Fact]
@@ -129,18 +146,17 @@ namespace GeneCultivation.Tests.Genome
         {
             var c = new GenomeChromosome("x");
 
-            Assert.Equal("m", c.TypeCode);
-            Assert.Equal("chromosome_medium", c.VanillaType);
+            Assert.Equal(GenomeDef.VanillaMedium, c.VanillaTypeId);
+            Assert.Equal("chromosome_medium", c.VanillaTypeId);
         }
 
         [Fact]
-        public void SetLocusGene_EmptyClearsLevel_AndIgnoresOutOfRange()
+        public void SetLocusGene_EmptyClearsSlot_AndIgnoresOutOfRange()
         {
-            var c = Chromosome("m", new LocusSlot("g", 4));
+            var c = Chromosome("m", new LocusSlot("g"));
 
             c.SetLocusGene(0, "");
             Assert.True(c.Loci[0].IsEmpty);
-            Assert.Equal(0, c.Loci[0].ExprLevel);
 
             c.SetLocusGene(99, "x");
             Assert.Single(c.Loci);

@@ -300,11 +300,10 @@ namespace GeneCultivation.Tests.Combat
 
     public class PostureTracksTests
     {
-        // 九律 47 条（排除 9 条 PxTechDomain 六阶场域薄壳：留温/续薪/焦风/熔窟/原火/心炉/天焚/不熄/归位）
+        // 领域技已迁出名册、由注册表合成（dm_sprite_XXX），不在姿态轨扫描范围；名册内仅排除大范围 AoE 天焚（Field/AoE，无近身姿态）。
         public static readonly string[] NineDomainExcluded =
         {
-            "tq_liuwen", "tq_xuxin", "tq_jiaofeng", "tq_rongku", "tq_yuanhuo",
-            "tq_xinlu", "tq_tianfen", "tq_buxi", "tq_guiwei"
+            "tq_tianfen"
         };
 
         private static IEnumerable<KeyValuePair<string, PostureTrack>> AllTracks()
@@ -322,8 +321,8 @@ namespace GeneCultivation.Tests.Combat
                 Assert.False(System.Array.IndexOf(NineDomainExcluded, kv.Key) >= 0, "不应包含六阶场域薄壳: " + kv.Key);
                 Assert.NotNull(TechniqueRoster.Find(kv.Key).Id);
             }
-            // 反查：九律 56 条里除去 9 条六阶场域薄壳，其余 47 条每条都必须有姿态轨
-            // （其余 126 条超能的技巧走自绘 px-tech 特效，不在九律姿态轨表范围）
+            // 反查：名册九律里除去 AoE 天焚，其余每条都必须有姿态轨；领域技不在名册（注册表合成）
+            // （其余超能的技巧走自绘 px-tech 特效，不在九律姿态轨表范围）
             foreach (Code.Realm.AbilityCodex.TechniqueRow row in TechniqueRoster.All)
             {
                 if (row.RequireEntryId == null || !row.RequireEntryId.StartsWith("sprite_00")) continue;

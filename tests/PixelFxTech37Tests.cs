@@ -19,7 +19,7 @@ namespace GeneCultivation.Tests
 
     public class PixelFxLiuwenTests : TechFxSelfTests
     {
-        protected override string TechId => "px-tech-liuwen";
+        protected override string TechId => "px-tech-dm_sprite_001";
     }
 
     public class PixelFxTianxinTests : TechFxSelfTests
@@ -44,7 +44,7 @@ namespace GeneCultivation.Tests
 
     public class PixelFxXuxinTests : TechFxSelfTests
     {
-        protected override string TechId => "px-tech-xuxin";
+        protected override string TechId => "px-tech-dm_sprite_002";
     }
 
     public class PixelFxFengyinTests : TechFxSelfTests
@@ -69,7 +69,7 @@ namespace GeneCultivation.Tests
 
     public class PixelFxJiaofengTests : TechFxSelfTests
     {
-        protected override string TechId => "px-tech-jiaofeng";
+        protected override string TechId => "px-tech-dm_sprite_003";
     }
 
     public class PixelFxCuiguTests : TechFxSelfTests
@@ -89,7 +89,7 @@ namespace GeneCultivation.Tests
 
     public class PixelFxRongkuTests : TechFxSelfTests
     {
-        protected override string TechId => "px-tech-rongku";
+        protected override string TechId => "px-tech-dm_sprite_004";
     }
 
     public class PixelFxBohuoTests : TechFxSelfTests
@@ -114,7 +114,7 @@ namespace GeneCultivation.Tests
 
     public class PixelFxYuanhuoTests : TechFxSelfTests
     {
-        protected override string TechId => "px-tech-yuanhuo";
+        protected override string TechId => "px-tech-dm_sprite_005";
     }
 
     public class PixelFxXinyanTests : TechFxSelfTests
@@ -139,7 +139,7 @@ namespace GeneCultivation.Tests
 
     public class PixelFxXinluTests : TechFxSelfTests
     {
-        protected override string TechId => "px-tech-xinlu";
+        protected override string TechId => "px-tech-dm_sprite_006";
     }
 
     public class PixelFxRizhuoTests : TechFxSelfTests
@@ -174,7 +174,7 @@ namespace GeneCultivation.Tests
 
     public class PixelFxBuxiTests : TechFxSelfTests
     {
-        protected override string TechId => "px-tech-buxi";
+        protected override string TechId => "px-tech-dm_sprite_008";
     }
 
     public class PixelFxHuishengTests : TechFxSelfTests
@@ -189,7 +189,7 @@ namespace GeneCultivation.Tests
 
     public class PixelFxGuiweiTests : TechFxSelfTests
     {
-        protected override string TechId => "px-tech-guiwei";
+        protected override string TechId => "px-tech-dm_sprite_009";
     }
 
 
@@ -197,7 +197,7 @@ namespace GeneCultivation.Tests
 
     public class PixelFxLunyanHuanneizhuanTests : TechFxSelfTests
     {
-        protected override string TechId => "px-tech-lunyan_huanneizhuan";
+        protected override string TechId => "px-tech-dm_sprite_036";
     }
 
     public class PixelFxJinranRanshenhuozhuTests : TechFxSelfTests
@@ -222,7 +222,7 @@ namespace GeneCultivation.Tests
 
     public class PixelFxTianlujiangshiKoujieTests : TechFxSelfTests
     {
-        protected override string TechId => "px-tech-tianlujiangshi_koujie";
+        protected override string TechId => "px-tech-dm_sprite_045";
     }
 
     public class PixelFxTianlujiangshiFengluTests : TechFxSelfTests
@@ -262,7 +262,7 @@ namespace GeneCultivation.Tests
 
     public class PixelFxJiehuiDiechangTests : TechFxSelfTests
     {
-        protected override string TechId => "px-tech-jiehui_diechang";
+        protected override string TechId => "px-tech-dm_sprite_123";
     }
 
     public class PixelFxJiehuiLiewangTests : TechFxSelfTests
@@ -272,12 +272,12 @@ namespace GeneCultivation.Tests
 
     public class PixelFxJieyanHuohuoTests : TechFxSelfTests
     {
-        protected override string TechId => "px-tech-jieyan_huohuo";
+        protected override string TechId => "px-tech-dm_sprite_124";
     }
 
     public class PixelFxJieyanlinshiSanhuanTests : TechFxSelfTests
     {
-        protected override string TechId => "px-tech-jieyanlinshi_sanhuan";
+        protected override string TechId => "px-tech-dm_sprite_125";
     }
 
     public class PixelFxJieyanlinshiTianluTests : TechFxSelfTests
@@ -287,7 +287,7 @@ namespace GeneCultivation.Tests
 
     public class PixelFxFenjieHuojieTests : TechFxSelfTests
     {
-        protected override string TechId => "px-tech-fenjie_huojie";
+        protected override string TechId => "px-tech-dm_sprite_131";
     }
 
     public class PixelFxFenjieFengjieTests : TechFxSelfTests
@@ -297,7 +297,7 @@ namespace GeneCultivation.Tests
 
     public class PixelFxYanhuangWanfuTests : TechFxSelfTests
     {
-        protected override string TechId => "px-tech-yanhuang_wanfu";
+        protected override string TechId => "px-tech-dm_sprite_132";
     }
 
     public class PixelFxWanyanGuiyuTests : TechFxSelfTests
@@ -307,7 +307,7 @@ namespace GeneCultivation.Tests
 
     public class PixelFxZhongyanJinluTests : TechFxSelfTests
     {
-        protected override string TechId => "px-tech-zhongyan_jinlu";
+        protected override string TechId => "px-tech-dm_sprite_134";
     }
 
     public class PixelFxZhongyanHuojinTests : TechFxSelfTests
@@ -317,7 +317,7 @@ namespace GeneCultivation.Tests
 
     public class PixelFxFenshiJiaotuTests : TechFxSelfTests
     {
-        protected override string TechId => "px-tech-fenshi_jiaotu";
+        protected override string TechId => "px-tech-dm_sprite_135";
     }
 
 }

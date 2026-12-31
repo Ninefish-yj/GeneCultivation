@@ -126,7 +126,7 @@ namespace GeneCultivation.Tests
         [Fact]
         public void DomainFieldMeta_PivotCentersEllipseAtFoot()
         {
-            PxEffectMeta meta = PxEffects.MetaOf("px-tech-liuwen");
+            PxEffectMeta meta = PxEffects.MetaOf("px-tech-dm_sprite_001");
             Assert.NotNull(meta);
             Assert.Equal(PxTechDomainField.CenterX, meta.Ox);
             Assert.Equal(PxTechDomainField.CenterY, meta.Oy);

@@ -88,25 +88,29 @@ namespace GeneCultivation.Tests.Realm
         }
 
         [Fact]
-        public void ResolveQualityGrade_UsesStoredForLord_AndDerivedForNormal()
+        public void ResolveQualityGrade_UsesEntryOwnQuality_AndStoredOnlyForLord()
         {
-            var top = Make("normal_top", 6, null, "chain_n");
-            // 普通超能：忽略持久化值，按链顶派生 A（tier 6 → A）
-            Assert.Equal("A", RealmTalentLimit.ResolveQualityGrade(top, new List<AbilityCodexEntry> { top }, "主宰"));
-            // 链内连续阶位时，低阶条目品质由链顶（tier 2 → E）派生
-            var low = Make("normal_low", 1, null, "chain_n");
-            var mid = Make("normal_mid", 2, null, "chain_n");
-            Assert.Equal("E", RealmTalentLimit.ResolveQualityGrade(low, new List<AbilityCodexEntry> { low, mid }, "主宰"));
+            // 普通超能：品质恒取条目自带，忽略持久化值。
+            var top = Make("normal_top", 6, "A", "chain_n");
+            Assert.Equal("A", RealmTalentLimit.ResolveQualityGrade(top, "主宰"));
+            Assert.Equal("A", RealmTalentLimit.ResolveQualityGrade(top, null));
+            // 同源组里另一条自带 E 的条目不受邻居（A）影响，也不再由链顶派生。
+            var low = Make("normal_low", 1, "E", "chain_n");
+            Assert.Equal("E", RealmTalentLimit.ResolveQualityGrade(low, "主宰"));
+            // 主超能：持久化品质覆盖条目静态品质，缺省回落条目自带「主宰」。
+            var lord = Make("fire_lord_01", 9, "主宰", "fire_lord_01");
+            Assert.Equal("S", RealmTalentLimit.ResolveQualityGrade(lord, "S"));
+            Assert.Equal("主宰", RealmTalentLimit.ResolveQualityGrade(lord, null));
             // 空条目按占位
-            Assert.Equal("—", RealmTalentLimit.ResolveQualityGrade(null, null, null));
+            Assert.Equal("—", RealmTalentLimit.ResolveQualityGrade(null, null));
         }
 
-        private static AbilityCodexEntry Make(string id, int tier, string potential, string chain)
+        private static AbilityCodexEntry Make(string id, int tier, string quality, string chain)
         {
             return new AbilityCodexEntry(id, id, id, AbilitySeries.Element, tier,
                 AbilityCostKind.None, 0f, AbilityEffectKind.Damage, AbilityFxPattern.Burst,
                 "a", "b", 0xFF0000, 1f, 1f, 1f, "", 0f, false,
-                "", "", "", "", "", null, potential, chain);
+                "", "", "", "", "", null, quality, chain);
         }
     }
 
@@ -358,7 +362,7 @@ namespace GeneCultivation.Tests.Realm
         }
 
         [Fact]
-        public void InitDomainSustain_UsesIdentityChainGrade_NotStoredOnly()
+        public void InitDomainSustain_UsesIdentityEntryGrade_NotStoredOnly()
         {
             string text = Read("Code/Realm/AbilityCodex/Runtime/AbilitySystemManager.cs");
             int start = text.IndexOf("private static void InitDomainSustain", StringComparison.Ordinal);
@@ -371,9 +375,11 @@ namespace GeneCultivation.Tests.Realm
             int helper = text.IndexOf("private static int ResolveQualityGradeIndex", StringComparison.Ordinal);
             string helperBody = text.Substring(helper, Math.Min(1200, text.Length - helper));
             Assert.Contains("AbilityCodexIdentity.Get(caster)", helperBody);
-            Assert.Contains("AbilityCodexDb.ByChain", helperBody);
-            Assert.Contains("RealmTalentLimit.ResolveQualityGrade", helperBody);
+            Assert.Contains("AbilityCodexIdentity.GetQuality(caster)", helperBody);
+            Assert.Contains("RealmTalentLimit.ResolveQualityGrade(entry, stored)", helperBody);
             Assert.Contains("AbilityQuality.GradeIndexOf", helperBody);
+            // 品质不再沿同 ChainId 链顶派生。
+            Assert.DoesNotContain("AbilityCodexDb.ByChain", helperBody);
         }
 
         [Fact]

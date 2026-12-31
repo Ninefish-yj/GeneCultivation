@@ -39,6 +39,10 @@ namespace GeneCultivation.Tests
         {
             var meta = PxEffects.MetaOf(id);
             var fx = PxEffects.Create(id);
+            // law-seal 这类 IPxSealTextEffect 必须由调用方 SetSeal 给定律名文本才出墨；无文本时整段空是契约行为，
+            // 这里喂一份火律域称前 2 字样本只为满足「非空特效」统一硬标准（出墨专门断言见 PixelFxSealGlyphsTests）。
+            var sealFx = fx as IPxSealTextEffect;
+            if (sealFx != null) sealFx.SetSeal("余温", false);
             var frame = new PxFrame(meta.W, meta.H);
             var painter = new PxPainter(frame);
             float dt = 1f / meta.Fps;
@@ -84,9 +88,20 @@ namespace GeneCultivation.Tests
             // 上游移植集钉死 244 条（与上游 id 集合逐条对齐）；`px-tech-` 前缀是模组原生技巧专属特效，
             // `fire-dragon` 是模组原生火龙样板特效，均不进上游集合，只参与唯一性与可创建校验。不写死整张名单。
             var ids = PxEffects.All.Select(m => m.Id).OrderBy(x => x).ToArray();
-            // 模组原生样板（fire-dragon / fire-slash …）与 `px-tech-` 技巧特效都不属于上游集合，
-            // 只参与唯一性与可创建校验；原生样板在这里登记，新增样板只需加一个 id。
-            var native = new[] { "fire-dragon", "fire-slash" };
+            // 模组原生样板（fire-dragon / fire-slash …）、`px-tech-` 技巧特效与九律被动三拍专属图元（v2：25 个程序化图元 + law-seal 小篆层）
+            // 都不属于上游集合，只参与唯一性与可创建校验；原生样板在这里登记，新增样板只需加一个 id。
+            var native = new[]
+            {
+                "fire-dragon", "fire-slash",
+                // —— 九律被动三拍专属程序化图元（Code/Combat/Fx/PixelFx/Px*.cs，模组原生、非上游移植）——
+                "ember-motes", "ember-flick", "ember-return", "dust-gust", "dust-ring", "fire-burst",
+                "magma-drop", "magma-crack", "fracture-red", "fire-seed", "heart-core", "inner-burn",
+                "ash-shell", "ember-gather", "flame-curl", "phoenix-wings",
+                "mist-motes", "drop-fall", "flow-line", "acid-seep", "water-spike",
+                "mud-tide", "water-press", "wave-fall", "water-curl", "law-seal",
+                "gust-arc", "scorch-crack", "stick-thread",
+                "fire-core", "fire-shield"
+            };
             var upstream = ids.Where(x => !x.StartsWith("px-tech-") && Array.IndexOf(native, x) < 0).ToArray();
             Assert.Equal(244, upstream.Length);
             Assert.Equal(ids.Length, ids.Distinct().Count());

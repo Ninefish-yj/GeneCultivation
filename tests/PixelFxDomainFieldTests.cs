@@ -8,17 +8,17 @@ using Xunit;
 namespace GeneCultivation.Tests
 {
     /// <summary>
-    /// 全 145 超能「纯领域场」（AbilityDomainRegistry 全 145 条 = 火系 136 条 [17 个真域技行 px-tech-* + 119 个合成领域]
-    /// + 水系九律样板 9 条合成领域 px-tech-dm_sprite_137..145，384×288 贴地，WorldBox 像素画风）的契约、生命周期与像素画风硬约束测试：
+    /// 全 435 条领域技「纯领域场」（AbilityDomainRegistry 全 290 条，全部合成领域，fx 一律 px-tech-dm_sprite_XXX：
+    /// 火系 136 条 + 水系 145 条合成领域：九律 9（px-tech-dm_sprite_137..145）+ 水主 1（146）+ 泉脉链 6（147..152）+ 同源超能 120（153..272）+ 驭水链 9（273..281），384×288 贴地，WorldBox 像素画风）的契约、生命周期与像素画风硬约束测试：
     /// 画幅/贴地 pivot、常驻语义（Held / RequestClose / CloseDone）、展开→存续循环→收域三段的可见度与占幅；
     /// 像素画风：96×72 逻辑格（1 格 = 4×4 画布像素，无亚格细节）/ 限量同系色板（12~16 色真实出现）/ 不透明硬边（无半透明柔光）/
     /// 按分支色相：火系暖色（蓝 ≤ 红 + 8），水系冷色（红 ≤ 蓝 + 8）。
-    /// 以下每条测试都遍历全部 145 个领域场（id 来自 AbilityDomainRegistry.All，145 条两两不同）。
+    /// 以下每条测试都遍历全部 290 个领域场（id 来自 AbilityDomainRegistry.All，435 条两两不同）。
     /// 造型逐帧无偏蓝/整段有像素的通用判据仍在 PixelFxTech37Tests 的 TechFxSelfTests 子类。
     /// </summary>
     public class PixelFxDomainFieldTests
     {
-        /// <summary>全 145 超能领域对应的领域场 id（AbilityDomainRegistry.All 顺序：sprite_001…145）。</summary>
+        /// <summary>全 435 条领域技对应的领域场 id（AbilityDomainRegistry.All 顺序：sprite_001…290）。</summary>
         internal static readonly string[] AllDomainFxIds = BuildDomainFxIds();
 
         private static string[] BuildDomainFxIds()
@@ -68,10 +68,10 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
-        public void DomainFxIds_AreAll145DomainsAndRegistered()
+        public void DomainFxIds_AreAll281DomainsAndRegistered()
         {
-            Assert.Equal(145, AllDomainFxIds.Length);
-            Assert.Equal(145, new HashSet<string>(AllDomainFxIds).Count);
+            Assert.Equal(435, AllDomainFxIds.Length);
+            Assert.Equal(435, new HashSet<string>(AllDomainFxIds).Count);
             foreach (string id in AllDomainFxIds)
             {
                 Assert.True(id.StartsWith("px-tech-"), id);
@@ -83,8 +83,8 @@ namespace GeneCultivation.Tests
         [Fact]
         public void Meta_IsGroundField_384x288_PivotAtDiskCenter()
         {
-            Assert.NotNull(PxEffects.MetaOf("px-tech-liuwen"));
-            Assert.Same(PxTechLiuwen.Meta, PxEffects.MetaOf("px-tech-liuwen"));
+            Assert.NotNull(PxEffects.MetaOf("px-tech-dm_sprite_001"));
+            Assert.Same(PxTechLiuwen.Meta, PxEffects.MetaOf("px-tech-dm_sprite_001"));
             foreach (string id in AllDomainFxIds)
             {
                 PxEffectMeta m = PxEffects.MetaOf(id);
@@ -324,7 +324,9 @@ namespace GeneCultivation.Tests
             foreach (AbilityDomainSpec spec in AbilityDomainRegistry.All)
             {
                 string id = spec.FxId;
-                bool water = AbilityCodexBranches.BranchIdOf(AbilityCodexDb.Get(spec.EntryId)) == "water";
+                string bid = AbilityCodexBranches.BranchIdOf(AbilityCodexDb.Get(spec.EntryId));
+                bool water = bid == "water";
+                bool thunder = bid == "thunder";
                 IPxEffect fx = PxEffects.Create(id);
                 var field = Assert.IsAssignableFrom<PxTechDomainField>(fx);
                 var pal = field.PaletteForTest();
@@ -343,7 +345,7 @@ namespace GeneCultivation.Tests
                         uint rgb = c & 0x00FFFFFFu;
                         if (!allowed.Contains(rgb)) { errs.Add(id + " 色板外颜色 " + rgb.ToString("X6")); break; }
                         int r = (int)(rgb & 255u), b = (int)((rgb >> 16) & 255u);
-                        if (water)
+                        if (water || thunder)
                         {
                             if (r > b + 8) { errs.Add(id + " 出现暖色像素 " + rgb.ToString("X6")); break; }
                             if (b > r + 40) coolStrong++;
@@ -353,7 +355,7 @@ namespace GeneCultivation.Tests
                     }
                 }
                 if (seen.Count < 12 || seen.Count > 16) errs.Add(id + " 画面真实色数 " + seen.Count);
-                if (water && coolStrong < 1000) errs.Add(id + " 水系冷色像素过少：" + coolStrong);
+                if ((water || thunder) && coolStrong < 1000) errs.Add(id + " 冷色像素过少：" + coolStrong);
             }
             Assert.True(errs.Count == 0, string.Join("; ", errs));
         }
