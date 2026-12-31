@@ -13,8 +13,8 @@ namespace Code.Combat.Fx.PixelFx
     ///      限量同系色板（<see cref="Pal"/> 14 色：白热 → 亮阶 → 主色 → 暗阶 → 底色 3 阶 → 近黑描底），
     ///      轮廓/圆环/焰舌/阵纹一律按整格阶梯走；粗颗粒像素图腾代替细密字形；
     ///      余烬是 1~2 逻辑格亮方块颗粒。
-    ///   ③ 「把 136 个超能的领域都做好」——同一套逻辑格 + 三段节拍铺到全 136 超能领域（每个超能条目一条专属领域场，
-    ///      17 条真域技行 px-tech-&lt;术&gt; + 119 条合成领域 px-tech-dm_sprite_XXX）；领域技为战斗释放招式，不再自动开域。
+    ///   ③ 「把超能的领域都做好」——同一套逻辑格 + 三段节拍铺到全 435 条领域技（每个超能条目一条专属领域场：
+    ///      <see cref="Code.Realm.AbilityCodex.Technique.AbilityDomainRegistry"/> 435 条合成领域 px-tech-dm_sprite_XXX，都算领域技）；领域技为战斗释放招式，不再自动开域。
     ///
     /// 构图分四层（全部在 96×72 逻辑格上画，最后由 <see cref="Draw"/> 整格 4×4 复合到画布）：
     ///   ① 盘面底（<see cref="GroundStyle"/> 3 阶块状拼花）→ 盘沿亮边三阶环 → 内环线；
@@ -97,6 +97,7 @@ namespace Code.Combat.Fx.PixelFx
         protected virtual PxGroundStyle GroundStyle { get { return PxGroundStyle.Soil; } }
         /// <summary>盘心像素徽记（字符画：`.` 空，`0`-`9`/`A`-`D` = 色板下标 0..13；各行长度可不等，最宽列数为徽记宽）。</summary>
         protected virtual string[] Emblem { get { return EmblemFlame; } }
+
         /// <summary>是否画盘内环线（ρ 0.775~0.800）；阵纹占满内场时可关。</summary>
         protected virtual bool InnerRingLine { get { return true; } }
         /// <summary>峰值辉光：呼吸峰（hot）时盘面底纹整阶提亮一档、气象色阶同享 hot；留温样板为 false（已验收样板逐像素不变），其余 135 域为 true。</summary>
@@ -150,6 +151,7 @@ namespace Code.Combat.Fx.PixelFx
             PaintBase(k, hot);
             PaintRim(k, hot);
             PaintMotif(k, hot);
+            PaintThunderInner(k, hot);
             PaintCore(k, hot);
 
             // 逻辑格 → 画布：每格 4×4 实心块（最近邻整数放大；不透明直写，不混色、不抖动）。
