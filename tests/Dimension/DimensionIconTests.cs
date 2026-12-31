@@ -74,6 +74,7 @@ namespace GeneCultivation.Tests
                 Assert.True(images.Add(System.Convert.ToBase64String(bytes)), "重复图标 " + f);
                 Assert.Equal(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }, bytes[0..8]);
                 Assert.Equal(new byte[] { 0, 0, 0, 128, 0, 0, 0, 128 }, bytes[16..24]);
+                Assert.Equal(new byte[] { 8, 6 }, bytes[24..26]); // 8-bit RGBA
                 onDisk.Add(Path.GetFileNameWithoutExtension(f));
             }
             Assert.Equal(12, onDisk.Count);
@@ -85,6 +86,25 @@ namespace GeneCultivation.Tests
             }
             foreach (string name in onDisk)
                 Assert.True(DimensionIconDb.Has(name), "磁盘上有登记表之外的多余图标: " + name);
+        }
+
+        [Fact]
+        public void Panels_Scroll_As_A_Group_And_Map_Uses_The_Same_State_As_Icons()
+        {
+            string dir = Path.Combine(RepoRoot(), "Code", "UI");
+            string Panel(string name) => File.ReadAllText(Path.Combine(dir, "DimensionRealmWindow." + name + ".cs"));
+            string panels = Panel("Panels");
+            Assert.Contains("GUI.BeginClip(view)", panels);
+            Assert.Contains("GUI.BeginGroup(new Rect(0f, -_panelScroll.y", panels);
+            Assert.Contains("GUI.EndGroup()", panels);
+            foreach (string name in new[] { "Panels", "Panels.Detail", "Panels.Actions" })
+                Assert.DoesNotContain("Shift(", Panel(name));
+            foreach (string name in new[] { "Panels", "Panels.Detail", "RegionMap" })
+                Assert.Contains("SpaceStateColor(", Panel(name));
+            Assert.Contains("DimensionIconDb.ResolveVisualState(", Panel("Status"));
+            Assert.Contains("SpaceStateLabel(", Panel("RegionMap"));
+            Assert.Contains("StatusHeight(", Panel("Panels.Detail"));
+            Assert.Contains("StatusHeight(", panels);
         }
 
         [Fact]

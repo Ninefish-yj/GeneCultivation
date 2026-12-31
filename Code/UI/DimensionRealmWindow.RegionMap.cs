@@ -8,17 +8,6 @@ namespace Code.UI
     public partial class DimensionRealmWindow
     {
         #region 真实地图区域总览（唯一 MapBox 上的主世界矩形 + 各空间矩形）
-        private static Color RegionFillColor(UnitDimensionSpace pSpace)
-        {
-            switch (DimensionIconDb.ResolveVisualState(pSpace))
-            {
-                case DimensionSpaceVisualState.HeirlessRuin: return Alpha(DSUITheme.DimText, 0.85f);
-                case DimensionSpaceVisualState.Threat: return Alpha(DSUITheme.DangerRed, 0.85f);
-                case DimensionSpaceVisualState.Unstable: return Alpha(DSUITheme.WarningOrange, 0.85f);
-                default: return Alpha(DSUITheme.SuccessGreen, 0.85f);
-            }
-        }
-
         private void DrawRegionMarker(Rect pOverview, int pCanvasW, int pCanvasH, int pX, int pY, Color pColor, float pSize, bool pRing)
         {
             float sx = pOverview.width / Mathf.Max(1, pCanvasW);
@@ -30,18 +19,32 @@ namespace Code.UI
 
         private void DrawLiveMiniMap(Rect pArea, UnitDimensionSpace pSpace, bool pCompact)
         {
-            if (pSpace == null || pArea.width <= 8f || pArea.height <= 8f) return;
+            if (Event.current.type != EventType.Repaint || pSpace == null || pArea.width <= 8f || pArea.height <= 8f) return;
             float u = _layout.Unit;
             DrawGlassCard(pArea, 12f * u, true);
             float pad = 8f * u;
             int titlePx = IPx(pCompact ? 11.5f : 14f, 9.5f);
             string title = string.Format(UILocalization.Get("dim_minimap_title_fmt"),
                 DimensionRealmManager.GetStageName(pSpace), MapBox.width, MapBox.height);
-            DrawText(new Rect(pArea.x + pad, pArea.y + pad * 0.6f, pArea.width - pad * 2f, 20f * u),
-                title, titlePx, DSUITheme.AccentGold, TextAnchor.MiddleLeft, FontStyle.Bold);
+            float textWidth = pArea.width - 2f * pad;
+            float headerH = TextH(title, titlePx, textWidth, FontStyle.Bold) + 4f * u;
+            DrawText(new Rect(pArea.x + pad, pArea.y + pad * 0.6f, textWidth, headerH),
+                title, titlePx, DSUITheme.AccentGold, TextAnchor.MiddleLeft, FontStyle.Bold, true);
 
-            float headerH = 24f * u;
-            float footerH = pCompact ? 34f * u : 44f * u;
+            DimensionSpaceRegion region = pSpace.Region;
+            bool placed = region != null && region.IsValid;
+            // GetDwellers 返回独立列表。计数和标点均只取当前区域内的存活单位。
+            List<Actor> dwellers = placed ? DimensionRealmManager.GetDwellers(pSpace) : new List<Actor>();
+            dwellers.RemoveAll(a => a == null || !a.isAlive() || a.current_tile == null || a.current_tile.pos == null
+                || !region.Contains(a.current_tile.pos.x, a.current_tile.pos.y));
+            int fpx = IPx(pCompact ? 9.5f : 11f, 9f);
+            string units = string.Format(UILocalization.Get("dim_minimap_units_fmt"), dwellers.Count, pSpace.Energy);
+            string legend = pCompact ? "" : !placed ? UILocalization.Get("dim_minimap_unavailable")
+                : string.Format(UILocalization.Get("dim_minimap_terrain_legend"), SpaceStateLabel(pSpace))
+                    + "\n(" + region.X + "," + region.Y + ") " + region.Width + "×" + region.Height;
+            float unitsH = TextH(units, fpx, textWidth);
+            float legendH = pCompact ? 0f : TextH(legend, fpx, textWidth) + 3f * u;
+            float footerH = 6f * u + unitsH + legendH;
             Rect mapBox = new Rect(pArea.x + pad, pArea.y + pad + headerH, pArea.width - pad * 2f, pArea.height - pad * 2f - headerH - footerH);
             if (mapBox.width <= 4f || mapBox.height <= 4f) return;
             float aspect = (float)Mathf.Max(1, MapBox.width) / Mathf.Max(1, MapBox.height);
@@ -50,78 +53,56 @@ namespace Code.UI
             Rect overview = new Rect(mapBox.x + (mapBox.width - bw) * 0.5f, mapBox.y + (mapBox.height - bh) * 0.5f, bw, bh);
             int canvasW = Mathf.Max(1, MapBox.width), canvasH = Mathf.Max(1, MapBox.height);
 
-            if (Event.current.type == EventType.Repaint)
+            DSUIRoundArt.DrawRound(new Rect(overview.x - 1.5f, overview.y - 1.5f, overview.width + 3f, overview.height + 3f),
+                Alpha(DSUITheme.BorderLight, 0.75f), 4f, 8);
+            // 虚空底
+            DrawTint(overview, Texture2D.whiteTexture, DSUITheme.WindowBg);
+
+            // 主世界矩形：主题蓝色（真实可玩区域）
+            DimensionMapRect main = DimensionRealmManager.GetMainWorldRegion();
+            if (main != null && main.IsValid)
             {
-                DSUIRoundArt.DrawRound(new Rect(overview.x - 1.5f, overview.y - 1.5f, overview.width + 3f, overview.height + 3f),
-                    Alpha(DSUITheme.BorderLight, 0.75f), 4f, 8);
-                // 虚空底
-                DrawTint(overview, Texture2D.whiteTexture, DSUITheme.WindowBg);
+                Rect mr = new Rect(overview.x + main.X * overview.width / canvasW,
+                    overview.y + main.Y * overview.height / canvasH,
+                    main.Width * overview.width / canvasW,
+                    main.Height * overview.height / canvasH);
+                DrawTint(mr, Texture2D.whiteTexture, Alpha(DSUITheme.AccentBlue, 0.9f));
+            }
 
-                // 主世界矩形：主题蓝色（真实可玩区域）
-                DimensionMapRect main = DimensionRealmManager.GetMainWorldRegion();
-                if (main != null && main.IsValid)
+            // 各空间矩形：状态配色（稳定、不稳、威胁、遗迹）
+            List<UnitDimensionSpace> all = DimensionRealmManager.GetAllSpaces();
+            if (all != null)
+            {
+                for (int i = 0; i < all.Count; i++)
                 {
-                    Rect mr = new Rect(overview.x + main.X * overview.width / canvasW,
-                        overview.y + main.Y * overview.height / canvasH,
-                        main.Width * overview.width / canvasW,
-                        main.Height * overview.height / canvasH);
-                    DrawTint(mr, Texture2D.whiteTexture, Alpha(DSUITheme.AccentBlue, 0.9f));
-                }
-
-                // 各空间矩形：状态配色（阶段/稳定/裂隙/遗迹）
-                List<UnitDimensionSpace> all = DimensionRealmManager.GetAllSpaces();
-                if (all != null)
-                {
-                    for (int i = 0; i < all.Count; i++)
+                    UnitDimensionSpace s = all[i];
+                    DimensionSpaceRegion r = s.Region;
+                    if (r == null || !r.IsValid) continue;
+                    Rect rr = new Rect(overview.x + r.X * overview.width / canvasW,
+                        overview.y + r.Y * overview.height / canvasH,
+                        r.Width * overview.width / canvasW,
+                        r.Height * overview.height / canvasH);
+                    Color fc = Alpha(SpaceStateColor(s), s.OwnerId == pSpace.OwnerId ? 1f : 0.65f);
+                    DrawTint(rr, Texture2D.whiteTexture, fc);
+                    if (s.OwnerId == pSpace.OwnerId)
                     {
-                        UnitDimensionSpace s = all[i];
-                        DimensionSpaceRegion r = s.Region;
-                        if (r == null || !r.IsValid) continue;
-                        Rect rr = new Rect(overview.x + r.X * overview.width / canvasW,
-                            overview.y + r.Y * overview.height / canvasH,
-                            r.Width * overview.width / canvasW,
-                            r.Height * overview.height / canvasH);
-                        Color fc = RegionFillColor(s);
-                        if (s.OwnerId == pSpace.OwnerId) fc.a = 1f;
-                        DrawTint(rr, Texture2D.whiteTexture, fc);
-                        if (s.OwnerId == pSpace.OwnerId)
-                        {
-                            DrawRegionMarker(overview, canvasW, canvasH, r.GateX, r.GateY, DSUITheme.AccentCyan, 4f * u, false);
-                            DrawRegionMarker(overview, canvasW, canvasH, r.AnchorX, r.AnchorY, DSUITheme.AccentGold, 5f * u, true);
-                        }
-                    }
-                }
-                // 维度之门 / 空间锚点 / 真实单位位置点：只对当前选中空间
-                DimensionSpaceRegion cur = pSpace.Region;
-                if (cur != null && cur.IsValid)
-                {
-                    List<Actor> dwellers = DimensionRealmManager.GetDwellers(pSpace);
-                    for (int i = 0; i < dwellers.Count; i++)
-                    {
-                        Actor a = dwellers[i];
-                        if (a == null || !a.isAlive() || a.current_tile == null || a.current_tile.pos == null) continue;
-                        int tx = a.current_tile.pos.x, ty = a.current_tile.pos.y;
-                        if (!cur.Contains(tx, ty)) continue;
-                        DrawRegionMarker(overview, canvasW, canvasH, tx, ty, DSUITheme.TitleText, 2.4f * u, false);
+                        DrawRegionMarker(overview, canvasW, canvasH, r.GateX, r.GateY, DSUITheme.AccentCyan, 4f * u, false);
+                        DrawRegionMarker(overview, canvasW, canvasH, r.AnchorX, r.AnchorY, DSUITheme.AccentGold, 5f * u, true);
                     }
                 }
             }
+            foreach (Actor actor in dwellers)
+            {
+                var pos = actor.current_tile.pos;
+                DrawRegionMarker(overview, canvasW, canvasH, pos.x, pos.y, DSUITheme.TitleText, 2.4f * u, false);
+            }
 
-            float fy = overview.yMax + 6f * u;
-            int fpx = IPx(pCompact ? 9.5f : 11f, 9f);
-            DimensionSpaceRegion region = pSpace.Region;
-            int dwellersCount = DimensionRealmManager.GetDwellers(pSpace).Count;
-            string line1 = string.Format(UILocalization.Get("dim_minimap_units_fmt"), dwellersCount, pSpace.Energy);
-            DrawText(new Rect(pArea.x + pad, fy, pArea.width - pad * 2f, 16f * u), line1, fpx, DSUITheme.BodyText, TextAnchor.MiddleLeft);
+            float fy = mapBox.yMax + 6f * u;
+            DrawText(new Rect(pArea.x + pad, fy, textWidth, unitsH), units, fpx,
+                DSUITheme.BodyText, TextAnchor.UpperLeft, FontStyle.Normal, true);
             if (!pCompact)
-            {
-                string line2 = region == null || !region.IsValid
-                    ? UILocalization.Get("dim_minimap_unavailable")
-                    : string.Format(UILocalization.Get("dim_minimap_terrain_legend"),
-                        pSpace.Stable ? UILocalization.Get("dim_space_stable") : UILocalization.Get("dim_world_node_unstable"))
-                        + " · (" + region.X + "," + region.Y + ") " + region.Width + "×" + region.Height;
-                DrawText(new Rect(pArea.x + pad, fy + 16f * u, pArea.width - pad * 2f, 16f * u), line2, fpx, DSUITheme.SecondaryText, TextAnchor.MiddleLeft);
-            }
+                DrawText(new Rect(pArea.x + pad, fy + unitsH + 3f * u, textWidth, legendH), legend, fpx,
+                    DSUITheme.SecondaryText, TextAnchor.UpperLeft, FontStyle.Normal, true);
         }
 
         /// <summary>放在舞台侧边的真实地图区域总览：优先当前选中空间，否则展示首个已开空间。</summary>

@@ -38,33 +38,11 @@ namespace Code.UI
             if (string.IsNullOrEmpty(_selectedSectId) || SectManager.GetSect(_selectedSectId) == null)
                 _selectedSectId = allSects[0].Id;
 
-            GUILayout.BeginHorizontal();
-            foreach (SectData s in allSects)
-            {
-                bool selected = s.Id == _selectedSectId;
-                Color prev = GUI.color;
-                GUI.color = selected ? DSUITheme.AccentGold : DSUITheme.BodyText;
-                if (PillBtn(s.Name, _currentFontSize - 2, selected, 92f))
-                {
-                    _selectedSectId = s.Id;
-                    _orgSubTab = 0;
-                }
-                GUI.color = prev;
-            }
-            GUILayout.EndHorizontal();
-            GUILayout.Space(6f);
-
-            GUILayout.BeginHorizontal();
-            for (int i = 0; i < OrgSubTabKeys.Length; i++)
-            {
-                bool active = _orgSubTab == i;
-                Color prev = GUI.color;
-                GUI.color = active ? DSUITheme.AccentCyan : DSUITheme.SecondaryText;
-                if (PillBtn(UILocalization.Get(OrgSubTabKeys[i]), _currentFontSize - 2, active, 66f)) _orgSubTab = i;
-                GUI.color = prev;
-            }
-            GUILayout.EndHorizontal();
-            GUILayout.Space(6f);
+            float width = GenericScrollArea().width - 2f * SpacingSmall - UIScale.Px(24f);
+            DrawOrgSelector(allSects, width);
+            GUILayout.Space(SpacingSmall);
+            DrawOrgTabs(width);
+            GUILayout.Space(SpacingSmall);
             DrawOrgAccentBar();
 
             SectData sect = SectManager.GetSect(_selectedSectId);

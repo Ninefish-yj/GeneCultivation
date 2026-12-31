@@ -224,7 +224,7 @@ namespace Code.UI
             GUI.color = Color.white;
         }
 
-        /// <summary>节点：统一暗紫玻璃画框 + 金线 + 降饱和图标；阶段外环（固化双金环 / 投影青环 / 雏形弱环）+ 选中/悬停反馈。</summary>
+        /// <summary>节点使用原色像素图，阶段外环与选中、悬停描边绘于图标下层。</summary>
         private void DrawNode(Vector2 pCenter, float pSize, UnitDimensionSpace pSpace, bool pSelected, bool pHover)
         {
             float u = _layout.Unit;
@@ -244,37 +244,27 @@ namespace Code.UI
 
             DrawStageRing(pCenter, pSize, pSpace.StageEnum);
             DrawUnifiedIconAt(pCenter, r, pSpace, stage, 1.6f);
-
-            // 右上阶段角标
-            float br = Mathf.Max(3.4f, 4.2f * u);
-            Vector2 bp = new Vector2(pCenter.x + r * 0.72f, pCenter.y - r * 0.72f);
-            DrawDiscExact(bp, br + 1.2f, DSUITheme.WindowBg);
-            DrawDiscExact(bp, br, stage);
         }
 
         /// <summary>统一圆形画框底层（面板行 / 阶段节点 / 详情大图共用）。</summary>
         private void DrawUnifiedIconAt(Vector2 pCenter, float pRadius, UnitDimensionSpace pSpace, Color pStage, float pRingWidth)
         {
             DrawDiscExact(pCenter, pRadius, DSUITheme.InputBg);
-            DrawSpaceIcon(pCenter, pRadius * 1.56f, pSpace);
             DrawRingExact(pCenter, pRadius, Alpha(pStage, 0.75f), pRingWidth);
-            DrawRingExact(pCenter, pRadius - 3f * _layout.Unit, Alpha(DSUITheme.BorderDark, 0.43f));
+            DrawSpaceIcon(pCenter, pRadius * 1.72f, pSpace);
         }
 
         private void DrawSpaceIcon(Vector2 center, float size, UnitDimensionSpace space)
         {
-            Rect rect = new Rect(center.x - size * 0.5f, center.y - size * 0.5f, size, size);
+            size = Mathf.Round(size);
+            Rect rect = new Rect(Mathf.Round(center.x - size * 0.5f), Mathf.Round(center.y - size * 0.5f), size, size);
             DrawSpriteRect(rect, DimensionIconCache.Get(space), Color.white);
         }
 
         private void DrawUnifiedIcon(Rect pRect, UnitDimensionSpace pSpace, float pRingWidth = 1.6f)
         {
             float r = Mathf.Min(pRect.width, pRect.height) * 0.5f;
-            Vector2 c = pRect.center;
-            Color stage = StageColor(pSpace.StageEnum);
-            DrawDiscExact(c, r, DSUITheme.InputBg);
-            DrawSpaceIcon(c, r * 1.62f, pSpace);
-            DrawRingExact(c, r, Alpha(stage, 0.86f), pRingWidth);
+            DrawUnifiedIconAt(pRect.center, r, pSpace, StageColor(pSpace.StageEnum), pRingWidth);
         }
 
         private void DrawNodeLabel(Vector2 pCenter, float pSize, UnitDimensionSpace pSpace, UiBox pStageInner, bool pSelected)
@@ -368,14 +358,14 @@ namespace Code.UI
                 TextAnchor.MiddleCenter);
         }
 
-        /// <summary>阶段颜色：雏形=灰紫弱环 / 投影=青环 / 固化=金环（双环 + 四向点）。仅用于外环与角标。</summary>
+        /// <summary>阶段颜色：雏形=紫环 / 投影=青环 / 固化=金环（双环 + 四向点）。用于阶段标识和外环。</summary>
         private static Color StageColor(DimensionSpaceStage pStage)
         {
             switch (pStage)
             {
                 case DimensionSpaceStage.Solidified: return DSUITheme.AccentGold;
                 case DimensionSpaceStage.Projection: return DSUITheme.AccentCyan;
-                default: return DSUITheme.SecondaryText;
+                default: return DSUITheme.AccentPurple;
             }
         }
 

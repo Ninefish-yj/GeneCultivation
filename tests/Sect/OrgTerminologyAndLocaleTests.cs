@@ -119,6 +119,49 @@ namespace GeneCultivation.Tests.Sect
         }
 
 
+        [Theory]
+        [InlineData(80, 100, 1)]
+        [InlineData(204, 100, 1)]
+        [InlineData(205, 100, 2)]
+        [InlineData(310, 100, 3)]
+        [InlineData(430, 100, 3)]
+        [InlineData(430, 150, 2)]
+        [InlineData(624, 100, 3)]
+        [InlineData(625, 100, 6)]
+        public void OrgTabs_UseFullRows_AndReserveGaps(int width, int cell, int expected)
+        {
+            int count = Code.UI.OrgTabLayout.Columns(width, cell, 5);
+            Assert.Equal(expected, count);
+            Assert.Equal(0, 6 % count);
+            Assert.True(count == 1 || count * cell + (count - 1) * 5 <= width);
+        }
+
+        [Fact]
+        public void OrgTabs_UseSixDistinctRgbaIcons_MatchingTabKeys()
+        {
+            string root = RepoRoot();
+            string dir = Path.Combine(root, "GameResources", "ui", "org_icons");
+            string panel = File.ReadAllText(Path.Combine(root, "Code", "UI", "AbilityCodexPanel.OrgPanel.cs"));
+            string navigation = File.ReadAllText(Path.Combine(root, "Code", "UI", "AbilityCodexPanel.OrgNavigation.cs"));
+            Assert.Contains("DrawOrgTabs(", panel);
+            Assert.Contains("\"ui/org_icons/\" + OrgSubTabKeys[", navigation);
+            Assert.Contains("GeneIconCache.GetUiIcon(", navigation);
+            Assert.Contains("DrawFieldIcon(", navigation);
+            var names = Regex.Matches(panel, @"\borg_tab_[a-z]+\b").Select(m => m.Value).ToHashSet();
+            Assert.Equal(6, names.Count);
+            string[] files = Directory.GetFiles(dir, "*.png");
+            Assert.Equal(6, files.Length);
+            var images = new HashSet<string>();
+            foreach (string path in files)
+            {
+                Assert.Contains(Path.GetFileNameWithoutExtension(path), names);
+                byte[] bytes = File.ReadAllBytes(path);
+                Assert.True(images.Add(Convert.ToBase64String(bytes)), path);
+                Assert.Equal(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }, bytes[0..8]);
+                Assert.Equal(new byte[] { 0, 0, 0, 64, 0, 0, 0, 64, 8, 6 }, bytes[16..26]);
+            }
+        }
+
         [Fact]
         public void OrgServices_NoExceptionSwallow_EventHistoryAndAnnualWiring()
         {
@@ -169,7 +212,8 @@ namespace GeneCultivation.Tests.Sect
             yield return Path.Combine(RepoRoot(), "Code", "Sect", "SectRank.cs");
             yield return Path.Combine(RepoRoot(), "Code", "Sect", "SectManager.cs");
             yield return Path.Combine(RepoRoot(), "Code", "Sect", "SectPromotion.cs");
-            yield return Path.Combine(RepoRoot(), "Code", "UI", "AbilityCodexPanel.OrgPanel.cs");
+            foreach (string f in Directory.GetFiles(Path.Combine(RepoRoot(), "Code", "UI"), "AbilityCodexPanel.Org*.cs"))
+                yield return f;
         }
 
         private static string RepoRoot()

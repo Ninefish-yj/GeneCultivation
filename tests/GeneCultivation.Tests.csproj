@@ -107,6 +107,7 @@
     <!-- 战斗手感升级 · 样板：1v1 决斗台纯规则（不依赖 Unity / Actor） -->
     <Compile Include="../Code/Combat/Duel/DuelArenaRules.cs" Link="Source/DuelArenaRules.cs" Condition="Exists('../Code/Combat/Duel/DuelArenaRules.cs')" />
     <Compile Include="../Code/Realm/AbilityCodex/Runtime/AbilityResolutionPlan.cs" Link="Source/AbilityResolutionPlan.cs" />
+    <Compile Include="../Code/UI/OrgTabLayout.cs" Link="Source/OrgTabLayout.cs" />
     <Compile Include="../Code/UI/DimensionRealmLayout.cs" Link="Source/DimensionRealmLayout.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Runtime/AbilityPrepareGate.cs" Link="Source/AbilityPrepareGate.cs" />
     <Compile Include="../Code/UI/DimensionRealmActionFeedback.cs" Link="Source/DimensionRealmActionFeedback.cs" />
