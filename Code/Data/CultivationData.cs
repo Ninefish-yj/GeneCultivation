@@ -104,13 +104,6 @@ namespace Code.Data
             data.custom_data_float.TryGetValue(K_ENERGY, out float val);
             return val;
         }
-        private static void SetCustomFloat(Actor actor, string key, float value)
-        {
-            if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
-            EnsureCustomDataInitialized(actor);
-            if (ActorDataAccessor.GetData(actor).custom_data_float == null) return;
-            ActorDataAccessor.GetData(actor).custom_data_float[key] = value;
-        }
 
         public static void SetEnergy(Actor actor, float value)
         {

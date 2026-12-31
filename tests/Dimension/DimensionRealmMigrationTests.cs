@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
+using Code.Data;
 using Code.Dimension;
 using Xunit;
 
@@ -9,6 +10,45 @@ namespace GeneCultivation.Tests
     /// <summary>旧 v1 单空间 meta → v2 次级空间迁移：归属规则、字段保留、幂等口径。</summary>
     public class DimensionRealmMigrationTests
     {
+        [Fact]
+        public void LegacySpace_ReadsDoNotAllocateForActorsWithoutFloatData()
+        {
+            var actor = new Actor();
+            Assert.Equal(0f, CultivationData.GetDimensionSpaceEnergy(actor));
+            Assert.Equal(0, CultivationData.GetDimensionSpaceLevel(actor));
+            Assert.Equal(0, CultivationData.GetDimensionSpaceSize(actor));
+            Assert.Null(actor.data.custom_data_float);
+            Assert.Null(actor.data.custom_data_bool);
+        }
+
+        [Fact]
+        public void LegacySpace_MixedActorsKeepTheirOwnValuesUntilCleared()
+        {
+            var unrelated = new Actor();
+            unrelated.data.custom_data_float = new Dictionary<string, float> { ["other"] = 42f };
+            var legacy = new Actor();
+            legacy.data.custom_data_float = new Dictionary<string, float>
+            {
+                ["ds_dim_space_energy"] = 12.75f,
+                ["ds_dim_space_level"] = 3f,
+                ["ds_dim_space_size"] = 120f,
+                ["other"] = 7f
+            };
+            var actors = new[] { new Actor(), unrelated, legacy };
+            Assert.Equal(new[] { 0f, 0f, 12.75f }, System.Array.ConvertAll(actors, CultivationData.GetDimensionSpaceEnergy));
+            Assert.Single(unrelated.data.custom_data_float);
+            Assert.Equal(3, CultivationData.GetDimensionSpaceLevel(legacy));
+            Assert.Equal(120, CultivationData.GetDimensionSpaceSize(legacy));
+
+            CultivationData.SetDimensionSpaceEnergy(legacy, 0f);
+            CultivationData.SetDimensionSpaceLevel(legacy, 0);
+            CultivationData.SetDimensionSpaceSize(legacy, 0);
+            Assert.Equal(0f, CultivationData.GetDimensionSpaceEnergy(legacy));
+            Assert.Equal(0, CultivationData.GetDimensionSpaceLevel(legacy));
+            Assert.Equal(0, CultivationData.GetDimensionSpaceSize(legacy));
+            Assert.Equal(7f, legacy.data.custom_data_float["other"]);
+        }
+
         [Fact]
         public void Migration_Owner_Stays_Original_When_Alive_And_Tier11()
         {

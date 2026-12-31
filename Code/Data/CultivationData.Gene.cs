@@ -356,14 +356,6 @@ namespace Code.Data
             ActorDataAccessor.GetData(actor).custom_data_int[key] = value;
         }
 
-        private static float GetCustomFloat(Actor actor, string key, float def = 0f)
-        {
-            if (actor == null || ActorDataAccessor.GetData(actor) == null) return def;
-            if (ActorDataAccessor.GetData(actor).custom_data_float == null) return def;
-            ActorDataAccessor.GetData(actor).custom_data_float.TryGetValue(key, out float val);
-            return val;
-        }
-
         public static int GetLastSettledYear(Actor actor)
         {
             var data = actor == null ? null : ActorDataAccessor.GetData(actor);

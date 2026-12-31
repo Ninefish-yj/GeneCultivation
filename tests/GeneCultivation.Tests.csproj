@@ -44,6 +44,8 @@
     <Compile Include="../Code/Combat/TerrainRewrite/TerrainRewriteCore.cs" Link="Source/TerrainRewrite/TerrainRewriteCore.cs" />
     <Compile Include="../Code/Combat/TerrainRewrite/TerrainGridSim.cs" Link="Source/TerrainRewrite/TerrainGridSim.cs" />
     <Compile Include="../Code/Combat/RageSystemCore.cs" Link="Source/RageSystemCore.cs" />
+    <Compile Include="../Code/Data/CultivationData.CustomFloat.cs" Link="Source/CultivationData.CustomFloat.cs" />
+    <Compile Include="../Code/Data/CultivationData.Dimension.cs" Link="Source/CultivationData.Dimension.cs" />
     <Compile Include="../Code/Dimension/DimensionRealmRules.cs" Link="Source/DimensionRealmRules.cs" />
     <Compile Include="../Code/Dimension/DimensionSpaceModels.cs" Link="Source/DimensionSpaceModels.cs" />
     <Compile Include="../Code/Dimension/DimensionMiniMapModels.cs" Link="Source/DimensionMiniMapModels.cs" />
