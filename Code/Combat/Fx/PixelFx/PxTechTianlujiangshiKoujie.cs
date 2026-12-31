@@ -3,14 +3,14 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 天炉降世·扣界（px-tech-tianlujiangshi_koujie）：六阶域技·纯领域场（WorldBox 像素画风，384×288，96×72 逻辑格 ×4px）。
+    /// 天炉降世·扣界（px-tech-dm_sprite_045）：六阶域技·纯领域场（WorldBox 像素画风，384×288，96×72 逻辑格 ×4px）。
     /// 主题：天炉降世·扣界：炉铁底上方框火墙（四角高塔柱扣住四极），图腾阵纹 + 追逐亮弧；盘心炉穹。
     /// 共用骨架见 <see cref="PxTechDomainField"/>（三段生命 / 常驻语义 / 盘面底纹 / 盘沿 / 徽记 / 追逐亮弧）。
     /// </summary>
     public sealed class PxTechTianlujiangshiKoujie : PxTechDomainField
     {
         public static readonly PxEffectMeta Meta = new PxEffectMeta(
-            "px-tech-tianlujiangshi_koujie", "天炉降世·扣界", CanvasW, CanvasH, CenterX, CenterY, NominalDuration, Fps, "ground");
+            "px-tech-dm_sprite_045", "天炉降世·扣界", CanvasW, CanvasH, CenterX, CenterY, NominalDuration, Fps, "ground");
 
         private static readonly uint[] Pal14 =
         {
