@@ -6,65 +6,54 @@ using Xunit;
 namespace GeneCultivation.Tests
 {
     /// <summary>
-    /// 全 145 超能领域 · 严格认定 / 注册表 / 战斗释放 / 运行时收域（DomainSustain）纯逻辑测试。
-    /// 口径（2026-12-24；2026-12-25 追加水系九律样板 9 条）：真领域 = Kind=Field && Pattern=Field && tier≥6 && Duration>0 && 非语义剔除表；
-    /// 145 超能每条一个专属领域（17 条真域技行 + 128 条合成领域 dm_sprite_XXX）；领域技是战斗释放招式（不再自动开域），
-    /// 存续时长不固定、由 DomainSustain 运行时条件驱动收域。
+    /// 全 435 超能领域 · 注册表 / 战斗释放 / 运行时收域（DomainSustain）纯逻辑测试。
+    /// 口径（2026-12-27 定稿）：领域技 = 435 条白名单，数据源唯一为 <see cref="AbilityDomainRegistry.All"/>（全部合成 dm_sprite_XXX）；
+    /// 名册 1444 行一律 false；存续时长不固定、由 DomainSustain 运行时条件驱动收域。
     /// </summary>
     public class TechniqueDomainRuleTests
     {
         [Fact]
-        public void StrictDomainScope_34FieldRows_Only17AreRealDomains()
+        public void DomainWhitelist_Covers281RegistryIds_RosterAllFalse()
         {
-            int fieldRows = 0, domains = 0;
-            var excluded = new List<string>();
+            // 435 条领域技白名单：注册表每条 TechniqueId 都判 true
+            int registryCount = 0;
+            for (int i = 0; i < AbilityDomainRegistry.All.Length; i++)
+            {
+                AbilityDomainSpec s = AbilityDomainRegistry.All[i];
+                Assert.True(TechniqueDomainScope.IsDomain(s.TechniqueId), s.TechniqueId);
+                Assert.StartsWith("dm_", s.TechniqueId);
+                registryCount++;
+            }
+            Assert.Equal(435, registryCount);
+
+            // 名册层：1444 行全部 false（领域技不进名册）
+            int rosterTrue = 0;
             for (int i = 0; i < TechniqueRoster.All.Length; i++)
             {
                 TechniqueRow r = TechniqueRoster.All[i];
-                if (r.RequireRealmTier >= 6 && r.Pattern == AbilityFxPattern.Field)
-                {
-                    fieldRows++;
-                    if (r.IsDomain) domains++;
-                    else excluded.Add(r.Id);
-                    Assert.Equal(r.IsDomain, TechniqueDomainScope.IsDomain(r.Id, r.Kind, r.Pattern, r.RequireRealmTier, r.Duration));
-                }
-                else
-                {
-                    Assert.False(r.IsDomain, r.Id + " 硬条件不满足不应为领域");
-                }
-                if (r.Kind == TechniqueId.Hex) Assert.False(r.IsDomain, r.Id + " Hex 控制阵永远不算领域");
+                Assert.Equal(TechniqueDomainScope.IsDomain(r.Id), r.IsDomain);
+                if (r.IsDomain) rosterTrue++;
             }
-            Assert.Equal(34, fieldRows);
-            Assert.Equal(17, domains);
-            Assert.Equal(17, excluded.Count);
-            // 7 条 Hex 控制阵 + 10 条大范围 AoE/天降打击全部被剔除且永不回来
+            Assert.Equal(0, rosterTrue);
+
+            // 7 条 Hex 控制阵 + 10 条大范围 AoE / 天降打击仍判 false
             string[] hex = { "tq_luming_duanli", "tq_tianlujiangshi_fenglu", "tq_huofenglin_fengzhu", "tq_tianchi_rewo", "tq_longnu_fengfeng", "tq_yanlongjiang_suoqiong", "tq_fenjie_fengjie" };
             string[] aoe = { "tq_tianfen", "tq_jinran_ranshenhuozhu", "tq_jinran_yunuchenghui", "tq_luqing_xiefu", "tq_yanlongjiang_tianzhu", "tq_jiehui_piaohui", "tq_jiehui_liewang", "tq_jieyanlinshi_tianlu", "tq_wanyan_guiyu", "tq_zhongyan_huojin" };
-            foreach (string id in hex) { TechniqueRow r = TechniqueRoster.Find(id); Assert.Equal(TechniqueId.Hex, r.Kind); Assert.False(r.IsDomain); Assert.Contains(id, excluded); }
-            foreach (string id in aoe) { TechniqueRow r = TechniqueRoster.Find(id); Assert.Equal(TechniqueId.Field, r.Kind); Assert.False(r.IsDomain); Assert.Contains(id, excluded); }
-            // 17 条真领域逐条
-            var real = new HashSet<string>();
-            for (int i = 0; i < TechniqueRoster.All.Length; i++) if (TechniqueRoster.All[i].IsDomain) real.Add(TechniqueRoster.All[i].Id);
-            string[] expect = {
-                "tq_liuwen", "tq_xuxin", "tq_jiaofeng", "tq_rongku", "tq_yuanhuo", "tq_xinlu", "tq_buxi", "tq_guiwei",
-                "tq_lunyan_huanneizhuan", "tq_tianlujiangshi_koujie", "tq_jiehui_diechang", "tq_jieyan_huohuo",
-                "tq_jieyanlinshi_sanhuan", "tq_fenjie_huojie", "tq_yanhuang_wanfu", "tq_zhongyan_jinlu", "tq_fenshi_jiaotu" };
-            Assert.Equal(expect.Length, real.Count);
-            foreach (string id in expect) Assert.Contains(id, real);
+            foreach (string id in hex) { TechniqueRow r = TechniqueRoster.Find(id); Assert.Equal(TechniqueId.Hex, r.Kind); Assert.False(r.IsDomain); }
+            foreach (string id in aoe) { TechniqueRow r = TechniqueRoster.Find(id); Assert.Equal(TechniqueId.Field, r.Kind); Assert.False(r.IsDomain); }
         }
 
         [Fact]
-        public void Registry_CoversAll145Entries_WithDistinctDomainIdentity()
+        public void Registry_CoversAll152Entries_WithDistinctDomainIdentity()
         {
-            Assert.Equal(145, AbilityDomainRegistry.Count);
-            Assert.Equal(145, AbilityDomainRegistry.All.Length);
+            Assert.Equal(435, AbilityDomainRegistry.Count);
+            Assert.Equal(435, AbilityDomainRegistry.All.Length);
             var entries = new HashSet<string>();
             var names = new HashSet<string>();
             var fxs = new HashSet<string>();
             var techniques = new HashSet<string>();
             var themes = new HashSet<string>();
             var palettes = new HashSet<string>();
-            int fromRoster = 0;
             for (int i = 0; i < AbilityDomainRegistry.All.Length; i++)
             {
                 AbilityDomainSpec s = AbilityDomainRegistry.All[i];
@@ -78,33 +67,16 @@ namespace GeneCultivation.Tests
                 Assert.True(s.Gate >= 6 && s.Gate <= 9, s.EntryId + " Gate 越界");
                 Assert.True(s.RadiusTiles >= 4.5f && s.RadiusTiles <= 7f, s.EntryId + " Radius 越界");
                 Assert.False(string.IsNullOrEmpty(s.ThemeNote), s.EntryId + " 缺语义说明");
-                if (s.FromRoster)
-                {
-                    fromRoster++;
-                    Assert.StartsWith("tq_", s.TechniqueId);
-                    Assert.Equal("px-tech-" + s.TechniqueId.Substring(3), s.FxId);
-                    TechniqueRow row = TechniqueRoster.Find(s.TechniqueId);
-                    Assert.NotNull(row.Id);
-                    Assert.True(row.IsDomain, s.TechniqueId + " 应为真域技行");
-                    Assert.Equal(s.Gate, row.RequireRealmTier);
-                    Assert.Equal(s.EntryId, row.RequireEntryId);
-                }
-                else
-                {
-                    Assert.Equal("dm_" + s.EntryId, s.TechniqueId);
-                    Assert.Equal("px-tech-dm_" + s.EntryId, s.FxId);
-                    Assert.Equal(6, s.Gate);
-                    Assert.Null(TechniqueRoster.Find(s.TechniqueId).Id);   // 合成行不进名册
-                }
+                Assert.Equal("dm_" + s.EntryId, s.TechniqueId);
+                Assert.Equal("px-tech-dm_" + s.EntryId, s.FxId);
+                Assert.Null(TechniqueRoster.Find(s.TechniqueId).Id);   // 合成行不进名册
                 Assert.Equal(s, AbilityDomainRegistry.Get(s.EntryId));
                 Assert.Equal(s, AbilityDomainRegistry.ByTechniqueId(s.TechniqueId));
                 string fx; Assert.True(AbilityDomainRegistry.TryGetFx(s.TechniqueId, out fx)); Assert.Equal(s.FxId, fx);
                 Assert.True(AbilityDomainRegistry.IsDomainFx(s.FxId));
             }
-            Assert.Equal(17, fromRoster);
-            Assert.Equal(145 - 17, 145 - fromRoster);
-            // 23 套同系色族全部用到：火系暖色族 A~N（14）+ 水系冷色族 O~W（9）
-            Assert.Equal(23, palettes.Count);
+            // 24 套同系色族全部用到：火系暖色族 A~N（14）+ 水系冷色族 O~W（9）+ 雷系冷紫族 X（1）
+            Assert.Equal(24, palettes.Count);
         }
 
         [Fact]
@@ -121,7 +93,7 @@ namespace GeneCultivation.Tests
                     Assert.Null(TechniqueDomainRule.ResolveSpec(entry, tier));
                     Assert.Null(TechniqueDomainRule.ResolveTechniqueId(s.EntryId, tier));
                 }
-                // 达到规格门槛即解析到自己的领域（合成领域 6；真域技行按行门槛 6~9）
+                // 达到规格门槛即解析到自己的领域（迁移快照门槛 6~9，其余 6）
                 for (int tier = s.Gate; tier <= 12; tier++)
                 {
                     AbilityDomainSpec got = TechniqueDomainRule.ResolveSpec(entry, tier);
@@ -130,10 +102,6 @@ namespace GeneCultivation.Tests
                     Assert.Equal(s.TechniqueId, TechniqueDomainRule.ResolveTechniqueId(entry, tier));
                 }
                 if (s.Gate > 6) Assert.Null(TechniqueDomainRule.ResolveSpec(entry, 6));
-                // 真域技行可解析回名册行；合成领域 ResolveRow 返回 default
-                TechniqueRow row = TechniqueDomainRule.ResolveRow(entry, s.Gate);
-                if (s.FromRoster) Assert.Equal(s.TechniqueId, row.Id);
-                else Assert.Null(row.Id);
             }
             Assert.Null(TechniqueDomainRule.ResolveSpec((AbilityCodexEntry)null, 9));
             Assert.Null(TechniqueDomainRule.ResolveSpec("sprite_999", 9));
@@ -152,21 +120,20 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
-        public void AllDomains_Are17StrictRosterRows()
+        public void AllSpecs_Are281RegistryEntries()
         {
-            Assert.Equal(17, TechniqueDomainRule.AllDomains.Count);
-            for (int i = 0; i < TechniqueDomainRule.AllDomains.Count; i++)
-                Assert.True(TechniqueDomainRule.AllDomains[i].IsDomain);
-            Assert.Equal(145, TechniqueDomainRule.AllSpecs.Count);
+            Assert.Equal(435, TechniqueDomainRule.AllSpecs.Count);
+            for (int i = 0; i < TechniqueDomainRule.AllSpecs.Count; i++)
+                Assert.True(TechniqueDomainScope.IsDomain(TechniqueDomainRule.AllSpecs[i].TechniqueId));
         }
 
         [Fact]
-        public void IsDomainTechniqueId_Covers145_AndRejectsAoeHexAndOrdinary()
+        public void IsDomainTechniqueId_Covers152_AndRejectsAoeHexAndOrdinary()
         {
             int n = 0;
             for (int i = 0; i < AbilityDomainRegistry.All.Length; i++)
                 if (TechniqueDomainRule.IsDomainTechniqueId(AbilityDomainRegistry.All[i].TechniqueId)) n++;
-            Assert.Equal(145, n);
+            Assert.Equal(435, n);
             // 被剔除的 AoE / Hex 不算领域
             Assert.False(TechniqueDomainRule.IsDomainTechniqueId("tq_tianfen"));
             Assert.False(TechniqueDomainRule.IsDomainTechniqueId("tq_jinran_ranshenhuozhu"));

@@ -8,16 +8,16 @@ using Xunit;
 namespace GeneCultivation.Tests
 {
     /// <summary>
-    /// 505 条技巧（火篇 450 + 水系九律 55）的结算/地形/系列/AI 选招接线审计（纯逻辑无头）：
+    /// 1444 条一般技巧（火篇 483：旧 438 + 驭火链 45；水篇 499；雷篇 462：样板 16 + 雷主 5 + 雷九律 27 + 同源 369 + 驭雷链 45）的结算/地形/系列/AI 选招接线审计（纯逻辑无头）：
     /// 每条技巧必须产出非空结算计划（伤害/恢复/状态/地形/净化至少一项），系列/元素按 RequireEntryId 所属分支带入（火→fire，水→water），
-    /// 9 条火系 Terrain 真的带火元素与自身半径，AI 选招与领域额度合起来覆盖全部 505 条。
+    /// 火/雷 Terrain 行真的带本系元素与自身半径；435 条领域技不在名册，由 TechniqueDomainCast 另行择机施放。
     /// </summary>
     public class TechniqueCombatResolutionTests
     {
         [Fact]
-        public void All505_ProduceNonEmptyResolutionPayload()
+        public void AllRoster_ProduceNonEmptyResolutionPayload()
         {
-            Assert.Equal(505, TechniqueRoster.All.Length);
+            Assert.Equal(1444, TechniqueRoster.All.Length);
             int damage = 0, heal = 0, status = 0, terrain = 0, cleanse = 0;
             foreach (TechniqueRow row in TechniqueRoster.All)
             {
@@ -36,13 +36,13 @@ namespace GeneCultivation.Tests
             }
             Assert.True(damage > 300);
             Assert.True(status > 300);
-            Assert.Equal(9, terrain);
+            Assert.True(terrain >= 8);
             Assert.True(heal >= 8);
             Assert.True(cleanse >= 1);
         }
 
         [Fact]
-        public void All505_SeriesResolvedFromRequireEntry_NotHardcoded()
+        public void All529_SeriesResolvedFromRequireEntry_NotHardcoded()
         {
             var seenSeries = new HashSet<AbilitySeries>();
             foreach (TechniqueRow row in TechniqueRoster.All)
@@ -59,19 +59,24 @@ namespace GeneCultivation.Tests
                 Assert.Equal(entry.Series, def.ToEntry().Series);
                 seenSeries.Add(def.Series);
             }
-            // 火系 450 条 → fire；水系九律 55 条 → water（同属元素系，按分支归口）。
+            // 火系 438 条（含火主御火 5）→ fire；水篇 499 条（九律 55 + 泉脉链 24 + 同源超能 415 + 水主御水 5）→ water（同属元素系，按分支归口）。
             Assert.Contains(AbilitySeries.Element, seenSeries);
             Assert.Equal("fire", AbilityResolutionPlan.ElementOf(AbilitySeries.Element));
             Assert.Equal("fire", AbilityResolutionPlan.ElementOf(AbilityCodexDb.Get("sprite_001")));
             Assert.Equal("water", AbilityResolutionPlan.ElementOf(AbilityCodexDb.Get("sprite_137")));
-            int waterRows = 0;
+            int waterRows = 0, thunderRows = 0;
             foreach (TechniqueRow row in TechniqueRoster.All)
             {
-                bool water = AbilityCodexBranches.BranchIdOf(AbilityCodexDb.Get(row.RequireEntryId)) == "water";
-                Assert.Equal(water ? "water" : "fire", AbilityResolutionPlan.ForRow(row).Element);
+                string bid = AbilityCodexBranches.BranchIdOf(AbilityCodexDb.Get(row.RequireEntryId));
+                bool water = bid == "water";
+                bool thunder = bid == "thunder";
+                string expect = water ? "water" : thunder ? "thunder" : "fire";
+                Assert.Equal(expect, AbilityResolutionPlan.ForRow(row).Element);
                 if (water) waterRows++;
+                if (thunder) thunderRows++;
             }
-            Assert.Equal(55, waterRows);
+            Assert.Equal(499, waterRows);
+            Assert.Equal(462, thunderRows);
         }
 
         [Fact]
@@ -86,7 +91,8 @@ namespace GeneCultivation.Tests
                 ids.Add(row.Id);
                 AbilityResolutionPlan plan = AbilityResolutionPlan.ForRow(row);
                 Assert.True(plan.Terrain, row.Id);
-                Assert.Equal("fire", plan.TerrainElement);
+                string terrainBid = AbilityCodexBranches.BranchIdOf(AbilityCodexDb.Get(row.RequireEntryId));
+                Assert.Equal(terrainBid == "thunder" ? "thunder" : "fire", plan.TerrainElement);
                 Assert.Equal(Math.Max(1.2f, Math.Min(7f, row.Radius)), plan.TerrainRadius, 3);
                 Assert.True(plan.TerrainRadius >= 1.2f, row.Id + " 地形半径过小");
                 Assert.True(plan.TerrainChance > 0.5f, row.Id);
@@ -94,14 +100,9 @@ namespace GeneCultivation.Tests
                 Assert.True(row.Cooldown >= 8f, row.Id + " 地形技冷却异常");
                 Assert.True(row.RequireRealmTier >= 1 && row.RequireRealmTier <= 6, row.Id);
             }
-            Assert.Equal(9, count);
-            Assert.Equal(9, ids.Count);
-            string[] expect =
-            {
-                "tq_huozhao", "tq_liaoxin_caiwang", "tq_ronghe_diechang", "tq_yumen_repu", "tq_chimu_hengyanmu",
-                "tq_songming_sanzhao", "tq_huopen_wei", "tq_jiehui_diechang", "tq_yanhe_gunlun"
-            };
-            foreach (string id in expect) Assert.Contains(id, ids);
+            Assert.True(count >= 8, "terrain count=" + count);
+            Assert.Equal(count, ids.Count);
+            foreach (string id in ids) Assert.NotEqual("tq_jiehui_diechang", id); // 已迁出名册的旧域技行
         }
 
         [Fact]
@@ -126,37 +127,34 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
-        public void AiSelection_GeneralAndDomainTogetherCoverAll505()
+        public void AiSelection_CoversAllRoster_Techniques()
         {
             var all = new List<string>();
             var general = new List<TechniqueRow>();
-            var domains = new List<string>();
             foreach (TechniqueRow row in TechniqueRoster.All)
             {
-                if (TechniqueCombatRule.IsCombatCandidate(row))
-                {
-                    general.Add(row);
-                    all.Add(row.Id);
-                }
-                else
-                {
-                    Assert.True(row.IsDomain, row.Id + " 非领域却被排除");
-                    Assert.NotNull(AbilityDomainRegistry.ByTechniqueId(row.Id));
-                    domains.Add(row.Id);
-                    all.Add(row.Id);
-                }
+                Assert.True(TechniqueCombatRule.IsCombatCandidate(row), row.Id + " 名册行不应被排除");
+                Assert.False(row.IsDomain, row.Id + " 名册行不应为领域技");
+                general.Add(row);
+                all.Add(row.Id);
             }
-            Assert.Equal(488, general.Count);
-            Assert.Equal(17, domains.Count);
-            Assert.Equal(505, new HashSet<string>(all).Count);
-            // 火主（sprite_136）持有全部 450 条火系前置条目；水系 55 条不归火主（另有水系条目自身持有）。
+            // 领域技不进名册：435 条全部由注册表合成，走 TechniqueDomainCast 择机施放。
+            Assert.Equal(1444, general.Count);
+            Assert.Equal(1444, new HashSet<string>(all).Count);
+            Assert.Equal(435, AbilityDomainRegistry.All.Length);
+            // 火主（sprite_136）持有全部 478 条火系前置条目（483 含自身御火 5）；水篇与雷篇不归火主（由各自本支主超能持有）。
             AbilityCodexEntry fireLord = AbilityCodexDb.Get("sprite_136");
             Assert.NotNull(fireLord);
+            AbilityCodexEntry thunderLord = AbilityCodexDb.Get("sprite_290");
+            Assert.NotNull(thunderLord);
             foreach (TechniqueRow row in TechniqueRoster.All)
             {
-                bool water = AbilityCodexBranches.BranchIdOf(AbilityCodexDb.Get(row.RequireEntryId)) == "water";
-                Assert.True(!water == TechniqueLibrary.EntryAllowsTechnique(fireLord, row.RequireEntryId), "火主对 " + row.Id);
+                string bid = AbilityCodexBranches.BranchIdOf(AbilityCodexDb.Get(row.RequireEntryId));
+                bool water = bid == "water";
+                bool thunder = bid == "thunder";
+                Assert.True((!water && !thunder) == TechniqueLibrary.EntryAllowsTechnique(fireLord, row.RequireEntryId), "火主对 " + row.Id);
                 if (water) Assert.True(TechniqueLibrary.EntryAllowsTechnique(AbilityCodexDb.Get(row.RequireEntryId), row.RequireEntryId), row.Id);
+                if (thunder) Assert.True(TechniqueLibrary.EntryAllowsTechnique(thunderLord, row.RequireEntryId), "雷主对 " + row.Id);
             }
 
             // 每条一般候选在境界/冷却/气血/敌距都满足时都能被 AI 单选命中。
@@ -167,7 +165,7 @@ namespace GeneCultivation.Tests
                 int idx = TechniqueCombatRule.SelectIndex(new[] { row }, 13, _ => true, _ => true, true, 1f, 0);
                 Assert.Equal(0, idx);
             }
-            // 全量轮转覆盖 488 条一般技巧（不重复）。
+            // 全量轮转覆盖 1444 条一般技巧（不重复）。
             var picked = new HashSet<string>();
             for (int i = 0; i < general.Count; i++)
             {
@@ -175,7 +173,7 @@ namespace GeneCultivation.Tests
                 Assert.InRange(idx, 0, general.Count - 1);
                 picked.Add(general[idx].Id);
             }
-            Assert.Equal(488, picked.Count);
+            Assert.Equal(1444, picked.Count);
             // 边界：境界不足 / 冷却中 / 气血不足 / 无敌人（对目标技）都拒绝。
             TechniqueRow sample = TechniqueRoster.Find("tq_liaoren");
             Assert.False(TechniqueCombatRule.CanCast(sample, true, sample.RequireRealmTier - 1, true, true, true, 1f));

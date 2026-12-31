@@ -7,8 +7,10 @@ using Xunit;
 namespace GeneCultivation.Tests.Realm
 {
     /// <summary>
-    /// 元素系第二支「水系」样板自检：水之九律 9 条（sprite_137..145 / water_law_01..09）。
-    /// 覆盖：分支登记与归口、数据完整性与原创性、上下位（暂无水主 → 无上位）、本源基因映射、
+    /// 元素系第二支「水系」九律自检：水之九律 9 条（sprite_137..145 / water_law_01..09）。
+    /// 九律彼此并列独立、各为独立单条目链、互不进化（品质皆为「九律」，Tier 1~9 只是初始强度档位，不代表承用先后）；
+    /// 每条九律自身可在「九律」品质封顶（10 阶）内自进化升阶，但绝不变成另一条律。
+    /// 覆盖：分支登记与归口、数据完整性与原创性、上下位（九律直接上位只为本支主超能水主，彼此无同链上下位）、本源基因映射、
     /// 亲和度/觉醒可抽、元素按分支解析（water）、55 条技巧行与特效表（8/7/8/6/6/6/5/5/4）、9 条领域规格与色族。
     /// </summary>
     public class WaterNineLawsTests
@@ -29,13 +31,16 @@ namespace GeneCultivation.Tests.Realm
         public void Branch_Registered_AndAllNineLawsBelongToWater()
         {
             var branches = AbilityCodexBranches.For(AbilitySeries.Element);
-            Assert.Equal(2, branches.Count);
+            Assert.Equal(3, branches.Count);
             Assert.Equal("fire", branches[0].Id);
             Assert.Equal("water", branches[1].Id);
             Assert.Equal("水系", branches[1].NameZh);
             Assert.Equal("Water", branches[1].NameEn);
+            Assert.Equal("thunder", branches[2].Id);
+            Assert.Equal("雷系", branches[2].NameZh);
+            Assert.Equal("Thunder", branches[2].NameEn);
             Assert.NotNull(AbilityCodexBranches.Find(AbilitySeries.Element, "water"));
-            Assert.Equal(9, AbilityCodexBranches.InBranch(branches[1]).Count);
+            Assert.Equal(145, AbilityCodexBranches.InBranch(AbilityCodexBranches.Find(AbilitySeries.Element, "water")).Count); // 九律 9 + 水主 1 + 同源超能 126 + 驭水链 9
             for (int i = 1; i <= 9; i++)
             {
                 AbilityCodexEntry e = AbilityCodexDb.Get("sprite_" + (136 + i).ToString("000"));
@@ -43,10 +48,12 @@ namespace GeneCultivation.Tests.Realm
                 Assert.Equal("water", AbilityCodexBranches.BranchIdOf(e));
                 Assert.Equal("water_law_" + i.ToString("00"), e.ChainId);
                 Assert.Equal(i, e.Tier);
-                Assert.Equal("九律", e.Potential);
+                Assert.Equal("九律", e.Quality);
+                Assert.Equal("九律", AbilityQuality.GradeOf(e));
+                Assert.Equal(10, AbilityQuality.CeilingTier(e)); // 九律品质封顶 10 阶，可自身升阶
                 Assert.Equal(ExpectedCostKinds[i - 1], e.CostKind);
             }
-            Assert.Equal(136, AbilityCodexBranches.InBranch(branches[0]).Count);
+            Assert.Equal(145, AbilityCodexBranches.InBranch(branches[0]).Count); // 火系 145（含驭火链 9）
         }
 
         [Fact]
@@ -70,21 +77,31 @@ namespace GeneCultivation.Tests.Realm
                 Assert.StartsWith("Water", e.Art);
                 Assert.StartsWith("Water", e.SecondaryArt);
             }
-            Assert.Equal(9, AbilityCodexDb.BySeries(AbilitySeries.Element).Count - 136);
+            Assert.Equal(145, AbilityCodexBranches.InBranch(AbilityCodexBranches.Find(AbilitySeries.Element, "water")).Count);
+            Assert.Equal(435, AbilityCodexDb.BySeries(AbilitySeries.Element).Count);
         }
 
         [Fact]
-        public void Hierarchy_WaterHasNoLordYet_NoSuperiorsNoSubordinates()
+        public void Hierarchy_WaterNineLaws_AreParallelIndependentChains_OnlySuperiorIsWaterLord()
         {
-            Assert.Null(AbilityHierarchy.RootOf(AbilitySeries.Element, "water"));
+            AbilityCodexEntry waterLord = AbilityCodexDb.Get("sprite_146");
+            Assert.NotNull(waterLord);
+            Assert.Equal("sprite_146", AbilityHierarchy.RootOf(AbilitySeries.Element, "water").Id);
             AbilityCodexEntry fireLord = AbilityCodexDb.Get("sprite_136");
             for (int i = 137; i <= 145; i++)
             {
                 string id = "sprite_" + i.ToString("000");
-                Assert.Empty(AbilityHierarchy.DirectSuperiors(id));
-                Assert.Empty(AbilityHierarchy.Superiors(id));
+                // 九律彼此并列独立、各为单条目链：唯一上级只有水主，无同源统辖，不能从一条律进化到另一条。
+                var directSup = AbilityHierarchy.DirectSuperiors(id);
+                Assert.Single(directSup);
+                Assert.Equal("sprite_146", directSup[0].Id);
+                var superiors = AbilityHierarchy.Superiors(id);
+                Assert.Single(superiors);
+                Assert.Equal("sprite_146", superiors[0].Id);
                 Assert.Empty(AbilityHierarchy.DirectSubordinates(id));
                 Assert.Empty(AbilityHierarchy.Subordinates(id));
+                foreach (int j in new[] { 137, 145 })
+                    if (j != i) Assert.False(AbilityHierarchy.IsSuperior("sprite_" + j.ToString("000"), id), "九律之间不得互为上下位");
                 Assert.False(AbilityHierarchy.IsSubordinate(fireLord.Id, id), id + " 不应归火主统辖");
             }
         }
@@ -97,7 +114,7 @@ namespace GeneCultivation.Tests.Realm
             for (int i = 1; i <= 9; i++)
             {
                 AbilityCodexEntry e = AbilityCodexDb.Get("sprite_" + (136 + i).ToString("000"));
-                string gene = AbilityCodexGenes.EssenceGeneOf(e);
+                string gene = AbilityCodexGenes.PrimaryGeneOf(e);
                 Assert.StartsWith("gene_ess_water_", gene);
                 Assert.True(AbilityAffinityRules.HasSeriesAffinity(waterGenes, gene));
                 Assert.False(AbilityAffinityRules.HasSeriesAffinity(fireGenes, gene));
@@ -172,7 +189,6 @@ namespace GeneCultivation.Tests.Realm
 
                 AbilityDomainSpec spec = AbilityDomainRegistry.Get(entryId);
                 Assert.NotNull(spec);
-                Assert.False(spec.FromRoster);
                 Assert.Equal("dm_" + entryId, spec.TechniqueId);
                 Assert.Equal("px-tech-dm_" + entryId, spec.FxId);
                 Assert.Equal(6, spec.Gate);
@@ -192,7 +208,13 @@ namespace GeneCultivation.Tests.Realm
                 Assert.True(AbilityIconDb.Has(id), "缺图标登记 " + id);
                 Assert.Equal("ui/ability_icons/" + id, AbilityIconDb.GetPath(id));
             }
-            Assert.False(AbilityIconDb.Has("sprite_146"));
+            Assert.True(AbilityIconDb.Has("sprite_146"));
+            Assert.True(AbilityIconDb.Has("sprite_152"));
+            Assert.True(AbilityIconDb.Has("sprite_153"));
+            Assert.True(AbilityIconDb.Has("sprite_272"));
+            Assert.True(AbilityIconDb.Has("sprite_273"));
+            Assert.True(AbilityIconDb.Has("sprite_281"));
+            Assert.True(AbilityIconDb.Has("sprite_291"));
         }
     }
 }
