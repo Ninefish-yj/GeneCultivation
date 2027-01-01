@@ -14,8 +14,8 @@ namespace Code.Dimension
         private readonly Func<int, int, bool> _blocked;
         private readonly HashSet<int> _occupied = new HashSet<int>();
         private readonly int _spawnInterval;
-        private readonly bool _spawn, _oldAge;
-        private readonly bool _hunger;
+        private readonly PlayerOptionData _spawn, _oldAge, _hunger;
+        private readonly bool _spawnBehaviour;
         private readonly int _decayInterval;
         private readonly Action<long> _forget;
         private readonly DimensionForage _forage;
@@ -32,22 +32,16 @@ namespace Code.Dimension
             _blocked = blocked;
             _forget = forget;
             _forage = new DimensionForage(grid, ecology, blocked);
-            _hunger = Enabled(WorldLawLibrary.world_law_hunger);
+            _hunger = DimensionLaws.Option(map, WorldLawLibrary.world_law_hunger);
             _decayInterval = checked((int)Math.Ceiling(SimGlobals.m.interval_nutrition_decay * DimensionEcology.StepsPerSecond));
             if (_decayInterval < 1) throw new InvalidDataException("原版营养消耗间隔必须为正");
             var behaviour = AssetManager.world_behaviours.get("unit_spawn");
             if (behaviour == null || behaviour.id != "unit_spawn" || behaviour.interval <= 0)
                 throw new InvalidDataException("原版动物生成行为未注册");
             _spawnInterval = checked((int)Math.Ceiling(behaviour.interval * DimensionEcology.StepsPerSecond));
-            _spawn = behaviour.enabled && Enabled(WorldLawLibrary.world_law_animals_spawn);
-            _oldAge = Enabled(WorldLawLibrary.world_law_old_age);
-        }
-
-        private bool Enabled(WorldLawAsset law)
-        {
-            var option = _map.worldLaws.list.Find(entry => entry.name == law.id);
-            if (option == null) throw new InvalidDataException("维度缺少世界法则 " + law.id);
-            return option.boolVal;
+            _spawnBehaviour = behaviour.enabled;
+            _spawn = DimensionLaws.Option(map, WorldLawLibrary.world_law_animals_spawn);
+            _oldAge = DimensionLaws.Option(map, WorldLawLibrary.world_law_old_age);
         }
 
         // 只接管本地生成的陆地野生动物。主图访客、已登记的亚种和城市成员保留原版关系。
@@ -88,7 +82,7 @@ namespace Code.Dimension
                 var profile = Profile(asset);
                 if (!profile.Grazes) continue;
                 a.nutrition = DimensionForage.Decay(a.nutrition, profile.Metabolism, profile.MaxNutrition);
-                int loss = DimensionForage.StarvationLoss(a.nutrition, _hunger, profile.Health,
+                int loss = DimensionForage.StarvationLoss(a.nutrition, _hunger.boolVal, profile.Health,
                     SimGlobals.m.starvation_damage_multiplier);
                 if (loss <= 0) continue;
                 a.health -= loss;
@@ -111,10 +105,10 @@ namespace Code.Dimension
             if (tick % DimensionEcology.StepsPerMonth == 0)
             {
                 long month = tick / DimensionEcology.StepsPerMonth;
-                if (_oldAge && month % 12 == 0) AgeWildAnimals(month);
+                if (_oldAge.boolVal && month % 12 == 0) AgeWildAnimals(month);
                 DimensionSceneSpawn.Breed(_map, _grid, month, _blocked);
             }
-            if (_spawn && tick % _spawnInterval == 0) Populate(tick);
+            if (_spawnBehaviour && _spawn.boolVal && tick % _spawnInterval == 0) Populate(tick);
         }
 
         private void Populate(long tick)

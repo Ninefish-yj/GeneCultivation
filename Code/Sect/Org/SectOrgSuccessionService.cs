@@ -14,11 +14,19 @@ namespace Code.Sect
     public static class SectOrgSuccessionService
     {
         /// <summary>领袖死亡/禅让时移交组织状态 JSON，并刷新继承者的职位与研究节点特质。</summary>
-        public static SectOrgState TransferOnSuccession(SectData pSect, Actor pOldLeader, Actor pNewLeader)
+        public static void TransferOnSuccession(SectData pSect, Actor pOldLeader, Actor pNewLeader)
         {
             SectOrgState state = SectOrgStore.TransferOnSuccession(pSect, pOldLeader, pNewLeader);
+            pSect.Treasury = CultivationData.GetSectTreasury(pOldLeader);
+            pSect.HeritageGen = Math.Max(1, CultivationData.GetHeritageGen(pOldLeader) + 1);
+            SectManager.PersistLeader(pSect, pNewLeader, false);
+            CultivationData.SetSectTreasury(pOldLeader, 0f);
+            if (pSect.MemberIds.Contains(pOldLeader.getID()))
+            {
+                CultivationData.SetSectRank(pOldLeader, (int)SectRank.Founder);
+                TraitManager.ApplySectTrait(pOldLeader, (int)SectRank.Founder, true);
+            }
             RefreshAll(pSect, state);
-            return state;
         }
 
         public static void RefreshAll(SectData pSect, SectOrgState pState)

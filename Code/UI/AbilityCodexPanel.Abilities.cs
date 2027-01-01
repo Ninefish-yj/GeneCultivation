@@ -45,7 +45,7 @@ namespace Code.UI
         {
             DSGUIHelper.ColoredLabel(Bi("已登记传承条目 " + AbilityCodexDb.Count + " 条", AbilityCodexDb.Count + " entries"),
                 DSUITheme.BodyText, _currentFontSize - 1);
-            GUILayout.Space(6f);
+            GUILayout.Space(SpacingMedium);
 
             // 名称检索：按中文名 / 英文名 / 条目 id / 系列标签子串过滤，纯规则见 CodexQueryMatcher。
             string clear = Bi("清除", "Clear");
@@ -74,23 +74,38 @@ namespace Code.UI
             if (inline) GUILayout.EndHorizontal();
             GUILayout.Space(SpacingMedium);
 
-            DrawAbilityFilterButton(0, Bi("全部", "All"), AbilityCodexDb.Count);
-            for (int i = 0; i < 12; i++)
+            string[] labels = new string[SeriesZh.Length];
+            GUIStyle probe = DSGUIStylePool.Label(_currentFontSize - 2, FontStyle.Bold, false);
+            float cellMinimum = 0f;
+            for (int i = 0; i < labels.Length; i++)
             {
                 int count = AbilityCodexDb.BySeries((AbilitySeries)i).Count;
-                DrawAbilityFilterButton(i + 1, IsEnglishUI ? SeriesEn[i] : SeriesZh[i], count);
+                labels[i] = (IsEnglishUI ? SeriesEn[i] : SeriesZh[i]) + "  (" + count + ")";
+                cellMinimum = Mathf.Max(cellMinimum, probe.CalcSize(new GUIContent(labels[i])).x + UIScale.Px(20f));
             }
-            GUILayout.Space(8f);
+            int columns = RealmCodexLayout.SeriesColumns(FilterWidth, SpacingSmall, cellMinimum);
+            float cellWidth = (FilterWidth - (columns - 1) * SpacingSmall) / columns;
+            DrawAbilityFilterButton(0, Bi("全部", "All") + "  (" + AbilityCodexDb.Count + ")", FilterWidth);
+            for (int i = 0; i < labels.Length; i += columns)
+            {
+                GUILayout.Space(SpacingSmall);
+                GUILayout.BeginHorizontal();
+                for (int j = 0; j < columns; j++)
+                {
+                    if (j > 0) GUILayout.Space(SpacingSmall);
+                    DrawAbilityFilterButton(i + j + 1, labels[i + j], cellWidth);
+                }
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.Space(SpacingMedium);
             DSGUIHelper.ColoredLabel(Bi("选择条目查看三段形态、被动与代价", "Select an entry for stages, passive and cost"),
                 DSUITheme.SecondaryText, _currentFontSize - 2);
         }
 
-        private void DrawAbilityFilterButton(int pFilter, string pLabel, int pCount)
+        private void DrawAbilityFilterButton(int pFilter, string text, float width)
         {
             bool on = _abilitySeriesFilter == pFilter;
-            string text = pLabel + "  (" + pCount + ")";
-            GUILayout.Space(SpacingSmall);
-            if (SizedButton(text, _currentFontSize - 2, on, FilterWidth))
+            if (SizedButton(text, _currentFontSize - 2, on, width))
             {
                 if (_abilitySeriesFilter != pFilter)
                 {
@@ -175,16 +190,17 @@ namespace Code.UI
             int small = Mathf.Max(9, _currentFontSize - 3);
             FontStyle weight = expanded ? FontStyle.Bold : FontStyle.Normal;
             GUIStyle indexStyle = DSGUIStylePool.Label(small, FontStyle.Bold, false, TextAnchor.MiddleLeft);
-            GUIStyle nameStyle = DSGUIStylePool.Label(_currentFontSize, weight, false, TextAnchor.MiddleLeft);
-            GUIStyle tierStyle = DSGUIStylePool.Label(small, FontStyle.Normal, false, TextAnchor.MiddleRight);
+            GUIStyle nameStyle = DSGUIStylePool.Label(_currentFontSize, weight, true, TextAnchor.MiddleLeft);
+            GUIStyle tierStyle = DSGUIStylePool.Label(small, FontStyle.Normal, true, TextAnchor.MiddleRight);
             float gap = Mathf.Min(12f, UIScale.Px(8f));
             // Layout 事件没有最终行宽，预留滚动条后按本页可用宽度决定行高。
             float available = ListWidth;
             float left = Mathf.Min(available * 0.28f, indexStyle.CalcSize(new GUIContent("#888")).x + gap * 2.5f);
             float right = Mathf.Min(available * 0.17f, gap * 2f + nameStyle.fontSize);
-            RealmCodexLayout.SplitLabel(available - left - right, gap,
-                nameStyle.CalcSize(new GUIContent(name)).x, DSGUIStylePool.LineH(_currentFontSize),
-                tierStyle.CalcSize(new GUIContent(tierName)).x, DSGUIStylePool.LineH(small),
+            float textWidth = available - left - right;
+            RealmCodexLayout.SplitLabel(textWidth, gap,
+                Mathf.Ceil(nameStyle.CalcSize(new GUIContent(name)).x), DSUIText.Height(name, nameStyle, textWidth) + 2f,
+                Mathf.Ceil(tierStyle.CalcSize(new GUIContent(tierName)).x), DSUIText.Height(tierName, tierStyle, textWidth) + 2f,
                 out UiBox title, out UiBox meta);
             float rowH = Mathf.Max(42f, meta.Bottom + 2f * SpacingMedium);
             Rect rowRect = GUILayoutUtility.GetRect(0f, rowH, GUILayout.ExpandWidth(true), GUILayout.Height(rowH));
@@ -195,11 +211,9 @@ namespace Code.UI
             Label2(new Rect(rowRect.x + gap, rowRect.y, indexW, rowH), number,
                 CosmicWidgets.FitLabel(small, FontStyle.Bold, TextAnchor.MiddleLeft, number, indexW),
                 expanded ? CosmicCanvas.GoldBright : CosmicCanvas.GoldDim);
-            Label2(new Rect(x, y, title.W, title.H), name,
-                CosmicWidgets.FitLabel(_currentFontSize, weight, TextAnchor.MiddleLeft, name, title.W), DSUITheme.TitleText);
-            TextAnchor alignment = meta.Y > 0f ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
-            Label2(new Rect(x + meta.X, y + meta.Y, meta.W, meta.H), tierName,
-                CosmicWidgets.FitLabel(small, FontStyle.Normal, alignment, tierName, meta.W), DSUITheme.SecondaryText);
+            Label2(new Rect(x, y, title.W, title.H), name, nameStyle, DSUITheme.TitleText);
+            if (meta.Y > 0f) tierStyle = DSGUIStylePool.Label(small, FontStyle.Normal, true, TextAnchor.MiddleLeft);
+            Label2(new Rect(x + meta.X, y + meta.Y, meta.W, meta.H), tierName, tierStyle, DSUITheme.SecondaryText);
             Label2(new Rect(rowRect.xMax - right, rowRect.y, right, rowH), arrow,
                 CosmicWidgets.FitLabel(small, FontStyle.Normal, TextAnchor.MiddleCenter, arrow, right), CosmicCanvas.Gold);
 
@@ -209,34 +223,33 @@ namespace Code.UI
                 Event.current.Use();
             }
 
-            if (expanded) DrawAbilityDetail(pEntry);
-            GUILayout.Space(SpacingSmall);
+            if (expanded)
+            {
+                GUILayout.Space(SpacingSmall);
+                DrawAbilityDetail(pEntry);
+            }
+            GUILayout.Space(SpacingMedium);
         }
 
         private void DrawAbilityDetail(AbilityCodexEntry pEntry)
         {
             GUILayout.BeginVertical(CosmicWidgets.PanelStyle());
-            DSGUIHelper.ColoredLabel(DisplayNameOf(pEntry) + "  ·  " + SeriesNameOf(pEntry.Series),
-                CosmicCanvas.Gold, _currentFontSize, FontStyle.Bold);
-            GUILayout.Space(SpacingSmall);
-
+            DrawMetricPair(SeriesNameOf(pEntry.Series), AbilityQuality.QualityLabel(pEntry),
+                CosmicCanvas.GoldBright, _currentFontSize);
+            string hierarchy = AbilityHierarchy.SummaryLine(pEntry);
+            if (!string.IsNullOrEmpty(hierarchy))
             {
-                DSGUIHelper.ColoredLabel(AbilityQuality.QualityLabel(pEntry), CosmicCanvas.GoldBright, _currentFontSize);
-                string __hier = AbilityHierarchy.SummaryLine(pEntry);
-                if (!string.IsNullOrEmpty(__hier))
-                    DSGUIHelper.ColoredLabel(__hier, DSUITheme.SecondaryText, _currentFontSize - 2);
-                GUILayout.Space(3f);
+                GUILayout.Space(SpacingSmall);
+                DSGUIHelper.ColoredLabel(hierarchy, DSUITheme.SecondaryText, _currentFontSize - 2);
             }
+            DrawSeparator();
             if (!IsEnglishUI)
             {
                 if (!string.IsNullOrEmpty(pEntry.Appraisal))
                 {
-                    GUIStyle __q = new GUIStyle(DSGUIStylePool.Label(_currentFontSize, FontStyle.Italic, true));
-                    __q.richText = true;
-                    __q.normal.textColor = CosmicCanvas.Gold;
-                    GUILayout.Space(2f);
-                    GUILayout.Label(Bi("评语", "Appraisal") + "：—— 「" + pEntry.Appraisal + "」", __q);
-                    GUILayout.Space(4f);
+                    DSGUIHelper.ColoredLabel("「" + pEntry.Appraisal + "」", CosmicCanvas.Gold,
+                        _currentFontSize, FontStyle.Italic);
+                    GUILayout.Space(SpacingMedium);
                 }
 
                 DrawAbilityField(Bi("机制", "Mechanism"), pEntry.Mechanism);
@@ -254,11 +267,15 @@ namespace Code.UI
             CodexSkillSet set = AbilityCodexSkills.Of(pEntry);
             if (set == null || IsEnglishUI) { GUILayout.EndVertical(); return; }
 
-            DSGUIHelper.Separator();
+            DrawSeparator();
             string prevStageGate = null;
-            for (int order = 1; order <= 3; order++) DrawSkillStage(set.StageAt(order), ref prevStageGate);
+            for (int order = 1; order <= 3; order++)
+            {
+                if (order > 1) GUILayout.Space(SpacingLarge);
+                DrawSkillStage(set.StageAt(order), ref prevStageGate);
+            }
 
-            DSGUIHelper.Separator();
+            DrawSeparator();
             Sprite passiveIcon = GeneIconCache.Get(AbilityCodexGenes.PrimaryGeneOf(pEntry));
             DrawAbilityField(Bi("被动", "Passive"), set.Passive, passiveIcon);
             DrawAbilityField(Bi("被动说明", "Passive detail"), set.PassiveDesc);
@@ -278,40 +295,50 @@ namespace Code.UI
             DSGUIHelper.ColoredLabel(order + " · " + pStage.TierName + "  " + pStage.Name,
                 color, _currentFontSize, FontStyle.Bold);
             if (!string.IsNullOrEmpty(pStage.Desc))
+            {
+                GUILayout.Space(SpacingSmall);
                 DSGUIHelper.ColoredLabel(pStage.Desc, DSUITheme.BodyText, _currentFontSize - 2);
+            }
             string gate = pStage.RealmGate;
             if (!string.IsNullOrEmpty(pStage.YearsGate) && pStage.YearsGate != "—")
                 gate = string.IsNullOrEmpty(gate) ? pStage.YearsGate : gate + " / " + pStage.YearsGate;
             if (!string.IsNullOrEmpty(gate))
             {
                 if (gate != pPrevGate)
+                {
+                    GUILayout.Space(SpacingSmall);
                     DSGUIHelper.ColoredLabel(gate, DSUITheme.SecondaryText, _currentFontSize - 3);
+                }
                 pPrevGate = gate;
             }
-            GUILayout.Space(4f);
         }
 
-        private void DrawAbilityField(string pLabel, string pValue)
+        private void DrawAbilityField(string pLabel, string pValue, Sprite pIcon = null)
         {
             if (string.IsNullOrEmpty(pValue)) return;
-            DSGUIHelper.ColoredLabel(pLabel + (IsEnglishUI ? ": " : "：") + pValue, DSUITheme.BodyText, _currentFontSize - 2);
-            GUILayout.Space(2f);
-        }
-
-        private void DrawAbilityField(string pLabel, string pValue, Sprite pIcon)
-        {
-            if (string.IsNullOrEmpty(pValue)) return;
-            if (pIcon == null) { DrawAbilityField(pLabel, pValue); return; }
-
-            GUILayout.BeginHorizontal();
+            int font = _currentFontSize - 2;
+            GUIStyle header = DSGUIStylePool.Label(font, FontStyle.Bold, true);
             float iconSize = UIScale.Px(14f);
-            Rect iconRect = GUILayoutUtility.GetRect(iconSize, iconSize,
-                GUILayout.Width(iconSize), GUILayout.Height(iconSize));
-            DrawFieldIcon(iconRect, pIcon);
-            DSGUIHelper.ColoredLabel(pLabel + (IsEnglishUI ? ": " : "：") + pValue, DSUITheme.BodyText, _currentFontSize - 2,
-                FontStyle.Normal, GUILayout.ExpandWidth(true));
-            GUILayout.EndHorizontal();
-            GUILayout.Space(2f);
+            float iconSpace = pIcon == null ? 0f : iconSize + SpacingSmall;
+            float column = Mathf.Max(5f * header.fontSize, header.CalcSize(new GUIContent(pLabel)).x + iconSpace);
+            float width = CodexCardWidth;
+            float bodyWidth = RealmCodexLayout.FieldBodyWidth(width, SpacingMedium, column, 12f * header.fontSize);
+            bool inline = bodyWidth < width;
+            if (inline) GUILayout.BeginHorizontal();
+            if (pIcon != null)
+            {
+                if (!inline) GUILayout.BeginHorizontal();
+                DrawFieldIcon(GUILayoutUtility.GetRect(iconSize, iconSize,
+                    GUILayout.Width(iconSize), GUILayout.Height(iconSize)), pIcon);
+                GUILayout.Space(SpacingSmall);
+            }
+            DSGUIHelper.ColoredLabel(pLabel, CosmicCanvas.Gold, font, FontStyle.Bold,
+                GUILayout.Width(Mathf.Max(1f, (inline ? column : width) - iconSpace)));
+            if (!inline && pIcon != null) GUILayout.EndHorizontal();
+            GUILayout.Space(inline ? SpacingMedium : SpacingSmall);
+            DSGUIHelper.ColoredLabel(pValue, DSUITheme.BodyText, font, FontStyle.Normal, GUILayout.Width(bodyWidth));
+            if (inline) GUILayout.EndHorizontal();
+            GUILayout.Space(SpacingMedium);
         }
 
         private static void DrawFieldIcon(Rect pRect, Sprite pSprite)

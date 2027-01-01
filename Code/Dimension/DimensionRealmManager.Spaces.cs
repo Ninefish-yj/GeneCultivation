@@ -263,7 +263,7 @@ namespace Code.Dimension
         }
 
         /// <summary>
-        /// 空间崩解：从星图移除独立地图并解除居民归属。
+        /// 空间崩解：先冻结整张地图，再解除居民归属，交给主世界合并。
         /// pRuinExpire=true 表示固化小世界无主苦撑期满；否则是主人陨落/跌阶/雏形-投影不延续。
         /// 注意：原主人已死时 OwnerId 保留旧值只用于文案（通知/事件记录），本方法会从 _spaces 移除。
         /// </summary>
@@ -274,6 +274,7 @@ namespace Code.Dimension
             string stageName = GetStageName(pSpace);
             long oldOwnerId = pSpace.OwnerId;
 
+            QueueAccretion(pSpace);
             _spaces.Remove(oldOwnerId);
 
             int expelled = 0;

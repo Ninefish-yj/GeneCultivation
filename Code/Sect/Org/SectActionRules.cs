@@ -53,7 +53,7 @@ namespace Code.Sect
                 "org_action_superpower_research", "org_action_superpower_research_desc"),
             Def(SectActionType.RecruitTrial, false, 1, 1, 2, 1, 0.62f, 0f, 0f, 0f, 2f, 5f, 1f, 0f,
                 "org_action_recruit_trial", "org_action_recruit_trial_desc"),
-            Def(SectActionType.ResourceSurvey, false, 1, 3, 5, 1, 0.66f, 0.06f, 0f, 0f, 14f, 4f, 2f, 0f,
+            Def(SectActionType.ResourceSurvey, false, 1, 3, 5, 1, 0.66f, 0.06f, 0f, 14f, 0f, 4f, 2f, 0f,
                 "org_action_resource_survey", "org_action_resource_survey_desc"),
             Def(SectActionType.RiftResponse, true, 1, 3, 5, 1, 0.62f, 0.08f, 0f, 0f, 2f, 12f, 8f, 0.5f,
                 "org_action_rift_response", "org_action_rift_response_desc"),
@@ -283,24 +283,14 @@ namespace Code.Sect
             else if (route == SectRoute.MutualAid) AddIfCan(pContext, candidates, SectActionType.RecruitTrial);
             else if (route == SectRoute.Expansion) AddIfCan(pContext, candidates, SectActionType.ResourceSurvey);
 
-            if (candidates.Count == 0)
-            {
-                AddIfCan(pContext, candidates, SectActionType.JointDrill);
-                AddIfCan(pContext, candidates, SectActionType.SuperpowerResearch);
-                AddIfCan(pContext, candidates, SectActionType.RecruitTrial);
-                AddIfCan(pContext, candidates, SectActionType.ResourceSurvey);
-            }
-            if (candidates.Count == 0) return SectActionType.None;
-            if (pSlots != null && pSlots.Count > 0)
-            {
-                int index = pSlots.Count % candidates.Count;
-                for (int i = 0; i < candidates.Count; i++)
-                {
-                    SectActionType candidate = candidates[(index + i) % candidates.Count];
-                    if (!pSlots.Contains(candidate)) return candidate;
-                }
-            }
-            return candidates[0];
+            // 先满足紧急行动和方针，再从尚未执行的可用常驻行动中补齐本年名额。
+            AddIfCan(pContext, candidates, SectActionType.JointDrill);
+            AddIfCan(pContext, candidates, SectActionType.SuperpowerResearch);
+            AddIfCan(pContext, candidates, SectActionType.RecruitTrial);
+            AddIfCan(pContext, candidates, SectActionType.ResourceSurvey);
+            foreach (SectActionType candidate in candidates)
+                if (pSlots == null || !pSlots.Contains(candidate)) return candidate;
+            return SectActionType.None;
         }
 
         private static bool CanRun(SectActionContext pContext, SectActionType pType)
@@ -319,11 +309,7 @@ namespace Code.Sect
         public static int ResolveSquadSize(SectActionContext pContext, SectActionType pType)
         {
             SectActionDef def = GetDef(pType);
-            int size = Math.Max(def.MinSquadSize, Math.Min(def.MaxSquadSize, pContext.MemberCount));
-            if (pType == SectActionType.JointDrill || pType == SectActionType.ResourceSurvey
-                || pType == SectActionType.RiftResponse || pType == SectActionType.HostileConflict)
-                size = Math.Max(def.MinSquadSize, Math.Min(def.MaxSquadSize, pContext.MemberCount));
-            return size;
+            return Math.Min(def.MaxSquadSize, pContext.MemberCount);
         }
 
         public static SectActionContext CloneWithType(SectActionContext pSource, SectActionType pType)

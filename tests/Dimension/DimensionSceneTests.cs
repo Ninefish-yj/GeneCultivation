@@ -13,7 +13,8 @@ namespace GeneCultivation.Tests
         {
             var world = new DimensionMapRect(0, 0, 128, 128);
             var scene = DimensionSceneLayout.Arrange(256, 256, new[] { world });
-            Assert.Equal((256 + DimensionSceneLayout.Gap, 64), (world.X, world.Y));
+            Assert.True(world.X >= 256 + DimensionSceneLayout.Gap);
+            Assert.Equal(64, world.Y);
             Assert.Equal((world.Right, 256), (scene.Right, scene.Bottom));
             var camera = new DimensionCameraBounds(256, 256, scene.Right, scene.Bottom);
             Assert.False(camera.OutsideHome(255.5f, 255.5f));
@@ -40,7 +41,7 @@ namespace GeneCultivation.Tests
                 new DimensionMapRect(0, 0, 64, 64)
             };
             var scene = DimensionSceneLayout.Arrange(home.Width, home.Height, worlds);
-            var camera = new DimensionCameraBounds(home.Width, home.Height, scene.Right, scene.Bottom);
+            var camera = new DimensionCameraBounds(home.Width, home.Height, scene.X, scene.Y, scene.Right, scene.Bottom);
             for (int i = 0; i < worlds.Length; i++)
             {
                 var world = worlds[i];
@@ -50,12 +51,35 @@ namespace GeneCultivation.Tests
                 Assert.True(camera.OutsideHome(world.X, world.Y));
                 for (int j = 0; j < i; j++) Assert.False(worlds[j].Intersects(world));
             }
-            Assert.Equal(worlds[0].X, worlds[1].X);
-            Assert.True(worlds[2].X >= worlds[0].Right + DimensionSceneLayout.Gap);
+            Assert.NotEqual(worlds[0].X, worlds[1].X);
+            Assert.True(scene.X < 0 && scene.Y < 0);
             foreach (float aspect in new[] { 0.5f, 3f })
             {
                 float height = 2 * camera.ZoomLimit(1, aspect);
                 Assert.True(height >= scene.Height && height * aspect >= scene.Width);
+            }
+        }
+
+        [Fact]
+        public void StarsSurroundHomeAndInsertingAnEarlierOwnerPreservesPositions()
+        {
+            var worlds = new List<DimensionMapRect>();
+            for (int i = 0; i < 96; i++)
+                worlds.Add(new DimensionMapRect(0, 0, 64 * (1 + i % 3), 64 * (1 + i % 4)));
+            var bounds = DimensionSceneLayout.Arrange(384, 256, worlds);
+            Assert.True(bounds.X < 0 && bounds.Y < 0 && bounds.Right > 384 && bounds.Bottom > 256);
+            var previous = worlds.ConvertAll(w => w.Clone());
+            worlds.Insert(0, new DimensionMapRect(0, 0, 128, 128));
+            DimensionSceneLayout.Arrange(384, 256, worlds);
+            for (int i = 0; i < previous.Count; i++)
+                Assert.Equal((previous[i].X, previous[i].Y), (worlds[i + 1].X, worlds[i + 1].Y));
+            worlds.Add(new DimensionMapRect(0, 0, 384, 256));
+            for (int i = 0; i < worlds.Count; i++)
+            {
+                var r = worlds[i];
+                const int gap = DimensionSceneLayout.Gap;
+                var padded = new DimensionMapRect(r.X - gap, r.Y - gap, r.Width + 2 * gap, r.Height + 2 * gap);
+                for (int j = 0; j < i; j++) Assert.False(padded.Intersects(worlds[j]));
             }
         }
 

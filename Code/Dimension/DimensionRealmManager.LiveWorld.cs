@@ -29,12 +29,15 @@ namespace Code.Dimension
             private readonly HashSet<int> _buildings = new HashSet<int>();
 
             private readonly DimensionSettlement _settlement;
+            private readonly DimensionCivilization _civilization;
             private readonly Predicate<int> _blocked;
             internal readonly DimensionOrders Orders = new DimensionOrders();
 
             internal LiveWorld(UnitDimensionSpace space) : this(OpenScene(space), space.Region.TerrainSeed)
             {
                 Space = space;
+                _settlement.EnableGuardPursuit();
+                _civilization = new DimensionCivilization(Map, Grid, space.Region, Blocked, RegisterHouse);
                 if (space.WorldArchive == null)
                     Ecology.Set(space.Region.AnchorX, space.Region.AnchorY, DimensionEcology.Grass);
                 RestoreVisitors();
@@ -86,6 +89,19 @@ namespace Code.Dimension
 
             internal bool HasProtectedTile(int x, int y) => _protected.Contains(x + y * Grid.Width);
 
+            private void RegisterHouse(BuildingData building)
+            {
+                var area = AssetManager.buildings.get(building.asset_id).fundament;
+                for (int y = building.mainY - area.bottom; y <= building.mainY + area.top; y++)
+                    for (int x = building.mainX - area.left; x <= building.mainX + area.right; x++)
+                    {
+                        _buildings.Add(x + y * Grid.Width);
+                        Ecology.Occupy(x, y);
+                    }
+                _settlement.Register(building);
+                Revision++;
+            }
+
             private void Changed(int x, int y)
             {
                 _terrainDirty = true;
@@ -126,6 +142,8 @@ namespace Code.Dimension
             {
                 if (Space != null && !IsVisiting) UpdateVisitors(tick);
                 if (Space != null) _wildlife.Metabolize(tick);
+                if (_civilization != null && tick % DimensionEcology.StepsPerMonth == 0)
+                    _civilization.Month((double)tick / DimensionEcology.StepsPerSecond, Visitors);
                 MoveActors(tick);
                 _wildlife.Step(tick);
             }

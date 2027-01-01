@@ -9,6 +9,7 @@ namespace Code.Dimension
         private static readonly DimensionSceneBrush _sceneBrush = new DimensionSceneBrush();
         private static readonly DimensionMapRect _outsideMaps = new DimensionMapRect();
         private static readonly HashSet<int> _sceneOccupied = new HashSet<int>();
+        private static DimensionSceneTerrainTools _sceneTerrain;
         private static float _nextSceneNotice;
 
         private static void InstallSceneInput()
@@ -21,11 +22,35 @@ namespace Code.Dimension
                 postfix: new HarmonyMethod(typeof(DimensionRealmManager), nameof(InspectOutside)));
         }
 
-        internal static void SceneToolUnavailable()
+        internal static void SceneToolUnavailable() => SceneToolNotice("dim_scene_power_unavailable");
+
+        private static void SceneToolNotice(string key)
         {
             if (Time.realtimeSinceStartup < _nextSceneNotice) return;
             _nextSceneNotice = Time.realtimeSinceStartup + 2f;
-            WorldTip.showNow(Code.UI.UILocalization.Get("dim_scene_power_unavailable"), false, "top");
+            WorldTip.showNow(Code.UI.UILocalization.Get(key), false, "top");
+        }
+
+        // 首次在维度内用笔时原版 DropsLibrary.linkAssets 已完成。只登记成对的生物群系地表，
+        // 不调用会向主世界投放物件、修改单位亚种或改写地块的原版落地回调。
+        private static DimensionSceneTerrainTools ReadSceneTerrainTools()
+        {
+            var tools = new DimensionSceneTerrainTools();
+            foreach (var tile in AssetManager.tiles.list)
+                if (DimensionSceneBrush.EditableGround(tile.id))
+                    tools.RegisterGround(tile.id, tile.increase_to_id, tile.decrease_to_id, tile.ocean);
+            foreach (var drop in AssetManager.drops.list)
+            {
+                if (!drop.id.StartsWith("seeds_", System.StringComparison.Ordinal)) continue;
+                var low = drop.cached_drop_type_low;
+                var high = drop.cached_drop_type_high;
+                if (low == null || high == null || low.id != drop.drop_type_low || high.id != drop.drop_type_high ||
+                    string.IsNullOrEmpty(low.biome_id) || low.biome_id != high.biome_id ||
+                    !low.can_be_biome || !high.can_be_biome || !low.can_be_removed_with_spade || !high.can_be_removed_with_spade ||
+                    !low.allowed_to_be_finger_copied || !high.allowed_to_be_finger_copied) continue;
+                tools.RegisterSeed(drop.id, low.id, high.id);
+            }
+            return tools;
         }
 
         // 原版 updateControls 已判定按键、镜头拖动和工具。仅在图外接管其后续地块命中。
@@ -73,9 +98,11 @@ namespace Code.Dimension
                 return;
             }
             bool spawn = power.type == PowerActionType.PowerSpawnActor;
-            bool grass = power.type == PowerActionType.PowerSpawnSeeds && power.id == "seeds_grass";
-            string tile = power.type == PowerActionType.PowerDrawTile ? DimensionSceneBrush.DrawTile(power.tile_type) : null;
-            if (!spawn && !grass && tile == null)
+            var tools = _sceneTerrain ??= ReadSceneTerrainTools();
+            bool seed = power.type == PowerActionType.PowerSpawnSeeds && tools.HasSeed(power.drop_id);
+            bool draw = power.type == PowerActionType.PowerDrawTile;
+            string paint = draw ? DimensionSceneBrush.DrawTile(power.tile_type) : null;
+            if (!spawn && !seed && !(draw && (paint != null || DimensionSceneTerrainTools.Special(power.id))))
             {
                 SceneToolUnavailable();
                 return;
@@ -94,26 +121,43 @@ namespace Code.Dimension
                 if (actor.health > 0) _sceneOccupied.Add(actor.x + actor.y * world.Grid.Width);
             if (spawn)
             {
-                if (world.Grid.CanStand(x, y) && SceneCellFree(world, x, y))
-                    DimensionSceneSpawn.Place(world.Map, power, x, y);
+                var grid = world.Grid;
+                int? landing = DimensionScenePlacement.Landing(grid, x, y, !pressed, _sceneOccupied,
+                    (px, py) => SceneCellEditable(world, px, py));
+                if (landing.HasValue)
+                    DimensionSceneSpawn.Place(world.Map, power, landing.Value % grid.Width,
+                        landing.Value / grid.Width, world.Space.Region.TerrainSeed);
+                else SceneToolNotice("dim_scene_blocked");
                 return;
             }
 
+            string source = world.Grid.Get(x, y);
+            string sample = _sceneBrush.BeginTool(power.id, tools.Editable(source) ? source : null);
+            if (power.id == "finger")
+            {
+                if (sample == null)
+                {
+                    SceneToolNotice("dim_scene_blocked");
+                    return;
+                }
+                paint = sample;
+            }
+            string tool = seed ? power.drop_id : power.id;
             BrushData brush = Brush.get(string.IsNullOrEmpty(power.force_brush) ? Config.current_brush : power.force_brush);
             foreach (var point in _sceneBrush.Stroke(power.id, x, y, brush.size, brush.continuous && power.draw_lines))
                 foreach (var pixel in brush.pos)
                 {
                     int px = point.x + pixel.x, py = point.y + pixel.y;
                     if (px < 0 || py < 0 || px >= world.Grid.Width || py >= world.Grid.Height ||
-                        !SceneCellFree(world, px, py)) continue;
-                    world.Ecology.Set(px, py, grass ? DimensionSceneBrush.SeedGrass(world.Grid.Get(px, py)) : tile);
+                        _sceneOccupied.Contains(px + py * world.Grid.Width) || !SceneCellEditable(world, px, py) ||
+                        !_sceneBrush.FirstStep(px + py * world.Grid.Width)) continue;
+                    world.Ecology.Set(px, py, tools.Apply(tool, world.Grid.Get(px, py), paint));
                 }
         }
 
-        private static bool SceneCellFree(LiveWorld world, int x, int y) =>
+        private static bool SceneCellEditable(LiveWorld world, int x, int y) =>
             (x != world.Space.Region.GateX || y != world.Space.Region.GateY) &&
             (x != world.Space.Region.AnchorX || y != world.Space.Region.AnchorY) &&
-            !world.HasBuilding(x, y) && !world.HasProtectedTile(x, y) &&
-            !_sceneOccupied.Contains(x + y * world.Grid.Width) && DimensionSceneBrush.Editable(world.Grid.Get(x, y));
+            !world.HasBuilding(x, y) && !world.HasProtectedTile(x, y) && _sceneTerrain.Editable(world.Grid.Get(x, y));
     }
 }

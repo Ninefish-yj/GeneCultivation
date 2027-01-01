@@ -13,7 +13,23 @@ namespace Code.Sect
     /// <summary>组织行动年度结算服务：选领队/小队 → 纯规则结算 → 发放库藏/研究/声望/贡献/忠诚 → 伤亡离会 → 写事件历史与播报。</summary>
     public static class SectOrgActionService
     {
-        public static SectActionRecord ResolveAnnual(SectData pSect, SectOrgState pState, int pYear)
+        internal static SectValidation ValidateQueue(SectData pSect, SectOrgState pState, SectActionType pType,
+            string pTargetId, SectConflictMode pMode)
+        {
+            var members = CollectAliveMembers(pSect);
+            Actor leader = PickActionLeader(pType, members);
+            if (leader == null) return SectValidation.Fail("leader_unqualified");
+            var context = BuildContext(pSect, pState, SectManager.GetSectLevel(pSect), leader, 0, members.Count,
+                DisasterManager.GetActiveRifts().Count > 0, HasActiveDisaster(), pTargetId,
+                string.IsNullOrEmpty(pTargetId) ? 0f : GetRelationValue(pState, pTargetId),
+                string.IsNullOrEmpty(pTargetId) ? 0f : GetOrgPower(pTargetId), pMode);
+            context.ActionType = pType;
+            context.SquadSize = SectActionRules.ResolveSquadSize(context, pType);
+            return SectActionRules.Validate(context);
+        }
+
+        public static SectActionRecord ResolveAnnual(SectData pSect, SectOrgState pState, int pYear,
+            IList<SectActionType> pCompleted)
         {
             if (pSect == null) throw new ArgumentNullException(nameof(pSect));
             if (pState == null) throw new ArgumentNullException(nameof(pState));
@@ -38,14 +54,8 @@ namespace Code.Sect
                 targetForAi, targetRelAi, targetPowerAi, (SectConflictMode)pState.QueuedConflictMode);
             if (!manual)
             {
-                chosen = SectActionRules.ChooseAiAction(building, null);
-                if (chosen == SectActionType.None)
-                {
-                    pState.QueuedAction = 0;
-                    pState.QueuedTargetId = "";
-                    SectOrgStore.Save(pSect, pState);
-                    return null;
-                }
+                chosen = SectActionRules.ChooseAiAction(building, pCompleted);
+                if (chosen == SectActionType.None) return null;
             }
 
             SectActionDef def = SectActionRules.GetDef(chosen);
@@ -64,7 +74,7 @@ namespace Code.Sect
             SectConflictMode mode = (SectConflictMode)pState.QueuedConflictMode;
             float targetRel = string.IsNullOrEmpty(targetId) ? 0f : GetRelationValue(pState, targetId);
             float targetPower = string.IsNullOrEmpty(targetId) ? 0f : GetOrgPower(targetId);
-            int squadSize = Math.Max(def.MinSquadSize, Math.Min(def.MaxSquadSize, members.Count));
+            int squadSize = SectActionRules.ResolveSquadSize(building, chosen);
             List<Actor> squad = SelectSquad(actionLeader, members, squadSize);
 
             SectActionContext ctx = BuildContext(pSect, pState, level, actionLeader, squad.Count, members.Count,
@@ -85,11 +95,11 @@ namespace Code.Sect
             if (!res.Ok)
                 return RecordFailure(pSect, pState, pYear, chosen, actionLeader, res.Validation.ErrorCode, targetId);
 
-            return ApplyResolution(pSect, pState, pYear, chosen, def, actionLeader, squad, ctx, res, targetId, mode);
+            return ApplyResolution(pSect, pState, pYear, chosen, def, orgLeader, actionLeader, squad, ctx, res, targetId, mode);
         }
 
         private static SectActionRecord ApplyResolution(SectData pSect, SectOrgState pState, int pYear, SectActionType pType,
-            SectActionDef pDef, Actor pLeader, List<Actor> pSquad, SectActionContext pCtx, SectActionResolution pRes,
+            SectActionDef pDef, Actor pOrgLeader, Actor pLeader, List<Actor> pSquad, SectActionContext pCtx, SectActionResolution pRes,
             string pTargetId, SectConflictMode pMode)
         {
             int leaderRank = CultivationData.GetSectRank(pLeader);
@@ -110,9 +120,11 @@ namespace Code.Sect
             float repDelta = pDef.BaseReputationReward * scale;
             if (pType == SectActionType.DisasterRelief) repDelta += totals.RecoveryBonus * 5f * scale;
 
-            if (treasuryDelta != 0f) SectOrgService.AddTreasury(pSect, pLeader, treasuryDelta);
+            if (treasuryDelta != 0f) SectOrgService.AddTreasury(pSect, pOrgLeader, treasuryDelta);
             pState.ResearchData += researchDelta;
-            pState.Reputation = Math.Max(0f, Math.Min(100f, pState.Reputation + repDelta));
+            float oldReputation = pState.Reputation;
+            pState.Reputation = Math.Max(0f, Math.Min(100f, oldReputation + repDelta));
+            repDelta = pState.Reputation - oldReputation;
 
             // 贡献分配：按方针权重摊给参与成员，人均记录为平均贡献
             float weightSum = 0f;
@@ -132,8 +144,6 @@ namespace Code.Sect
                 if (weightSum > 0f)
                     CultivationData.AddSectContribution(m, pool * weights[i] / weightSum);
                 CultivationData.SetSectLoyalty(m, CultivationData.GetSectLoyalty(m) + loyaltyDelta);
-                int squadNo = 1 + i / 5;
-                CultivationData.SetSectSquad(m, squadNo);
             }
 
             // 行动过程中陨落/离队的成员移出组织并按伤亡人数扣减
@@ -145,7 +155,7 @@ namespace Code.Sect
                 {
                     Actor victim = pSquad[pSquad.Count - 1 - idx];
                     idx++;
-                    if (victim == pLeader || !victim.isAlive()) continue;
+                    if (victim == pLeader || victim == pOrgLeader || !victim.isAlive()) continue;
                     SectOrgService.DetachMember(pSect, victim);
                     casualties++;
                 }
@@ -222,7 +232,7 @@ namespace Code.Sect
                     UILocalization.Get("org_action_event_title"),
                     string.Format(UILocalization.Get("org_action_event_failed"), pSect.Name,
                         UILocalization.Get(SectActionRules.IsValidAction(pType) ? SectActionRules.GetDef(pType).NameKey : "org_action_none"),
-                        pErrorCode),
+                        UILocalization.Get("org_error_" + pErrorCode)),
                     TitleSuffixManager.GetBaseName(pLeader), pLeader.getID(), CultivationData.GetRealmTier(pLeader), pLeader);
             }
             return record;
@@ -238,6 +248,7 @@ namespace Code.Sect
             pState.LastActionOutcome = pRecord.Outcome;
             pState.QueuedAction = 0;
             pState.QueuedTargetId = "";
+            pState.QueuedConflictMode = (int)SectConflictMode.Confront;
             SectOrgStore.Save(pSect, pState);
         }
 
@@ -329,8 +340,14 @@ namespace Code.Sect
             var squad = new List<Actor> { pLeader };
             var others = new List<Actor>();
             foreach (Actor m in pMembers) if (m != pLeader) others.Add(m);
+            int leaderSquad = CultivationData.GetSectSquad(pLeader);
             others.Sort((a, b) =>
             {
+                int squadA = CultivationData.GetSectSquad(a);
+                int squadB = CultivationData.GetSectSquad(b);
+                bool preferredA = leaderSquad > 0 ? squadA == leaderSquad : squadA > 0;
+                bool preferredB = leaderSquad > 0 ? squadB == leaderSquad : squadB > 0;
+                if (preferredA != preferredB) return preferredA ? -1 : 1;
                 int sa = CultivationData.GetSectRank(a) * 1000 + (int)CultivationData.GetSectContribution(a);
                 int sb = CultivationData.GetSectRank(b) * 1000 + (int)CultivationData.GetSectContribution(b);
                 return sb.CompareTo(sa);

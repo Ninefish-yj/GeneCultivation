@@ -125,7 +125,13 @@
     <Compile Include="../Code/Dimension/DimensionCameraBounds.cs" Link="Source/DimensionCameraBounds.cs" />
     <Compile Include="../Code/Dimension/DimensionLiveGrid.cs" Link="Source/DimensionLiveGrid.cs" />
     <Compile Include="../Code/Dimension/DimensionSceneLayout.cs" Link="Source/DimensionSceneLayout.cs" />
+    <Compile Include="../Code/Dimension/DimensionAccretion.cs" Link="Source/DimensionAccretion.cs" />
+    <Compile Include="../Code/Dimension/DimensionIdRange.cs" Link="Source/DimensionIdRange.cs" />
     <Compile Include="../Code/Dimension/DimensionSettlement.cs" Link="Source/DimensionSettlement.cs" />
+    <Compile Include="../Code/Dimension/DimensionTown.cs" Link="Source/DimensionTown.cs" />
+    <Compile Include="../Code/Dimension/DimensionGuardPursuit.cs" Link="Source/DimensionGuardPursuit.cs" />
+    <Compile Include="../Code/Dimension/DimensionScenePlacement.cs" Link="Source/DimensionScenePlacement.cs" />
+    <Compile Include="../Code/Dimension/DimensionSceneTerrainTools.cs" Link="Source/DimensionSceneTerrainTools.cs" />
     <Compile Include="../Code/Dimension/DimensionOrders.cs" Link="Source/DimensionOrders.cs" />
     <Compile Include="../Code/Dimension/DimensionSceneBrush.cs" Link="Source/DimensionSceneBrush.cs" />
     <Compile Include="../Code/Dimension/DimensionEcology.cs" Link="Source/DimensionEcology.cs" />

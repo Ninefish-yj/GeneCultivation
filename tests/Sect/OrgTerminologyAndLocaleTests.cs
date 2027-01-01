@@ -33,6 +33,49 @@ namespace GeneCultivation.Tests.Sect
         }
 
         [Fact]
+        public void OrgLocales_ValidationErrorsHaveReadableMessagesInEveryLanguage()
+        {
+            var errors = new HashSet<string>();
+            foreach (string path in Directory.EnumerateFiles(Path.Combine(RepoRoot(), "Code", "Sect"), "*.cs", SearchOption.AllDirectories))
+            {
+                foreach (Match code in Regex.Matches(File.ReadAllText(path, Encoding.UTF8),
+                    @"(?:Fail\(|failReason = |missing = )""(\w+)"""))
+                    errors.Add(code.Groups[1].Value);
+            }
+            Assert.Contains("squad_too_small", errors);
+            Assert.Contains("contrib", errors);
+            foreach (string lang in Langs)
+            {
+                using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(RepoRoot(), "Locales", lang + ".json"), Encoding.UTF8));
+                foreach (string code in errors)
+                {
+                    string message = doc.RootElement.GetProperty("org_error_" + code).GetString();
+                    Assert.False(string.IsNullOrWhiteSpace(message), lang + ": " + code);
+                    Assert.NotEqual(code, message);
+                }
+            }
+        }
+
+        [Fact]
+        public void OrgLocales_ActionDescriptions_ExplainRewardsAndRequirements()
+        {
+            using var locale = JsonDocument.Parse(File.ReadAllText(Path.Combine(RepoRoot(), "Locales", "cz.json")));
+            string Text(string action) => locale.RootElement.GetProperty("org_action_" + action + "_desc").GetString();
+            string drill = Text("joint_drill");
+            Assert.Contains("贡献", drill);
+            Assert.Contains("忠诚", drill);
+            Assert.DoesNotContain("能量", drill);
+            Assert.Contains("研究数据", Text("superpower_research"));
+            Assert.DoesNotContain("战力下降", Text("superpower_research"));
+            Assert.Contains("部分成功", Text("recruit_trial"));
+            Assert.DoesNotContain("潜力", Text("recruit_trial"));
+            Assert.Contains("库藏", Text("resource_survey"));
+            Assert.Contains("活跃裂隙", Text("rift_response"));
+            Assert.Contains("战争期间", Text("disaster_relief"));
+            Assert.DoesNotContain("瘟疫", Text("disaster_relief"));
+        }
+
+        [Fact]
         public void OrgLocales_NineLanguagesSymmetric_NewKeysComplete_NoForbiddenTerms()
         {
             var sets = new Dictionary<string, HashSet<string>>();

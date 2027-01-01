@@ -69,6 +69,14 @@ namespace Code.Dimension
             UpdateCell(x, y + 1);
         }
 
+        internal void Occupy(int x, int y)
+        {
+            int index = x + y * _grid.Width;
+            _grassland.Set(index, false);
+            _frontier.Set(index, false);
+            UpdateNeighbors(x, y);
+        }
+
         internal void Set(int x, int y, string tile)
         {
             if (_grid.Get(x, y) == tile) return;

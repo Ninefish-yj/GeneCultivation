@@ -9,6 +9,11 @@ namespace Code.Dimension
     internal static class DimensionTraveler
     {
         private const string OriginKey = "ds_dim_traveler_origin";
+        internal static bool IsTraveler(ActorData data)
+        {
+            data.get(OriginKey, out long origin);
+            return origin > 0;
+        }
         private const string SpeciesKey = "ds_dim_species_origin";
 
         internal static long Enter(SavedMap home, SavedMap destination, long actorId, DimensionSpaceRegion region,

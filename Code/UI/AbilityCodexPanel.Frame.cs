@@ -125,7 +125,7 @@ namespace Code.UI
 		_currentFontSize = Mathf.Min(num, num2);
 		using (DSGUISkinInjector.Inject(_currentFontSize))
 		{
-			if (!IsTabVisible(_currentTab)) _currentTab = Tab.RealmCodex;
+			if (!IsTabVisible(_currentTab)) SelectChapter(Tab.Home);
 			DrawCodexPage(new Rect(0f, 0f, _contentScreenRect.width, _contentScreenRect.height));
 		}
 

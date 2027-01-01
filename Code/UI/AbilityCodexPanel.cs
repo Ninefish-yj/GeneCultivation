@@ -23,7 +23,8 @@ public partial class AbilityCodexPanel : MonoBehaviour
 		Stats,
 		Sect,
 		Disaster,
-		Divine
+		Divine,
+		Home
 	}
 
 	private bool _visible;
@@ -89,7 +90,7 @@ public partial class AbilityCodexPanel : MonoBehaviour
 		float h0 = Mathf.Min(DEFAULT_H, Screen.height - 40f);
 		_windowRect = new Rect(20f, 20f, Mathf.Max(MIN_WINDOW_W, w0), Mathf.Max(MIN_WINDOW_H, h0));
 		_isResizing = false;
-		_currentTab = Tab.RealmCodex;
+		_currentTab = Tab.Home;
 		_listScroll = Vector2.zero;
 		_detailScroll = Vector2.zero;
 		_genericScroll = Vector2.zero;
@@ -107,26 +108,16 @@ public partial class AbilityCodexPanel : MonoBehaviour
 
 	private Vector2 _dragStartWindowPos;
 
-	private static readonly string[] TabNames = new string[6]
-	{
-		UILocalization.Get("tab_realm_codex"),
-		UILocalization.Get("tab_abilities"),
-		UILocalization.Get("tab_stats"),
-		UILocalization.Get("tab_sect"),
-		UILocalization.Get("tab_disaster"),
-		UILocalization.Get("tab_dimension")
-	};
+	private static readonly string[] TabKeys = { "tab_realm_codex", "tab_abilities", "tab_stats", "tab_sect", "tab_disaster", "tab_pantheon", "tab_home" };
 
-	private static readonly string[] TabKeys = new string[6] { "tab_realm_codex", "tab_abilities", "tab_stats", "tab_sect", "tab_disaster", "tab_dimension" };
-
-	private static readonly string[] TabCodes = new string[6] { "REALM", "ABIL", "STAT", "SECT", "RIFT", "GOD" };
+	private static readonly string[] TabCodes = { "REALM", "ABIL", "STAT", "ORG", "RIFT", "GOD", "HOME" };
 
 	private static bool IsTabVisible(Tab tab)
 	{
 		return tab != Tab.Sect || Code.Core.GeneCultivationConfig.EnableSectSystem;
 	}
 
-	private static readonly Tab[] AllTabs = (Tab[])Enum.GetValues(typeof(Tab));
+	private static readonly Tab[] AllTabs = { Tab.Home, Tab.RealmCodex, Tab.Abilities, Tab.Stats, Tab.Sect, Tab.Disaster, Tab.Divine };
 
 	private static int VisibleTabCount()
 	{
@@ -148,7 +139,7 @@ public partial class AbilityCodexPanel : MonoBehaviour
 			if (n == index) return t;
 			n++;
 		}
-		return Tab.RealmCodex;
+		throw new ArgumentOutOfRangeException(nameof(index));
 	}
 
 
@@ -189,13 +180,13 @@ public partial class AbilityCodexPanel : MonoBehaviour
 
 	private void Update()
 	{
-		if (Input.GetKeyDown(KeyCode.Escape) && _visible)
+		if (Input.GetKeyDown(KeyCode.Escape) && _visible && !DimensionRealmWindow.IsVisible())
 		{
 			_visible = false;
 		}
-		if ((Input.GetKey((KeyCode)304) || Input.GetKey((KeyCode)303)) && Input.GetKeyDown((KeyCode)108))
+		if ((Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) && Input.GetKeyDown(KeyCode.L))
 		{
-			_visible = !_visible;
+			ToggleLibrary();
 		}
 		Code.Core.Safe.Run("AbilityCodexPanel", () => { Code.UI.DimensionRealmWindow.CheckHotkey(); });
 

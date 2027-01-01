@@ -105,6 +105,56 @@ namespace GeneCultivation.Tests.UI
             Assert.True(name.Right <= width && meta.Right <= width);
             Assert.Equal(stacked, meta.Y > 0);
         }
+
+        [Theory]
+        [InlineData(130, 42, 34)]
+        [InlineData(220, 86, 52)]
+        public void WrappedEntry_ReservesBothMeasuredTextHeights(float width, float titleHeight, float qualityHeight)
+        {
+            RealmCodexLayout.SplitLabel(width, 10, width + 30, titleHeight, width + 15, qualityHeight,
+                out UiBox title, out UiBox quality);
+            Assert.Equal(width, title.W);
+            Assert.Equal(width, quality.W);
+            Assert.Equal(titleHeight + 6, quality.Y);
+            Assert.Equal(titleHeight + 6 + qualityHeight, quality.Bottom);
+        }
+
+        [Theory]
+        [InlineData(100, 1)]
+        [InlineData(205, 1)]
+        [InlineData(206, 2)]
+        [InlineData(311, 2)]
+        [InlineData(312, 3)]
+        [InlineData(417, 3)]
+        [InlineData(418, 4)]
+        [InlineData(1200, 4)]
+        public void FilterButtons_FillCompleteRowsWithMeasuredGaps(float width, int expected)
+        {
+            int columns = RealmCodexLayout.SeriesColumns(width, 6, 100);
+            Assert.Equal(expected, columns);
+            Assert.Equal(0, 12 % columns);
+            Assert.True(columns * 100 + (columns - 1) * 6 <= width);
+        }
+
+        [Fact]
+        public void LongMetric_StacksBothValues_WhenEitherHalfIsTooShort()
+        {
+            Assert.False(RealmCodexLayout.PairFits(301, 12, 145, 32));
+            Assert.False(RealmCodexLayout.PairFits(301, 12, 32, 145));
+            Assert.True(RealmCodexLayout.PairFits(302, 12, 145, 32));
+        }
+
+        [Theory]
+        [InlineData(213, 60, 144, 213)]
+        [InlineData(214, 60, 144, 144)]
+        [InlineData(504, 60, 144, 434)]
+        [InlineData(400, 120, 288, 400)]
+        [InlineData(418, 120, 288, 288)]
+        public void DetailBody_GetsEntireNextLine_WhenReadingColumnIsTooNarrow(
+            float width, float key, float minimum, float body)
+        {
+            Assert.Equal(body, RealmCodexLayout.FieldBodyWidth(width, 10, key, minimum));
+        }
     }
 }
 #endif

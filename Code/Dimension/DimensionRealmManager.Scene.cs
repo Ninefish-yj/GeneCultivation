@@ -66,9 +66,19 @@ namespace Code.Dimension
             }
             if (!rearrange) return;
             _orderedWorlds.Sort((a, b) => a.Space.OwnerId.CompareTo(b.Space.OwnerId));
+            foreach (var world in _orderedWorlds)
+            {
+                world.Bounds.X = world.Space.SceneX;
+                world.Bounds.Y = world.Space.SceneY;
+            }
             var places = _orderedWorlds.ConvertAll(world => world.Bounds);
             var bounds = DimensionSceneLayout.Arrange(MapBox.width, MapBox.height, places);
-            DimensionSceneCamera.SetBounds(bounds.Right, bounds.Bottom);
+            foreach (var world in _orderedWorlds)
+            {
+                world.Space.SceneX = world.Bounds.X;
+                world.Space.SceneY = world.Bounds.Y;
+            }
+            DimensionSceneCamera.SetBounds(bounds.X, bounds.Y, bounds.Right, bounds.Bottom);
         }
 
         private static void FlushLiveWorlds()

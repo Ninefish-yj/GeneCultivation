@@ -67,28 +67,31 @@ namespace Code.UI
         private void DrawOrgOverview(SectData pSect, SectOrgState pState)
         {
             int level = SectManager.GetSectLevel(pSect);
-            GUILayout.Label(string.Format(UILocalization.Get("org_overview_level_fmt"), pSect.Name, level, pSect.FoundingYear),
-                DSGUIStylePool.LabelColored(_currentFontSize, FontStyle.Bold, TextAnchor.MiddleLeft, DSUITheme.TitleText),
-                GUILayout.ExpandWidth(true));
-            GUILayout.Label(string.Format(UILocalization.Get("org_power_fmt"), Math.Round(SectManager.GetPower(pSect))),
-                DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
-            GUILayout.Label(string.Format(UILocalization.Get("org_treasury_fmt"), Math.Round(SectOrgService.GetTreasury(pSect))),
-                DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+            GUILayout.BeginVertical(CosmicWidgets.PanelStyle(), GUILayout.ExpandWidth(true));
+            DSGUIHelper.ColoredLabel(string.Format(UILocalization.Get("org_overview_level_fmt"), pSect.Name, level, pSect.FoundingYear),
+                DSUITheme.TitleText, _currentFontSize, FontStyle.Bold);
+            GUILayout.Space(SpacingMedium);
+            DrawMetricPair(string.Format(UILocalization.Get("org_power_fmt"), Math.Round(SectManager.GetPower(pSect))),
+                string.Format(UILocalization.Get("org_treasury_fmt"), Math.Round(SectOrgService.GetTreasury(pSect))),
+                DSUITheme.BodyText, _currentFontSize);
+            GUILayout.Space(SpacingSmall);
             float cap = SectPolicyRules.GetResearchCap(level);
-            GUILayout.Label(string.Format(UILocalization.Get("org_research_data_fmt"), Math.Round(pState.ResearchData), Math.Round(cap)),
-                DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
-            GUILayout.Label(string.Format(UILocalization.Get("org_reputation_fmt"), Math.Round(pState.Reputation)),
-                DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+            DrawMetricPair(string.Format(UILocalization.Get("org_research_data_fmt"), Math.Round(pState.ResearchData), Math.Round(cap)),
+                string.Format(UILocalization.Get("org_reputation_fmt"), Math.Round(pState.Reputation)),
+                DSUITheme.BodyText, _currentFontSize);
+            GUILayout.Space(SpacingSmall);
             GUILayout.Label(string.Format(UILocalization.Get("org_action_slots_fmt"), SectPolicyRules.GetActionSlots(level,
                 (SectRoute)pState.Route, (SectRoute)pState.SecondaryRoute, (SectDevelopmentPolicy)pState.DevelopmentPolicy)),
                 DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+            GUILayout.EndVertical();
 
-            GUILayout.Space(6f);
-            GUILayout.Label(UILocalization.Get("org_route_label"),
-                DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
+            GUILayout.Space(SpacingMedium);
+            DSGUIHelper.ColoredLabel(UILocalization.Get("org_route_label"), CosmicCanvas.Gold, _currentFontSize, FontStyle.Bold);
+            GUILayout.Space(SpacingSmall);
             GUILayout.Label(UILocalization.Get(SectRouteRules.GetNameKey((SectRoute)pState.Route)) + " · "
                 + UILocalization.Get(SectRouteRules.GetDescKey((SectRoute)pState.Route)),
                 DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+            GUILayout.Space(SpacingSmall);
             string secondaryText = pState.SecondaryRoute == 0 ? UILocalization.Get("org_route_secondary_none")
                 : UILocalization.Get(SectRouteRules.GetNameKey((SectRoute)pState.SecondaryRoute));
             GUILayout.Label(UILocalization.Get("org_route_secondary_label") + "：" + secondaryText + " · "
@@ -107,13 +110,13 @@ namespace Code.UI
                     {
                         SectValidation val = SectOrgService.TrySetSecondaryRoute(pSect, r);
                         SetStatus(val.Ok ? string.Format(UILocalization.Get("org_sec_route_ok"), UILocalization.Get(SectRouteRules.GetNameKey(r)))
-                            : string.Format(UILocalization.Get("org_validate_failed"), val.ErrorCode));
+                            : string.Format(UILocalization.Get("org_validate_failed"), UILocalization.Get("org_error_" + val.ErrorCode)));
                     }
                 }
                 GUILayout.EndHorizontal();
             }
 
-            GUILayout.Space(6f);
+            DrawSeparator();
             DrawOrgPolicyRow(pSect, pState, 0, (int)pState.AllocationPolicy,
                 new[] { "org_policy_alloc_Equal", "org_policy_alloc_Merit", "org_policy_alloc_Elite" });
             DrawOrgPolicyRow(pSect, pState, 1, (int)pState.ManagementPolicy,
@@ -124,7 +127,7 @@ namespace Code.UI
 
         private void DrawOrgPolicyRow(SectData pSect, SectOrgState pState, int pAxis, int pCurrent, string[] pKeys)
         {
-            GUILayout.Space(SpacingMedium);
+            if (pAxis > 0) GUILayout.Space(SpacingLarge);
             string axisKey = pAxis == 0 ? "org_policy_alloc_label" : (pAxis == 1 ? "org_policy_mgmt_label" : "org_policy_dev_label");
             GUILayout.Label(UILocalization.Get(axisKey), DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true),
                 GUILayout.ExpandWidth(true));
@@ -143,7 +146,7 @@ namespace Code.UI
                     SectDevelopmentPolicy d = (SectDevelopmentPolicy)(pAxis == 2 ? i : pState.DevelopmentPolicy);
                     SectValidation val = SectOrgService.TrySetPolicies(pSect, a, m, d);
                     SetStatus(val.Ok ? UILocalization.Get("org_policy_set_ok")
-                        : string.Format(UILocalization.Get("org_policy_set_fail"), val.ErrorCode));
+                        : string.Format(UILocalization.Get("org_policy_set_fail"), UILocalization.Get("org_error_" + val.ErrorCode)));
                 }
                 GUI.color = prev;
             }
@@ -154,10 +157,13 @@ namespace Code.UI
         {
             GUILayout.Label(UILocalization.Get("org_members_heading"),
                 DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
-            foreach (long mid in pSect.MemberIds)
+            GUILayout.Space(SpacingMedium);
+            // 按钮可以在本次绘制中移除成员，继续绘制本帧的成员快照。
+            foreach (long mid in new List<long>(pSect.MemberIds))
             {
                 Actor m = SectManager.FindActor(mid);
                 if (m == null || !m.isAlive()) continue;
+                GUILayout.BeginVertical(CosmicWidgets.PanelStyle(), GUILayout.ExpandWidth(true));
                 int rank = CultivationData.GetSectRank(m);
                 float contrib = CultivationData.GetSectContribution(m);
                 float loyalty = CultivationData.GetSectLoyalty(m);
@@ -175,17 +181,18 @@ namespace Code.UI
                 float used = 0f;
                 GUILayout.Space(SpacingSmall);
                 GUILayout.BeginHorizontal();
-                if (FlowButton(ref used, ListWidth, UILocalization.Get("org_btn_squad_dec"), _currentFontSize - 3, false, 48f))
+                if (FlowButton(ref used, CodexCardWidth, UILocalization.Get("org_btn_squad_dec"), _currentFontSize - 3, false, 48f))
                     SectOrgService.SetSquad(m, Math.Max(0, squad - 1));
-                if (FlowButton(ref used, ListWidth, UILocalization.Get("org_btn_squad_inc"), _currentFontSize - 3, false, 48f))
+                if (FlowButton(ref used, CodexCardWidth, UILocalization.Get("org_btn_squad_inc"), _currentFontSize - 3, false, 48f))
                     SectOrgService.SetSquad(m, squad + 1);
                 if (m.getID() != pSect.MasterId)
                 {
-                    if (FlowButton(ref used, ListWidth, UILocalization.Get("sect_btn_appoint"), _currentFontSize - 3, false, 56f)) TryAppointMember(m);
-                    if (FlowButton(ref used, ListWidth, UILocalization.Get("sect_btn_expel"), _currentFontSize - 3, false, 52f)) ExpelMember(m);
+                    if (FlowButton(ref used, CodexCardWidth, UILocalization.Get("sect_btn_appoint"), _currentFontSize - 3, false, 56f)) TryAppointMember(m);
+                    if (FlowButton(ref used, CodexCardWidth, UILocalization.Get("sect_btn_expel"), _currentFontSize - 3, false, 52f)) ExpelMember(m);
                 }
                 GUILayout.EndHorizontal();
-                GUILayout.Space(SpacingLarge);
+                GUILayout.EndVertical();
+                GUILayout.Space(SpacingSmall);
             }
         }
 
@@ -197,29 +204,32 @@ namespace Code.UI
             float treasury = SectOrgService.GetTreasury(pSect);
             foreach (SectRoute route in SectRouteRules.AllRoutes)
             {
-                GUILayout.Space(4f);
+                GUILayout.Space(SpacingMedium);
                 GUILayout.Label(UILocalization.Get(SectRouteRules.GetNameKey(route)),
                     DSGUIStylePool.LabelColored(_currentFontSize, FontStyle.Bold, TextAnchor.MiddleLeft, DSUITheme.AccentCyan),
                     GUILayout.ExpandWidth(true));
                 for (int layer = 1; layer <= SectResearchRules.NodesPerRoute; layer++)
                 {
+                    GUILayout.Space(SpacingSmall);
                     SectResearchNodeDef def = SectResearchRules.GetDef(route, layer);
                     bool unlocked = SectResearchRules.HasNode(pState.ResearchMask, route, layer);
                     string status = unlocked ? UILocalization.Get("org_research_unlocked") : UILocalization.Get("org_research_locked");
                     GUILayout.Label(UILocalization.Get(def.NameKey) + " · " + status,
                         DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+                    GUILayout.Space(SpacingSmall);
                     GUILayout.Label(UILocalization.Get(def.DescKey),
                         DSGUIStylePool.Label(_currentFontSize - 2, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
                     GUILayout.Label(string.Format(UILocalization.Get("org_research_cost_fmt"), def.RequiredOrgLevel,
                         (int)def.CostTreasury, (int)def.CostResearch, UILocalization.Get(SectResearchRules.GetQualificationKey(def.Qualification))),
                         DSGUIStylePool.Label(_currentFontSize - 2, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+                    GUILayout.Space(SpacingSmall);
                     if (!unlocked)
                     {
                         if (PillBtn(UILocalization.Get("org_btn_unlock"), _currentFontSize - 2, true, 54f))
                         {
                             SectUnlockValidation val = SectOrgService.TryUnlockResearch(pSect, route, layer);
                             SetStatus(val.Ok ? string.Format(UILocalization.Get("org_unlock_ok"), UILocalization.Get(def.NameKey))
-                                : string.Format(UILocalization.Get("org_validate_failed"), val.ErrorCode));
+                                : string.Format(UILocalization.Get("org_validate_failed"), UILocalization.Get("org_error_" + val.ErrorCode)));
                         }
                     }
                 }
@@ -232,15 +242,18 @@ namespace Code.UI
             GUILayout.Label(string.Format(UILocalization.Get("org_action_slots_fmt"), SectPolicyRules.GetActionSlots(level,
                 (SectRoute)pState.Route, (SectRoute)pState.SecondaryRoute, (SectDevelopmentPolicy)pState.DevelopmentPolicy)),
                 DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
+            GUILayout.Space(SpacingSmall);
             string queuedName = pState.QueuedAction == 0 ? UILocalization.Get("org_action_auto")
                 : UILocalization.Get(SectActionRules.GetDef((SectActionType)pState.QueuedAction).NameKey);
             GUILayout.Label(string.Format(UILocalization.Get("org_action_queue_fmt"), queuedName),
                 DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+            GUILayout.Space(SpacingSmall);
             if (PillBtn(UILocalization.Get("org_action_auto"), _currentFontSize - 2, pState.QueuedAction == 0, 96f))
             {
                 SectOrgService.TryQueueAction(pSect, SectActionType.None, "", SectConflictMode.Confront);
                 SetStatus(UILocalization.Get("org_action_auto_ok"));
             }
+            GUILayout.Space(SpacingSmall);
             SectData selectedTarget = SectManager.GetSect(_orgTargetSectId);
             if (selectedTarget == null || selectedTarget.Id == pSect.Id) _orgTargetSectId = "";
             string targetName = _orgTargetSectId.Length == 0 ? "" : selectedTarget.Name;
@@ -260,26 +273,28 @@ namespace Code.UI
 
             foreach (SectActionDef def in SectActionRules.AllDefs)
             {
-                GUILayout.Space(4f);
+                GUILayout.Space(SpacingMedium);
                 string tag = def.Emergency ? UILocalization.Get("org_action_emergency_tag") : UILocalization.Get("org_action_routine_tag");
                 GUILayout.Label(tag + " · " + UILocalization.Get(def.NameKey),
                     DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
+                GUILayout.Space(SpacingSmall);
                 GUILayout.Label(UILocalization.Get(def.DescKey),
                     DSGUIStylePool.Label(_currentFontSize - 2, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
                 GUILayout.Label(string.Format(UILocalization.Get("org_action_info_fmt"), def.MinOrgLevel, def.MinSquadSize, def.MaxSquadSize,
                     def.DurationYears, (int)Math.Round(def.BaseSuccess * 100f)),
                     DSGUIStylePool.Label(_currentFontSize - 2, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+                GUILayout.Space(SpacingSmall);
                 if (PillBtn(UILocalization.Get("org_btn_queue_action"), _currentFontSize - 2,
                     pState.QueuedAction == (int)def.Type, 54f))
                 {
                     string target = def.Type == SectActionType.HostileConflict ? _orgTargetSectId : "";
                     SectValidation val = SectOrgService.TryQueueAction(pSect, def.Type, target, (SectConflictMode)_orgConflictMode);
                     SetStatus(val.Ok ? string.Format(UILocalization.Get("org_action_queued_ok"), UILocalization.Get(def.NameKey))
-                        : string.Format(UILocalization.Get("org_validate_failed"), val.ErrorCode));
+                        : string.Format(UILocalization.Get("org_validate_failed"), UILocalization.Get("org_error_" + val.ErrorCode)));
                 }
             }
 
-            GUILayout.Space(6f);
+            GUILayout.Space(SpacingLarge);
             GUILayout.Label(UILocalization.Get("org_action_history_heading"),
                 DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
             if (pState.RecentActions.Count == 0)
@@ -289,10 +304,11 @@ namespace Code.UI
             }
             for (int i = pState.RecentActions.Count - 1; i >= 0; i--)
             {
+                GUILayout.Space(SpacingSmall);
                 SectActionRecord rec = pState.RecentActions[i];
                 string actionName = SectActionRules.IsValidAction((SectActionType)rec.ActionType)
                     ? UILocalization.Get(SectActionRules.GetDef((SectActionType)rec.ActionType).NameKey) : rec.ActionType.ToString();
-                string outcomeName = !string.IsNullOrEmpty(rec.ErrorCode) ? rec.ErrorCode : UILocalization.Get(SectActionRules.GetOutcomeKey((SectActionOutcome)rec.Outcome));
+                string outcomeName = !string.IsNullOrEmpty(rec.ErrorCode) ? UILocalization.Get("org_error_" + rec.ErrorCode) : UILocalization.Get(SectActionRules.GetOutcomeKey((SectActionOutcome)rec.Outcome));
                 GUILayout.Label(string.Format(UILocalization.Get("org_action_record_fmt"), rec.Year, actionName, outcomeName,
                     (int)Math.Round(rec.TreasuryDelta), (int)Math.Round(rec.ResearchDelta), (int)Math.Round(rec.ReputationDelta), rec.CasualtyCount),
                     DSGUIStylePool.Label(_currentFontSize - 2, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
@@ -312,10 +328,12 @@ namespace Code.UI
         {
             GUILayout.Label(UILocalization.Get("org_relations_heading"),
                 DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
+            GUILayout.Space(SpacingMedium);
             int shown = 0;
             foreach (SectData other in SectManager.GetAllSects())
             {
                 if (other == null || other.Id == pSect.Id) continue;
+                if (shown > 0) DrawSeparator();
                 SectRelationEntry rel = SectOrgRelationService.FindRelation(pState, other.Id);
                 float value = rel != null ? rel.Value : 0f;
                 int years = rel != null ? rel.CooperationYears : 0;
@@ -355,27 +373,30 @@ namespace Code.UI
                 DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
             GUILayout.Label(UILocalization.Get("org_succession_split_hint"),
                 DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+            GUILayout.Space(SpacingSmall);
             GUILayout.Label(UILocalization.Get("org_succession_abdicate_hint"),
                 DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 
-            GUILayout.Space(4f);
+            GUILayout.Space(SpacingMedium);
             foreach (long mid in pSect.MemberIds)
             {
                 Actor m = SectManager.FindActor(mid);
                 if (m == null || !m.isAlive() || m.getID() == pSect.MasterId) continue;
+                GUILayout.Space(SpacingSmall);
                 GUILayout.Label(string.Format(UILocalization.Get("org_succession_candidate_fmt"), TitleSuffixManager.GetBaseName(m),
                     SectManager.GetRankName(CultivationData.GetSectRank(m)), (int)Math.Round(CultivationData.GetSectContribution(m)),
-                    CultivationData.GetRealmTier(m), (int)Math.Round(CultivationData.GetSectLoyalty(m))),
+                    UILocalization.GetTierName(CultivationData.GetRealmTier(m)), (int)Math.Round(CultivationData.GetSectLoyalty(m))),
                     DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+                GUILayout.Space(SpacingSmall);
                 if (PillBtn(UILocalization.Get("org_btn_designate"), _currentFontSize - 3, false, 86f))
                 {
                     if (SectPromotion.TryAppoint(m, SectRank.Heritor, out string reason))
                         SetStatus(string.Format(UILocalization.Get("org_designate_ok"), TitleSuffixManager.GetBaseName(m)));
                     else
-                        SetStatus(string.Format(UILocalization.Get("org_designate_fail"), reason));
+                        SetStatus(string.Format(UILocalization.Get("org_designate_fail"), UILocalization.Get("org_error_" + reason)));
                 }
             }
-            GUILayout.Space(4f);
+            GUILayout.Space(SpacingMedium);
             if (PillBtn(UILocalization.Get("sect_btn_abdicate"), _currentFontSize - 2, false, 86f)) AbdicateSectLeader(pSect);
         }
     }

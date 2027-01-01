@@ -140,15 +140,7 @@ namespace Code.Sect
             if (heir == null) return false;
 
             // 组织状态 JSON 随领袖移交，并保留继承顺序（指定继承者→副领袖→高贡献指挥官→竞争）
-            SectOrgState state = SectOrgSuccessionService.TransferOnSuccession(sect, oldLeader, heir);
-            // 老首领留任创始人荣誉身份（Founder trait 与新首领 Leader trait 并存区分）
-            CultivationData.SetSectRank(oldLeader, (int)SectRank.Founder);
-            TraitManager.ApplySectTrait(oldLeader, (int)SectRank.Founder, true);
-
-            CultivationData.SetSectRank(heir, (int)SectRank.Leader);
-            TraitManager.ApplySectTrait(heir, (int)SectRank.Leader, false);
-            sect.MasterId = heir.getID();
-            SectOrgSuccessionService.RefreshAll(sect, state);
+            SectOrgSuccessionService.TransferOnSuccession(sect, oldLeader, heir);
 
             DSDebug.Verbose($"[GeneCultivation] {oldLeader.getName()} 禅让创始人荣誉身份，{heir.getName()} 继任组织 [{sect.Name}] 首领");
             DSEventManager.RecordEvent(DSEventType.Faction,

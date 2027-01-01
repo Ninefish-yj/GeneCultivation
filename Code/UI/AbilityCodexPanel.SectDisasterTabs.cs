@@ -31,11 +31,15 @@ namespace Code.UI
 		float barrierIntegrity = DisasterManager.GetBarrierIntegrity();
 		float barrierDecayRate = DisasterManager.GetBarrierDecayRate();
 		List<VoidRift> activeRifts = DisasterManager.GetActiveRifts();
-		GUILayout.Label(UILocalization.Get("heaven_barrier"), DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
+		DSGUIHelper.ColoredLabel(UILocalization.Get("heaven_barrier"), CosmicCanvas.Gold, _currentFontSize, FontStyle.Bold);
+		GUILayout.Space(SpacingSmall);
 		GUILayout.Label(string.Format(UILocalization.Get("barrier_integrity_fmt"), barrierIntegrity, DisasterManager.GetBarrierStatus()), DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+		GUILayout.Space(SpacingMedium);
 		DrawBar(barrierIntegrity / 100f, (barrierIntegrity >= 60f) ? Color.green : ((barrierIntegrity >= 30f) ? Color.yellow : Color.red));
-		GUILayout.Label(string.Format(UILocalization.Get("annual_decay_fmt"), barrierDecayRate), DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
-		GUILayout.Label(string.Format(UILocalization.Get("rift_threshold"), DisasterManager.GetRiftSpawnThreshold()), DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+		GUILayout.Space(SpacingMedium);
+		DrawMetricPair(string.Format(UILocalization.Get("annual_decay_fmt"), barrierDecayRate),
+			string.Format(UILocalization.Get("rift_threshold"), DisasterManager.GetRiftSpawnThreshold()),
+			DSUITheme.SecondaryText, _currentFontSize - 1);
 		GUILayout.EndVertical();
 		GUILayout.Space(SpacingMedium);
 		DSGUIHelper.ColoredLabel(string.Format(UILocalization.Get("void_rifts_fmt"), activeRifts.Count), CosmicCanvas.Gold, _currentFontSize, FontStyle.Bold);
@@ -49,18 +53,21 @@ namespace Code.UI
 			foreach (VoidRift item in activeRifts)
 			{
 				GUILayout.BeginVertical(CosmicWidgets.PanelStyle(), Array.Empty<GUILayoutOption>());
-				GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-				GUILayout.Label(string.Format(UILocalization.Get("rift_info_fmt"), item.Id, item.X, item.Y), DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
-				GUILayout.Space(SpacingSmall);
-				GUI.color = Color.white;
-				if (PillBtn(UILocalization.Get("jump_btn"), _currentFontSize - 2, false, 64f))
+				string title = string.Format(UILocalization.Get("rift_info_fmt"), item.Id, item.X, item.Y);
+				string jump = UILocalization.Get("jump_btn");
+				float buttonWidth = Mathf.Min(CodexCardWidth, CosmicWidgets.PillW(_currentFontSize - 2, jump, 64f));
+				GUIStyle heading = DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Bold, true, TextAnchor.MiddleLeft);
+				bool inline = heading.CalcSize(new GUIContent(title)).x + SpacingMedium + buttonWidth <= CodexCardWidth;
+				if (inline) GUILayout.BeginHorizontal();
+				GUILayout.Label(title, heading, GUILayout.ExpandWidth(true));
+				GUILayout.Space(SpacingMedium);
+				if (SizedButton(jump, _currentFontSize - 2, false, buttonWidth))
 				{
 					JumpToPosition(item.X, item.Y);
 					SetStatus(string.Format(UILocalization.Get("jump_to_rift"), item.Id));
 				}
-				GUI.color = Color.white;
-				GUILayout.EndHorizontal();
-				GUILayout.Space(SpacingSmall);
+				if (inline) GUILayout.EndHorizontal();
+				GUILayout.Space(SpacingMedium);
 				GUILayout.Label(string.Format(UILocalization.Get("rift_detail_fmt"), item.Power, item.Duration, item.BirthYear), DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 				GUILayout.Space(SpacingSmall);
 				float num = Mathf.Clamp01(item.Power / 100f);
@@ -69,18 +76,15 @@ namespace Code.UI
 				CosmicWidgets.ProgressTrack(rect, num,
 					Color.Lerp(new Color(0.62f, 0.35f, 0.92f), CosmicCanvas.Danger, num));
 				GUILayout.EndVertical();
-				GUILayout.Space(10f);
+				GUILayout.Space(SpacingMedium);
 			}
 		}
 		DrawSeparator();
-		GUIStyle disasterS = DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true);
-		GUILayout.Label(UILocalization.Get("disaster_1"), disasterS, GUILayout.ExpandWidth(true));
-		GUILayout.Space(SpacingSmall);
-		GUILayout.Label(UILocalization.Get("disaster_2"), disasterS, GUILayout.ExpandWidth(true));
-		GUILayout.Space(SpacingSmall);
-		GUILayout.Label(UILocalization.Get("disaster_3"), disasterS, GUILayout.ExpandWidth(true));
-		GUILayout.Space(SpacingSmall);
-		GUILayout.Label(UILocalization.Get("disaster_4"), disasterS, GUILayout.ExpandWidth(true));
+		for (int i = 1; i <= 4; i++)
+		{
+			if (i > 1) GUILayout.Space(SpacingMedium);
+			DSGUIHelper.ColoredLabel(UILocalization.Get("disaster_" + i), DSUITheme.SecondaryText, _currentFontSize - 1);
+		}
 		Code.UI.DSUIScroll.End();
 	}
 
@@ -96,21 +100,20 @@ namespace Code.UI
 
 	private void DrawSeparator()
 	{
-		GUILayout.Space(10f);
+		GUILayout.Space(SpacingMedium);
 		Rect rect = GUILayoutUtility.GetRect(0f, 1f, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
 		Color color = GUI.color;
 		GUI.color = CosmicCanvas.Hairline;
 		GUI.DrawTexture(rect, (Texture)(object)Texture2D.whiteTexture);
 		GUI.color = color;
-		GUILayout.Space(10f);
+		GUILayout.Space(SpacingMedium);
 	}
 
 	private void DrawInfoRow(string label, string value, string valueColor = "#6bbfa0", int fontSize = 0)
 	{
 		int num = ((fontSize > 0) ? fontSize : _currentFontSize);
 		string text = "<color=#8a909c>" + label + ":</color> <color=" + valueColor + ">" + value + "</color>";
-		GUIStyle st = Code.UI.DSGUIStylePool.Label(num, FontStyle.Normal, true);
-		st.richText = true;
+		GUIStyle st = DSGUIStylePool.LabelRich(num, FontStyle.Normal, true, TextAnchor.UpperLeft);
 		GUILayout.Label(text, st, GUILayout.ExpandWidth(true));
 	}
 
@@ -141,12 +144,9 @@ namespace Code.UI
 	private void DrawBar(float ratio, Color color)
 	{
 		ratio = Mathf.Clamp01(ratio);
-		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 		float h = Mathf.Max(5f, UIScale.Px(6f));
-		float w = Mathf.Min(150f, Mathf.Max(60f, UIScale.Px(150f)));
-		Rect slot = GUILayoutUtility.GetRect(w, h, GUILayout.Width(w), GUILayout.Height(h));
+		Rect slot = GUILayoutUtility.GetRect(0f, h, GUILayout.ExpandWidth(true), GUILayout.Height(h));
 		CosmicWidgets.ProgressTrack(slot, ratio, color);
-		GUILayout.EndHorizontal();
 	}
 
 	private void SetStatus(string msg)

@@ -9,6 +9,8 @@ namespace Code.Dimension
         private DimensionMapRect _owner;
         private int _frame = -1;
         private string _tool;
+        private string _gesture, _sample;
+        private readonly HashSet<int> _stepped = new HashSet<int>();
         private int _x, _y;
 
         internal bool Capture(DimensionMapRect target, int frame, bool pressed)
@@ -17,11 +19,29 @@ namespace Code.Dimension
             {
                 _owner = target;
                 _tool = null;
+                _gesture = _sample = null;
+                _stepped.Clear();
             }
             if (frame - _frame > 1 || target != _owner) _tool = null;
             _frame = frame;
             return target == _owner;
         }
+
+        // 手指只取同一次按下的首格。跨图或经过 UI 会截断连线，不能从另一张图取样。
+        internal string BeginTool(string tool, string source)
+        {
+            if (_gesture != tool)
+            {
+                _gesture = tool;
+                _sample = tool == "finger" ? source : null;
+                _stepped.Clear();
+            }
+            return _sample;
+        }
+
+        // 维度没有原版地块耐久计时器，每次按下每格只升降一次，避免重叠笔刷反复挖穿地表。
+        internal bool FirstStep(int cell) =>
+            (_gesture != "shovel_plus" && _gesture != "shovel_minus") || _stepped.Add(cell);
 
         internal IEnumerable<(int x, int y)> Stroke(string tool, int x, int y, int size, bool continuous)
         {
@@ -50,9 +70,8 @@ namespace Code.Dimension
             }
         }
 
-        internal static bool Editable(string id) =>
-            DrawTile(id) != null || id == "deep_ocean" || id == "close_ocean" || id == "shallow_waters" ||
-            id == DimensionEcology.Grass || id == "soil_high:grass_high";
+        internal static bool EditableGround(string id) =>
+            DrawTile(id) != null || id == "deep_ocean" || id == "close_ocean" || id == "shallow_waters";
 
         internal static string SeedGrass(string current)
         {

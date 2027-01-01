@@ -55,12 +55,12 @@ namespace Code.UI
 
                 PowerButton openPanelBtn = PowerButtonCreator.CreateSimpleButton(
                     "ds_open_library",
-                    () => TogglePanel(),
+                    () => _panelRef.ToggleLibrary(),
                     openIcon
                 );
-                SetPowerButtonTooltip(openPanelBtn, UILocalization.Get("tab_open_codex"), "Open Ability Codex Panel");
+                SetPowerButtonTooltip(openPanelBtn, UILocalization.Get("tab_open_codex"), UILocalization.Get("tab_open_codex"));
                 _tab.AddPowerButton("tools", openPanelBtn);
-                DSDebug.Verbose("添加打开图鉴面板按钮成功");
+                DSDebug.Verbose("添加登神录按钮成功");
 
                 PowerButton debugPanelBtn = PowerButtonCreator.CreateSimpleButton(
                     "ds_open_debug_panel",
@@ -76,7 +76,7 @@ namespace Code.UI
                     () => ToggleDimensionSpace(),
                     dimSpaceIcon
                 );
-                SetPowerButtonTooltip(dimSpaceBtn, UILocalization.Get("tab_open_dimension"), "Open Dimension Space [Shift+B]");
+                SetPowerButtonTooltip(dimSpaceBtn, UILocalization.Get("tab_open_dimension"), UILocalization.Get("tab_open_dimension"));
                 _tab.AddPowerButton("tools", dimSpaceBtn);
                 DSDebug.Verbose("添加维度空间按钮成功");
 
@@ -111,37 +111,7 @@ namespace Code.UI
 
         public static void OpenPanel()
         {
-            SetVisible(true);
-        }
-
-        private static void TogglePanel()
-        {
-            if (_panelRef == null) return;
-            try
-            {
-                var field = typeof(AbilityCodexPanel).GetField("_visible",
-                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                if (field != null)
-                {
-                    bool current = (bool)field.GetValue(_panelRef);
-                    SetVisible(!current);
-                }
-            }
-            catch (System.Exception e)
-            { Code.Core.Safe.Report("AbilityCodexPowerTab", e); }
-        }
-
-        private static void SetVisible(bool visible)
-        {
-            if (_panelRef == null) return;
-            try
-            {
-                var field = typeof(AbilityCodexPanel).GetField("_visible",
-                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                if (field != null) field.SetValue(_panelRef, visible);
-            }
-            catch (System.Exception e)
-            { Code.Core.Safe.Report("AbilityCodexPowerTab", e); }
+            _panelRef.OpenLibrary();
         }
 
         private static void SetPowerButtonTooltip(PowerButton button, string zhText, string enText)

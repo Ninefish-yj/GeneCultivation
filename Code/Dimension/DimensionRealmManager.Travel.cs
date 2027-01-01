@@ -26,6 +26,7 @@ namespace Code.Dimension
             internal DimensionWorldArchive Departed;
             internal int Width;
             internal int Height;
+            internal int Absorbed;
         }
 
         private static Visit _visit;
@@ -86,9 +87,10 @@ namespace Code.Dimension
         private static void ProcessTravel()
         {
             Visit request = _requested;
-            if (request == null) return;
+            bool absorb = request == null && !IsVisiting && _world.Collapsed.Count > 0;
+            if (request == null && !absorb) return;
             _requested = null;
-            if (!IsVisiting && (!_away.IsEmpty ||
+            if (!absorb && !IsVisiting && (!_away.IsEmpty ||
                 !CanEnter(request.Space, ActorLookup.ById(request.ActorId))))
             {
                 NotifyMinor("dim_window_travel_blocked");
@@ -101,7 +103,9 @@ namespace Code.Dimension
             try
             {
                 SavedMap target;
-                if (IsVisiting)
+                if (absorb)
+                    target = PrepareAccretion(load);
+                else if (IsVisiting)
                     target = ComposeHome(load.Files, out load.Departed);
                 else
                 {
@@ -210,7 +214,13 @@ namespace Code.Dimension
             TravelLoad load = _loading;
             if (MapBox.width != load.Width || MapBox.height != load.Height)
                 throw new InvalidDataException("切换后的世界尺寸与快照不一致");
-            if (load.Entering != null)
+            if (load.Absorbed > 0)
+            {
+                _world.Collapsed.RemoveRange(0, load.Absorbed);
+                _world.MainRegion = new DimensionMapRect(0, 0, load.Width, load.Height);
+                NotifyMinor("dim_evt_absorbed", load.Absorbed, load.Width, load.Height);
+            }
+            else if (load.Entering != null)
             {
                 Actor actor = ActorLookup.ById(load.Entering.LocalId);
                 if (actor == null || !actor.isAlive() || !DimensionTraveler.MatchesOrigin(actor.data, load.Entering.ActorId))

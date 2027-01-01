@@ -41,7 +41,7 @@ namespace Code.Dimension
             foreach (var space in _spaces.Values) DimensionLayout.Ensure(space);
         }
 
-        /// <summary>仅消费玩家发起的切换请求，开辟和升级均不触发加载。</summary>
+        /// <summary>年度队列排空后处理显式切换或崩解并图，开辟和升级均不触发加载。</summary>
         public static void OnRealtimeWorldTick(double pWorldTime)
         {
             if (SmoothLoader.isLoading()) return;

@@ -14,12 +14,14 @@ namespace Code.UI
         private sealed class ActionCardSpec
         {
             public string Title;
+            public string ButtonText;
             public string Desc;
             public string Note;
             public string Key;
             public bool Enabled;
             public Color Accent;
             public Func<bool> Action;
+            public Action Navigate;
             public float Height, TitleHeight, DescriptionHeight, NoteHeight;
             public float ButtonWidth, ButtonHeight;
         }
@@ -28,6 +30,23 @@ namespace Code.UI
         {
             var cards = new List<ActionCardSpec>();
             if (space == null) return cards;
+            Rect? frame = DimensionRealmManager.SceneFrame(space);
+            cards.Add(new ActionCardSpec
+            {
+                Title = UILocalization.Get("dim_focus_space"),
+                Desc = UILocalization.Get("dim_focus_space_desc"),
+                Note = UILocalization.Get("dim_minimap_unavailable"),
+                Key = "focus_space", Enabled = frame.HasValue && DimensionSceneCamera.CanFocusSpace,
+                Accent = DSUITheme.AccentCyan, Navigate = () => DimensionSceneCamera.Focus(frame.Value)
+            });
+            cards.Add(new ActionCardSpec
+            {
+                Title = UILocalization.Get("dim_focus_home"),
+                Desc = UILocalization.Get("dim_focus_home_desc"),
+                Key = "focus_home", Enabled = DimensionSceneCamera.CanFocusHome,
+                Accent = DSUITheme.AccentCyan, Navigate = DimensionSceneCamera.FocusHome
+            });
+            int dispatchIndex = cards.Count;
             string owner = DimensionRealmManager.GetOwnerDisplayName(space);
             int chargeCost = DimensionRealmManager.GetSpaceChargeCost(space);
             int upgradeCost = DimensionRealmRules.UpgradeCostFor(space.Level);
@@ -84,7 +103,7 @@ namespace Code.UI
             bool canTravel = !DimensionRealmManager.IsTravelPending &&
                 (isAway || DimensionRealmManager.CanEnter(space, target));
             string targetName = target != null ? Code.Realm.TitleSuffixManager.GetBaseName(target) : owner;
-            cards.Insert(0, new ActionCardSpec
+            cards.Insert(dispatchIndex, new ActionCardSpec
             {
                 Title = UILocalization.Get(isAway ? "dim_window_exit_space" : "dim_window_enter_space"),
                 Desc = string.Format(UILocalization.Get(isAway ? "dim_window_exit_space_desc" : "dim_window_enter_space_desc"), targetName),
@@ -93,7 +112,7 @@ namespace Code.UI
                 Action = () => DimensionRealmManager.EnterSpace(space.OwnerId, targetId)
             });
 
-            // 6) 晋升：资格 + 主动准备 + 主动仪式 + 风险（旧档阶段不降级）。
+            // 晋升：资格 + 主动准备 + 主动仪式 + 风险（旧档阶段不降级）。
             DimensionPromotionPhase phase = DimensionRealmManager.GetPromotionPhase(space);
             DimensionSpaceStage next = DimensionPromotionRules.NextStage(space.StageEnum);
             bool maxStage = next == DimensionSpaceStage.None;
@@ -138,6 +157,7 @@ namespace Code.UI
                     Action = () => DimensionRealmManager.PreparePromotion(space.OwnerId)
                 });
             }
+            AppendLawCards(cards, space);
             return cards;
         }
 
@@ -150,11 +170,12 @@ namespace Code.UI
                 SmallButtonWidth(UILocalization.Get("dim_window_executed"), buttonPx, u));
             foreach (ActionCardSpec c in cards)
             {
-                c.ButtonWidth = Mathf.Min(textW * 0.40f, buttonW);
+                float preferred = c.ButtonText == null ? buttonW : Mathf.Max(84f * u, SmallButtonWidth(c.ButtonText, buttonPx, u));
+                c.ButtonWidth = Mathf.Min(textW * 0.40f, preferred);
                 c.ButtonHeight = Mathf.Max(30f, 34f * u);
                 c.TitleHeight = Mathf.Max(c.ButtonHeight, TextH(c.Title, IPx(17f, 13f),
                     textW - c.ButtonWidth - 12f * u, FontStyle.Bold));
-                c.DescriptionHeight = TextH(c.Desc, IPx(14f, 11f), textW);
+                c.DescriptionHeight = string.IsNullOrEmpty(c.Desc) ? 0f : TextH(c.Desc, IPx(14f, 11f), textW);
                 if (!c.Enabled && !string.IsNullOrEmpty(c.Note) && c.Note != c.Desc)
                     c.NoteHeight = TextH(c.Note, IPx(13f, 10f), textW);
                 c.Height = 34f * u + c.TitleHeight + c.DescriptionHeight
@@ -185,12 +206,19 @@ namespace Code.UI
                 if (c.NoteHeight > 0f)
                     DrawText(new Rect(pad, descY + c.DescriptionHeight + 6f * u, textW, c.NoteHeight),
                         c.Note, IPx(13f, 10f), DSUITheme.WarningOrange, TextAnchor.UpperLeft, FontStyle.Normal, true);
-                string btnText = UILocalization.Get(just ? "dim_window_executed" : "dim_window_execute");
+                string btnText = c.ButtonText ?? UILocalization.Get(just ? "dim_window_executed" : "dim_window_execute");
                 if (c.Enabled)
                 {
                     if (DrawSmallButton(bb, btnText, DSUITheme.AccentGold,
                         DSUITheme.CardBgActive, Alpha(DSUITheme.AccentGold, 0.72f), IPx(14f, 11f)))
                     {
+                        if (c.Navigate != null)
+                        {
+                            c.Navigate();
+                            Hide();
+                            Event.current.Use();
+                            return;
+                        }
                         bool success = c.Action != null && c.Action();
                         DimensionRealmActionFeedback feedback = DimensionRealmActionFeedback.Apply(success);
                         if (!success) Notify(UILocalization.Get("dim_window_action_failed"));

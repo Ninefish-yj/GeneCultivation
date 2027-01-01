@@ -43,6 +43,8 @@ namespace Code.Dimension
         /// <summary>固化小世界主人陨落且无继承人时，剩余苦撑年数（>0 即「无主遗迹」状态）。</summary>
         public int HeirlessYears = 0;
         public int OpenedYear = 0;
+        // 仅用于场景定位。独立地图内的坐标始终从 (0,0) 开始。
+        public int SceneX, SceneY;
 
         // ===== v3 旧轻量网格小地图（仅用于旧档迁移读取，v4 起不再写入/模拟） =====
         /// <summary>旧 v3 虚拟小地图 DTO；v4 读档迁移后清空，不再作为空间载体。</summary>
@@ -89,6 +91,7 @@ namespace Code.Dimension
         public int LastWorldEventYear = 0;
         // 旧档仅保留原始主世界边界，禁止据此裁剪玩家已有地图。
         public DimensionMapRect MainRegion = null;
+        public List<DimensionWorldArchive> Collapsed = new List<DimensionWorldArchive>();
     }
 
     /// <summary>维度空间窗口展示用的居民快照。</summary>

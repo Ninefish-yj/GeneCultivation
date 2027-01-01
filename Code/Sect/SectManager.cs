@@ -220,7 +220,7 @@ namespace Code.Sect
             SectOrgService.OnWorldRebuilt();
         }
 
-        private static void PersistLeader(SectData sect, Actor leader, bool founder)
+        internal static void PersistLeader(SectData sect, Actor leader, bool founder)
         {
             sect.MasterId = leader.getID();
             CultivationData.SetSectRank(leader, (int)SectRank.Leader);
@@ -477,11 +477,9 @@ namespace Code.Sect
                     return;
                 }
 
-                int newGen = Mathf.Max(1, CultivationData.GetHeritageGen(deadLeader) + 1);
-                SectOrgState successionState = SectOrgSuccessionService.TransferOnSuccession(sect, deadLeader, heir);
-                sect.HeritageGen = newGen;
-                PersistLeader(sect, heir, false);
-                SectOrgSuccessionService.RefreshAll(sect, successionState);
+                sect.MemberIds.Remove(deadLeader.getID());
+                SectOrgSuccessionService.TransferOnSuccession(sect, deadLeader, heir);
+                int newGen = sect.HeritageGen;
                 DSDebug.Verbose($"[GeneCultivation] 首领 {deadLeader.getName()} 陨落，{heir.getName()} 继任组织 [{sect.Name}] 第{newGen}任首领");
                 DSEventManager.RecordEvent(DSEventType.Faction,
                     string.Format(UILocalization.Get("sect_succession_title"), sect.Name),

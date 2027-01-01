@@ -246,7 +246,28 @@ namespace Code.UI
             return wrap;
         }
 
-        /// <summary>条目名与品质信息能同行时两端对齐，否则按上下两行排版。</summary>
+        /// <summary>成对指标保留等宽列，任意一项放不下时一起改用整行。</summary>
+        public static bool PairFits(float width, float gap, float firstWidth, float secondWidth)
+        {
+            return width >= 2f * Max(firstWidth, secondWidth) + gap;
+        }
+
+        /// <summary>能力系列共十二项，按完整行排列；“全部”独占首行。</summary>
+        public static int SeriesColumns(float width, float gap, float itemWidth)
+        {
+            if (width >= 4f * itemWidth + 3f * gap) return 4;
+            if (width >= 3f * itemWidth + 2f * gap) return 3;
+            return PairFits(width, gap, itemWidth, itemWidth) ? 2 : 1;
+        }
+
+        /// <summary>详情字段使用固定标题列。留不出正文阅读宽度时标题独占一行。</summary>
+        public static float FieldBodyWidth(float width, float gap, float labelWidth, float minBodyWidth)
+        {
+            float rest = width - gap - labelWidth;
+            return rest >= minBodyWidth ? rest : width;
+        }
+
+        /// <summary>条目名与品质信息能同行时两端对齐，否则按实际换行高度上下排版。</summary>
         public static void SplitLabel(float width, float gap, float nameW, float nameH, float metaW, float metaH,
             out UiBox name, out UiBox meta)
         {
@@ -258,7 +279,7 @@ namespace Code.UI
                 return;
             }
             name = new UiBox(0f, 0f, width, nameH);
-            meta = new UiBox(0f, name.Bottom + gap * 0.25f, width, metaH);
+            meta = new UiBox(0f, name.Bottom + gap * 0.6f, width, metaH);
         }
         private static float Max(float pA, float pB) { return pA > pB ? pA : pB; }
         private static float Min(float pA, float pB) { return pA < pB ? pA : pB; }

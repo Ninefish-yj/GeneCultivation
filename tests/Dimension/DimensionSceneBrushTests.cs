@@ -1,5 +1,6 @@
 #if UNIT_TESTS
 using System.Linq;
+using System.Collections.Generic;
 using Code.Dimension;
 using Xunit;
 
@@ -56,7 +57,7 @@ namespace GeneCultivation.Tests
         public void NativeTileToolsWritePersistentTerrain(string tool, string expected)
         {
             Assert.Equal(expected, DimensionSceneBrush.DrawTile(tool));
-            Assert.True(DimensionSceneBrush.Editable(expected));
+            Assert.True(DimensionSceneBrush.EditableGround(expected));
         }
 
         [Fact]
@@ -67,10 +68,157 @@ namespace GeneCultivation.Tests
             Assert.Equal("deep_ocean", DimensionSceneBrush.SeedGrass("deep_ocean"));
             foreach (string id in new[] { "soil_low:wall_iron", "snow_block", "lava0", "border_water" })
             {
-                Assert.False(DimensionSceneBrush.Editable(id));
+                Assert.False(DimensionSceneBrush.EditableGround(id));
                 Assert.Null(DimensionSceneBrush.DrawTile(id));
                 Assert.Equal(id, DimensionSceneBrush.SeedGrass(id));
             }
+        }
+
+        private static DimensionSceneTerrainTools TerrainTools()
+        {
+            var tools = new DimensionSceneTerrainTools();
+            tools.RegisterGround("soil_low", "soil_high", "sand", false);
+            tools.RegisterGround("soil_high", "hills", "soil_low", false);
+            tools.RegisterGround("hills", "mountains", "soil_high", false);
+            tools.RegisterGround("mountains", "summit", "hills", false);
+            tools.RegisterGround("summit", "", "mountains", false);
+            tools.RegisterGround("sand", "soil_low", "pit_shallow_waters", false);
+            tools.RegisterGround("shallow_waters", "sand", "pit_shallow_waters", true);
+            tools.RegisterGround("pit_shallow_waters", "sand", "pit_close_ocean", false);
+            tools.RegisterGround("pit_close_ocean", "pit_shallow_waters", "pit_deep_ocean", false);
+            tools.RegisterGround("pit_deep_ocean", "pit_close_ocean", "", false);
+            tools.RegisterSeed("seeds_grass", "grass_low", "grass_high");
+            tools.RegisterSeed("seeds_jungle", "jungle_low", "jungle_high");
+            return tools;
+        }
+
+        [Fact]
+        public void SeedsUseRegisteredLowAndHighLayersAndNeverReplaceSpecialTiles()
+        {
+            var tools = TerrainTools();
+            Assert.True(tools.HasSeed("seeds_jungle"));
+            Assert.False(tools.HasSeed("fertilizer_plants"));
+            Assert.Equal("soil_low:jungle_low", tools.Apply("seeds_jungle", "soil_low:grass_low", null));
+            Assert.Equal("soil_high:jungle_high", tools.Apply("seeds_jungle", "soil_high", null));
+            Assert.Equal("soil_high:grass_high", tools.Apply("seeds_grass", "soil_high:jungle_high", null));
+            foreach (string id in new[] { "sand", "hills", "shallow_waters", "soil_low:wall_iron",
+                "soil_high:tnt", "soil_low:jungle_high", "border_water", "lava0" })
+                Assert.Equal(id, tools.Apply("seeds_jungle", id, null));
+            Assert.Equal("soil_low:wall_iron", tools.Apply("finger", "soil_low:wall_iron", "soil_low"));
+            Assert.Equal("soil_low:wall_iron", tools.Apply("shovel_minus", "soil_low:wall_iron", null));
+        }
+
+        [Fact]
+        public void ElevationRemovesOverlayFirstAndBucketDrainsWaterToItsActualPit()
+        {
+            var tools = TerrainTools();
+            Assert.Equal("soil_high", tools.Apply("spade", "soil_high:jungle_high", null));
+            Assert.Equal("soil_low", tools.Apply("shovel_plus", "soil_low:grass_low", null));
+            Assert.Equal("soil_low", tools.Apply("shovel_minus", "soil_low:jungle_low", null));
+            Assert.Equal("soil_high", tools.Apply("shovel_plus", "soil_low", null));
+            Assert.Equal("sand", tools.Apply("shovel_minus", "soil_low", null));
+            Assert.Equal("summit", tools.Apply("shovel_plus", "summit", null));
+            Assert.Equal("pit_deep_ocean", tools.Apply("shovel_minus", "pit_deep_ocean", null));
+            Assert.Equal("pit_shallow_waters", tools.Apply("bucket", "shallow_waters", null));
+            Assert.Equal("pit_shallow_waters", tools.Apply("bucket", "pit_shallow_waters", null));
+            Assert.Equal("shallow_waters", tools.Apply("spade", "shallow_waters", null));
+        }
+
+        [Fact]
+        public void FingerAndShovelStateCannotLeakBetweenGesturesOrMaps()
+        {
+            var brush = new DimensionSceneBrush();
+            var a = new DimensionMapRect(256, 0, 64, 64);
+            var b = new DimensionMapRect(320, 0, 64, 64);
+            Assert.True(brush.Capture(a, 1, true));
+            Assert.Equal("soil_low:jungle_low", brush.BeginTool("finger", "soil_low:jungle_low"));
+            Assert.False(brush.Capture(b, 2, false));
+            Assert.True(brush.Capture(a, 3, false));
+            Assert.Equal("soil_low:jungle_low", brush.BeginTool("finger", "sand"));
+            Assert.True(brush.Capture(b, 4, true));
+            Assert.Null(brush.BeginTool("finger", null));
+            Assert.Null(brush.BeginTool("finger", "sand"));
+            Assert.True(brush.Capture(b, 5, true));
+            Assert.Equal("sand", brush.BeginTool("finger", "sand"));
+            brush.BeginTool("shovel_minus", "sand");
+            Assert.True(brush.FirstStep(75));
+            Assert.False(brush.FirstStep(75));
+            Assert.True(brush.FirstStep(76));
+            brush.Capture(a, 6, true);
+            brush.BeginTool("shovel_minus", "sand");
+            Assert.True(brush.FirstStep(75));
+        }
+
+        [Fact]
+        public void SpawnListsChooseOneEligibleCandidateWithoutUsingTheSingleId()
+        {
+            string Eligible(string id) => id == "human" || id == "orc" || id == "elf" ? id : null;
+            Assert.Equal("human", DimensionScenePlacement.Choose("human", null, 1, 1, Eligible));
+            Assert.Equal("elf", DimensionScenePlacement.Choose("elf", new string[0], 2, 2, Eligible));
+            Assert.Null(DimensionScenePlacement.Choose("human", new[] { "dragon" }, 1, 1, Eligible));
+            var choices = new[] { "orc", "dragon", "elf" };
+            var selected = new HashSet<string>();
+            for (int i = 1; i < 20; i++)
+            {
+                string unit = DimensionScenePlacement.Choose("human", choices, 1, i, Eligible);
+                Assert.Equal(unit, DimensionScenePlacement.Choose("human", choices, 1, i, Eligible));
+                selected.Add(unit);
+            }
+            Assert.True(selected.SetEquals(new[] { "orc", "elf" }));
+        }
+
+        [Fact]
+        public void RepeatedPlacementUsesFreeNeighborsOnlyAndCannotWrapOrCrossBarriers()
+        {
+            var grid = new DimensionLiveGrid(SoilMap(), tile => tile == "soil_high");
+            var occupied = new HashSet<int>();
+            bool Allowed(int x, int y) => x != 62 || y != 0;
+            int? Place(int x, int y, bool repeat) =>
+                DimensionScenePlacement.Landing(grid, x, y, repeat, occupied, Allowed);
+            Assert.Equal(63, Place(63, 0, false));
+            occupied.Add(63);
+            Assert.Null(Place(63, 0, false));
+            Assert.Equal(127, Place(63, 0, true));
+            occupied.Add(127);
+            Assert.Null(Place(63, 0, true));
+            Assert.Null(Place(62, 0, true));
+            occupied.Remove(127);
+            grid.Set(63, 1, "deep_ocean");
+            Assert.Null(Place(63, 1, true));
+            Assert.Null(Place(63, 0, true));
+        }
+
+        private static DimensionRleTerrainMap SoilMap()
+        {
+            var map = new DimensionRleTerrainMap
+            {
+                ZonesX = 1, ZonesY = 1, TileIds = new List<string> { "soil_high" },
+                TileArray = new int[64][], TileAmounts = new int[64][]
+            };
+            for (int y = 0; y < map.HeightTiles; y++)
+            {
+                map.TileArray[y] = new[] { 0 };
+                map.TileAmounts[y] = new[] { map.WidthTiles };
+            }
+            return map;
+        }
+
+        [Fact]
+        public void PaintedBiomeSurvivesRleReloadWithoutChangingTheOtherGrid()
+        {
+            var map = SoilMap();
+            var other = new DimensionLiveGrid(map, _ => true);
+            var painted = new DimensionLiveGrid(map, _ => true);
+            var ecology = new DimensionEcology(painted, 3, (_, _) => { });
+            var tools = TerrainTools();
+            ecology.Set(63, 63, tools.Apply("seeds_jungle", painted.Get(63, 63), null));
+            ecology.Set(62, 63, tools.Apply("finger", painted.Get(62, 63), painted.Get(63, 63)));
+            painted.WriteTo(map);
+            var restored = new DimensionLiveGrid(map, _ => true);
+            Assert.Equal("soil_high:jungle_high", restored.Get(63, 63));
+            Assert.Equal("soil_high:jungle_high", restored.Get(62, 63));
+            Assert.Equal("soil_high", restored.Get(61, 63));
+            Assert.Equal("soil_high", other.Get(63, 63));
         }
     }
 }

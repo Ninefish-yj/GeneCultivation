@@ -62,8 +62,7 @@ namespace Code.Dimension
         internal static void Breed(SavedMap map, DimensionLiveGrid grid, long month, Func<int, int, bool> blocked)
         {
             if (map.actors_data.Count < 2) return;
-            var law = map.worldLaws.list.Find(item => item.name == WorldLawLibrary.world_law_animals_babies.id);
-            if (law == null) throw new InvalidDataException("维度地图缺少动物繁殖法则");
+            var law = DimensionLaws.Option(map, WorldLawLibrary.world_law_animals_babies);
             if (!law.boolVal) return;
 
             double now = month * 5d;

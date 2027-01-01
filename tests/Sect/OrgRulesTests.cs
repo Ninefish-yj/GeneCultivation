@@ -135,6 +135,40 @@ namespace GeneCultivation.Tests.Sect
         }
 
         [Fact]
+        public void Actions_AnnualSlots_PrioritizeRemainingEmergenciesAfterManualAction()
+        {
+            var ctx = DrillContext();
+            ctx.HasActiveRift = true;
+            ctx.HasDisaster = true;
+            var completed = new List<SectActionType> { SectActionType.JointDrill };
+            Assert.Equal(SectActionType.RiftResponse, SectActionRules.ChooseAiAction(ctx, completed));
+            completed.Add(SectActionType.RiftResponse);
+            Assert.Equal(SectActionType.DisasterRelief, SectActionRules.ChooseAiAction(ctx, completed));
+        }
+
+        [Fact]
+        public void Actions_SmallTeam_CannotInventMembersOrRepeatTheOnlyAvailableAction()
+        {
+            var ctx = DrillContext();
+            ctx.MemberCount = 1;
+            ctx.HasActiveRift = true;
+            ctx.HasDisaster = true;
+            ctx.ResearchData = ctx.ResearchCap;
+            Assert.Equal(1, SectActionRules.ResolveSquadSize(ctx, SectActionType.RiftResponse));
+            Assert.Equal(SectActionType.RecruitTrial, SectActionRules.ChooseAiAction(ctx, null));
+            var completed = new List<SectActionType> { SectActionType.RecruitTrial };
+            Assert.Equal(SectActionType.None, SectActionRules.ChooseAiAction(ctx, completed));
+        }
+
+        [Fact]
+        public void Actions_Survey_RewardsTreasury()
+        {
+            var def = SectActionRules.GetDef(SectActionType.ResourceSurvey);
+            Assert.Equal(14f, def.BaseTreasuryReward);
+            Assert.Equal(0f, def.BaseResearchReward);
+        }
+
+        [Fact]
         public void Actions_AiChoice_PrefersEmergencyThenPolicy()
         {
             var ctx = DrillContext();

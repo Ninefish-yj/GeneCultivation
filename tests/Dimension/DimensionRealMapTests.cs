@@ -376,7 +376,7 @@ namespace GeneCultivation.Tests
         private static string Source(string file) => File.ReadAllText(Path.Combine(RepoRoot(), "Code", "Dimension", file));
 
         [Fact]
-        public void InitDoesNotLoadOrModifyTheMainWorldAndOnlyTravelLoadsMaps()
+        public void InitDoesNotLoadOrModifyHomeAndCollapseUsesTheScheduledLoader()
         {
             string source = Source("DimensionRealmManager.cs");
             int start = source.IndexOf("public static void Init()");
@@ -396,6 +396,16 @@ namespace GeneCultivation.Tests
             Assert.DoesNotContain(".loadData(", runtime);
             Assert.DoesNotContain("new SavedMap(", runtime);
             Assert.Contains(".loadData(", Source("DimensionRealmManager.Travel.cs"));
+            string travel = Source("DimensionRealmManager.Travel.cs");
+            Assert.Contains("!IsVisiting && _world.Collapsed.Count > 0", travel);
+            Assert.Contains("target = PrepareAccretion(load)", travel);
+            Assert.True(travel.IndexOf("MapBox.width != load.Width") < travel.IndexOf("_world.Collapsed.RemoveRange"));
+            string collapse = Source("DimensionRealmManager.Spaces.cs");
+            Assert.True(collapse.IndexOf("QueueAccretion(pSpace)") >= 0);
+            Assert.True(collapse.IndexOf("QueueAccretion(pSpace)") < collapse.IndexOf("_spaces.Remove(oldOwnerId)"));
+            string merge = Source("DimensionRealmManager.Accretion.cs");
+            Assert.Contains("DimensionTerrainTransfer.Apply(", merge);
+            Assert.Contains("DimensionEntityTransfer.Apply(", merge);
             Assert.Contains("DimensionLayout.BuildTerrain(", Source("DimensionRealmManager.Worlds.cs"));
         }
 

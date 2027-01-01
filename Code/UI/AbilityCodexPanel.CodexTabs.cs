@@ -24,7 +24,7 @@ namespace Code.UI
 			(GUILayoutOption[])(object)new GUILayoutOption[2] { GUILayout.Width(LeftPanelWidth), GUILayout.Height(_archiveArea.height) }), LeftScrollArea());
 		GUILayout.BeginVertical(CosmicWidgets.PanelStyle(), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
 		DSGUIHelper.ColoredLabel(UILocalization.Get(TabKeys[(int)_currentTab]), DSUITheme.TitleText, _currentFontSize + 1, FontStyle.Bold);
-		DSGUIHelper.Separator();
+		DrawSeparator();
 		DrawAbilityFilterPanel();
 		GUILayout.EndVertical();
 		Code.UI.DSUIScroll.End();
@@ -42,6 +42,11 @@ namespace Code.UI
 	private void DrawCodexPage(Rect area)
 	{
 	    if (area.width < 120f || area.height < 100f) return;
+	    if (_currentTab == Tab.Home)
+	    {
+	        DrawLibraryHome(area);
+	        return;
+	    }
 
 	    float padX = UIScale.Px(14f), padY = UIScale.Px(10f), gap = UIScale.Px(12f);
 	    float cardGap = Mathf.Max(SpacingLarge, UIScale.Px(10f));
@@ -69,6 +74,7 @@ namespace Code.UI
 
 	    Rect nav = RealmCodexToRect(plan.Nav, area);
 	    DrawRealmNavRail(nav);
+	    if (_currentTab == Tab.Home) return;
 	    if (_currentTab != Tab.RealmCodex)
 	    {
 	        DrawArchiveAndList(plan);
@@ -112,8 +118,7 @@ namespace Code.UI
 	        var entry = new CosmicWidgets.NavEntry(UILocalization.Get(TabKeys[(int)tabId]), TabCodes[(int)tabId]);
 	        if (CosmicWidgets.NavItem(itemRect, entry, _currentTab == tabId) && _currentTab != tabId)
 	        {
-	            _currentTab = tabId;
-	            _genericScroll = _leftScroll = _realmPathScroll = _realmCardsScroll = Vector2.zero;
+	            SelectChapter(tabId);
 	        }
 	    }
 	    DSUIScroll.End();
@@ -429,8 +434,11 @@ namespace Code.UI
 		DrawPageIntro(UILocalization.Get(TabKeys[(int)Tab.Stats]), Bi(UILocalization.Get("codex_global_stats"), "Global statistics of civilizations and cultivation"));
 		GUILayout.BeginVertical(CosmicWidgets.PanelStyle());
 		CultivationStats statsSnapshot = AnnualTickManager.GetStatsSnapshot();
-		GUILayout.Label(string.Format(UILocalization.Get("stats_summary_fmt"), statsSnapshot.TotalCultivators, statsSnapshot.AverageTurbulence), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
-		GUILayout.Label(string.Format(UILocalization.Get("last_settlement_fmt"), AnnualTickManager.LastSettledCount, AnnualTickManager.LastSettleDurationMs), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+		DSGUIHelper.ColoredLabel(string.Format(UILocalization.Get("stats_summary_fmt"),
+			statsSnapshot.TotalCultivators, statsSnapshot.AverageTurbulence), DSUITheme.TitleText, _currentFontSize, FontStyle.Bold);
+		GUILayout.Space(SpacingSmall);
+		DSGUIHelper.ColoredLabel(string.Format(UILocalization.Get("last_settlement_fmt"),
+			AnnualTickManager.LastSettledCount, AnnualTickManager.LastSettleDurationMs), DSUITheme.SecondaryText, _currentFontSize - 1);
 		if (World.world != null)
 		{
 			float num4 = (float)World.world.getCurWorldTime();
@@ -440,6 +448,7 @@ namespace Code.UI
 			{
 				num6 = 12;
 			}
+			GUILayout.Space(SpacingSmall);
 			GUILayout.Label(string.Format(UILocalization.Get("current_year_fmt"), num5, num6), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		}
 		GUILayout.EndVertical();
@@ -471,22 +480,34 @@ namespace Code.UI
 				num7 = tierDist[i];
 			}
 		}
-		float trackW = Mathf.Min(250f, ListWidth * 0.38f);
+		GUIStyle rowStyle = DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true);
+		float trackW = Mathf.Min(UIScale.Px(250f), ListWidth * 0.38f);
+		float nameWidth = ListWidth - trackW - SpacingMedium;
+		bool inline = true;
+		for (int j = 0; j < array.Length; j++)
+		{
+			array[j] = $"{j + 1,2}. {array[j]}: {tierDist[j]}";
+			if (rowStyle.CalcSize(new GUIContent(array[j])).x > nameWidth) inline = false;
+		}
 		for (int j = 0; j < 13; j++)
 		{
-			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-			GUILayout.Label($"{j + 1,2}. {array[j]}: {tierDist[j]}", DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
-			GUILayout.Space(SpacingMedium);
-			float lineH = DSGUIStylePool.LineH(_currentFontSize);
-			Rect track = GUILayoutUtility.GetRect(trackW, lineH, GUILayout.Width(trackW), GUILayout.Height(lineH));
-			CosmicWidgets.ProgressTrack(new Rect(track.x, track.center.y - 2.5f, track.width, 5f),
+			if (inline) GUILayout.BeginHorizontal();
+			GUILayout.Label(array[j], rowStyle, GUILayout.Width(inline ? nameWidth : ListWidth));
+			GUILayout.Space(inline ? SpacingMedium : SpacingSmall);
+			float barH = UIScale.Px(5f);
+			float slotH = inline ? DSGUIStylePool.LineH(_currentFontSize) : barH;
+			Rect track = GUILayoutUtility.GetRect(0f, slotH, GUILayout.Width(inline ? trackW : ListWidth), GUILayout.Height(slotH));
+			CosmicWidgets.ProgressTrack(new Rect(track.x, track.center.y - barH * 0.5f, track.width, barH),
 			    (float)tierDist[j] / num7, DSUITheme.GetTierColor(j + 1));
-			GUILayout.EndHorizontal();
-			GUILayout.Space(SpacingSmall);
+			if (inline) GUILayout.EndHorizontal();
+			GUILayout.Space(inline ? SpacingSmall : SpacingMedium);
 		}
-		DrawSeparator();
+		GUILayout.Space(SpacingMedium);
+		GUILayout.BeginVertical(CosmicWidgets.PanelStyle());
 		GUILayout.Label(string.Format(UILocalization.Get("global_counts_fmt"), SectManager.GetAllSects().Count, DisasterManager.GetRiftCount(), Code.Dimension.DimensionRealmManager.GetInhabitantCount()), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+		GUILayout.Space(SpacingSmall);
 		GUILayout.Label(string.Format(UILocalization.Get("barrier_status_fmt"), DisasterManager.GetBarrierIntegrity(), DisasterManager.GetBarrierStatus()), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+		GUILayout.EndVertical();
 
 		Code.UI.DSUIScroll.End();
 	}

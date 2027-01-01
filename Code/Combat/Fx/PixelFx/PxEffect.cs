@@ -131,6 +131,7 @@ namespace Code.Combat.Fx.PixelFx
             Add(PxEnergyCore.FireMeta, () => new PxEnergyCore(PxEnergyCore.FirePalette, 35));
             Add(PxDivineShield.FireMeta, () => new PxDivineShield(PxDivineShield.FirePalette, 29f, 8));
 
+            PxTechVolt.Register(Add);
             RegisterDiscovered();
         }
 

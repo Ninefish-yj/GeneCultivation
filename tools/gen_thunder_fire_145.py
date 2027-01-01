@@ -696,9 +696,24 @@ print("quality chains written")
 
 # ---------------------------------------------------------------- 技巧行 / 演出表 / 名册
 KIND_MAP = {"遥射": "Ranged", "近战": "Melee", "咒蚀": "Hex", "辅佑": "Boon", "身法": "Mobility", "场域": "Field"}
-THUNDER_FX = ["arc_slash", "arc_shot", "drop_launch", "drop_bolt", "chain_leap", "chain_dart", "lash_wrap", "lash_trip",
-              "cloud_veil", "cloud_drizzle", "veins_guard", "veins_charge", "step_dash", "step_afterglow",
-              "pillar_strike", "pillar_pin", "lord_command", "lord_summon"]
+def thunder_layer(entry, slot, kind, effect, pattern):
+    # 先按实际结算判定跟随对象。部分旧行的“辅佑”仍然是对敌伤害。
+    anchor = "Target"
+    if effect in ("Buff", "Move"):
+        shape = "Guard" if effect == "Buff" else "Step"
+        anchor = "Self"
+    elif pattern == "Field":
+        shape = "Fissure" if effect == "Terrain" else "Storm"
+        anchor = "Ground"
+    elif kind == "Melee" and pattern in ("Burst", "Beam", "Projectile"):
+        shape = "Slash"
+    elif kind == "Hex" and pattern in ("Beam", "Burst"):
+        shape = "Mark"
+    else:
+        shape = {"Burst": "Burst", "Beam": "Beam", "Projectile": "Dart",
+                 "Chain": "Chain", "Wave": "Wave", "Attach": "Bind", "Summon": "Summon"}[pattern]
+    # 同一超能的不同招式使用不同的几何变体，增删其他条目不影响原有编排。
+    return "volt-%s-%d" % (shape, (entry + slot) % 5), anchor
 # 复用现役非九律火系行已登记的 px-tech-*（这些 fx 已过 PixelFxTechExtraTests 的画布/时长/配色校验）
 FIRE_FX = ["dengxin_dianzhang", "changming_yinran", "canjin_zhuoyin", "suishi_jianxing", "yinxin_chuandao",
            "liaoxin_huolu", "rongdi_tanzhuo", "liuhuo_xixian", "ronghe_tangkai", "xiaogu_shuanshu", "yuhuo_yaqi",
@@ -828,19 +843,16 @@ if old_doc in s:
 open(p, "w", encoding="utf-8", newline="\n").write(s)
 print("roster wired")
 
-# 4) 演出表：复用现役雷/火 px-tech-*，一层主层
+# 4) 一层主层，雷系按结算与攻击形态绘制，驭火沿用原映射。
 FXDIR = os.path.join(REPO, "Code", "Combat", "Fx", "PixelFx")
 tf_rows = []
-idx = 0
 for p0 in tech_plans:
     num = p0["entry"]
-    is_fire = num >= 427
-    pool = FIRE_FX if is_fire else THUNDER_FX
-    fx = pool[idx % len(pool)]; idx += 1
-    kind = p0["kind"]
-    if is_fire and p0["i"] == 4 and num <= 435 and idx % 1 == 0:
-        pass
-    anchor = "Self" if kind in ("Boon", "Mobility") else ("Ground" if p0["pattern"] == "Field" else "Target")
+    if num >= 427:
+        fx = FIRE_FX[((num - 427) * 5 + p0["i"]) % len(FIRE_FX)]
+        anchor = "Ground" if p0["pattern"] == "Field" else "Target"
+    else:
+        fx, anchor = thunder_layer(num, p0["i"], KIND_MAP[p0["kind"]], p0["effect"], p0["pattern"])
     tf_rows.append((p0["id"], "px-tech-" + fx, anchor))
 # 确保 id 无重复
 assert len({x[0] for x in tf_rows}) == len(tf_rows)
@@ -848,7 +860,7 @@ lines = ["using System;", "using System.Collections.Generic;", "",
          "// 性能与移植说明：本文件只放技巧演出的序列表与纯判定，不引 UnityEngine，便于单元测试直接跑。",
          "namespace Code.Combat.Fx.PixelFx", "{",
          "    /// <summary>",
-         "    /// 雷系全篇 / 驭雷链 / 驭火链技巧演出表（489 条）：全部复用现役已注册 px-tech-*（不新建特效类），与 TechniqueRows 一一对应。",
+         "    /// 雷系按结算和攻击形态选用演出，驭火保留原映射。由 tools/gen_thunder_fire_145.py 生成。",
          "    /// </summary>",
          "    public static partial class PxTechniqueTable", "    {",
          "        internal static readonly Dictionary<string, PxLayerSpec[]> RowsThunderFire = new Dictionary<string, PxLayerSpec[]>(StringComparer.Ordinal)",

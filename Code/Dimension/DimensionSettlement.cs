@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Code.Dimension
 {
-    // 不创建原版城市或战争。只更新已有工地、住宅和交战双方，死亡与归属清算由原版负责。
+    // 居民行动与城市规划分开结算。新工地建成前只能施工，不能入住。
     internal sealed class DimensionSettlement
     {
         private readonly SavedMap _map;
@@ -15,6 +15,10 @@ namespace Code.Dimension
         private readonly Dictionary<int, ActorData> _guards = new Dictionary<int, ActorData>();
         private readonly HashSet<long> _worked = new HashSet<long>();
         private readonly HashSet<long> _engaged = new HashSet<long>();
+        private DimensionGuardPursuit _pursuit;
+
+        // 仅独立维度启用追击。主世界快照继续只结算原有相邻交手。
+        internal void EnableGuardPursuit() => _pursuit = new DimensionGuardPursuit(_grid, _blocked);
 
         internal DimensionSettlement(SavedMap map, DimensionLiveGrid grid, Predicate<int> blocked)
         {
@@ -23,7 +27,13 @@ namespace Code.Dimension
             _blocked = blocked;
             foreach (var b in map.buildings)
                 if (b.state == BuildingState.Normal && b.cityID > 0) _homes.Add(b.id, b);
-            foreach (var war in map.wars)
+            ReadWars();
+        }
+
+        private void ReadWars()
+        {
+            _enemies.Clear();
+            foreach (var war in _map.wars)
             {
                 if (war.winner != WarWinner.Nobody) continue;
                 foreach (long a in war.list_attackers)
@@ -36,6 +46,8 @@ namespace Code.Dimension
             }
         }
 
+        internal void Register(BuildingData site) => _homes.Add(site.id, site);
+
         internal void Begin(long tick)
         {
             if (tick % DimensionEcology.StepsPerSecond != 0) return;
@@ -46,11 +58,13 @@ namespace Code.Dimension
             foreach (var b in _homes.Values)
                 if (b.hasFlag("under_construction") &&
                     (!_sites.TryGetValue(b.cityID, out var site) || b.id < site.id)) _sites[b.cityID] = b;
+            if (_pursuit != null) ReadWars();
             if (_enemies.Count == 0) return;
             foreach (var a in _map.actors_data)
                 if (a.profession == UnitProfession.Warrior && a.civ_kingdom_id > 0 && a.health > 1 &&
                     a.transportID <= 0 && _grid.CanStand(a.x, a.y))
                     _guards[a.x + a.y * _grid.Width] = a;
+            _pursuit?.Plan(_guards, _enemies);
         }
 
         internal int? Act(ActorData actor, long tick)
@@ -60,7 +74,11 @@ namespace Code.Dimension
             bool guard = actor.profession == UnitProfession.Warrior && _enemies.Count > 0;
             if (!worker && !guard) return null;
             if (tick % DimensionEcology.StepsPerSecond != 0) return cell;
-            if (guard && Engage(actor)) return cell;
+            if (guard)
+            {
+                if (Engage(actor)) return cell;
+                return _pursuit?.Step(actor, cell, _guards);
+            }
             if (!worker) return null;
 
             bool building = _sites.TryGetValue(actor.cityID, out var target);
@@ -71,7 +89,7 @@ namespace Code.Dimension
             int dx = Distance(actor.x, target.mainX - area.left, target.mainX + area.right);
             int dy = Distance(actor.y, target.mainY - area.bottom, target.mainY + area.top);
             if (Math.Abs(dx) + Math.Abs(dy) > 1) return Approach(actor, dx, dy);
-            if (building && _worked.Add(target.id) && asset.has_sprite_construction)
+            if (building && target.hasFlag("under_construction") && _worked.Add(target.id) && asset.has_sprite_construction)
             {
                 target.change("construction_progress", 1);
                 target.get("construction_progress", out int progress, 0);

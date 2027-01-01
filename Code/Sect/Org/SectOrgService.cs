@@ -193,6 +193,7 @@ namespace Code.Sect
             if (pSect == null) throw new ArgumentNullException(nameof(pSect));
             SectOrgState state = SectOrgStore.GetOrMigrate(pSect);
             int level = SectManager.GetSectLevel(pSect);
+            if (state.SecondaryRoute != 0) return SectValidation.Fail("secondary_already_selected");
             SectValidation val = SectRouteRules.ValidateSecondary((SectRoute)state.Route, pSecondary, level);
             if (!val.Ok) return val;
             state.SecondaryRoute = (int)pSecondary;
@@ -238,9 +239,12 @@ namespace Code.Sect
                 var target = SectActionRules.ValidateConflictTarget(pSect.Id, pTargetId, SectManager.GetSect(pTargetId) != null);
                 if (!target.Ok) return target;
             }
+            string targetId = pType == SectActionType.HostileConflict ? pTargetId : "";
+            var validation = SectOrgActionService.ValidateQueue(pSect, state, pType, targetId, pMode);
+            if (!validation.Ok) return validation;
             state.QueuedAction = (int)pType;
-            state.QueuedTargetId = pTargetId ?? "";
-            state.QueuedConflictMode = (int)pMode;
+            state.QueuedTargetId = targetId;
+            state.QueuedConflictMode = (int)(pType == SectActionType.HostileConflict ? pMode : SectConflictMode.Confront);
             SectOrgStore.Save(pSect, state);
             return SectValidation.Pass();
         }
@@ -264,7 +268,15 @@ namespace Code.Sect
                 if (SectManager.FindActor(sect.MasterId) == null) continue;
                 SectOrgState state = SectOrgStore.GetOrMigrate(sect);
                 ApplyAnnualLoyalty(sect, state, year);
-                SectOrgActionService.ResolveAnnual(sect, state, year);
+                int slots = SectPolicyRules.GetActionSlots(SectManager.GetSectLevel(sect), (SectRoute)state.Route,
+                    (SectRoute)state.SecondaryRoute, (SectDevelopmentPolicy)state.DevelopmentPolicy);
+                var completed = new List<SectActionType>(slots);
+                while (completed.Count < slots)
+                {
+                    SectActionRecord action = SectOrgActionService.ResolveAnnual(sect, state, year, completed);
+                    if (action == null) break;
+                    completed.Add((SectActionType)action.ActionType);
+                }
                 SectOrgRelationService.RunAnnualDiplomacy(sect, state, year);
             }
             SectOrgRelationService.RunAnnualMerges(year);
@@ -280,7 +292,6 @@ namespace Code.Sect
                 if (m == null || !m.isAlive()) continue;
                 int rank = CultivationData.GetSectRank(m);
                 float delta = SectOrgBonusRules.GetAnnualLoyaltyDelta(pState, rank, lastOk);
-                if ((SectManagementPolicy)pState.ManagementPolicy == SectManagementPolicy.Strict) delta -= 0.5f;
                 float cur = CultivationData.GetSectLoyalty(m);
                 CultivationData.SetSectLoyalty(m, cur + delta);
             }
