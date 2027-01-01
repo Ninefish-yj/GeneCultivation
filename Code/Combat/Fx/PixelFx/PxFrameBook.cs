@@ -580,6 +580,19 @@ namespace Code.Combat.Fx.PixelFx
         }
 
         /// <summary>
+        /// 带椭圆软遮罩的直通色贴图：在目标画布以 (pClipCx,pClipCy) 为心、rx/ry 为半轴，
+        /// 从内圈 72% 起渐隐到边缘 0，用于复用手绘爆焰帧书时遮掉整幅画布的矩形裁切边。
+        /// 仅处理直通色帧书（palette=null）；索引帧书请继续用 BlitIndexed。
+        /// </summary>
+        public void BlitSoftEllipse(PxPainter p, int pFrame, float pSrcAnchorX, float pSrcAnchorY,
+            float pDstX, float pDstY, float pSx, float pSy, float pAlpha,
+            float pClipCx, float pClipCy, float pClipRx, float pClipRy)
+        {
+            lock (_io) BlitCore(p, pFrame, pSrcAnchorX, pSrcAnchorY, pDstX, pDstY, pSx, pSy, pAlpha, null,
+                pClipCx, pClipCy, pClipRx, pClipRy);
+        }
+
+        /// <summary>
         /// 索引帧上色贴图：帧书里存的是「该像素在其色板中的序号」（灰度 index*17），
         /// 这里按调用方给的条目色板 <paramref name="pPalette"/> 现查现上色。
         /// 共享手绘火元素图集走这条路：图集只存一份，颜色随条目色板走，
@@ -597,11 +610,13 @@ namespace Code.Combat.Fx.PixelFx
         /// 否则把像素的色板序号经 palette 查成实际颜色（索引帧书）。
         /// </summary>
         private void BlitCore(PxPainter p, int pFrame, float pSrcAnchorX, float pSrcAnchorY,
-            float pDstX, float pDstY, float pSx, float pSy, float pAlpha, uint[] palette)
+            float pDstX, float pDstY, float pSx, float pSy, float pAlpha, uint[] palette,
+            float pClipCx = -1f, float pClipCy = 0f, float pClipRx = 0f, float pClipRy = 0f)
         {
             if (!Ready || p == null || pSx <= 0.001f || pSy <= 0.001f) return;
             float alphaMul = pAlpha * p.Fade;
             if (alphaMul <= 0.004f) return;
+            bool clipOn = pClipRx > 0.001f && pClipRy > 0.001f;
             Decode(pFrame);
             PxFrame f = p.Frame;
             uint[] dst = f.Color;
@@ -633,7 +648,7 @@ namespace Code.Combat.Fx.PixelFx
                 int ix = (int)Math.Floor(u);
                 colOff[c] = (ix < 0 || ix >= W) ? -1 : ix * 4;
             }
-            bool opaqueAll = alphaMul >= 0.999f;
+            bool opaqueAll = alphaMul >= 0.999f && !clipOn;
             if (palN == 0)
             {
                 // 直通色帧书（真彩整段动画）：不查色板；整像素不透明且全局 alpha=1 时走直写快路径。
@@ -642,6 +657,14 @@ namespace Code.Combat.Fx.PixelFx
                     float v = pSrcAnchorY + ((dy + 0.5f) - pDstY) * invY;
                     int iy = (int)Math.Floor(v);
                     if (iy < 0 || iy >= H) continue;
+                    float ryNorm = 0f;
+                    float edgeY = 1f;
+                    if (clipOn)
+                    {
+                        float cyy = (dy + 0.5f - pClipCy) / pClipRy;
+                        ryNorm = cyy * cyy;
+                        if (ryNorm >= 1f) continue;
+                    }
                     int rowBase = iy * W * 4;
                     int dstRow = dy * fw + dx0;
                     for (int c = 0; c < cols; c++)
@@ -651,6 +674,15 @@ namespace Code.Combat.Fx.PixelFx
                         int so = rowBase + coff;
                         int sa = _decoded[so + 3];
                         if (sa == 0) continue;
+                        if (clipOn)
+                        {
+                            float cxx = (dx0 + c + 0.5f - pClipCx) / pClipRx;
+                            float md = cxx * cxx + ryNorm;
+                            if (md >= 1f) continue;
+                            float t = (1f - md) * (1f / 0.28f);
+                            edgeY = t >= 1f ? 1f : (t <= 0f ? 0f : t * t * (3f - 2f * t));
+                            if (edgeY <= 0.004f) continue;
+                        }
                         int di = dstRow + c;
                         int sr = _decoded[so], sg = _decoded[so + 1], sb = _decoded[so + 2];
                         if (sa == 255 && opaqueAll)
@@ -658,7 +690,7 @@ namespace Code.Combat.Fx.PixelFx
                             dst[di] = 0xFF000000u | ((uint)sb << 16) | ((uint)sg << 8) | (uint)sr;
                             continue;
                         }
-                        float a = sa * (1f / 255f) * alphaMul;
+                        float a = sa * (1f / 255f) * alphaMul * (clipOn ? edgeY : 1f);
                         if (a <= 0.004f) continue;
                         uint d = dst[di];
                         int da = (int)(d >> 24);

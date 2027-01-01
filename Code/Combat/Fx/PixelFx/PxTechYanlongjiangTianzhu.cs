@@ -19,17 +19,16 @@ namespace Code.Combat.Fx.PixelFx
     ///   浅有损真彩帧书 tianzhu_pillar.pxb（84 帧 / 锚 0,0 / 整画布 1:1 直通色贴）。
     ///   帧书本身是「龙口自脚下地面拔地昂起 → 龙首昂冲带动赤红火柱自下而上窜升、龙身缠柱上旋 →
     ///   柱顶炸开爆闪与火焰冲击环、柱底贴地火环外扩 → 柱散成漫天余烬」整段真实手绘动画（门禁 T6）。
-    ///   本类只补层：起手自地面上升的火星与脚底亮心跳、柱成爆闪叠层（柱顶白热闪 / 贴地冲击环 /
-    ///   贴地横掠热浪 / 冲天外溅火星）、地面焦红与余烬、余韵薄烟与飘散火星。
+    ///   本类只补细小火星与薄烟粒子：不叠任何程序化火舌/星刺/冲击环/白热圆核/焦痕底板，
+    ///   所有柱体、爆闪、冲击环、火焰形态全部由帧书 tianzhu_pillar 自身承载（避免粗糙图元盖在手绘动画上）。
     ///
     /// 帧号 ↔ 时刻：渲染器第 i 帧（0 基）时刻 t=(i+1)/fps；帧书第 i 帧在渲染器第 i 帧播出。
     ///
     /// 四段（fxspec stageWindows）：
-    ///   ① 起势 0–0.433s (f0–f12)     龙口自单位脚下地面拔地昂起（帧书 f0–f12 自地面由小到大），火星自地面上升
-    ///   ② 上冲 0.433–1.55s (f13–f45) 龙首昂冲带动赤红火柱自下而上窜升（T1 发力跃升 f13/f12 ≈ 1.8×）
-    ///   ③ 柱成爆闪 1.55–2.30s (f46–f68) 火柱贯通冲天、柱顶炸开爆闪与火焰冲击环；叠层柱顶白热闪/贴地冲击环/
-    ///                                 横掠热浪/冲天火星（HitTime 1.77，BlastAt 1.70；帧书 f52←源 n50 爆闪峰值）
-    ///   ④ 余烬 2.30–2.80s (f69–f83)  天柱碎裂成漫天余烬（帧书四帧叠化 + 余烬渐暗），薄烟升起、火星飘散
+    ///   ① 起势 0–0.433s (f0–f12)     龙口自单位脚下地面拔地昂起（帧书 f0–f12 自地面由小到大），补少量上升火星
+    ///   ② 上冲 0.433–1.55s (f13–f45) 龙首昂冲带动赤红火柱自下而上窜升（T1 发力跃升 f13/f12 ≈ 1.8×，全由帧书承载）
+    ///   ③ 柱成爆闪 1.55–2.30s (f46–f68) 火柱贯通冲天、柱顶炸开爆闪与火焰冲击环（全由帧书 f52←源 n50 爆闪峰值承载），补外溅火星
+    ///   ④ 余烬 2.30–2.80s (f69–f83)  天柱碎裂成漫天余烬（帧书四帧叠化 + 余烬渐暗），薄烟与飘散火星
     /// </summary>
     public sealed class PxTechYanlongjiangTianzhu : IPxEffect
     {
@@ -52,15 +51,10 @@ namespace Code.Combat.Fx.PixelFx
 
         // 四段边界（帧号：0.4333s→f13，1.55s→f46，2.30s→f69）
         private const float WindEnd = 0.4333f;  // f0–f12
-        private const float SurgeEnd = 1.55f;   // f13–f45
-        private const float BurnEnd = 2.30f;    // f46–f68
         private const int BookFrames = 84;
         // 起手龙口拔地昂起的脚底原点（与 meta 锚点同点：单位脚下）
         private const float OrbX = 240f;
         private const float OrbY = 224f;
-        // 柱顶爆闪亮核在 480×270 画布的实测位置（新画风视频源 n50 柱顶爆闪中心 ≈ (195,43)→画布 (240,46)）
-        private const float BlastX = 240f;
-        private const float BlastY = 46f;
 
         /// <summary>本条 8 阶色板（roster palette 原序；通用火件按此上色）。</summary>
         private static readonly uint[] Pal =
@@ -128,17 +122,7 @@ namespace Code.Combat.Fx.PixelFx
         public void DrawBack(PxPainter p)
         {
             float t = _t;
-            // 柱成后地面焦红：自柱底火环向外铺开、余韵渐冷（「所过之处万物被碾成温热的灰」）
-            float sc = PxMath.Seg(t, BlastAt, BlastAt + 0.20f);
-            if (sc > 0f)
-            {
-                float cool = 1f - 0.45f * PxMath.Seg(t, BlastAt + 0.55f, Duration);
-                float a = 0.88f * sc * cool;
-                float grow = 0.82f + 0.24f * PxMath.OutCubic(sc);
-                PxProc.ScorchPatch(p,  0.15f, CenterX, GroundY - 1f, grow, grow, a, PalGround);
-                PxProc.ScorchPatch(p,  0.50f, CenterX - 104f, GroundY - 1f, 0.66f * grow, 0.72f, a * 0.82f, PalGround);
-                PxProc.ScorchPatch(p,  0.85f, CenterX + 104f, GroundY - 1f, 0.66f * grow, 0.72f, a * 0.82f, PalGround);
-            }
+            // 只保留地面余烬（细小火星粒）：不画程序化焦痕底板，避免在帧书下露出粗糙色块。
             // 地面余烬一排（柱成后出现，沿地渐冷）
             if (t > BlastAt + 0.15f)
             {
@@ -162,12 +146,11 @@ namespace Code.Combat.Fx.PixelFx
             float t = _t;
             DrawWindup(p, t);
             DrawPillar(p, t);
-            DrawPillarFlames(p, t);
             DrawBlast(p, t);
             DrawAfter(p, t);
         }
 
-        /// <summary>① 起势：龙口自单位脚下地面拔地昂起——自地面向上升腾的火星 + 脚底亮心跳（帧书 f0–f12 已带由小到大）。</summary>
+        /// <summary>① 起势：只补细小上升火星；圆形亮核/火舌/星刺等粗糙程序化图元一律不叠在帧书上。</summary>
         private void DrawWindup(PxPainter p, float t)
         {
             if (t > WindEnd + 0.03f) return;
@@ -186,11 +169,6 @@ namespace Code.Combat.Fx.PixelFx
                 PxProc.EmberGrain(p,  EmberU(sa), px, py, 0.30f + 0.18f * sd, 0.30f + 0.18f * sd,
                                  (0.42f + 0.48f * u) * tw * fade * a, PalEmber);
             }
-            float beat = 0.5f + 0.5f * (float)Math.Sin(t * 18f);
-            float wa = PxMath.Seg(t, 0f, 0.14f) * a;
-            float ws = 0.20f + 0.16f * u + 0.04f * beat;
-            PxProc.WhiteCore(p,  0.08f + 0.10f * u, OrbX, OrbY - 6f,
-                             ws, ws * 0.72f, 0.55f * wa * (0.85f + 0.15f * beat), Pal);
         }
 
         /// <summary>②③④ 炎龙天柱本体：整段连续动画帧书 tianzhu_pillar 逐帧播放（480×270 全画布 1:1，锚 0,0）。</summary>
@@ -209,101 +187,10 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        /// <summary>
-        /// ②③ 柱身焰舌层：火柱自下而上冲天时，沿柱身（下/中/上三层）自地面向上窜的竖向焰舌，
-        /// 强化「自下而上」的冲势与柱体赤红火焰体量；柱成爆闪时最盛，余烬段渐弱。
-        /// </summary>
-        private void DrawPillarFlames(PxPainter p, float t)
-        {
-            float grow = PxMath.Seg(t, WindEnd, 0.86f);
-            float fade = 1f - PxMath.Seg(t, 2.16f, 2.64f);
-            float s = grow * fade;
-            if (s <= 0.01f) return;
-            for (int i = 0; i < 5; i++)
-            {
-                float sd = _Frac(i * 0.7548776f + 0.47f);
-                float sway = 5f * (float)Math.Sin(t * 9f + i * 1.7f);
-                float x = CenterX + (i - 2) * 15f + sway;
-                float baseY = i < 2 ? GroundY - 4f : (i < 4 ? GroundY - 92f : GroundY - 152f);
-                float flick = 0.78f + 0.22f * (float)Math.Sin(t * 21f + i * 1.3f);
-                float sy = (1.00f + 0.72f * sd) * (0.55f + 0.45f * grow);
-                float sx = 0.34f + 0.15f * sd;
-                PxProc.FlameTongue(p,  0.5f, x, baseY, sx, sy,
-                                 0.60f * s * flick, i % 2 == 0 ? Pal : PalGround);
-            }
-            // 柱顶旋绕星芒（火柴人风放射星爆刺：逐帧快转角 → 主体段剪影持续形变）
-            if (t >= WindEnd && t < SurgeEnd + 0.12f)
-            {
-                float su = PxMath.Seg(t, WindEnd, SurgeEnd);
-                float sa = 1f - PxMath.Seg(t, SurgeEnd, SurgeEnd + 0.12f);
-                PxMixedDraw.Star(p, CenterX, 100f, 56f + 80f * su, 9, 0.6f + 8.0f * su, 0.9f + su * 1.3f, Pal, 0.74f * sa);
-            }
-        }
-
-        /// <summary>③ 柱成爆闪命中段：柱顶爆焰/白热闪 + 贴地冲击环 ×2 + 贴地横掠热浪 + 冲天外溅火星（柱顶爆闪/火环主体留给帧书自身）。</summary>
+        /// <summary>③ 柱成爆闪命中段：柱顶爆闪与火焰冲击环全部由帧书自身承载，这里只补细碎外溅火星。</summary>
         private void DrawBlast(PxPainter p, float t)
         {
             if (t < BlastAt) return;
-            // 贴地冲击环两圈（火柱自地面拔起冲顶的反推冲击沿地面外扩）
-            for (int i = 0; i < 2; i++)
-            {
-                float kk = (t - BlastAt - i * 0.10f) / 0.52f;
-                if (kk <= 0f || kk >= 1f) continue;
-                float rx = 0.82f + 1.62f * PxMath.OutCubic(kk);
-                PxProc.ShockRing(p,  0.5f, CenterX, GroundY - 5f + i * 3f, rx, rx * 0.56f,
-                                 0.95f * (1f - PxMath.Seg(kk, 0.45f, 1f)), i == 0 ? Pal : PalGround);
-            }
-            // 贴地横掠热浪（厚焰带压扁拉宽，自柱底向两侧推开）
-            float rk = (t - BlastAt) / 0.50f;
-            if (rk > 0f && rk < 1f)
-            {
-                float rs = PxMath.OutCubic(rk);
-                float sx = 1.02f + 0.66f * rs;
-                PxProc.FlameRibbon(p,  0.5f, CenterX + 152f * sx, GroundY - 7f, sx, 0.36f + 0.22f * rs,
-                                 0.92f * (1f - PxMath.Seg(rk, 0.38f, 1f)), Pal);
-                float rk2 = (t - BlastAt - 0.07f) / 0.46f;
-                if (rk2 > 0f && rk2 < 1f)
-                {
-                    float sx2 = 0.78f + 0.50f * PxMath.OutCubic(rk2);
-                    PxProc.FlameRibbon(p,  0.5f, CenterX + 152f * sx2, GroundY - 23f, sx2, 0.28f + 0.18f * rk2,
-                                     0.72f * (1f - PxMath.Seg(rk2, 0.38f, 1f)), PalGround);
-                }
-            }
-            // 柱顶爆闪：手绘火焰冲击环 + 横掠火焰带 + 沿顶横排粗笔触焰舌在柱顶炸开（~0.44s），
-            // 内嵌一小记白热芯短促炸亮（~0.24s）——不用大块 爆闪焰团，保持 slash8 干净粗笔触焰色
-            float bk = (t - BlastAt) / 0.44f;
-            if (bk > 0f && bk < 1f)
-            {
-                float bs = PxMath.OutCubic(bk);
-                float rx = 0.90f + 1.06f * bs;
-                PxProc.ShockRing(p,  0.5f, BlastX, BlastY + 6f, rx * 1.14f, rx * 0.54f,
-                                 0.95f * (1f - PxMath.Seg(bk, 0.45f, 1f)), Pal);
-                float sx = 0.74f + 0.66f * bs;
-                PxProc.FlameRibbon(p,  0.5f, BlastX + 152f * sx, BlastY + 4f, sx, 0.46f + 0.20f * bs,
-                                 0.92f * (1f - PxMath.Seg(bk, 0.42f, 1f)), Pal);
-                // 柱顶横排焰舌（自爆心沿顶向两侧窜起的粗笔触火舌）
-                float bfade = 1f - PxMath.Seg(bk, 0.42f, 1f);
-                for (int i = 0; i < 12; i++)
-                {
-                    float sa = i / 11f;
-                    float sd = _Frac(i * 0.7548776f + 0.21f);
-                    float x = BlastX - 142f + 284f * sa + 6f * (float)Math.Sin(t * 17f + i * 1.7f);
-                    float y = BlastY + 26f + 10f * (float)Math.Sin(i * 2.1f + t * 7f);
-                    float flick = 0.78f + 0.22f * (float)Math.Sin(t * 24f + i * 2.3f);
-                    float sc = (0.35f + 0.18f * sd) * (0.70f + 0.30f * PxMath.OutCubic(bk));
-                    PxProc.FlameTongue(p,  0.5f, x, y,
-                                     sc * 1.08f, sc * 0.92f, 0.90f * bfade * flick, i % 2 == 0 ? Pal : PalGround);
-                }
-            }
-            float wk = (t - BlastAt) / 0.24f;
-            if (wk > 0f && wk < 1f)
-            {
-                float wg = 0.66f + 0.30f * PxMath.OutCubic(wk);
-                PxProc.WhiteCore(p,  0.03f + 0.19f * wk, BlastX, BlastY + 2f,
-                                 wg * 0.74f, wg * 0.60f, 0.96f, Pal);
-                PxProc.WhiteCore(p,  0.10f + 0.22f * wk, BlastX, BlastY + 2f,
-                                 wg * 1.30f, wg * 0.94f, 0.70f * (1f - PxMath.Seg(wk, 0.55f, 1f)), Pal);
-            }
             // 冲天外溅火星：自地面与柱身向两侧上方抛射（与上冲方向同向）
             for (int i = 0; i < 28; i++)
             {
@@ -321,26 +208,10 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        /// <summary>④ 余烬：薄烟自地升起、火星上飘（帧书 f69–f83 柱散成灰 + 淡出由 DrawPillar 播）。</summary>
+        /// <summary>④ 余烬：薄烟自地升起、火星上飘（柱散成灰由 DrawPillar 播帧书；不再叠程序化残焰/底床）。</summary>
         private void DrawAfter(PxPainter p, float t)
         {
             if (t < 2.06f) return;
-            {
-                float bu = PxMath.Seg(t, 2.06f, Duration);
-                PxMixedDraw.TailBed(p, CenterX, GroundY - 70f, GroundY, bu, 1f - 0.30f * bu, Pal, PalSmoke);
-            }
-            // 余烬段地面残焰：沿柱底地面散落的低焰舌，随余韵渐冷
-            float gb = 1f - 0.62f * PxMath.Seg(t, 2.20f, Duration);
-            for (int i = 0; i < 7; i++)
-            {
-                float sa = _Frac(i * 0.6180339f + 0.13f);
-                float sd = _Frac(i * 0.7548776f + 0.37f);
-                float x = 128f + 224f * sa;
-                float pulse = 0.70f + 0.30f * (float)Math.Sin(t * 13f + i * 1.9f);
-                float sc = 0.24f + 0.14f * sd;
-                PxProc.FlameTongue(p,  0.5f, x, GroundY - 4f,
-                                 sc * 1.02f, sc * 0.74f, 0.74f * gb * pulse, i % 3 == 0 ? Pal : PalGround);
-            }
             for (int i = 0; i < 4; i++)
             {
                 float born = 2.10f + 0.15f * i;
