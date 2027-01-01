@@ -29,7 +29,7 @@ namespace Code.Sect
         public static int GetTenure(Actor actor)
         {
             if (actor == null) return 0;
-            int year = CurrentYear();
+            int year = SectManager.GetCurrentYear();
             int join = CultivationData.GetSectJoinYear(actor);
             if (join <= 0) join = CultivationData.GetSectFoundedYear(actor);
             if (join <= 0) return 0;
@@ -300,10 +300,5 @@ namespace Code.Sect
             return gap;
         }
 
-        private static int CurrentYear()
-        {
-            if (World.world == null) return 0;
-            return (int)(World.world.getCurWorldTime() / 365.0);
-        }
     }
 }

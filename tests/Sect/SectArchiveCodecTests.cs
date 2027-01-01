@@ -47,6 +47,21 @@ namespace GeneCultivation.Tests.Sect
         {
             var record = Assert.Single(SectArchiveCodec.Decode("{\"archives\":[{\"Name\":\"北方\"}]}"));
             Assert.Equal("北方", record.Name);
+            Assert.Equal(0, record.DeathYear);
+        }
+
+        [Fact]
+        public void LegacyCalendarRestoresFirstYearAndRoundTripsOnce()
+        {
+            const string json = "{\"schema\":1,\"archives\":[{\"Name\":\"A\",\"DeathYear\":0,\"BreakYear\":0}," +
+                                "{\"Name\":\"B\",\"DeathYear\":12,\"BreakYear\":1,\"Breaks\":1}]}";
+            var records = SectArchiveCodec.Decode(SectArchiveCodec.Encode(SectArchiveCodec.Decode(json)));
+            Assert.Equal(1, records[0].DeathYear);
+            Assert.Equal(0, records[0].BreakYear);
+            Assert.Equal(74, records[1].DeathYear);
+            Assert.Equal(7, records[1].BreakYear);
+            Assert.False(SectAnnualRules.ArchiveExpired(124, records[1].DeathYear, 50));
+            Assert.True(SectAnnualRules.ArchiveExpired(125, records[1].DeathYear, 50));
         }
 
         [Theory]
@@ -63,6 +78,7 @@ namespace GeneCultivation.Tests.Sect
         [InlineData("{\"schema\":1,\"archives\":[null]}")]
         [InlineData("{\"schema\":1,\"archives\":[{}]}")]
         [InlineData("{\"schema\":1,\"archives\":[{\"Name\":42}]}")]
+        [InlineData("{\"schema\":1,\"yearSeconds\":30,\"archives\":[]}")]
         public void InvalidArchiveIsNeverTreatedAsEmpty(string json)
         {
             Assert.Throws<InvalidDataException>(() => SectArchiveCodec.Decode(json));

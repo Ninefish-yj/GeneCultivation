@@ -25,6 +25,63 @@ namespace GeneCultivation.Tests.Genome
         public void Dispose() => GenomeEditorSession.CurrentNucleus = null;
 
         [Fact]
+        public void ClickEmptyChild_SelectsSecondChromosomeSlotWithoutWritingUntilGeneChosen()
+        {
+            _editor._pool_elements_chromosomes.Items[1].Click();
+            var target = _editor._pool_elements_loci.Items.Single(x => x.locus_index == 7);
+            int writes = GenomeEditorSync.Writes;
+            target._gene_button.Press();
+            Assert.Same(target, _editor._selected_locus);
+            Assert.Null(GenomeEditorLocusSelection.SelectedButton(_editor));
+            Assert.Equal(writes, GenomeEditorSync.Writes);
+
+            var gene = new GeneAsset("chosen");
+            _editor._dictionary_gene_buttons[gene] = new GeneButton();
+            GenomeBridge_ClickGeneAsset.Prefix(_editor, gene);
+            Assert.Same(_editor._dictionary_gene_buttons[gene], GenomeEditorLocusSelection.SelectedButton(_editor));
+            Assert.Equal("chosen", _chromosomes[1].Loci[7].GeneId);
+            Assert.Equal("first_seven", _chromosomes[0].Loci[7].GeneId);
+            Assert.Equal(writes + 1, GenomeEditorSync.Writes);
+
+            var next = _editor._pool_elements_loci.Items.Single(x => x.locus_index == 9);
+            next.Press();
+            Assert.Same(next, _editor._selected_locus);
+            Assert.Null(GenomeEditorLocusSelection.SelectedButton(_editor));
+        }
+
+        [Fact]
+        public void PooledEmptySlots_DoNotAccumulateListenersOrEnableSpecialSlots()
+        {
+            for (int i = 0; i < 4; i++)
+                _editor.clickChromosome(_chromosomes[i % 2]);
+            var selected = _editor._selected_locus;
+            foreach (int index in new[] { 1, 3 })
+            {
+                var blocked = _editor._pool_elements_loci.Items.Single(x => x.locus_index == index);
+                blocked.Press();
+                blocked._gene_button.Press();
+                Assert.Same(selected, _editor._selected_locus);
+            }
+            var empty = _editor._pool_elements_loci.Items.Single(x => x.locus_index == 7);
+            int calls = _editor.Selections;
+            empty._gene_button.Press();
+            Assert.Equal(calls + 1, _editor.Selections);
+            _editor.clickChromosome(_chromosomes[0]);
+            var occupied = _editor._pool_elements_loci.Items.Single(x => x.locus_index == 7);
+            Assert.False(occupied._gene_button.HasExtraListener);
+        }
+
+        [Fact]
+        public void StaleEmptyClick_CannotSelectAnotherChromosome()
+        {
+            var selected = _editor._selected_locus;
+            var empty = _editor._pool_elements_loci.Items.Single(x => x.locus_index == 9);
+            empty._chromosome = _chromosomes[1];
+            Assert.Throws<InvalidOperationException>(() => empty._gene_button.Press());
+            Assert.Same(selected, _editor._selected_locus);
+        }
+
+        [Fact]
         public void RepeatedEdits_KeepSecondChromosomeAndLocus_WhenPoolOrderChanges()
         {
             Assert.Same(_chromosomes[0], _editor._selected_chromosome);
@@ -110,6 +167,8 @@ namespace Code.Realm.Genome
     internal record GeneAsset(string Id)
     {
         public bool isAvailable() => true;
+        public bool is_empty => string.IsNullOrEmpty(Id);
+        public bool can_drop_and_grab => !is_empty;
     }
     internal record TestNucleus(List<GenomeChromosome> chromosomes);
     internal static class GenomeEditorSession
@@ -147,10 +206,34 @@ namespace Code.Realm.Genome
         internal void setDirty() { }
         internal void recalculate() { }
     }
-    internal sealed class TestElement
+    internal sealed class GameObject
     {
-        public TestElement image => this;
-        public TestElement gameObject => this;
+        public GeneEditor Editor;
+        public LocusElement Locus;
+        public T GetComponentInParent<T>() where T : class => Locus as T ?? Editor as T;
+    }
+    internal class GeneButton
+    {
+        public GameObject Sender;
+        protected Action<GameObject> Listener;
+        public bool HasExtraListener => Listener != null;
+        public void addClickAction(Action<GameObject> action) => Listener += action;
+        public void removeClickAction(Action<GameObject> action) => Listener -= action;
+        public void Press() => Listener?.Invoke(Sender);
+    }
+    internal sealed class LocusElement : GeneButton
+    {
+        public LocusElement image => this;
+        public LocusElement gameObject => this;
+        public readonly GeneButton _gene_button = new GeneButton();
+        public GeneAsset getGeneAsset() => _chromosome.getGene(locus_index);
+        public bool canAddGene() => _chromosome.canAddToLocus(locus_index);
+        public void Show(GeneEditor editor)
+        {
+            Listener = null;
+            Sender = _gene_button.Sender = new GameObject { Locus = this, Editor = editor };
+            GenomeEditorLocusSelection.Bind(this);
+        }
         public bool activeSelf = true;
         public Color color;
         public GenomeChromosome _chromosome;
@@ -161,7 +244,7 @@ namespace Code.Realm.Genome
     }
     internal sealed class TestPool
     {
-        public readonly List<TestElement> Items = new List<TestElement>();
+        public readonly List<LocusElement> Items = new List<LocusElement>();
         private int _next;
         public void clear()
         {
@@ -169,21 +252,23 @@ namespace Code.Realm.Genome
             foreach (var item in Items) item.activeSelf = false;
             _next = 0;
         }
-        public TestElement getNext()
+        public LocusElement getNext()
         {
-            if (_next == Items.Count) Items.Add(new TestElement());
+            if (_next == Items.Count) Items.Add(new LocusElement());
             Items[_next].activeSelf = true;
             return Items[_next++];
         }
-        public List<TestElement> getListTotal() => Items;
+        public List<LocusElement> getListTotal() => Items;
     }
     internal sealed class GeneEditor
     {
         public readonly TestPool _pool_elements_chromosomes = new TestPool();
         public readonly TestPool _pool_elements_loci = new TestPool();
         public GenomeChromosome _selected_chromosome;
-        public TestElement _selected_locus;
-        public void selectLocus(TestElement item) => _selected_locus = item;
+        public readonly Dictionary<GeneAsset, GeneButton> _dictionary_gene_buttons = new();
+        public LocusElement _selected_locus;
+        public int Selections;
+        public void selectLocus(LocusElement item) { Selections++; _selected_locus = item; }
         public void loadChromosomes(bool first) => GenomeBridge_LoadChromosomes.Prefix(this, first);
         public void chromosomeUpdatedEvent() => GenomeBridge_ChromosomeUpdated.Prefix(this);
         public void clickChromosome(GenomeChromosome chromosome)
@@ -200,6 +285,7 @@ namespace Code.Realm.Genome
                 var element = _pool_elements_loci.getNext();
                 element._chromosome = chromosome;
                 element.locus_index = i;
+                element.Show(this);
             }
         }
     }

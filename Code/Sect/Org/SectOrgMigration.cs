@@ -45,7 +45,7 @@ namespace Code.Sect
     /// </summary>
     public static class SectOrgMigration
     {
-        public const int CurrentSchema = 1;
+        public const int CurrentSchema = 2;
         public const float DefaultLoyalty = 60f;
         public const int DefaultSquad = 0;
 
@@ -71,6 +71,13 @@ namespace Code.Sect
             if (state.DevelopmentPolicy < 0 || state.DevelopmentPolicy > (int)SectDevelopmentPolicy.ExpansionFirst) state.DevelopmentPolicy = (int)SectDevelopmentPolicy.ResearchFirst;
             if (state.Relations == null) state.Relations = new List<SectRelationEntry>();
             if (state.RecentActions == null) state.RecentActions = new List<SectActionRecord>();
+            if (pExisting != null)
+            {
+                foreach (var record in state.RecentActions)
+                    record.Year = SectAnnualRules.LegacyYear(record.Year);
+                if (state.LastActionYear > 0 || state.RecentActions.Count > 0)
+                    state.LastActionYear = SectAnnualRules.LegacyYear(state.LastActionYear);
+            }
             if (!SectActionRules.IsValidAction((SectActionType)state.QueuedAction) && state.QueuedAction != (int)SectActionType.None) state.QueuedAction = 0;
             if (state.QueuedConflictMode < 0 || state.QueuedConflictMode > (int)SectConflictMode.Avoid) state.QueuedConflictMode = 0;
             if (state.QueuedTargetId == null) state.QueuedTargetId = "";

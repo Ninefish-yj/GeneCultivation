@@ -30,7 +30,7 @@ namespace Code.Sect
         public static void OnAnnualTick()
         {
             if (!SectManager.Enabled) return;
-            int year = CurrentYear();
+            int year = SectManager.GetCurrentYear();
             if (year <= 0 || year == _lastTickYear) return;
             _lastTickYear = year;
 
@@ -222,10 +222,5 @@ namespace Code.Sect
             return dx * dx + dy * dy <= radius * radius;
         }
 
-        private static int CurrentYear()
-        {
-            if (World.world == null) return 0;
-            return (int)(World.world.getCurWorldTime() / 365.0);
-        }
     }
 }

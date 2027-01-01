@@ -256,6 +256,24 @@ namespace GeneCultivation.Tests.Sect
         }
 
         [Fact]
+        public void FoundingSlotsOnlyLimitFoundingAndWorldSettlementRunsOnce()
+        {
+            string core = Path.Combine(RepoRoot(), "Code", "Core");
+            string pipeline = File.ReadAllText(Path.Combine(core, "AnnualTickManager.Pipeline.cs"));
+            string world = File.ReadAllText(Path.Combine(core, "AnnualTickManager.World.cs"));
+            Assert.Single(Regex.Matches(pipeline, @"\bAutoFoundSects\(\);").Cast<Match>());
+            Assert.Single(Regex.Matches(world, @"\bSectManager\.RunAnnualWorldTick\(\);").Cast<Match>());
+            int slots = world.IndexOf("int slots = SectAnnualRules.AutoFoundSlots(", StringComparison.Ordinal);
+            int settle = world.IndexOf("SectManager.RunAnnualWorldTick();", StringComparison.Ordinal);
+            int commit = world.IndexOf("stats.custom_data.set(settledYearKey, year);", StringComparison.Ordinal);
+            Assert.True(slots >= 0 && slots < settle && settle < commit);
+            string founding = world.Substring(slots, settle - slots);
+            Assert.Contains("if (slots > 0) FoundAvailableSects(slots);", founding);
+            Assert.DoesNotContain("return;", founding);
+            Assert.Contains("if (foundedCount == slots) break;", world);
+        }
+
+        [Fact]
         public void WorldLoadAndSave_UseCommittedSlotAndRestoreLeaderFields()
         {
             string root = Path.Combine(RepoRoot(), "Code");

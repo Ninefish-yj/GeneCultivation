@@ -11,6 +11,9 @@ namespace Code.Dimension
         private readonly Dictionary<string, (string low, string high)> _seeds =
             new Dictionary<string, (string, string)>(StringComparer.Ordinal);
         private readonly Dictionary<string, string> _soil = new Dictionary<string, string>(StringComparer.Ordinal);
+        private readonly HashSet<string> _walls = new HashSet<string>(StringComparer.Ordinal);
+        private readonly Dictionary<string, (string ground, HashSet<string> removers)> _barriers =
+            new Dictionary<string, (string, HashSet<string>)>(StringComparer.Ordinal);
 
         internal void RegisterGround(string id, string higher, string lower, bool water)
         {
@@ -29,7 +32,27 @@ namespace Code.Dimension
             _soil[high] = "soil_high";
         }
 
-        internal bool Editable(string current) => _ground.ContainsKey(current) || _soil.ContainsKey(current);
+        internal void RegisterWall(string top, bool demolish, bool pickaxe, bool axe, bool sickle)
+        {
+            if (!DimensionLiveGrid.IsWall(top) || _ground.Count == 0 || !_walls.Add(top))
+                throw new ArgumentException("维度墙体登记无效 " + top);
+            var removers = new HashSet<string>(StringComparer.Ordinal);
+            if (demolish) removers.Add("demolish");
+            if (pickaxe) removers.Add("pickaxe");
+            if (axe) removers.Add("axe");
+            if (sickle) removers.Add("sickle");
+            foreach (string ground in _ground.Keys)
+                _barriers.Add(ground + ":" + top, (ground, removers));
+        }
+
+        internal bool HasWall(string top) => _walls.Contains(top);
+
+        internal static bool RemovesWall(string tool) =>
+            tool == "demolish" || tool == "pickaxe" || tool == "axe" || tool == "sickle";
+
+        internal bool Editable(string current, string tool = null) => RemovesWall(tool)
+            ? _barriers.TryGetValue(current, out var wall) && wall.removers.Contains(tool)
+            : _ground.ContainsKey(current) || _soil.ContainsKey(current);
 
         internal bool HasSeed(string drop) => drop != null && _seeds.ContainsKey(drop);
 
@@ -38,9 +61,14 @@ namespace Code.Dimension
 
         internal string Apply(string tool, string current, string paint)
         {
+            // 只移除工具允许拆除的墙体，保留原本的底层地形。
+            if (RemovesWall(tool))
+                return _barriers.TryGetValue(current, out var wall) && wall.removers.Contains(tool)
+                    ? wall.ground : current;
             // 只认经过登记的地表组合。墙、机关、熔岩等不能因底层也是土壤就被铲掉。
             bool overlay = _soil.TryGetValue(current, out string ground);
             if (!overlay && !_ground.ContainsKey(current)) return current;
+            if (HasWall(tool)) return (ground ?? current) + ":" + tool;
             if (paint != null)
             {
                 if (!Editable(paint)) throw new ArgumentException("维度画笔地形未注册 " + paint);

@@ -11,6 +11,9 @@ namespace Code.Dimension
         private static readonly HashSet<int> _sceneOccupied = new HashSet<int>();
         private static DimensionSceneTerrainTools _sceneTerrain;
         private static float _nextSceneNotice;
+        private static readonly DimensionDiplomacy.Selection _diplomaticSelection = new DimensionDiplomacy.Selection();
+
+        private static void ResetDiplomaticSelection() => _diplomaticSelection.Clear();
 
         private static void InstallSceneInput()
         {
@@ -18,6 +21,9 @@ namespace Code.Dimension
                 { priority = Priority.First };
             var harmony = new Harmony("GeneCultivation.DimensionSceneInput");
             harmony.Patch(AccessTools.Method(typeof(PlayerControl), "clickedStart"), prefix: prefix);
+            var clear = new HarmonyMethod(typeof(DimensionRealmManager), nameof(ResetDiplomaticSelection));
+            harmony.Patch(AccessTools.Method(typeof(ActionLibrary), "selectUnity"), postfix: clear);
+            harmony.Patch(AccessTools.Method(typeof(ActionLibrary), "selectWhisperOfWar"), postfix: clear);
             harmony.Patch(AccessTools.Method(typeof(PlayerControl), "checkClickTouchInspectSelect"),
                 postfix: new HarmonyMethod(typeof(DimensionRealmManager), nameof(InspectOutside)));
         }
@@ -31,7 +37,7 @@ namespace Code.Dimension
             WorldTip.showNow(Code.UI.UILocalization.Get(key), false, "top");
         }
 
-        // 首次在维度内用笔时原版 DropsLibrary.linkAssets 已完成。只登记成对的生物群系地表，
+        // 首次在维度内用笔时原版 DropsLibrary.linkAssets 已完成。登记地形、墙体与成对的生物群系地表，
         // 不调用会向主世界投放物件、修改单位亚种或改写地块的原版落地回调。
         private static DimensionSceneTerrainTools ReadSceneTerrainTools()
         {
@@ -39,6 +45,10 @@ namespace Code.Dimension
             foreach (var tile in AssetManager.tiles.list)
                 if (DimensionSceneBrush.EditableGround(tile.id))
                     tools.RegisterGround(tile.id, tile.increase_to_id, tile.decrease_to_id, tile.ocean);
+            foreach (var top in AssetManager.top_tiles.list)
+                if (top.wall && top.block && DimensionLiveGrid.IsWall(top.id))
+                    tools.RegisterWall(top.id, top.can_be_removed_with_demolish, top.can_be_removed_with_pickaxe,
+                        top.can_be_removed_with_axe, top.can_be_removed_with_sickle);
             foreach (var drop in AssetManager.drops.list)
             {
                 if (!drop.id.StartsWith("seeds_", System.StringComparison.Ordinal)) continue;
@@ -70,7 +80,11 @@ namespace Code.Dimension
             DimensionMapRect hit = home ? null : blocked ? _outsideMaps : target?.Bounds ?? _outsideMaps;
             bool pressed = __instance.first_click || InputHelpers.GetMouseButtonDown(0);
             bool captured = _sceneBrush.Capture(hit, Time.frameCount, pressed);
-            if (home && captured) return true;
+            if (home && captured)
+            {
+                ResetDiplomaticSelection();
+                return true;
+            }
 
             // 原版的笔划缓存只能保存主图坐标。离开主图即截断，防止拖回时跨图连线。
             __instance.already_used_power = true;
@@ -97,12 +111,33 @@ namespace Code.Dimension
                 if (pressed) InspectAt(world, x, y);
                 return;
             }
+            if (power.id == "whisper_of_war" || power.id == "unity")
+            {
+                if (pressed)
+                {
+                    // 点击另一张地图即取消主图的首选，不能跨地图配对。
+                    Config.whisper_A = Config.whisper_B = null;
+                    Config.unity_A = Config.unity_B = null;
+                    world.SelectCountry(power.id, x, y);
+                }
+                return;
+            }
+            // 外交工具只命中按下时的本地图格，不向主图的投放队列提交坐标。
+            if (power.id == "discord" || power.id == "friendship" || power.id == "spite")
+            {
+                if (pressed && !world.ApplyDiplomacyPower(power.id, x, y))
+                    SceneToolNotice(power.id == "discord" ? "dim_scene_discord_target" :
+                        power.id == "friendship" ? "dim_scene_friendship_target" : "dim_scene_spite_target");
+                return;
+            }
             bool spawn = power.type == PowerActionType.PowerSpawnActor;
             var tools = _sceneTerrain ??= ReadSceneTerrainTools();
             bool seed = power.type == PowerActionType.PowerSpawnSeeds && tools.HasSeed(power.drop_id);
             bool draw = power.type == PowerActionType.PowerDrawTile;
             string paint = draw ? DimensionSceneBrush.DrawTile(power.tile_type) : null;
-            if (!spawn && !seed && !(draw && (paint != null || DimensionSceneTerrainTools.Special(power.id))))
+            bool wall = draw && power.id == power.top_tile_type && tools.HasWall(power.id);
+            bool remove = draw && DimensionSceneTerrainTools.RemovesWall(power.id);
+            if (!spawn && !seed && !wall && !remove && !(draw && (paint != null || DimensionSceneTerrainTools.Special(power.id))))
             {
                 SceneToolUnavailable();
                 return;
@@ -144,20 +179,23 @@ namespace Code.Dimension
             }
             string tool = seed ? power.drop_id : power.id;
             BrushData brush = Brush.get(string.IsNullOrEmpty(power.force_brush) ? Config.current_brush : power.force_brush);
+            bool applied = false;
             foreach (var point in _sceneBrush.Stroke(power.id, x, y, brush.size, brush.continuous && power.draw_lines))
                 foreach (var pixel in brush.pos)
                 {
                     int px = point.x + pixel.x, py = point.y + pixel.y;
                     if (px < 0 || py < 0 || px >= world.Grid.Width || py >= world.Grid.Height ||
-                        _sceneOccupied.Contains(px + py * world.Grid.Width) || !SceneCellEditable(world, px, py) ||
+                        _sceneOccupied.Contains(px + py * world.Grid.Width) || !SceneCellEditable(world, px, py, tool) ||
                         !_sceneBrush.FirstStep(px + py * world.Grid.Width)) continue;
                     world.Ecology.Set(px, py, tools.Apply(tool, world.Grid.Get(px, py), paint));
+                    applied = true;
                 }
+            if (pressed && !applied && (wall || remove)) SceneToolNotice("dim_scene_blocked");
         }
 
-        private static bool SceneCellEditable(LiveWorld world, int x, int y) =>
+        private static bool SceneCellEditable(LiveWorld world, int x, int y, string tool = null) =>
             (x != world.Space.Region.GateX || y != world.Space.Region.GateY) &&
             (x != world.Space.Region.AnchorX || y != world.Space.Region.AnchorY) &&
-            !world.HasBuilding(x, y) && !world.HasProtectedTile(x, y) && _sceneTerrain.Editable(world.Grid.Get(x, y));
+            !world.HasBuilding(x, y) && !world.HasProtectedTile(x, y) && _sceneTerrain.Editable(world.Grid.Get(x, y), tool);
     }
 }

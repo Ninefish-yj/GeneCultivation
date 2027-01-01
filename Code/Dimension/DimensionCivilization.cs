@@ -16,11 +16,15 @@ namespace Code.Dimension
         private readonly Dictionary<long, CityData> _cities = new Dictionary<long, CityData>();
         private readonly Dictionary<long, List<ActorData>> _residents = new Dictionary<long, List<ActorData>>();
         private readonly HashSet<int> _occupied = new HashSet<int>();
-        private readonly Dictionary<string, DimensionSceneSpawn.AnimalProfile> _profiles =
-            new Dictionary<string, DimensionSceneSpawn.AnimalProfile>();
+        private readonly Dictionary<(string, long), DimensionSceneSpawn.AnimalProfile> _profiles =
+            new Dictionary<(string, long), DimensionSceneSpawn.AnimalProfile>();
+        private readonly DimensionHouseholds _households = new DimensionHouseholds();
+        private readonly DimensionWorkerRoutes _routes;
+        private readonly DimensionGathering _gathering;
+        private readonly Dictionary<long, FamilyData> _families = new Dictionary<long, FamilyData>();
         private readonly PlayerOptionData _expansion, _births, _populationLimit;
 
-        internal DimensionCivilization(SavedMap map, DimensionLiveGrid grid, DimensionSpaceRegion region,
+        internal DimensionCivilization(SavedMap map, DimensionLiveGrid grid, DimensionEcology ecology, DimensionSpaceRegion region,
             Predicate<int> blocked, Action<BuildingData> register)
         {
             _map = map;
@@ -29,6 +33,12 @@ namespace Code.Dimension
             _blocked = blocked;
             _register = register;
             _town = new DimensionTown(grid, Config.CITY_ZONE_SIZE);
+            _routes = new DimensionWorkerRoutes(grid, blocked);
+            _gathering = new DimensionGathering(grid, _town, ecology, blocked);
+            foreach (var family in map.families) _families.Add(family.id, family);
+            foreach (var child in map.actors_data)
+                if (child.cityID > 0 && child.id > 0 && !DimensionTraveler.IsTraveler(child) &&
+                    !DimensionInvaderRules.IsTemporary(child)) _households.Observe(child);
             _expansion = DimensionLaws.Option(map, WorldLawLibrary.world_law_kingdom_expansion);
             _births = DimensionLaws.Option(map, WorldLawLibrary.world_law_civ_babies);
             _populationLimit = DimensionLaws.Option(map, WorldLawLibrary.world_law_civ_limit_population_100);
@@ -54,10 +64,15 @@ namespace Code.Dimension
                 if (a.health <= 0 || a.transportID > 0) continue;
                 _occupied.Add(a.x + a.y * _grid.Width);
                 if (a.id <= 0 || DimensionTraveler.IsTraveler(a) || DimensionInvaderRules.IsTemporary(a)) continue;
-                if (a.cityID <= 0 && a.civ_kingdom_id <= 0 && a.subspecies <= 0 && a.homeBuildingID <= 0 &&
+                if (a.cityID <= 0 && a.civ_kingdom_id <= 0 && a.homeBuildingID <= 0 &&
                     a.family <= 0 && a.army <= 0 && a.clan <= 0 && _grid.CanStand(a.x, a.y))
                     Settle(a, now);
-                if (_residents.TryGetValue(a.cityID, out var people)) people.Add(a);
+                if (!_residents.TryGetValue(a.cityID, out var people)) continue;
+                people.Add(a);
+                if (a.profession == UnitProfession.Nothing && a.parent_id_1 > 0 &&
+                    a.civ_kingdom_id == _cities[a.cityID].kingdomID && LocalProfile(a, out var profile) &&
+                    (now - a.created_time) / 60 + a.age_overgrowth >= DimensionTown.AdultAge(profile.Lifespan))
+                    a.profession = UnitProfession.Unit;
             }
             foreach (var city in _map.cities)
             {
@@ -66,11 +81,30 @@ namespace Code.Dimension
             }
         }
 
-        private DimensionSceneSpawn.AnimalProfile Profile(ActorAsset asset)
+        private bool LocalProfile(ActorData a, out DimensionSceneSpawn.AnimalProfile profile) =>
+            LocalProfile(_map, _profiles, a, out profile);
+
+        internal static bool LocalProfile(SavedMap map,
+            Dictionary<(string, long), DimensionSceneSpawn.AnimalProfile> profiles, ActorData a,
+            out DimensionSceneSpawn.AnimalProfile profile)
         {
-            if (!_profiles.TryGetValue(asset.id, out var profile))
-                _profiles.Add(asset.id, profile = new DimensionSceneSpawn.AnimalProfile(asset, null));
-            return profile;
+            var key = (a.asset_id, a.subspecies);
+            if (profiles.TryGetValue(key, out profile)) return true;
+            var asset = AssetManager.actor_library.get(a.asset_id);
+            if (!asset.civ || asset.id != a.asset_id) return false;
+            SubspeciesData species = null;
+            if (a.subspecies > 0)
+            {
+                species = map.subspecies.Find(s => s.id == a.subspecies);
+                if (species == null || species.species_id != asset.id || species.saved_traits == null ||
+                    species.saved_chromosome_data == null || species.saved_chromosome_data.Count == 0)
+                    throw new InvalidDataException("维度居民与本地亚种不匹配 " + a.id);
+                if (!species.saved_traits.Contains("prefrontal_cortex") || species.saved_traits.Contains("aquatic"))
+                    return false;
+            }
+            profile = new DimensionSceneSpawn.AnimalProfile(asset, species);
+            profiles.Add(key, profile);
+            return true;
         }
 
         private void Settle(ActorData a, double now)
@@ -79,7 +113,7 @@ namespace Code.Dimension
             if (!asset.civ || asset.architecture_asset == null || string.IsNullOrEmpty(asset.kingdom_id_civilization) ||
                 asset.architecture_asset.building_ids_for_construction?.ContainsKey("order_tent") != true ||
                 !AssetManager.kingdoms.get(asset.kingdom_id_civilization).civ) return;
-            var profile = Profile(asset);
+            if (!LocalProfile(a, out var profile)) return;
             if ((now - a.created_time) / 60 + a.age_overgrowth < DimensionTown.AdultAge(profile.Lifespan)) return;
             long owner = _town.Owner(a.x, a.y);
             CityData city;

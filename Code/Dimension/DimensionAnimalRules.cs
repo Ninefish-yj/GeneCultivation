@@ -9,11 +9,11 @@ namespace Code.Dimension
         internal static int Maturity(int lifespan) => (int)Math.Ceiling(Math.Pow(lifespan, 0.55) * 1.1);
 
         internal static bool CanBreed(double now, double born, int initialAge, int lifespan,
-            int offspring, int children, double lastBirth, int timeoutMonths, bool immortal)
+            int offspring, int children, double lastBirth, int timeoutMonths, bool immortal, int? breedingAge = null)
         {
             if (born > now || lifespan < 1 || offspring < 1 || now - lastBirth < timeoutMonths * 5d) return false;
             int age = initialAge + (int)((now - born) / 60d);
-            if (age < Maturity(lifespan)) return false;
+            if (age < (breedingAge ?? Maturity(lifespan))) return false;
             float ratio = immortal ? 0f : (float)age / lifespan;
             float factor = ratio > 0.9f ? 0.1f : ratio > 0.7f ? 0.2f :
                 ratio > 0.5f ? 0.5f : ratio > 0.3f ? 0.8f : 1f;

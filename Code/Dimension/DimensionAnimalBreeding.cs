@@ -12,7 +12,7 @@ namespace Code.Dimension
             internal readonly SubspeciesData Species;
             internal readonly int Health, Stamina, Lifespan, Offspring, Limit, Cost;
             internal readonly int MaxNutrition, Metabolism;
-            internal readonly bool Grazes;
+            internal readonly bool Grazes, EatsFruit;
 
             internal AnimalProfile(ActorAsset asset, SubspeciesData species)
             {
@@ -52,6 +52,7 @@ namespace Code.Dimension
                 MaxNutrition = asset.nutrition_max + (int)meta["max_nutrition"];
                 Metabolism = Math.Max(SimGlobals.m.base_metabolic_rate, (int)meta["metabolic_rate"]);
                 Grazes = meta.hasTag("needs_food") && meta.hasTag("diet_grass") && MaxNutrition > 0;
+                EatsFruit = meta.hasTag("needs_food") && meta.hasTag("diet_fruits") && MaxNutrition > 0;
                 Stamina = (int)stats["stamina"];
                 Lifespan = (int)stats["lifespan"];
                 Offspring = (int)stats["offspring"];

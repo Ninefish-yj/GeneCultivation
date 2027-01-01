@@ -26,7 +26,7 @@ namespace Code.Sect
         internal static string Encode(List<SectArchive> archives)
         {
             if (archives == null) throw new ArgumentNullException(nameof(archives));
-            return JsonConvert.SerializeObject(new { schema = CurrentSchema, archives }, Formatting.Indented);
+            return JsonConvert.SerializeObject(new { schema = CurrentSchema, yearSeconds = SectAnnualRules.WorldYearSeconds, archives }, Formatting.Indented);
         }
 
         internal static List<SectArchive> Decode(string json)
@@ -48,13 +48,28 @@ namespace Code.Sect
             if (root.Count == 1 && version != null && (int)version == 1) return new List<SectArchive>();
             if (!(root["archives"] is JArray rows))
                 throw new InvalidDataException("组织档案缺少 archives 数组");
+            var yearSeconds = root["yearSeconds"];
+            if (yearSeconds != null && (yearSeconds.Type != JTokenType.Integer || (int)yearSeconds != SectAnnualRules.WorldYearSeconds))
+                throw new InvalidDataException("组织档案年份单位不受支持 " + yearSeconds);
             for (int i = 0; i < rows.Count; i++)
             {
                 if (!(rows[i] is JObject row) || row[nameof(SectArchive.Name)]?.Type != JTokenType.String ||
                     string.IsNullOrWhiteSpace((string)row[nameof(SectArchive.Name)]))
                     throw new InvalidDataException("组织档案名称无效，记录 " + i);
             }
-            return rows.ToObject<List<SectArchive>>();
+            var records = rows.ToObject<List<SectArchive>>();
+            if (yearSeconds == null)
+            {
+                for (int i = 0; i < records.Count; i++)
+                {
+                    SectArchive record = records[i];
+                    if (rows[i][nameof(SectArchive.DeathYear)] != null)
+                        record.DeathYear = SectAnnualRules.LegacyYear(record.DeathYear);
+                    if (record.BreakYear > 0 || (record.Breaks > 0 && rows[i][nameof(SectArchive.BreakYear)] != null))
+                        record.BreakYear = SectAnnualRules.LegacyYear(record.BreakYear);
+                }
+            }
+            return records;
         }
     }
 }

@@ -23,6 +23,8 @@ namespace Code.Dimension
             yield return WorldLawLibrary.world_law_civ_babies;
             yield return WorldLawLibrary.world_law_civ_limit_population_100;
             yield return WorldLawLibrary.world_law_kingdom_expansion;
+            yield return WorldLawLibrary.world_law_civ_army;
+            yield return WorldLawLibrary.world_law_diplomacy;
         }
     }
 
@@ -52,6 +54,8 @@ namespace Code.Dimension
             {
                 var option = DimensionLaws.Option(Map, law);
                 option.boolVal = !option.boolVal;
+                if (!option.boolVal && law == WorldLawLibrary.world_law_diplomacy)
+                    DimensionDiplomacy.StopWars(Map, Map.mapStats.world_time);
                 Revision++;
             }
         }

@@ -4,10 +4,10 @@ using Xunit;
 
 namespace Code.Dimension
 {
-    internal enum UnitProfession { Unit, Warrior }
+    internal enum UnitProfession { Unit, Warrior, Nothing, King, Leader }
     internal enum BuildingState { Normal, Removed }
-    internal enum WarWinner { Nobody, Attacker }
-    internal sealed class WarData
+    internal enum WarWinner { Nobody, Attacker, Attackers, Defenders, Peace, Merged }
+    internal sealed partial class WarData : MetaObjectData
     {
         public WarWinner winner;
         public List<long> list_attackers = new(), list_defenders = new();
@@ -18,6 +18,9 @@ namespace Code.Dimension
         public BuildingState state = BuildingState.Normal;
         public long id, cityID;
         public string asset_id = "test";
+        public int health;
+        public double created_time;
+        public void addFlag(string key) { Assert.Equal("under_construction", key); constructing = true; }
         public int mainX, mainY, progress;
         public bool constructing;
         public bool hasFlag(string key) => key == "under_construction" && constructing;
@@ -27,7 +30,7 @@ namespace Code.Dimension
         public void removeInt(string key) { Assert.Equal("construction_progress", key); progress = 0; }
     }
 
-    internal static class AssetManager
+    internal static partial class AssetManager
     {
         internal static readonly TestBuildings buildings = new TestBuildings();
         internal sealed class TestBuildings
@@ -36,6 +39,9 @@ namespace Code.Dimension
         }
         internal class TestAsset
         {
+            public string id => "test";
+            public int housing_slots => 3;
+            public Dictionary<string, int> base_stats = new() { ["health"] = 50 };
             public (int left, int right, int bottom, int top) fundament => (1, 1, 1, 1);
             public bool has_sprite_construction => true;
             public int construction_progress_needed => 1;

@@ -31,14 +31,26 @@ namespace Code.Dimension
             }
         }
 
-        // 档案保留完整的地表和上层组合，通行规则与旅行者落点一致，只查询地表。
+        // 地图重载时尚未使用过工具，不能依赖首次点击才创建的工具表判定墙体。
+        internal static bool IsWall(string top)
+        {
+            switch (top)
+            {
+                case "wall_order": case "wall_evil": case "wall_ancient": case "wall_wild":
+                case "wall_green": case "wall_iron": case "wall_light": return true;
+                default: return false;
+            }
+        }
+
+        // 通行要求底层可落脚，且上层没有阻断移动的墙。
         private void Register(string id)
         {
             if (string.IsNullOrWhiteSpace(id) || id[0] == ':')
                 throw new ArgumentException("维度地表 id 不能为空", nameof(id));
             if (_passable.ContainsKey(id)) return;
             int colon = id.IndexOf(':');
-            _passable.Add(id, _canLand(colon < 0 ? id : id.Substring(0, colon)));
+            bool ground = _canLand(colon < 0 ? id : id.Substring(0, colon));
+            _passable.Add(id, ground && (colon < 0 || !IsWall(id.Substring(colon + 1))));
         }
 
         private void CheckPosition(int x, int y)

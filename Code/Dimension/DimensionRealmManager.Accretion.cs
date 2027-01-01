@@ -38,7 +38,10 @@ namespace Code.Dimension
                 throw new InvalidDataException("并图尺寸超出设备纹理上限");
             DimensionTerrainTransfer.Apply(home, fragments, placements, terrain);
             for (int i = 0; i < fragments.Count; i++)
+            {
+                DimensionDiplomacy.BeforeAccretion(fragments[i]);
                 DimensionEntityTransfer.Apply(home, fragments[i], placements[i]);
+            }
             SetTerrain(home, terrain);
             load.Absorbed = fragments.Count;
             return home;

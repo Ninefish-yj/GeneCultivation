@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Code.UI;
 
@@ -72,12 +73,52 @@ namespace Code.Dimension
                 return;
             }
             world.Orders.Selected = null;
+            var country = DimensionDiplomacy.CountryAt(world.Map, x, y);
+            if (country != null)
+            {
+                WorldTip.showNow(CountrySummary(world.Map, country), false, "top", 5f, "#83E3DD");
+                return;
+            }
             // 存档地图名含创建时的语言和主人。按当前归属和语言生成提示，统计口径与场景绘制一致。
             int buildings = 0;
             foreach (var building in world.Map.buildings)
                 if (building.state != BuildingState.Removed) buildings++;
             WorldTip.showNow(string.Format(UILocalization.Get("dim_scene_overview"),
                 GetOwnerDisplayName(world.Space), units, buildings), false, "top");
+        }
+
+        private static string CountrySummary(SavedMap map, KingdomData country)
+        {
+            string text = string.Format(UILocalization.Get("dim_scene_country"), country.name);
+            if (country.allianceID > 0)
+            {
+                var alliance = map.alliances.Find(a => a.id == country.allianceID);
+                if (alliance != null && alliance.died_time <= 0)
+                    text += "\n" + string.Format(UILocalization.Get("dim_scene_alliance"), alliance.name);
+            }
+
+            // 阵亡数按战事和阵营统计。即使对面有多个王国，同一场只累计一次。
+            var opponents = new HashSet<long>();
+            long deaths = 0;
+            foreach (var war in map.wars)
+            {
+                if (!DimensionDiplomacy.Active(war)) continue;
+                bool attacking = war.list_attackers.Contains(country.id);
+                if (!attacking && !war.list_defenders.Contains(country.id)) continue;
+                opponents.UnionWith(attacking ? war.list_defenders : war.list_attackers);
+                deaths += attacking ? war.dead_attackers : war.dead_defenders;
+            }
+            var names = new List<string>(2);
+            int count = 0;
+            foreach (var other in map.kingdoms)
+            {
+                if (other.died_time > 0 || !opponents.Contains(other.id)) continue;
+                if (count++ < 2) names.Add(other.name);
+            }
+            if (count == 0) return text + "\n" + UILocalization.Get("dim_scene_peace");
+            string enemies = string.Join(" · ", names);
+            if (count > names.Count) enemies += " +" + (count - names.Count);
+            return text + "\n" + string.Format(UILocalization.Get("dim_scene_war"), enemies, deaths);
         }
     }
 }

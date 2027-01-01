@@ -259,7 +259,7 @@ namespace Code.Sect
         /// <summary>年度世界节拍：忠诚变化、行动结算、外交/关系、分裂与合并检查。</summary>
         public static void RunAnnualWorldTick()
         {
-            int year = GetCurrentYear();
+            int year = SectManager.GetCurrentYear();
             var sects = SectManager.GetAllSects();
             sects.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
             foreach (SectData sect in sects)
@@ -297,10 +297,5 @@ namespace Code.Sect
             }
         }
 
-        internal static int GetCurrentYear()
-        {
-            if (World.world == null) return 0;
-            return (int)(World.world.getCurWorldTime() / 365.0);
-        }
     }
 }

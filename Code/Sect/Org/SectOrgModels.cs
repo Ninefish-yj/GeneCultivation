@@ -115,6 +115,7 @@ namespace Code.Sect
         public string OtherId = "";
         public float Value;
         public int CooperationYears;
+        public int LastCooperationYear;
     }
 
     [Serializable]

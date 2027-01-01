@@ -30,6 +30,8 @@ namespace Code.Dimension
 
             private readonly DimensionSettlement _settlement;
             private readonly DimensionCivilization _civilization;
+            private readonly DimensionCasualties _casualties;
+            private readonly DimensionDiplomacy _diplomacy;
             private readonly Predicate<int> _blocked;
             internal readonly DimensionOrders Orders = new DimensionOrders();
 
@@ -37,7 +39,10 @@ namespace Code.Dimension
             {
                 Space = space;
                 _settlement.EnableGuardPursuit();
-                _civilization = new DimensionCivilization(Map, Grid, space.Region, Blocked, RegisterHouse);
+                _casualties = new DimensionCasualties(Map);
+                _settlement.EnableLocalCombat(_casualties);
+                _diplomacy = new DimensionDiplomacy(Map, Grid, Blocked);
+                _civilization = new DimensionCivilization(Map, Grid, Ecology, space.Region, Blocked, RegisterHouse);
                 if (space.WorldArchive == null)
                     Ecology.Set(space.Region.AnchorX, space.Region.AnchorY, DimensionEcology.Grass);
                 RestoreVisitors();
@@ -89,6 +94,22 @@ namespace Code.Dimension
 
             internal bool HasProtectedTile(int x, int y) => _protected.Contains(x + y * Grid.Width);
 
+            internal bool ApplyDiplomacyPower(string power, int x, int y)
+            {
+                bool changed = DimensionDiplomacy.ApplyPower(Map, power, x, y);
+                if (changed) Revision++;
+                return changed;
+            }
+
+            internal void SelectCountry(string power, int x, int y)
+            {
+                var result = _diplomaticSelection.Click(Map, power, x, y);
+                if (result.changed) Revision++;
+                string text = LocalizedTextManager.getText(result.key)
+                    .Replace("$kingdom_A$", result.first).Replace("$kingdom_B$", result.second);
+                WorldTip.showNow(text, false, "top", 6f);
+            }
+
             private void RegisterHouse(BuildingData building)
             {
                 var area = AssetManager.buildings.get(building.asset_id).fundament;
@@ -135,7 +156,11 @@ namespace Code.Dimension
                     data.x = next % Grid.Width;
                     data.y = next / Grid.Width;
                 }
-                if (Space != null) FinishInvaders();
+                if (Space != null)
+                {
+                    _casualties.Flush(Orders.Forget);
+                    FinishInvaders();
+                }
             }
 
             private void Step(long tick)
@@ -143,7 +168,11 @@ namespace Code.Dimension
                 if (Space != null && !IsVisiting) UpdateVisitors(tick);
                 if (Space != null) _wildlife.Metabolize(tick);
                 if (_civilization != null && tick % DimensionEcology.StepsPerMonth == 0)
-                    _civilization.Month((double)tick / DimensionEcology.StepsPerSecond, Visitors);
+                {
+                    double now = (double)tick / DimensionEcology.StepsPerSecond;
+                    _civilization.Month(now, Visitors);
+                    _diplomacy.Month(now);
+                }
                 MoveActors(tick);
                 _wildlife.Step(tick);
             }

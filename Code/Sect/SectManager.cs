@@ -68,7 +68,7 @@ namespace Code.Sect
             foreach (var a in list)
             {
                 if (a == null || string.IsNullOrEmpty(a.Name)) continue;
-                if (a.DeathYear > 0 && currentYear - a.DeathYear > SECT_ARCHIVE_WINDOW_YEARS) continue;
+                if (SectAnnualRules.ArchiveExpired(currentYear, a.DeathYear, SECT_ARCHIVE_WINDOW_YEARS)) continue;
                 result.Add(a);
             }
             return result;
@@ -102,7 +102,7 @@ namespace Code.Sect
             foreach (var a in _archives)
             {
                 if (a == null || string.IsNullOrEmpty(a.Name)) continue;
-                if (a.DeathYear > 0 && GetCurrentYear() - a.DeathYear <= SECT_ARCHIVE_WINDOW_YEARS)
+                if (a.DeathYear > 0 && !SectAnnualRules.ArchiveExpired(GetCurrentYear(), a.DeathYear, SECT_ARCHIVE_WINDOW_YEARS))
                     candidates.Add(a);
             }
             if (candidates.Count == 0) return null;
@@ -133,6 +133,7 @@ namespace Code.Sect
                 if (actor == null) continue;
                 string sectId = CultivationData.GetSectId(actor);
                 if (string.IsNullOrEmpty(sectId)) continue;
+                CultivationData.MigrateSectYears(actor);
 
                 if (!_sects.ContainsKey(sectId))
                 {
@@ -328,7 +329,7 @@ namespace Code.Sect
             _usedSectNames.Add(sect.Name);
 
             CultivationData.SetSectId(founder, sectId);
-            CultivationData.SetSectJoinYear(founder, sect.FoundingYear);
+            CultivationData.SetMembershipYears(founder, sect, sect.FoundingYear);
             PersistLeader(sect, founder, true);
             SectOrgService.OnSectFounded(sect, founder, revive != null, route);
 
@@ -363,13 +364,12 @@ namespace Code.Sect
 
             CultivationData.SetSectId(actor, sectId);
             CultivationData.SetSectRank(actor, (int)rank);
-            CultivationData.SetSectJoinYear(actor, GetCurrentYear());
+            CultivationData.SetMembershipYears(actor, sect, GetCurrentYear());
             Code.Traits.TraitManager.ApplySectTrait(actor, (int)rank, false);
             CultivationData.SetSectName(actor, sect.Name);
             if (!string.IsNullOrEmpty(sect.AncestorName))
                 CultivationData.SetSectAncestorName(actor, sect.AncestorName);
             CultivationData.SetSectBreaks(actor, sect.Breaks);
-            CultivationData.SetSectBreakYear(actor, sect.BreakYear);
 
             if (sect.MasterId > 0)
             {
@@ -416,6 +416,7 @@ namespace Code.Sect
                     return;
                 }
 
+                if (SectAnnualRules.AutoFoundSlots(_sects.Count) == 0) return;
                 float foundChance = 0.03f + (tier * 0.02f);
                 if (UnityEngine.Random.value < foundChance && FoundSect(actor, null) != null)
                     DSDebug.Verbose($"[GeneCultivation] {actor.getName()}（{tier}阶）自动创建组织（概率{foundChance:P0}）");
@@ -577,19 +578,13 @@ namespace Code.Sect
             return true;
         }
 
-        /// <summary>年度世界层组织节拍：世界事件（互助/招徒/争锋）+ AI 首领补任。</summary>
+        /// <summary>组织年度行动、外交、合并与分立结算，随后补任空缺职位。</summary>
         public static void RunAnnualWorldTick()
         {
             if (!Enabled) return;
-            try
-            {
-                SectOrgService.RunAnnualWorldTick();
-                foreach (var sect in _sects.Values)
-                {
-                    SectPromotion.AppointVacancies(sect);
-                }
-            }
-            catch (Exception e) { Code.Core.Safe.Report("Sect", e); }
+            SectOrgService.RunAnnualWorldTick();
+            foreach (var sect in _sects.Values)
+                SectPromotion.AppointVacancies(sect);
         }
 
         public static string GetRankName(int rank)
@@ -637,10 +632,10 @@ namespace Code.Sect
             return _sects.ContainsKey(sectId) ? _sects[sectId].Name : sectId;
         }
 
-        private static int GetCurrentYear()
+        internal static int GetCurrentYear()
         {
             if (World.world == null) return 0;
-            return (int)(World.world.getCurWorldTime() / 365.0);
+            return Date.getYear(World.world.getCurWorldTime());
         }
 
         private static List<Actor> FindRecruits(Actor founder, int count)
@@ -703,13 +698,11 @@ namespace Code.Sect
                 CultivationData.SetSectId(m, id);
                 CultivationData.SetSectRank(m, (int)rank);
                 CultivationData.SetSectName(m, name);
-                CultivationData.SetSectFoundedYear(m, sect.FoundingYear);
-                CultivationData.SetSectJoinYear(m, sect.FoundingYear);
+                CultivationData.SetMembershipYears(m, sect, sect.FoundingYear);
                 CultivationData.SetHeritageGen(m, sect.HeritageGen);
                 CultivationData.SetMasterId(m, isFounder ? "" : pFounder.getID().ToString());
                 CultivationData.SetSectAncestorName(m, sect.AncestorName);
                 CultivationData.SetSectBreaks(m, sect.Breaks);
-                CultivationData.SetSectBreakYear(m, sect.BreakYear);
                 CultivationData.SetSectTreasury(m, isFounder ? pInitialTreasury : 0f);
                 Code.Traits.TraitManager.ApplySectTrait(m, (int)rank, isFounder);
                 sect.MemberIds.Add(m.getID());

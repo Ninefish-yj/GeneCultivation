@@ -9,8 +9,12 @@ namespace Code.Dimension
     // 仅在该命名空间模拟原版存档字段，避免影响 SaveSchema 等其他测试的 ActorData。
     internal sealed class CustomDataContainer<T> : Dictionary<string, T> { }
 
-    internal sealed class SavedMap
+    internal sealed partial class SavedMap
     {
+        public readonly List<FamilyData> families = new();
+        public readonly List<CityData> cities = new();
+        public readonly List<KingdomData> kingdoms = new();
+        public readonly Dictionary<string, PlayerOptionData> laws = new();
         public readonly List<WarData> wars = new List<WarData>();
         public readonly List<BuildingData> buildings = new List<BuildingData>();
         public int width = 1, height = 1;
@@ -31,13 +35,25 @@ namespace Code.Dimension
         }
     }
 
-    internal sealed class MapStats
+    internal sealed partial class MapStats
     {
         public double world_time;
+        public int deaths, deaths_weapon, warsStarted, peacesMade, alliancesMade, alliancesDissolved;
+        public long id_war = 1, id_alliance = 1, id_diplomacy = 1, id_army = 1;
         public long id_unit = 1, id_subspecies = 1;
+        public long id_family = 1, id_kingdom = 1, id_city = 1, id_building = 1;
+        public int familiesCreated, kingdomsCreated, citiesCreated, housesBuilt, creaturesBorn;
         public long getNextId(string kind) => kind switch
         {
             "unit" => id_unit++,
+            "army" => id_army++,
+            "alliance" => id_alliance++,
+            "diplomacy" => id_diplomacy++,
+            "war" => id_war++,
+            "city" => id_city++,
+            "kingdom" => id_kingdom++,
+            "family" => id_family++,
+            "building" => id_building++,
             "subspecies" => id_subspecies++,
             _ => throw new ArgumentException(kind)
         };
@@ -60,7 +76,7 @@ namespace Code.Dimension
         }
     }
 
-    internal sealed class SubspeciesData : ObjectData
+    internal sealed class SubspeciesData : MetaObjectData
     {
         public string species_id, biome_variant;
         public List<string> saved_chromosome_data, saved_actor_birth_traits;
@@ -76,7 +92,7 @@ namespace Code.Dimension
         public UnitProfession profession;
         public long homeBuildingID = -1, civ_kingdom_id = -1, transportID = -1;
         public long subspecies = -1, cityID = -1;
-        public long family = -1, clan = -1, army = -1, culture = -1, religion = -1, language = -1, plot = -1;
+        public long family = -1, ancestor_family = -1, clan = -1, army = -1, culture = -1, religion = -1, language = -1, plot = -1;
         public long lover = -1, best_friend_id = -1, parent_id_1 = -1, parent_id_2 = -1;
         public List<long> saved_items;
         public ActorBag inventory;

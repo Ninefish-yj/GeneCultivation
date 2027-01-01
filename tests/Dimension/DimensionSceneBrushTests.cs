@@ -124,6 +124,63 @@ namespace GeneCultivation.Tests
             Assert.Equal("shallow_waters", tools.Apply("spade", "shallow_waters", null));
         }
 
+        [Theory]
+        [InlineData("wall_order", true, false, false)]
+        [InlineData("wall_evil", false, false, false)]
+        [InlineData("wall_ancient", false, false, false)]
+        [InlineData("wall_wild", false, true, false)]
+        [InlineData("wall_green", false, true, true)]
+        [InlineData("wall_iron", false, false, false)]
+        [InlineData("wall_light", false, false, false)]
+        public void WallToolsRespectNativeRemovalFlagsAndDoNotCopyWalls(string top, bool pickaxe, bool axe, bool sickle)
+        {
+            var tools = TerrainTools();
+            tools.RegisterWall(top, true, pickaxe, axe, sickle);
+            Assert.True(tools.HasWall(top));
+            string id = tools.Apply(top, "soil_high:jungle_high", null);
+            Assert.Equal("soil_high:" + top, id);
+            Assert.False(tools.Editable(id));
+            Assert.Equal(id, tools.Apply("finger", id, "sand"));
+            Assert.Equal(id, tools.Apply("shovel_minus", id, null));
+            Assert.Equal(id, tools.Apply("seeds_grass", id, null));
+            Assert.Equal("soil_high", tools.Apply("demolish", id, null));
+            Assert.Equal(pickaxe ? "soil_high" : id, tools.Apply("pickaxe", id, null));
+            Assert.Equal(axe ? "soil_high" : id, tools.Apply("axe", id, null));
+            Assert.Equal(sickle ? "soil_high" : id, tools.Apply("sickle", id, null));
+            Assert.Equal(axe, tools.Editable(id, "axe"));
+            Assert.False(tools.Editable("soil_high:tnt", "demolish"));
+            Assert.Equal("soil_high:tnt", tools.Apply(top, "soil_high:tnt", null));
+            Assert.Equal("soil_low:grass_low", tools.Apply("demolish", "soil_low:grass_low", null));
+        }
+
+        [Fact]
+        public void WallBlocksMovementAndRegrowthAcrossReloadUntilRemoved()
+        {
+            var map = SoilMap();
+            var tools = TerrainTools();
+            tools.RegisterWall("wall_order", true, true, false, false);
+            var grid = new DimensionLiveGrid(map, id => id == "soil_high");
+            var other = new DimensionLiveGrid(map, id => id == "soil_high");
+            var ecology = new DimensionEcology(grid, 17, (_, _) => { });
+            ecology.Set(0, 0, DimensionEcology.HighGrass);
+            ecology.Set(1, 0, tools.Apply("wall_order", grid.Get(1, 0), null));
+            ecology.Set(0, 1, tools.Apply("wall_order", grid.Get(0, 1), null));
+            ecology.Advance(0, 5, _ => { });
+            Assert.Equal(0, grid.NextCell(0, 1, 1, 17));
+            Assert.True(other.CanStand(1, 0));
+            grid.WriteTo(map);
+            var loaded = new DimensionLiveGrid(map, id => id == "soil_high");
+            Assert.False(loaded.CanStand(1, 0));
+            Assert.False(loaded.CanStand(0, 1));
+            var resumed = new DimensionEcology(loaded, 17, (_, _) => { });
+            resumed.Set(1, 0, tools.Apply("pickaxe", loaded.Get(1, 0), null));
+            Assert.Equal("soil_high", loaded.Get(1, 0));
+            Assert.Equal(1, loaded.NextCell(0, 1, 1, 17));
+            resumed.Advance(5, 6, _ => { });
+            Assert.Equal(DimensionEcology.HighGrass, loaded.Get(1, 0));
+            Assert.False(loaded.CanStand(0, 1));
+        }
+
         [Fact]
         public void FingerAndShovelStateCannotLeakBetweenGesturesOrMaps()
         {

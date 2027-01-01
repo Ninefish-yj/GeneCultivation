@@ -12,13 +12,22 @@ namespace Code.Dimension
         private readonly Dictionary<long, BuildingData> _homes = new Dictionary<long, BuildingData>();
         private readonly Dictionary<long, BuildingData> _sites = new Dictionary<long, BuildingData>();
         private readonly HashSet<(long, long)> _enemies = new HashSet<(long, long)>();
+        private readonly HashSet<long> _fighting = new HashSet<long>();
         private readonly Dictionary<int, ActorData> _guards = new Dictionary<int, ActorData>();
         private readonly HashSet<long> _worked = new HashSet<long>();
         private readonly HashSet<long> _engaged = new HashSet<long>();
         private DimensionGuardPursuit _pursuit;
+        private DimensionWorkerRoutes _routes;
+        private DimensionCasualties _casualties;
 
-        // 仅独立维度启用追击。主世界快照继续只结算原有相邻交手。
-        internal void EnableGuardPursuit() => _pursuit = new DimensionGuardPursuit(_grid, _blocked);
+        internal void EnableLocalCombat(DimensionCasualties casualties) => _casualties = casualties;
+
+        // 仅独立维度启用共享寻路。主世界快照沿用原有的居民行动与相邻交手。
+        internal void EnableGuardPursuit()
+        {
+            _pursuit = new DimensionGuardPursuit(_grid, _blocked);
+            _routes = new DimensionWorkerRoutes(_grid, _blocked);
+        }
 
         internal DimensionSettlement(SavedMap map, DimensionLiveGrid grid, Predicate<int> blocked)
         {
@@ -33,15 +42,18 @@ namespace Code.Dimension
         private void ReadWars()
         {
             _enemies.Clear();
+            _fighting.Clear();
             foreach (var war in _map.wars)
             {
-                if (war.winner != WarWinner.Nobody) continue;
+                if (!DimensionDiplomacy.Active(war)) continue;
                 foreach (long a in war.list_attackers)
                     foreach (long d in war.list_defenders)
                         if (a > 0 && d > 0 && a != d)
                         {
                             _enemies.Add((a, d));
                             _enemies.Add((d, a));
+                            _fighting.Add(a);
+                            _fighting.Add(d);
                         }
             }
         }
@@ -54,14 +66,21 @@ namespace Code.Dimension
             _worked.Clear();
             _engaged.Clear();
             _guards.Clear();
-            _sites.Clear();
-            foreach (var b in _homes.Values)
-                if (b.hasFlag("under_construction") &&
-                    (!_sites.TryGetValue(b.cityID, out var site) || b.id < site.id)) _sites[b.cityID] = b;
-            if (_pursuit != null) ReadWars();
+            if (_routes != null)
+            {
+                ReadWars();
+                _routes.Plan(_homes, _map.actors_data, (tick / DimensionEcology.StepsPerMonth) % 2 != 0, _fighting);
+            }
+            else
+            {
+                _sites.Clear();
+                foreach (var b in _homes.Values)
+                    if (b.hasFlag("under_construction") &&
+                        (!_sites.TryGetValue(b.cityID, out var site) || b.id < site.id)) _sites[b.cityID] = b;
+            }
             if (_enemies.Count == 0) return;
             foreach (var a in _map.actors_data)
-                if (a.profession == UnitProfession.Warrior && a.civ_kingdom_id > 0 && a.health > 1 &&
+                if (a.profession == UnitProfession.Warrior && _fighting.Contains(a.civ_kingdom_id) && CanFight(a) &&
                     a.transportID <= 0 && _grid.CanStand(a.x, a.y))
                     _guards[a.x + a.y * _grid.Width] = a;
             _pursuit?.Plan(_guards, _enemies);
@@ -71,15 +90,21 @@ namespace Code.Dimension
         {
             int cell = actor.x + actor.y * _grid.Width;
             bool worker = actor.cityID > 0 && actor.profession == UnitProfession.Unit;
-            bool guard = actor.profession == UnitProfession.Warrior && _enemies.Count > 0;
-            if (!worker && !guard) return null;
+            bool guard = actor.profession == UnitProfession.Warrior && _fighting.Contains(actor.civ_kingdom_id);
+            bool resident = _routes != null && actor.cityID > 0 && actor.homeBuildingID > 0;
+            if (!worker && !guard && !resident) return null;
             if (tick % DimensionEcology.StepsPerSecond != 0) return cell;
             if (guard)
             {
                 if (Engage(actor)) return cell;
                 return _pursuit?.Step(actor, cell, _guards);
             }
-            if (!worker) return null;
+            if (_routes != null)
+            {
+                if (!_routes.TryStep(actor, out int next, out var site)) return null;
+                if (site != null && next == cell) Work(site);
+                return next;
+            }
 
             bool building = _sites.TryGetValue(actor.cityID, out var target);
             if (!building && (!_homes.TryGetValue(actor.homeBuildingID, out target) ||
@@ -89,7 +114,15 @@ namespace Code.Dimension
             int dx = Distance(actor.x, target.mainX - area.left, target.mainX + area.right);
             int dy = Distance(actor.y, target.mainY - area.bottom, target.mainY + area.top);
             if (Math.Abs(dx) + Math.Abs(dy) > 1) return Approach(actor, dx, dy);
-            if (building && target.hasFlag("under_construction") && _worked.Add(target.id) && asset.has_sprite_construction)
+            if (building) Work(target);
+            return cell;
+        }
+
+        private void Work(BuildingData target)
+        {
+            if (!target.hasFlag("under_construction") || !_worked.Add(target.id)) return;
+            var asset = AssetManager.buildings.get(target.asset_id);
+            if (asset.has_sprite_construction)
             {
                 target.change("construction_progress", 1);
                 target.get("construction_progress", out int progress, 0);
@@ -99,7 +132,6 @@ namespace Code.Dimension
                     target.removeFlag("under_construction");
                 }
             }
-            return cell;
         }
 
         private static int Distance(int p, int low, int high) => p < low ? low - p : p > high ? high - p : 0;
@@ -114,10 +146,13 @@ namespace Code.Dimension
             return v ? vertical : null;
         }
 
+        private bool CanFight(ActorData actor) => _casualties == null
+            ? actor.health > 1 : DimensionCasualties.CanFight(actor);
+
         private bool Engage(ActorData actor)
         {
             if (_engaged.Contains(actor.id)) return true;
-            if (actor.health <= 1) return false;
+            if (!CanFight(actor)) return false;
             foreach (var direction in Directions)
             {
                 int x = actor.x + direction.x, y = actor.y + direction.y;
@@ -126,8 +161,12 @@ namespace Code.Dimension
                     !_enemies.Contains((actor.civ_kingdom_id, foe.civ_kingdom_id))) continue;
                 _engaged.Add(actor.id);
                 _engaged.Add(foe.id);
-                actor.health--;
-                foe.health--;
+                if (_casualties != null) _casualties.Exchange(actor, foe);
+                else
+                {
+                    actor.health--;
+                    foe.health--;
+                }
                 return true;
             }
             return false;

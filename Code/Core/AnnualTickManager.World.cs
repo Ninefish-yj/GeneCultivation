@@ -18,10 +18,27 @@ namespace Code.Core
     {
         private static void AutoFoundSects()
         {
+            if (!SectManager.Enabled) return;
+            const string settledYearKey = "ds_sect_settled_year";
+            MapStats stats = World.world.map_stats;
+            if (stats.custom_data == null) stats.custom_data = new SaveCustomData();
+            stats.custom_data.get(settledYearKey, out int settledYear);
+            int year = SectManager.GetCurrentYear();
+            if (!SectAnnualRules.IsNewYear(year, settledYear)) return;
+
+            int slots = SectAnnualRules.AutoFoundSlots(SectManager.GetAllSects().Count);
+            if (slots > 0) FoundAvailableSects(slots);
+
+            // 自动创立的数量限制不影响已有组织的行动、外交、合并与补任。
+            SectManager.RunAnnualWorldTick();
+            stats.custom_data.set(settledYearKey, year);
+        }
+
+        private static void FoundAvailableSects(int slots)
+        {
             try
             {
                 int foundedCount = 0;
-                if (Sect.SectManager.GetAllSects().Count >= 10) return;
                 var snapshot = new List<long>(_activeCultivatorIds);
 
                 foreach (long id in snapshot)
@@ -61,6 +78,7 @@ namespace Code.Core
                                 "",
                                 Code.Realm.TitleSuffixManager.GetBaseName(actor),
                                 actor.getID(), 0, actor);
+                            if (foundedCount == slots) break;
                         }
                     }
                 }
@@ -69,9 +87,6 @@ namespace Code.Core
                 {
                     DSDebug.Verbose($"自动创立组织: {foundedCount}个");
                 }
-
-                // 组织世界层年度节拍：同门互助 / 招徒考核 / 争锋 / AI 首领补任
-                Sect.SectManager.RunAnnualWorldTick();
             }
             catch (Exception e)
             { Code.Core.Safe.Report("AnnualTick", e); }

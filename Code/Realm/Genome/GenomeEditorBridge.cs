@@ -102,6 +102,7 @@ namespace Code.Realm.Genome
                         var next = pool.getNext();
                         if (next == null) continue;
                         next.show(i, pChromosome, pGene, pChromosome.getLocusType(i), clickDelegate);
+                        GenomeEditorLocusSelection.Bind(next);
                         Code.Core.Safe.Run("GenomeEditorBridge", () => { next.addElementUnlockedAction(__instance.reloadButtons); });
                         Code.Core.Safe.Run("GenomeEditorBridge", () => { next.addChromosomeUpdatedEvent(__instance.chromosomeUpdatedEvent); });
                         shown++;
@@ -291,35 +292,13 @@ namespace Code.Realm.Genome
         internal static bool Prefix(GeneEditor __instance)
         {
             if (!GenomeEditorSession.IsActive) return NonSessionGuard(__instance);
-            try
-            {
-                var selLocus = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._selected_locus)).GetValue(__instance)
-                               as LocusElement;
-                var selChrom = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._selected_chromosome)).GetValue(__instance)
-                               as Chromosome;
-                if (selChrom == null) return false;
-
-                if (__instance.selection_gene_asset != null)
-                    __instance.selection_gene_asset.gameObject.SetActive(selLocus != null);
-                if (__instance.selection_locus != null)
-                    __instance.selection_locus.gameObject.SetActive(selLocus != null);
-
-                if (selLocus != null)
-                {
-                    if (__instance.selection_locus != null)
-                        __instance.selection_locus.transform.position = selLocus.transform.position;
-                    var btn = GetCurrentGeneAssetButton(__instance, selLocus);
-                    if (__instance.selection_gene_asset != null && btn != null)
-                        __instance.selection_gene_asset.transform.position = btn.transform.position;
-                }
-
-                return false;
-            }
-            catch (Exception e)
-            {
-                Code.Core.Safe.Report("GenomeEditorBridge", e);
-                return true;
-            }
+            var locus = __instance._selected_locus;
+            var button = GenomeEditorLocusSelection.SelectedButton(__instance);
+            __instance.selection_locus.gameObject.SetActive(locus != null);
+            __instance.selection_gene_asset.gameObject.SetActive(button != null);
+            if (locus != null) __instance.selection_locus.transform.position = locus.transform.position;
+            if (button != null) __instance.selection_gene_asset.transform.position = button.transform.position;
+            return false; // 已同步模组的两个选框，原版 Update 依赖亚种窗口。
         }
         private static void ClearSelection(GeneEditor ed)
         {
@@ -355,18 +334,5 @@ namespace Code.Realm.Genome
             catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorBridge", __safeEx); return true; }
         }
 
-        private static GeneButton GetCurrentGeneAssetButton(GeneEditor __instance, LocusElement selLocus)
-        {
-            try
-            {
-                var gene = selLocus.getGeneAsset();
-                if (gene == null) return null;
-                var dict = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._dictionary_gene_buttons)).GetValue(__instance)
-                           as System.Collections.Generic.Dictionary<GeneAsset, GeneButton>;
-                if (dict != null && dict.ContainsKey(gene)) return dict[gene];
-            }
-            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorBridge", __safeEx); }
-            return null;
-        }
     }
 }

@@ -3,6 +3,44 @@ using UnityEngine;
 
 namespace Code.Realm.Genome
 {
+    internal static class GenomeEditorLocusSelection
+    {
+        // 原版 LocusElement.click 只接受可拖动的基因。普通位点尚未放入基因时，
+        // empty 不可拖动，但仍应可选。只在模组的控件上补选中事件，不改变共享基因。
+        internal static void Bind(LocusElement locus)
+        {
+            // show 会清空位点自己的回调，子按钮则会随对象池复用。
+            locus._gene_button.removeClickAction(SelectEmpty);
+            var gene = locus.getGeneAsset();
+            if (locus.canAddGene() && gene.is_empty && !gene.can_drop_and_grab)
+            {
+                locus.addClickAction(SelectEmpty);
+                locus._gene_button.addClickAction(SelectEmpty);
+            }
+        }
+
+        private static void SelectEmpty(GameObject sender)
+        {
+            var locus = sender.GetComponentInParent<LocusElement>();
+            var editor = sender.GetComponentInParent<GeneEditor>();
+            if (!GenomeEditorSession.IsActive || editor == null || locus == null ||
+                !ReferenceEquals(locus._chromosome, editor._selected_chromosome) ||
+                !GenomeEditorSession.CurrentNucleus.chromosomes.Contains(locus._chromosome) ||
+                !locus.gameObject.activeSelf || !locus.canAddGene())
+                throw new InvalidOperationException("所选空位点已不属于当前编辑的染色体。");
+            editor.selectLocus(locus);
+        }
+
+        internal static GeneButton SelectedButton(GeneEditor editor)
+        {
+            var locus = editor._selected_locus;
+            if (locus == null) return null;
+            var gene = locus.getGeneAsset();
+            // 空基因不在基因库里，只有位点选框，没有对应的基因库选框。
+            return gene.is_empty ? null : editor._dictionary_gene_buttons[gene];
+        }
+    }
+
     public static class GenomeBridge_LoadChromosomes
     {
         // __0 对应原版 loadChromosomes 的 pSelectFirstChromosome。

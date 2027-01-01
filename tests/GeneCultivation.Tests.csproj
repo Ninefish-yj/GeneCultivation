@@ -128,6 +128,13 @@
     <Compile Include="../Code/Dimension/DimensionAccretion.cs" Link="Source/DimensionAccretion.cs" />
     <Compile Include="../Code/Dimension/DimensionIdRange.cs" Link="Source/DimensionIdRange.cs" />
     <Compile Include="../Code/Dimension/DimensionSettlement.cs" Link="Source/DimensionSettlement.cs" />
+    <Compile Include="../Code/Dimension/DimensionCasualties.cs" Link="Source/DimensionCasualties.cs" />
+    <Compile Include="../Code/Dimension/DimensionDiplomacy*.cs" Link="Source/%(Filename)%(Extension)" />
+    <Compile Include="../Code/Sect/Org/SectAnnualRules.cs" Link="Source/Org/SectAnnualRules.cs" />
+    <Compile Include="../Code/Dimension/DimensionWorkerRoutes.cs" Link="Source/DimensionWorkerRoutes.cs" />
+    <Compile Include="../Code/Dimension/DimensionHouseholds.cs" Link="Source/DimensionHouseholds.cs" />
+    <Compile Include="../Code/Dimension/DimensionGathering.cs" Link="Source/DimensionGathering.cs" />
+    <Compile Include="../Code/Dimension/DimensionCivilization*.cs" Link="Source/%(Filename)%(Extension)" />
     <Compile Include="../Code/Dimension/DimensionTown.cs" Link="Source/DimensionTown.cs" />
     <Compile Include="../Code/Dimension/DimensionGuardPursuit.cs" Link="Source/DimensionGuardPursuit.cs" />
     <Compile Include="../Code/Dimension/DimensionScenePlacement.cs" Link="Source/DimensionScenePlacement.cs" />

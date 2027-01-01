@@ -13,15 +13,10 @@ namespace Code.Dimension
         {
             _places.Clear();
             _houses.Clear();
-            bool building = false;
             foreach (var b in _map.buildings)
             {
                 if (b.cityID != city.id || b.state != BuildingState.Normal) continue;
-                if (b.hasFlag("under_construction"))
-                {
-                    building = true;
-                    continue;
-                }
+                if (b.hasFlag("under_construction")) continue;
                 int capacity = AssetManager.buildings.get(b.asset_id).housing_slots;
                 if (capacity <= 0) continue;
                 _places.Add(b.id, capacity);
@@ -35,10 +30,15 @@ namespace Code.Dimension
             bool needsHome = false;
             foreach (var resident in residents)
             {
-                if (resident.subspecies <= 0 && resident.profession == UnitProfession.Unit &&
+                if (resident.civ_kingdom_id != city.kingdomID || !LocalProfile(resident, out var profile)) continue;
+                if (profile.EatsFruit && resident.nutrition < profile.Cost &&
+                    _gathering.Gather(resident, Config.CITY_ZONE_SIZE, ResourceLibrary.berries.restore_nutrition,
+                        profile.MaxNutrition, _occupied)) city.total_food_consumed++;
+                if (resident.profession == UnitProfession.Unit &&
                     _town.Owner(resident.x, resident.y) == city.id && _grid.CanStand(resident.x, resident.y))
                     worker = resident;
-                if (resident.homeBuildingID > 0 || resident.subspecies > 0) continue;
+                if (_places.ContainsKey(resident.homeBuildingID)) continue;
+                resident.homeBuildingID = -1;
                 while (index < _houses.Count && _places[_houses[index].id] <= 0) index++;
                 if (index == _houses.Count)
                 {
@@ -48,9 +48,10 @@ namespace Code.Dimension
                 resident.homeBuildingID = _houses[index].id;
                 _places[resident.homeBuildingID]--;
             }
-            if (needsHome && !building && worker != null) Build(city, worker, now);
             if (_births.boolVal && !needsHome && _houses.Count > 0 && (!_populationLimit.boolVal || residents.Count < 100))
-                GrowFamily(city, residents, now);
+                needsHome = GrowFamily(city, residents, now) == FamilyGrowth.NeedsHousing;
+            if (needsHome && worker != null && !_routes.HasReachableSite(_map.buildings, residents, city.id))
+                Build(city, worker, now);
         }
 
         private void Build(CityData city, ActorData worker, double now)

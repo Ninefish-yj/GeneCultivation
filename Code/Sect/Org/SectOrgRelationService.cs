@@ -75,10 +75,8 @@ namespace Code.Sect
                 float gain = SectRelationRules.CooperationGain(relation);
                 AdjustRelation(pState, target.Id, gain);
                 AdjustRelation(targetState, pSect.Id, gain);
-                SectRelationEntry e = FindRelation(pState, target.Id);
-                e.CooperationYears++;
-                SectRelationEntry te = FindRelation(targetState, pSect.Id);
-                if (te != null) te.CooperationYears++;
+                SectAnnualRules.RecordCooperation(FindRelation(pState, target.Id), pYear);
+                SectAnnualRules.RecordCooperation(FindRelation(targetState, pSect.Id), pYear);
                 SectOrgStore.Save(pSect, pState);
                 SectOrgStore.Save(target, targetState);
                 LogEvent(leader, "org_cooperate_event_title", "org_cooperate_event_desc", pSect.Name, target.Name);
@@ -181,13 +179,18 @@ namespace Code.Sect
                 bool isLoserLeader = m == loserLeader;
                 CultivationData.SetSectId(m, pKeeper.Id);
                 CultivationData.SetSectName(m, pKeeper.Name);
-                CultivationData.SetSectJoinYear(m, SectOrgService.GetCurrentYear());
+                CultivationData.SetMembershipYears(m, pKeeper, pYear);
+                CultivationData.SetSectBreaks(m, pKeeper.Breaks);
+                CultivationData.SetSectAncestorName(m, pKeeper.AncestorName);
+                CultivationData.SetHeritageGen(m, pKeeper.HeritageGen);
+                CultivationData.SetMasterId(m, pKeeper.MasterId.ToString());
                 if (isLoserLeader) CultivationData.SetSectRank(m, (int)SectRank.Commander);
                 Code.Traits.TraitManager.ApplySectTrait(m, CultivationData.GetSectRank(m), false);
                 if (!pKeeper.MemberIds.Contains(mid)) pKeeper.MemberIds.Add(mid);
                 SectOrgService.RefreshMemberTraits(m, pKeeper, keeperState);
             }
             pLoser.MemberIds.Clear();
+            SectOrgStore.Save(pKeeper, keeperState);
             CultivationData.SetOrgStateJson(loserLeader, "");
             SectOrgStore.Remove(pLoser);
             SectManager.RemoveSectRuntime(pLoser.Id);

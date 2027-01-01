@@ -22,6 +22,7 @@ namespace Code.Data
         private const string K_SECT_BREAK_YEAR = "ds_sect_break_year";
         // 入会年份（用于年资评定）；组织库藏（记在首领 actor 身上，随存档持久化）
         private const string K_SECT_JOIN_YEAR = "ds_sect_join_year";
+        private const string K_SECT_YEAR_SECONDS = "ds_sect_year_seconds";
         private const string K_SECT_TREASURY = "ds_sect_treasury";
         // 新组织系统：领袖持有的组织状态 JSON；成员持有的忠诚与小隊归属
         private const string K_ORG_STATE = "ds_sect_org_state";
@@ -123,6 +124,33 @@ namespace Code.Data
             EnsureCustomDataInitialized(actor);
             d0.custom_data_string[K_SECT_NAME] = v ?? "";
         }
+        internal static void MigrateSectYears(Actor actor)
+        {
+            var data = ActorDataAccessor.GetData(actor);
+            data.get(K_SECT_YEAR_SECONDS, out int yearSeconds);
+            if (yearSeconds == SectAnnualRules.WorldYearSeconds) return;
+            if (yearSeconds != 0)
+                throw new InvalidOperationException("组织成员年份单位不受支持 " + yearSeconds);
+
+            // 旧存档的 0 可以是真实的入会年，因此必须区分缺少键与明确写入的 0。
+            data.get(K_SECT_JOIN_YEAR, out int join, -1);
+            data.get(K_SECT_FOUNDED, out int founding, -1);
+            data.get(K_SECT_BREAK_YEAR, out int lastBreak, -1);
+            if (join >= 0) SetSectJoinYear(actor, SectAnnualRules.LegacyYear(join));
+            if (founding >= 0) SetSectFoundedYear(actor, SectAnnualRules.LegacyYear(founding));
+            if (lastBreak > 0 || (lastBreak == 0 && GetSectBreaks(actor) > 0))
+                SetSectBreakYear(actor, SectAnnualRules.LegacyYear(lastBreak));
+            data.set(K_SECT_YEAR_SECONDS, SectAnnualRules.WorldYearSeconds);
+        }
+
+        internal static void SetMembershipYears(Actor actor, SectData sect, int joinedYear)
+        {
+            SetSectFoundedYear(actor, sect.FoundingYear);
+            SetSectJoinYear(actor, joinedYear);
+            SetSectBreakYear(actor, sect.BreakYear);
+            ActorDataAccessor.GetData(actor).set(K_SECT_YEAR_SECONDS, SectAnnualRules.WorldYearSeconds);
+        }
+
         public static int GetSectFoundedYear(Actor actor)
         {
             if (actor == null) return 0;
