@@ -196,7 +196,7 @@ namespace Code.Dimension
                         }
                         if (data.custom_data_float == null)
                             data.custom_data_float = new CustomDataContainer<float>();
-                        data.custom_data_float["ds_dimension_invader"] = 1f;
+                        data.custom_data_float[DimensionInvaderRules.Marker] = 1f;
                     }
                     catch (Exception e) { Code.Core.Safe.Report("DimensionSpectacle", e); }
 
@@ -294,9 +294,9 @@ namespace Code.Dimension
 
         internal static string PickInvaderAsset()
         {
-            foreach (var id in InvaderAssets)
-                if (AssetManager.actor_library.has(id)) return id;
-            throw new InvalidOperationException("未注册任何维度入侵单位");
+            var available = Array.FindAll(InvaderAssets, id => AssetManager.actor_library.has(id));
+            if (available.Length == 0) throw new InvalidOperationException("未注册任何维度入侵单位");
+            return available[UnityEngine.Random.Range(0, available.Length)];
         }
 
         private static WorldTile FindAdjacentTile(Vector2 pPos, int pIndex)

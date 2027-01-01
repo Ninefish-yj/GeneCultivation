@@ -150,7 +150,7 @@ namespace Code.Realm
                         CultivationData.SetRealmTier(actor, fallenTier);
                         TraitManager.SetRealmTrait(actor, fallenTier);
                         dropped = true;
-                        DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 突破失败导致境界跌落至{fallenTier}阶！");
+                        DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 突破失败，降至{UILocalization.GetTierName(fallenTier)}！");
                     }
                 }
                 else
@@ -165,18 +165,18 @@ namespace Code.Realm
                         CultivationData.SetRealmTier(actor, fallenTier);
                         TraitManager.SetRealmTrait(actor, fallenTier);
                         dropped = true;
-                        DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 超神突破失败导致境界跌落至{fallenTier}阶！");
+                        DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 超神突破失败，降至{UILocalization.GetTierName(fallenTier)}！");
                     }
                     if (UnityEngine.Random.value <= 0.20f)
                     {
                         died = true;
                         Code.Core.Safe.Run("RealmJudge", () => { actor.dieSimpleNone(); });
-                        DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 超神突破失败·天谴死亡！");
+                        DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 突破{UILocalization.GetTierName(nextTier)}时身亡！");
                     }
                 }
 
                 RecordRiskFailure(actor, nextTier, dropped, died);
-                DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 突破到{nextTier}阶失败！惩罚按境界阶梯式加重");
+                DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 突破至{UILocalization.GetTierName(nextTier)}失败！");
                 return BreakthroughResult.Fail_Risk;
             }
 
@@ -233,14 +233,14 @@ namespace Code.Realm
                     string breakthroughDesc = DSEventTexts.GetBreakthroughDesc(nextTier);
                     string epilogue = UILocalization.Get("Divine_" + nextTier + "_epilogue");
                     if (string.IsNullOrEmpty(epilogue) || epilogue == "Divine_" + nextTier + "_epilogue") epilogue = null;
-                    string historyTitle = string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName);
+                    string historyTitle = string.Format(UILocalization.Get("notify_breakthrough"), actorName, tierName);
                     string historyDesc = breakthroughDesc;
                     if (!string.IsNullOrEmpty(epilogue))
                     {
                         string formattedEpilogue = string.Format(epilogue, actorName);
                         historyDesc += "\n" + formattedEpilogue;
                     }
-                    DSNotificationManager.NotifyInfo(string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName), ZergColor(actor));
+                    DSNotificationManager.NotifyInfo(historyTitle, ZergColor(actor));
                     DSEventManager.RecordEvent(
                         DSEventType.Breakthrough,
                         historyTitle,
@@ -252,7 +252,7 @@ namespace Code.Realm
                 {
                     // 普通 2~7 阶突破：只入历史，不弹顶条（计数沿用境界落档时的增量，避免重复统计）。
                     string actorName = TitleSuffixManager.ExtractBaseName(actor.getName());
-                    string historyTitle = string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName);
+                    string historyTitle = string.Format(UILocalization.Get("notify_breakthrough"), actorName, tierName);
                     string historyDesc = DSEventTexts.GetBreakthroughDesc(nextTier);
                     DSEventManager.RecordEvent(
                         DSEventType.Breakthrough,
@@ -269,12 +269,12 @@ namespace Code.Realm
             }
 
 
-            DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 成功突破到{nextTier}阶 {UILocalization.GetTierName(nextTier)}！");
+            DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 成功突破至{UILocalization.GetTierName(nextTier)}！");
             return BreakthroughResult.Success;
         }
 
         /// <summary>
-        /// 风险失败一次性事件：按实际后果（反噬 / 跌落 / 天谴）记录历史 + 轻量顶条；
+        /// 风险失败一次性事件：按实际后果（能量损失 / 降级 / 死亡）记录历史 + 轻量顶条；
         /// 不常驻 RealmUnitFeedback 受限位。仅在风险分支实际触发时调用，同年同单位同后果去重，不随 tick 重复登记。
         /// </summary>
         private static void RecordRiskFailure(Actor actor, int targetTier, bool dropped, bool died)
@@ -291,8 +291,12 @@ namespace Code.Realm
 
                 string actorName = TitleSuffixManager.ExtractBaseName(actor.getName());
                 string tierName = UILocalization.GetTierName(targetTier);
-                string title = string.Format(UILocalization.Get(RiskFailureClassifier.TitleKey(kind)), actorName);
-                string desc = string.Format(UILocalization.Get(RiskFailureClassifier.DescKey(kind)), actorName, targetTier, tierName);
+                // 降级时以实际写入的等级为准。死亡优先时无需再读取单位数据。
+                string finalName = kind == RiskFailKind.Demotion
+                    ? UILocalization.GetTierName(CultivationData.GetRealmTier(actor))
+                    : null;
+                string title = string.Format(UILocalization.Get(RiskFailureClassifier.TitleKey(kind)), actorName, tierName, finalName);
+                string desc = string.Format(UILocalization.Get(RiskFailureClassifier.DescKey(kind)), actorName, tierName, finalName);
 
                 // 轻量顶条（NotifyInfo 级，与既有突破顶条同习惯）；历史归入「基因突破」分组，不走全局 Major 播报。
                 DSNotificationManager.NotifyInfo(title, ZergColor(actor));
@@ -340,7 +344,7 @@ namespace Code.Realm
                 GrantAnimalIntelligence(actor, nextTier);
                 if (nextTier >= 12) HandleTrueGodCoronation(actor);
                 if (nextTier >= 13) HandleOvergodBirth(actor);
-                DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 强制突破到{nextTier}阶 {UILocalization.GetTierName(nextTier)}！");
+                DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 强制突破至{UILocalization.GetTierName(nextTier)}！");
                 return BreakthroughResult.Success;
             }
             catch (Exception e)
@@ -371,11 +375,11 @@ namespace Code.Realm
                     string tierName = UILocalization.GetTierName(targetTier);
                     string actorName = TitleSuffixManager.ExtractBaseName(actor.getName());
                     // 个人级状态提示：不走全局 NotifyInfo，记录日志并由单位面板展示当前境界。
-                    DSDebug.Verbose(string.Format(UILocalization.Get("judge_demote_notify"), actorName, targetTier, tierName));
+                    DSDebug.Verbose(string.Format(UILocalization.Get("judge_demote_notify"), actorName, tierName));
                     DSEventManager.RecordEvent(
                         DSEventType.Warning,
-                        string.Format(UILocalization.Get("judge_demote_title"), actorName, targetTier, tierName),
-                        string.Format(UILocalization.Get("judge_demote_desc"), actorName, targetTier, tierName),
+                        string.Format(UILocalization.Get("judge_demote_title"), actorName, tierName),
+                        string.Format(UILocalization.Get("judge_demote_desc"), actorName, tierName),
                         actorName, ActorDataAccessor.GetData(actor).id, targetTier, actor, true);
                 }
                 catch (Exception e) { Code.Core.Safe.Report("RealmJudge", e); }

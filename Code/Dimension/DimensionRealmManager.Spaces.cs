@@ -93,12 +93,12 @@ namespace Code.Dimension
 
             if (pNotify)
             {
-                NotifyStageOpened(space, pStage);
+                NotifyStageOpened(space, pStage, CultivationData.GetRealmTier(pOwner));
                 DimensionSpectacle.PlayStageOpen(pOwner, pStage);
             }
         }
 
-        private static void NotifyStageOpened(UnitDimensionSpace pSpace, DimensionSpaceStage pStage)
+        private static void NotifyStageOpened(UnitDimensionSpace pSpace, DimensionSpaceStage pStage, int ownerTier)
         {
             string titleKey;
             string descKey;
@@ -118,7 +118,7 @@ namespace Code.Dimension
                 descKey = "dim_evt_embryo_open_desc";
             }
             string ownerName = GetOwnerDisplayName(pSpace);
-            NotifyRecord(DSEventType.System, titleKey, descKey, ownerName, pSpace.OwnerId, ownerName);
+            NotifyRecord(DSEventType.System, titleKey, descKey, ownerName, pSpace.OwnerId, ownerName, UILocalization.GetTierName(ownerTier));
         }
 
         /// <summary>

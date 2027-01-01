@@ -47,7 +47,8 @@ namespace Code.Dimension
             }
             if (hit != null)
             {
-                bool hostile = hit.id < 0 && world.Space.Passages.Find(-hit.id).IsRaid;
+                bool hostile = hit.id < 0 ? world.Space.Passages.Find(-hit.id).IsRaid :
+                    DimensionInvaderRules.IsTemporary(hit);
                 world.Orders.Selected = hostile ? (long?)null : hit.id;
                 string name = string.IsNullOrEmpty(hit.name) ?
                     LocalizedTextManager.getText(AssetManager.actor_library.get(hit.asset_id).getLocaleID()) : hit.name;

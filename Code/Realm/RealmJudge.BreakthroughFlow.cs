@@ -153,7 +153,7 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                         string epilogue = UILocalization.Get("Divine_" + nextTier + "_epilogue");
                         if (string.IsNullOrEmpty(epilogue) || epilogue == "Divine_" + nextTier + "_epilogue") epilogue = null;
 
-                        string historyTitle = string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName);
+                        string historyTitle = string.Format(UILocalization.Get("notify_breakthrough"), actorName, tierName);
                         string historyDesc = breakthroughDesc;
                         if (!string.IsNullOrEmpty(epilogue))
                         {
@@ -161,7 +161,7 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                             historyDesc += "\n" + formattedEpilogue;
                         }
 
-                        DSNotificationManager.NotifyInfo(string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName), ZergColor(actor));
+                        DSNotificationManager.NotifyInfo(historyTitle, ZergColor(actor));
                         DSEventManager.RecordEvent(
                             DSEventType.Breakthrough,
                             historyTitle,
@@ -172,7 +172,7 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                     else
                     {
                         // 普通 2~7 阶顿悟突破：只入历史，不弹顶条。
-                        string historyTitle = string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName);
+                        string historyTitle = string.Format(UILocalization.Get("notify_breakthrough"), actorName, tierName);
                         string historyDesc = DSEventTexts.GetBreakthroughDesc(nextTier);
                         DSEventManager.RecordEvent(
                             DSEventType.Breakthrough,
@@ -256,7 +256,7 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                             {
                                 Code.Core.DSEventManager.RecordEvent(
                                     Code.Core.DSEventType.Disaster,
-                                    string.Format(UILocalization.Get("judge_gene_collapse_desc"), Code.Realm.TitleSuffixManager.GetBaseName(actor), nextTier),
+                                    string.Format(UILocalization.Get("judge_gene_collapse_desc"), Code.Realm.TitleSuffixManager.GetBaseName(actor), UILocalization.GetTierName(nextTier)),
                                     UILocalization.Get("gene_collapse_epilogue"),
                                     Code.Realm.TitleSuffixManager.GetBaseName(actor),
                                     Code.Data.ActorDataAccessor.GetData(actor) != null ? Code.Data.ActorDataAccessor.GetData(actor).id : 0L,

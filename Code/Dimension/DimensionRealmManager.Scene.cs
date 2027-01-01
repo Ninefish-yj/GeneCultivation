@@ -14,10 +14,8 @@ namespace Code.Dimension
         internal static void AdvanceLiveWorlds(double worldTime)
         {
             if (!Config.game_loaded || World.world == null || SmoothLoader.isLoading() || _loading != null) return;
-            double elapsed = Math.Max(0, worldTime - (_lastSceneTime ?? worldTime));
-            _lastSceneTime = worldTime;
             if (IsVisiting) AdvanceHomeSnapshot();
-            ReconcileWorlds(elapsed);
+            AdvanceScenes(worldTime, false);
             if (_orderedWorlds.Count == 0) return;
             Camera camera = World.world.camera;
             Vector3 center = camera.transform.position;
@@ -26,7 +24,14 @@ namespace Code.Dimension
             foreach (var world in _orderedWorlds) world.Render(viewport);
         }
 
-        private static void ReconcileWorlds(double elapsed)
+        private static void AdvanceScenes(double worldTime, bool flush)
+        {
+            double elapsed = DimensionEcology.Elapsed(_lastSceneTime ?? worldTime, worldTime);
+            _lastSceneTime = worldTime;
+            ReconcileWorlds(elapsed, flush);
+        }
+
+        private static void ReconcileWorlds(double elapsed, bool flush)
         {
             bool rearrange = false;
             for (int i = _orderedWorlds.Count - 1; i >= 0; i--)
@@ -35,10 +40,10 @@ namespace Code.Dimension
                 var space = world.Space;
                 if (space != VisitingSpace && _spaces.TryGetValue(space.OwnerId, out var member) && member == space)
                 {
-                    // 新开辟的世界已复制当前时刻，只有上一帧存在的世界需要推进。
-                    world.Advance(elapsed);
                     if (world.Bounds.Width == space.Region.Width && world.Bounds.Height == space.Region.Height)
                     {
+                        // 扩建时由下方重建后的世界接收本帧时间，避免同一帧推进两次。
+                        world.Advance(elapsed, flush);
                         if (i > 0 && _orderedWorlds[i - 1].Space.OwnerId > space.OwnerId) rearrange = true;
                         continue;
                     }
@@ -53,6 +58,8 @@ namespace Code.Dimension
             {
                 if (space == VisitingSpace || _liveWorlds.ContainsKey(space)) continue;
                 var world = new LiveWorld(space);
+                // 新地图已从主图取得当前时钟。载入已有存档时，补齐读档到首帧之间的时间。
+                if (space.WorldArchive != null) world.Advance(elapsed, flush);
                 _liveWorlds.Add(space, world);
                 _orderedWorlds.Add(world);
                 rearrange = true;
@@ -66,6 +73,7 @@ namespace Code.Dimension
 
         private static void FlushLiveWorlds()
         {
+            AdvanceScenes(World.world.getCurWorldTime(), true);
             foreach (var world in _orderedWorlds)
                 if (world.Space != VisitingSpace && GetSpace(world.Space.OwnerId) == world.Space) world.Save();
         }

@@ -176,8 +176,7 @@ namespace Code.Realm
             else
             {
                 eventDesc = string.Format(UILocalization.Get("event_breakthrough"),
-                    TitleSuffixManager.ExtractBaseName(actor.getName()), evt.RequiredTier,
-                    UILocalization.Get($"Divine_{evt.RequiredTier}_breakthrough"));
+                    TitleSuffixManager.ExtractBaseName(actor.getName()), UILocalization.GetTierName(evt.RequiredTier));
             }
 
             DSEventManager.RecordEvent(

@@ -145,27 +145,52 @@ namespace GeneCultivation.Tests.Realm
         [InlineData("ja")]
         [InlineData("ko")]
         [InlineData("ru")]
-        public void LocalizedEvents_FormatActorAndTargetTier(string lang)
+        public void LocalizedEvents_FormatActualRankNamesOnly(string lang)
         {
             using var file = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root(), "Locales", lang + ".json")));
             var locale = file.RootElement;
             foreach (string key in new[] { "awakening_normal_title", "awakening_normal_desc" })
                 Assert.False(string.IsNullOrWhiteSpace(locale.GetProperty(key).GetString()));
+            const string actor = "Nova";
+            string Rank(int n) => locale.GetProperty($"Divine_{n}_name").GetString();
+            string Format(string key, params object[] args) =>
+                string.Format(locale.GetProperty(key).GetString(), args);
+            void Check(string text, params string[] required)
+            {
+                foreach (string name in required)
+                {
+                    Assert.Contains(name, text);
+                    Assert.Equal(text.IndexOf(name, StringComparison.Ordinal), text.LastIndexOf(name, StringComparison.Ordinal));
+                }
+                Assert.DoesNotMatch(@"\d", text);
+            }
+
+            foreach (string key in new[] { "notify_breakthrough", "event_breakthrough", "pioneer_full_title",
+                "pioneer_history_title", "judge_gene_collapse_desc", "judge_demote_title", "judge_demote_notify",
+                "judge_demote_desc", "judge_true_god_ultimate_desc", "judge_true_god_birth_desc", "dim_evt_embryo_open_desc" })
+            {
+                string name = Rank(key.StartsWith("judge_true_god_") ? 13 : 11);
+                Check(Format(key, actor, name), actor, name);
+            }
+            foreach (string key in new[] { "skip_pioneer_full_title", "skip_pioneer_history_desc" })
+                Check(Format(key, actor, Rank(4), Rank(7)), actor, Rank(4), Rank(7));
+            Check(Format("skip_breakthrough_history_desc", Rank(4), Rank(7)), Rank(4), Rank(7));
+            Check(Format("major_breakthrough_desc", actor, 10, Rank(10), "Detail"), actor, Rank(10), "Detail");
+            foreach (string key in new[] { "dim_evt_projection_open_desc", "dim_evt_solidified_open_desc" })
+                Check(Format(key, actor), actor);
             foreach (RiskFailKind kind in Enum.GetValues<RiskFailKind>())
             {
-                const string actor = "Nova";
-                string title = locale.GetProperty(RiskFailureClassifier.TitleKey(kind)).GetString();
-                string desc = locale.GetProperty(RiskFailureClassifier.DescKey(kind)).GetString();
-                Assert.Contains(actor, string.Format(title, actor));
-                Assert.Contains("12", string.Format(desc, actor, 12, "target"));
+                string target = Rank(12);
+                string final = kind == RiskFailKind.Demotion ? Rank(10) : null;
+                string title = Format(RiskFailureClassifier.TitleKey(kind), actor, target, final);
+                string desc = Format(RiskFailureClassifier.DescKey(kind), actor, target, final);
+                Check(title, actor, final ?? target);
+                Check(desc, target);
+                if (final != null) Assert.Contains(final, desc);
                 string text = title + desc;
                 foreach (var term in new[] { "天谴", "天譴", "神魂", "道基", "内力", "內力", "divine wrath", "foundation damaged" })
                     Assert.DoesNotContain(term, text);
-                if (lang != "en")
-                {
-                    Assert.DoesNotContain("breakthrough", text);
-                    Assert.DoesNotContain("tier ", text);
-                }
+                if (lang != "en") Assert.DoesNotContain("breakthrough", text);
             }
             if (lang == "cz" || lang == "ch")
             {
@@ -173,7 +198,8 @@ namespace GeneCultivation.Tests.Realm
                 Assert.Contains("能量", loss);
                 Assert.Contains("失控", loss);
                 Assert.DoesNotContain("掌控", loss);
-                Assert.Contains(lang == "cz" ? "一阶" : "一階", locale.GetProperty("risk_fail_title_demotion").GetString());
+                Assert.Equal(lang == "cz" ? "Nova 突破至C级" : "Nova 突破至C級",
+                    Format("notify_breakthrough", actor, Rank(4)));
                 Assert.Contains("身亡", locale.GetProperty("risk_fail_title_divine").GetString());
             }
         }

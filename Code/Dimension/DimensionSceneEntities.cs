@@ -30,7 +30,7 @@ namespace Code.Dimension
             internal ActorSex Sex;
             internal UnitProfession Profession;
             internal int HeadIndex, X = int.MinValue, Y;
-            internal double WalkUntil = double.NegativeInfinity;
+            internal DimensionActorMotion Motion;
 
             internal void Place(int x, int y)
             {
@@ -55,16 +55,16 @@ namespace Code.Dimension
             _map = map ?? throw new ArgumentNullException(nameof(map));
         }
 
-        internal void Render(double worldTime, long? selected, System.Collections.Generic.List<ActorData> visitors)
+        internal void Render(double worldTime, long? selected, System.Collections.Generic.List<ActorData> visitors, bool resumed)
         {
             _frame++;
             _visible = 0;
             foreach (BuildingData data in _map.buildings)
                 if (data.state != BuildingState.Removed) RenderBuilding(data, worldTime);
             foreach (ActorData data in _map.actors_data)
-                if (data.health > 0 && data.transportID <= 0) RenderActor(data, worldTime, data.id == selected);
+                if (data.health > 0 && data.transportID <= 0) RenderActor(data, worldTime, data.id == selected, resumed);
             foreach (var visitor in visitors)
-                if (visitor.health > 0) RenderActor(visitor, worldTime, visitor.id == selected);
+                if (visitor.health > 0) RenderActor(visitor, worldTime, visitor.id == selected, resumed);
             if (_visible == _views.Count) return;
             _removed.Clear();
             foreach (var pair in _views)

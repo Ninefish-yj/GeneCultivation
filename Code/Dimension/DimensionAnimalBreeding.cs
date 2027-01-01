@@ -6,11 +6,13 @@ namespace Code.Dimension
 {
     internal static partial class DimensionSceneSpawn
     {
-        private sealed class AnimalProfile
+        internal sealed class AnimalProfile
         {
             internal readonly ActorAsset Asset;
             internal readonly SubspeciesData Species;
             internal readonly int Health, Stamina, Lifespan, Offspring, Limit, Cost;
+            internal readonly int MaxNutrition, Metabolism;
+            internal readonly bool Grazes;
 
             internal AnimalProfile(ActorAsset asset, SubspeciesData species)
             {
@@ -18,6 +20,7 @@ namespace Code.Dimension
                 Species = species;
                 var traits = species == null ? asset.default_subspecies_traits : species.saved_traits;
                 var stats = new BaseStats();
+                var meta = new BaseStats();
                 stats.mergeStats(asset.base_stats);
                 if (species == null)
                 {
@@ -33,7 +36,7 @@ namespace Code.Dimension
                         var chromosome = new Chromosome(data.chromosome_type, false);
                         chromosome.load(data);
                         stats.mergeStats(chromosome.getStats());
-                        Limit += (int)chromosome.getStatsMeta()["limit_population"];
+                        meta.mergeStats(chromosome.getStatsMeta());
                     }
                 }
                 if (traits != null)
@@ -42,9 +45,13 @@ namespace Code.Dimension
                         var trait = AssetManager.subspecies_traits.get(id);
                         if (trait == null || trait.id != id) throw new InvalidDataException("未注册的维度亚种特质 " + id);
                         stats.mergeStats(trait.base_stats);
-                        Limit += (int)trait.base_stats_meta["limit_population"];
+                        meta.mergeStats(trait.base_stats_meta);
                     }
                 Health = (int)stats["health"];
+                Limit = (int)meta["limit_population"];
+                MaxNutrition = asset.nutrition_max + (int)meta["max_nutrition"];
+                Metabolism = Math.Max(SimGlobals.m.base_metabolic_rate, (int)meta["metabolic_rate"]);
+                Grazes = meta.hasTag("needs_food") && meta.hasTag("diet_grass") && MaxNutrition > 0;
                 Stamina = (int)stats["stamina"];
                 Lifespan = (int)stats["lifespan"];
                 Offspring = (int)stats["offspring"];

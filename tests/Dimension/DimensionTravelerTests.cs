@@ -76,6 +76,8 @@ namespace Code.Dimension
         public UnitProfession profession;
         public long homeBuildingID = -1, civ_kingdom_id = -1, transportID = -1;
         public long subspecies = -1, cityID = -1;
+        public long family = -1, clan = -1, army = -1, culture = -1, religion = -1, language = -1, plot = -1;
+        public long lover = -1, best_friend_id = -1, parent_id_1 = -1, parent_id_2 = -1;
         public List<long> saved_items;
         public ActorBag inventory;
         public CustomDataContainer<float> custom_data_float;
@@ -83,6 +85,8 @@ namespace Code.Dimension
         public CustomDataContainer<bool> custom_data_bool;
         public CustomDataContainer<string> custom_data_string;
         public HashSet<string> custom_data_flags;
+        public bool hasFlag(string id) => custom_data_flags?.Contains(id) == true;
+        public void addFlag(string id) => (custom_data_flags ??= new HashSet<string>()).Add(id);
     }
 
     internal sealed class ActorBag

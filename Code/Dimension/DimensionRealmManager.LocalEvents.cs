@@ -59,7 +59,6 @@ namespace Code.Dimension
             internal int Invade(int x, int y, int count, bool repelled)
             {
                 var occupied = Occupied();
-                var asset = AssetManager.actor_library.get(DimensionSpectacle.PickInvaderAsset());
                 int spawned = 0;
                 for (int radius = 0; radius <= 8 && spawned < count; radius++)
                     for (int dy = -radius; dy <= radius && spawned < count; dy++)
@@ -68,7 +67,11 @@ namespace Code.Dimension
                             if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != radius ||
                                 !CanChange(x + dx, y + dy, occupied)) continue;
                             // 击退时入侵者已在本轮消灭，只有失守后的幸存者进本地图存档。
-                            if (!repelled) DimensionSceneSpawn.AddInvader(Map, asset, x + dx, y + dy);
+                            if (!repelled)
+                            {
+                                var asset = AssetManager.actor_library.get(DimensionSpectacle.PickInvaderAsset());
+                                DimensionSceneSpawn.AddInvader(Map, asset, x + dx, y + dy);
+                            }
                             spawned++;
                         }
                 return spawned;

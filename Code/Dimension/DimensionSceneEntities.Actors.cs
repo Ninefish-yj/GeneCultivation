@@ -6,7 +6,7 @@ namespace Code.Dimension
 {
     internal sealed partial class DimensionSceneEntities
     {
-        private void RenderActor(ActorData data, double time, bool selected)
+        private void RenderActor(ActorData data, double time, bool selected, bool resumed)
         {
             if (!_views.TryGetValue(data, out View view) || view.Actor.id != data.asset_id ||
                 view.Sex != data.sex || view.Profession != data.profession || view.HeadIndex != data.head)
@@ -24,21 +24,21 @@ namespace Code.Dimension
             view.Seen = _frame;
             _visible++;
             var asset = view.Actor;
-            if (view.X != int.MinValue && (data.x != view.X || data.y != view.Y))
+            int direction = view.Motion.Direction;
+            if (view.Motion.Sample(data.x, data.y, time, resumed))
             {
-                if (asset.can_flip && data.x != view.X)
-                {
-                    float scale = asset.base_stats["scale"];
-                    view.Body.transform.localScale = new Vector3(data.x < view.X ? -scale : scale, scale, 1);
-                }
-                if (view.Animation != null && view.Animation.has_walking && asset.animation_walk_speed > 0)
-                    view.WalkUntil = time + 1d / asset.animation_walk_speed;
+                var offset = global::Actor.sprite_offset;
+                view.Body.transform.localPosition = new Vector3(view.Motion.X + offset.x, view.Motion.Y + offset.y, 0f);
             }
-            view.Place(data.x, data.y);
+            if (asset.can_flip && view.Motion.Direction != 0 && direction != view.Motion.Direction)
+            {
+                float scale = asset.base_stats["scale"];
+                view.Body.transform.localScale = new Vector3(view.Motion.Direction < 0 ? -scale : scale, scale, 1);
+            }
             Sprite sprite;
             if (view.Special != null)
                 sprite = Frame(view.Special, time, view.SpecialRate, data);
-            else if (time < view.WalkUntil)
+            else if (view.Motion.Walking && view.Animation.has_walking && asset.animation_walk_speed > 0)
                 sprite = Frame(view.Animation.walking.frames, time, asset.animation_walk_speed, data);
             else
                 sprite = Frame(view.Animation.idle.frames, time, asset.animation_idle_speed, data);

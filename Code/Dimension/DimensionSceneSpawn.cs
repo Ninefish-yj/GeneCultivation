@@ -75,7 +75,8 @@ namespace Code.Dimension
                 // 首次出现该物种时由 ActorManager.loadObject 在目标世界创建原版亚种和染色体。
                 subspecies = species?.id ?? -1L, saved_traits = traits,
                 sex = (id & 1) == 0 ? ActorSex.Male : ActorSex.Female,
-                health = profile.Health, stamina = profile.Stamina, nutrition = SimGlobals.m.nutrition_level_on_spawn,
+                health = profile.Health, stamina = profile.Stamina,
+                nutrition = juvenile && profile.Grazes ? SimGlobals.m.nutrition_start_level_baby : SimGlobals.m.nutrition_level_on_spawn,
                 age_overgrowth = juvenile ? 0 : DimensionAnimalRules.Maturity(profile.Lifespan)
             };
             map.mapStats.getNextId("unit");
@@ -89,7 +90,7 @@ namespace Code.Dimension
             var profile = new AnimalProfile(asset, null);
             if (profile.Health <= 0) throw new InvalidDataException("入侵单位生命无效 " + asset.id);
             var unit = AddAnimal(map, profile, x, y, map.mapStats.world_time, false, false);
-            unit.set("ds_dimension_invader", 1f);
+            unit.set(DimensionInvaderRules.Marker, 1f);
             map.mapStats.creaturesCreated++;
         }
 

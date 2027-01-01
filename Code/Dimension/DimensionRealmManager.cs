@@ -45,6 +45,7 @@ namespace Code.Dimension
             else
             {
                 ResetStateToDefaults();
+                _lastSceneTime = World.world.getCurWorldTime();
                 LoadMetaFromDisk(folder);
             }
             CleanupInvalidResidents();
@@ -331,6 +332,8 @@ namespace Code.Dimension
                     ProcessSpaceEvents(VisitingSpace);
                 return;
             }
+            // 年度事件必须读到当前时刻的居民与地形。
+            AdvanceScenes(World.world.getCurWorldTime(), true);
             EnsureStagesForEligible(true);
             MigrateLegacySpaceEnergy();
             CleanupInvalidResidents();

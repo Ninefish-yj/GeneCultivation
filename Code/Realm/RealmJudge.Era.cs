@@ -152,7 +152,7 @@ namespace Code.Realm
                 try
                 {
                     DSNotificationManager.NotifyMajor(UILocalization.Get("judge_true_god_ultimate"),
-                        UILocalization.Format("judge_true_god_ultimate_desc", Code.Realm.TitleSuffixManager.GetBaseName(actor)));
+                        UILocalization.Format("judge_true_god_ultimate_desc", Code.Realm.TitleSuffixManager.GetBaseName(actor), UILocalization.GetTierName(13)));
                 }
                 catch (Exception noticeEx) { Code.Core.Safe.Report("RealmJudge", noticeEx); }
 
@@ -161,7 +161,7 @@ namespace Code.Realm
                     DSEventManager.RecordEvent(
                         DSEventType.Divine,
                         UILocalization.Get("judge_true_god_birth_title"),
-                        UILocalization.Format("judge_true_god_birth_desc", Code.Realm.TitleSuffixManager.GetBaseName(actor)),
+                        UILocalization.Format("judge_true_god_birth_desc", Code.Realm.TitleSuffixManager.GetBaseName(actor), UILocalization.GetTierName(13)),
                         Code.Realm.TitleSuffixManager.GetBaseName(actor),
                         ActorDataAccessor.GetData(actor).id, 13, actor);
                 }

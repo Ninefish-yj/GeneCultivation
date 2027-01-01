@@ -15,6 +15,7 @@ namespace Code.Dimension
         private readonly Dictionary<int, Tilemap> _layers = new Dictionary<int, Tilemap>();
         private readonly DimensionLiveGrid _grid;
         private readonly int[] _rendered;
+        private readonly HashSet<int> _pendingCells = new HashSet<int>();
         private readonly int _seed;
 
         internal DimensionSceneView(DimensionLiveGrid grid, SavedMap map, int seed)
@@ -110,6 +111,11 @@ namespace Code.Dimension
         internal void SetCell(int x, int y)
         {
             int i = x + y * _grid.Width;
+            if (!_root.activeSelf)
+            {
+                _pendingCells.Add(i);
+                return;
+            }
             var type = TypeAt(x, y);
             var point = new Vector3Int(x, y, 0);
             if (_rendered[i] != type.render_z) _layers[_rendered[i]].SetTile(point, null);
@@ -125,10 +131,16 @@ namespace Code.Dimension
         internal void Render(DimensionMapRect bounds, double time, bool visible, long? selected,
             System.Collections.Generic.List<ActorData> visitors)
         {
+            bool resumed = visible && !_root.activeSelf;
             if (_root.activeSelf != visible) _root.SetActive(visible);
             if (!visible) return;
+            if (resumed)
+            {
+                foreach (int cell in _pendingCells) SetCell(cell % _grid.Width, cell / _grid.Width);
+                _pendingCells.Clear();
+            }
             _root.transform.position = new Vector3(bounds.X, bounds.Y, 1f);
-            _entities.Render(time, selected, visitors);
+            _entities.Render(time, selected, visitors, resumed);
         }
 
         public void Dispose()

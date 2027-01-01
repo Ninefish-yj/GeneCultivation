@@ -21,6 +21,7 @@ namespace Code.Dimension
             private bool _terrainDirty;
             private readonly int _seed;
             private readonly Action<long> _step;
+            private readonly DimensionStepClock _clock;
             private readonly DimensionWildlife _wildlife;
             private readonly HashSet<int> _protected = new HashSet<int>();
             private double _savedTime = double.NaN;
@@ -50,13 +51,14 @@ namespace Code.Dimension
             internal LiveWorld(SavedMap map, int seed)
             {
                 Map = map;
+                _clock = new DimensionStepClock(map.mapStats.world_time);
                 _seed = seed;
                 Grid = new DimensionLiveGrid(ReadTerrain(Map), CanLand);
                 Bounds = new DimensionMapRect(0, 0, Grid.Width, Grid.Height);
                 IndexOccupiedCells();
                 Ecology = new DimensionEcology(Grid, _seed, Changed, cell => _protected.Contains(cell) || _buildings.Contains(cell));
                 _wildlife = new DimensionWildlife(Map, Grid, Ecology, _seed,
-                    (x, y) => HasBuilding(x, y) || HasProtectedTile(x, y));
+                    (x, y) => HasBuilding(x, y) || HasProtectedTile(x, y), Orders.Forget);
                 _step = Step;
                 _blocked = Blocked;
                 _settlement = new DimensionSettlement(Map, Grid, _blocked);
@@ -101,6 +103,7 @@ namespace Code.Dimension
                 _settlement.Begin(tick);
                 foreach (var data in Map.actors_data)
                 {
+                    if (Space != null && AdvanceInvader(data)) continue;
                     if (data.health <= 0 || data.transportID > 0 || !Grid.CanStand(data.x, data.y)) continue;
                     var asset = AssetManager.actor_library.get(data.asset_id);
                     if (asset == null || asset.id != data.asset_id) throw new InvalidDataException("未注册的维度单位 " + data.asset_id);
@@ -109,27 +112,28 @@ namespace Code.Dimension
                     int? command = Orders.Step(data.id, cell, Grid, _blocked);
                     // 主图访问期间只结算有明确目标的居民，避免改动无关单位的驻留位置。
                     int? goal = command ?? _settlement.Act(data, tick);
+                    if (Space != null && !goal.HasValue) goal = _wildlife.Forage(data, asset, tick);
                     if (Space == null && !goal.HasValue) continue;
                     int next = goal ?? Grid.NextCell(cell, data.id, tick, _seed);
                     if (Blocked(next)) continue;
                     data.x = next % Grid.Width;
                     data.y = next / Grid.Width;
                 }
+                if (Space != null) FinishInvaders();
             }
 
             private void Step(long tick)
             {
                 if (Space != null && !IsVisiting) UpdateVisitors(tick);
+                if (Space != null) _wildlife.Metabolize(tick);
                 MoveActors(tick);
                 _wildlife.Step(tick);
             }
 
-            internal void Advance(double elapsed)
+            internal void Advance(double elapsed, bool flush = true)
             {
-                if (elapsed == 0) return;
-                double now = Map.mapStats.world_time;
-                Ecology.Advance(now, now + elapsed, _step);
-                Map.mapStats.world_time = now + elapsed;
+                _clock.Advance(elapsed, flush, Ecology, _step);
+                Map.mapStats.world_time = _clock.Current;
             }
 
             internal void Render(Rect viewport)
@@ -152,6 +156,7 @@ namespace Code.Dimension
 
             internal void Save()
             {
+                Advance(0, true);
                 if (_savedTime == Map.mapStats.world_time && _savedRevision == Revision && _savedCount == Map.actors_data.Count) return;
                 Terrain();
                 Map.mapStats.population = Map.actors_data.Count;

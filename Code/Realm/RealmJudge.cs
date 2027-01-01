@@ -75,6 +75,7 @@ namespace Code.Realm
                 string tierName = UILocalization.GetTierName(tier);
                 string actorName = TitleSuffixManager.ExtractBaseName(actor.getName());
 
+                string fromTierName = UILocalization.GetTierName(fromTier);
                 if (isFirst)
                 {
                     DSNotificationManager.NotifyInfo(
@@ -91,18 +92,17 @@ namespace Code.Realm
                         ActorDataAccessor.GetData(actor).id, tier, actor, true);
 
 
-                    DSDebug.Verbose($"[GeneCultivation] {actorName} 跳阶首位突破：{fromTier}阶 -> {tier}阶{tierName}");
+                    DSDebug.Verbose($"[GeneCultivation] {actorName} 跳阶首位突破：{fromTierName} -> {tierName}");
                 }
                 else
                 {
+                    string skipHistoryTitle = string.Format(UILocalization.Get("notify_breakthrough"), actorName, tierName);
                     if (tier >= 11)
                     {
-                        DSNotificationManager.NotifyInfo(string.Format(UILocalization.Get("notify_breakthrough"), actorName, tier, tierName), ZergColor(actor));
+                        DSNotificationManager.NotifyInfo(skipHistoryTitle, ZergColor(actor));
                     }
 
-                    string fromTierName = UILocalization.GetTierName(fromTier);
-                    string skipHistoryTitle = string.Format(UILocalization.Get("notify_breakthrough"), actorName, tier, tierName);
-                    string skipDesc = string.Format(UILocalization.Get("skip_breakthrough_history_desc"), fromTier, fromTierName);
+                    string skipDesc = string.Format(UILocalization.Get("skip_breakthrough_history_desc"), fromTierName, tierName);
                     string skipEpilogue = UILocalization.Get("Divine_" + tier + "_epilogue");
                     if (string.IsNullOrEmpty(skipEpilogue) || skipEpilogue == "Divine_" + tier + "_epilogue") skipEpilogue = null;
                     string skipHistoryDesc = skipDesc;
@@ -118,7 +118,7 @@ namespace Code.Realm
                         Code.Realm.TitleSuffixManager.GetBaseName(actor),
                         ActorDataAccessor.GetData(actor).id, tier, actor, true);
 
-                    DSDebug.Verbose($"[GeneCultivation] {actorName} 跳阶突破：{fromTier}阶 -> {tier}阶{tierName}");
+                    DSDebug.Verbose($"[GeneCultivation] {actorName} 跳阶突破：{fromTierName} -> {tierName}");
                 }
             }
             catch (Exception e)

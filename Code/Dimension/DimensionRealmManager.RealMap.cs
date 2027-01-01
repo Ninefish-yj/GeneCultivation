@@ -135,7 +135,7 @@ namespace Code.Dimension
             if (success)
             {
                 DimensionLayout.Ensure(space);
-                NotifyStageOpened(space, space.StageEnum);
+                NotifyStageOpened(space, space.StageEnum, tier);
                 DimensionSpectacle.PlayStageOpen(owner, space.StageEnum);
             }
             else

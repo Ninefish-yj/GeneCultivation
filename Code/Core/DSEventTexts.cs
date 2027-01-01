@@ -27,12 +27,12 @@ namespace Code.Core
 
         public static string GetPioneerFullTitle(string actorName, int tier)
         {
-            return string.Format(UILocalization.Get("pioneer_full_title"), actorName, GetBreakthroughTitle(tier));
+            return string.Format(UILocalization.Get("pioneer_full_title"), actorName, UILocalization.GetTierName(tier));
         }
 
         public static string GetPioneerHistoryTitle(string actorName, int tier)
         {
-            return string.Format(UILocalization.Get("pioneer_history_title"), actorName, GetBreakthroughTitle(tier));
+            return string.Format(UILocalization.Get("pioneer_history_title"), actorName, UILocalization.GetTierName(tier));
         }
 
         public static string GetPioneerHistoryDesc(string actorName, int tier, string tierName)
@@ -45,23 +45,14 @@ namespace Code.Core
         public static string GetSkipPioneerFullTitle(string actorName, int tier, int fromTier)
         {
             return string.Format(UILocalization.Get("skip_pioneer_full_title"),
-                actorName, TierLabel(fromTier), TierLabel(tier), GetBreakthroughTitle(tier));
+                actorName, UILocalization.GetTierName(fromTier), UILocalization.GetTierName(tier));
         }
 
         public static string GetSkipPioneerHistoryDesc(string actorName, int tier, string tierName, int fromTier)
         {
             return string.Format(UILocalization.Get("skip_pioneer_history_desc"),
-                actorName, TierLabel(fromTier), TierLabel(tier), GetBreakthroughTitle(tier));
+                actorName, UILocalization.GetTierName(fromTier), tierName);
         }
-
-        private static string TierLabel(int pTier)
-        {
-            return pTier <= 0
-                ? UILocalization.Get("mortal")
-                : string.Format(UILocalization.Get("realm_tier_fmt"), pTier);
-        }
-
-
 
         public static string GetTrueGodBirthTitle()
         {
