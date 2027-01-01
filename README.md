@@ -36,7 +36,7 @@
 
 ## 第三方资源与署名
 
-- **pixelfx 像素特效渲染层**（`Code/Combat/Fx/PixelFx/`）：由 **pixelfx**（https://github.com/patch-gg/pixelfx ）的 JavaScript 源码逐函数移植为 C#；**MIT License**，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez；其中粒子与火焰配方改编自 **Sprite Fusion**（https://www.spritefusion.com/pixel-art-vfx ），Copyright (c) 2026 Hugo Duprez，MIT License。完整条款见 [LICENSE](./LICENSE) 第三部分。
+- **pixelfx 像素特效渲染层**（`Code/Combat/Fx/PixelFx/`）：由 **pixelfx**（https://github.com/patch-gg/pixelfx ）的 JavaScript 源码逐函数移植为 C#；**MIT License**，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez；其中粒子与火焰配方改编自 **Sprite Fusion**（https://www.spritefusion.com/pixel-art-vfx ），Copyright (c) 2026 Hugo Duprez，MIT License（各文件头注明「改编自 Sprite Fusion」的 `Px*.cs` 均属此项）。完整条款见 [LICENSE](./LICENSE) 第四部分；整体许可结构见 LICENSE 第一至五部分。
 
 ## 开发者文档
 

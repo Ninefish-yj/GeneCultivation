@@ -1,17 +1,39 @@
-Gene Cultivation（基因修炼）模组 — 双许可声明
+Gene Cultivation（基因修炼）模组 — 许可声明
 =============================================
 
-本仓库内容分为「源代码」与「美术资源」两部分，分别适用不同许可。
+本仓库（源代码、脚本、文档、本地化文案与美术资源）采用「代码开源、美术保留版权」
+的双轨许可。请按下面各部分的适用范围分别遵守。
 
 ============================================================
-第一部分　源代码：MIT License
+第一部分　总则与内容分类
 ============================================================
 
-Copyright (c) 2026 阿鱼要吃书 and contributors
+1. 内容分类与适用条款
 
-下列目录与文件中的源代码、脚本、文档与本地化文案，按 MIT License 发布：
+   内容                                  | 适用条款
+   ------------------------------------- | --------------------------------
+   原创源代码、脚本、文档、本地化文案    | 第二部分（MIT License）
+   原创美术资源                          | 第三部分（All Rights Reserved）
+   移植自 pixelfx / Sprite Fusion 的代码 | 第四部分（MIT License + 署名）
 
-- Code/、tests/ 目录下的全部 C# 源代码
+   第二部分列明范围中，属于第四部分的第三方移植文件不按第二部分授权，其版权归属
+   与许可条件以第四部分为准；第三部分的美术资源不在任何 MIT 许可的授权范围内。
+
+2. 各部分条款如与本文件其他部分不一致，以更具体、更严格的条款为准。
+
+3. 本模组为非官方爱好者作品，与 WorldBox（世界盒子）的开发者、发行方及其关联方
+   无隶属、合作、赞助或背书关系；WorldBox 的名称、商标与游戏内素材权利归其各自
+   权利人所有。
+
+============================================================
+第二部分　原创源代码与文档：MIT License
+============================================================
+
+Copyright (c) 2026 阿鱼要吃书 (GitHub: Ninefish-yj) and contributors
+
+下列目录与文件中的原创源代码、脚本、文档与本地化文案，按 MIT License 发布：
+
+- Code/、tests/ 目录下的 C# 源代码（第四部分列明的第三方移植文件除外）
 - tools/ 目录下的脚本
 - Locales/ 目录下的本地化文案
 - 各 *.md 文档、*.csproj 工程文件与 *.json 配置文件
@@ -35,63 +57,118 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ============================================================
-第二部分　美术资源：All Rights Reserved（版权所有，保留全部权利）
+第三部分　原创美术资源：All Rights Reserved（版权所有，保留全部权利）
 ============================================================
 
-Copyright (c) 2026 阿鱼要吃书. All rights reserved.
+Copyright (c) 2026 阿鱼要吃书 (GitHub: Ninefish-yj). All rights reserved.
 
 下列美术资源不属于上述 MIT 开源范围，版权归作者所有：
 
-- GameResources/ 目录下的全部图像、帧书、图标与图元（含 .png 与 sprites.json 元数据）；内嵌于代码的第三方字体点阵例外（见第三部分）
+- GameResources/ 目录下的全部图像、帧书、图标与图元（含 .png 与 sprites.json 元数据）
 - 仓库根目录的 icon.png
+- 文档中作者绘制的原创示意图（如有）
 
-未经作者书面许可，任何人不得对上述美术资源进行：
+一、无需另行许可即可进行的行为
 
-- 复制、截图、提取或原样再分发
-- 修改、二次创作、重绘或衍生
-- 打包、搬运到其他模组或作品中
-- 商用、出售、授权或用于任何营利用途
+- 玩家在《世界盒子》(WorldBox) 中随本模组正常加载、游玩与个人欣赏。
+- 平台分发：通过 Steam 创意工坊、NeoModLoader 等官方或社区模组渠道订阅、下载本模
+  组时，除遵守本 LICENSE 外，同时遵守相应平台的用户协议；平台协议在平台自身范围内
+  优先适用，不构成本许可对美术资源版权归属的放弃。
+- 游戏画面展示：在正常游玩画面中出现的本模组美术资源，可用于录屏、直播、评测、
+  教程、攻略、截图与同人非商业展示；在视频、直播等平台发布上述内容所产生的平台
+  常规流量收益、创作激励或广告分成不受限制，但不得以单独出售资源本身为目的。
+- 整合包、模组合集与社区启动器收录：整合包、模组合集、手机端 Mono 社区启动器
+  （如 OWL、TWL 等同类工具）可以原样收录、原样分发本模组的完整模组包，无需另行
+  许可，但须同时满足：
+  1. 保留本 LICENSE 文件、原作者署名与原始发布来源链接；
+  2. 不修改、不裁剪模组包内容，不把美术资源从模组包中单独抽取、转格式或另作打包；
+  3. 不以出售本模组或其中美术资源本身盈利。
+- 跨版本与平台适配移植包：为适配不同游戏版本或移动端（Mono）而重新编译代码所
+  产生的非商业适配包，可以随包原样复用本模组的美术资源，无需另行许可，但须同时
+  满足：
+  1. 功能、数值、文案与美术内容不发生改动，仅做版本 / 平台适配所必需的改动；
+  2. 明确标注为「非官方适配包」，不得以官方或作者名义发布；
+  3. 保留原作者署名、本 LICENSE 与原始发布来源链接，不得收费、付费下载或设置付
+     费门槛。
 
-仅允许玩家在《世界盒子》(WorldBox) 内随本模组正常使用上述资源，以及个人
-学习与欣赏。MIT 许可授予源代码的任何权利，均不延伸至上述美术资源。
+二、未经作者书面许可，禁止对上述美术资源进行：
+
+- 拆包提取：把美术文件从模组包中提取、复制、转格式后单独再分发、售卖或放入素材库；
+- 二次创作：对美术资源进行修改、重绘、衍生、拼接、用于训练或生成派生作品；
+- 挪用：打包、搬运到其他模组、游戏或作品中（上述整合包与适配包的原样收录除外）；
+- 商用：出售、付费下载、授权他人、以付费墙提供，或就美术资源本身收费、设置付费
+  门槛（上述允许行为中已明确放开的平台流量收益除外）。
+
+上述允许行为仅限于本模组包内美术资源的原样使用，不构成对这些资源的所有权转让，
+也不授予任何商标或署名使用权。MIT 许可授予源代码的任何权利，均不延伸至上述美术
+资源。
 
 ============================================================
-第三部分　第三方字体栅格化位图：署名与许可条件
-============================================================
-
-九律律名落印小篆点阵离线二值位图内嵌于
-`Code/Combat/Fx/PixelFx/PxSealGlyphs.Data.cs`，由开发侧离线栅格化而成（仅做格式转换为 0/1
-位图点阵；未抽取字体轮廓、未重绘、未补造字形；字体本体 OTF/TTF 不随本模组分发、不入库）。
-这些点阵不适用第二部分的 All Rights Reserved，而遵循下列第三方许可条件。
-
-1. 小篆点阵（`Code/Combat/Fx/PixelFx/PxSealGlyphs.Data.cs` 75 字）
-   字形类别：小篆（繁体/本字）
-   字形底本：崇羲篆體（中央研究院 Academia Sinica；王心怡、謝清俊、莊德明、季旭昇）
-   许可：Creative Commons Attribution-NoDerivatives 3.0 Taiwan（CC-BY-ND-3.0-TW）
-   许可链接：https://creativecommons.org/licenses/by-nd/3.0/tw/
-   来源：社区 webfont 子集的离线栅格化，烘焙为 12×14 / 15×18 二值位图点阵；
-   未抽取字体轮廓曲线、未重绘、未补造字形（归档字库缺字跳过不造字）；字体本体不随本模组分发、不入库。
-   本模组对这些点阵仅做排版、裁切与着色处理，未改动字形设计。
-
-============================================================
-第四部分　移植的第三方代码：pixelfx（MIT）
+第四部分　移植的第三方代码：pixelfx / Sprite Fusion（MIT）
 ============================================================
 
 `Code/Combat/Fx/PixelFx/` 下的像素特效渲染层（帧缓冲、画笔、颜色与数学、粒子与光照、
-火焰画法、火焰环），由 pixelfx 项目的 JavaScript 源码逐函数移植为 C#，其源码与算法来自：
+火焰画法、火焰环等）由 pixelfx 项目的 JavaScript 源码逐函数移植为 C#，其源码与算法来自：
 
   pixelfx（https://github.com/patch-gg/pixelfx）
   MIT License
   Copyright (c) 2026 Patch
   Copyright (c) 2026 Hugo Duprez
 
-  其中 `src/core/sim.js` 及各特效文件所述的粒子/火焰配方改编自 Sprite Fusion 的开源像素特效：
+  其中 `src/core/sim.js` 所述的粒子 / 火焰配方，以及各 Px*.cs 文件头注明「改编自
+  Sprite Fusion」的代码（含 Px*.cs 中标注改编自 Sprite Fusion 的火焰、爆星、撞击、
+  斩击、法球等配方）均改编自 Sprite Fusion 的开源像素特效：
   https://www.spritefusion.com/pixel-art-vfx
   Copyright (c) 2026 Hugo Duprez，MIT License
 
-依据 MIT 许可，本模组保留上述版权声明与许可声明；移植版本的 C# 代码同样以 MIT 许可提供，
-可自由使用、修改与再分发，但须保留本段署名。移植改动包括：改用 C# 结构与方法、
-接入 Unity Texture2D/Sprite 宿主、加入离线渲染工具，算法与视觉意图保持一致。
+上述两个项目均按以下 MIT 许可授权（版权分别归各自版权人所有）：
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+依据 MIT 许可，本模组保留上述版权声明与许可声明；移植版本的 C# 代码同样以 MIT
+许可提供，可自由使用、修改与再分发，但须保留本段署名。移植改动包括：改用 C# 结构
+与方法、接入 Unity Texture2D/Sprite 宿主、加入离线渲染工具，算法与视觉意图保持一致。
 
 ============================================================
+第五部分　通用条款
+============================================================
 
+1. 非官方声明：本模组由爱好者独立制作并免费发布，不是官方产品，未获得 WorldBox
+   开发者或发行方的赞助、认可或授权；因使用本模组产生的任何问题由使用者自行承担。
+
+2. 存档风险：本模组为第三方修改，可能受游戏版本更新、其他模组冲突或自身缺陷影响。
+   安装、卸载、更新前请自行备份存档。本模组按「现状」提供，不附带任何明示或默示的
+   担保；对存档损坏、数据丢失、游戏崩溃或其他损失，作者在法律允许的最大范围内不承
+   担责任。
+
+3. 许可询问：超出本文件允许范围的使用（商业合作、对美术资源的二次创作授权、将美术
+   资源用于其他作品或产品等），请通过仓库提交 Issue 说明具体用途，取得作者书面许可
+   后再使用：
+   https://github.com/Ninefish-yj/GeneCultivation
+   联系邮箱：faith202400@outlook.com
+
+4. 许可变更不追溯：作者今后如调整本许可条款，新条款仅对调整后发布的新版本生效；
+   在调整前已按当时条款合法取得或使用的副本，其授权不受影响。
+
+5. 可分割性：本文件任何条款被认定为无效或不可执行的，不影响其余条款的效力；该条
+   款应在法律允许范围内按最接近原意的方式解释或执行。
+
+6. 语言：本声明以中文文本为准；其他语言的译本仅为方便阅读，如有歧义以中文文本为准。
+
+============================================================
