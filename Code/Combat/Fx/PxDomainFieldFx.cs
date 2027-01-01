@@ -60,8 +60,7 @@ namespace Code.Combat.Fx
             // 同语义层（Field 地表层）有旧领域场（收尾中 / 换域）：立即摘掉再起新层，避免两套领域场叠着画。
             PxStage.StopFollowing(pCaster, LayerField);
             Vector2 foot = FxAnchors.GroundFootOf(pCaster, pCaster.current_position);
-            return PxStage.Play(fx, foot, 1f, 0f, 1f, 0f, 0f, LayerField, true, true, pCaster, false, FieldRadiusOf(pDef),
-                default(PxSealText));
+            return PxStage.Play(fx, foot, 1f, 0f, 1f, 0f, 0f, LayerField, true, true, pCaster, false, FieldRadiusOf(pDef));
         }
 
         /// <summary>收域：本技巧领域场层转入收尾（演完收域散尽自动摘层）；非常驻层直接摘。pTechniqueId 为空时只收常驻领域场层。</summary>

@@ -36,10 +36,7 @@
 
 ## 第三方资源与署名
 
-九律律名落印小篆点阵离线二值位图内嵌于 `Code/Combat/Fx/PixelFx/PxSealGlyphs.cs`，由开发侧离线栅格化而成（未抽取轮廓、未重绘、未补造字形；字体本体不随模组分发）。署名与许可如下，完整条款见 [LICENSE](./LICENSE) 第三部分。
-
-- **小篆点阵**（九律律名落印 `PxSealGlyphs` 75 字）：字形底本 **崇羲篆體**（中央研究院 Academia Sinica；王心怡、謝清俊、莊德明、季旭昇），许可 **CC-BY-ND-3.0-TW**（https://creativecommons.org/licenses/by-nd/3.0/tw/ ），来自社区 webfont 子集的离线栅格化；仅烘焙二值点阵，未抽取轮廓、未重绘、未造字，字体本体不随模组分发、不入库，不改动字形设计；署名与完整条款见 [LICENSE](./LICENSE) 第三部分。
-- **pixelfx 像素特效渲染层**（`Code/Combat/Fx/PixelFx/`）：由 **pixelfx**（https://github.com/patch-gg/pixelfx ）的 JavaScript 源码逐函数移植为 C#；**MIT License**，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez；其中粒子与火焰配方改编自 **Sprite Fusion**（https://www.spritefusion.com/pixel-art-vfx ），Copyright (c) 2026 Hugo Duprez，MIT License。完整条款见 [LICENSE](./LICENSE) 第四部分。
+- **pixelfx 像素特效渲染层**（`Code/Combat/Fx/PixelFx/`）：由 **pixelfx**（https://github.com/patch-gg/pixelfx ）的 JavaScript 源码逐函数移植为 C#；**MIT License**，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez；其中粒子与火焰配方改编自 **Sprite Fusion**（https://www.spritefusion.com/pixel-art-vfx ），Copyright (c) 2026 Hugo Duprez，MIT License。完整条款见 [LICENSE](./LICENSE) 第三部分。
 
 ## 开发者文档
 

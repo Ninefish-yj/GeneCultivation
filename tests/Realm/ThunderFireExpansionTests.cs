@@ -34,21 +34,17 @@ namespace GeneCultivation.Tests.Realm
         }
 
         [Fact]
-        public void ThunderNineLaws_NamesAndSealTexts_AndRuntimeBranch()
+        public void ThunderNineLaws_Names_AndRuntimeBranch()
         {
             string[] names = { "引电", "蓄雷", "驰霆", "穿骨", "霆原", "心雷", "殛天", "余电不熄", "归元" };
-            string[] seals = { "引电", "蓄雷", "驰霆", "穿骨", "霆原", "心雷", "殛天", "余电", "归元" };
             for (int i = 0; i < 9; i++)
             {
                 AbilityCodexEntry e = AbilityCodexDb.Get("sprite_" + (291 + i).ToString("000"));
                 Assert.NotNull(e);
                 Assert.Equal(names[i], e.Name);
                 Assert.Equal("九律", e.Quality);
-                Assert.Equal(seals[i], PxSealGlyphs.ThunderTexts[i]);
-                Assert.Equal(0, PxSealGlyphs.Indices(seals[i]).Count(x => x < 0));
                 Assert.Equal("thunder_law_" + (i + 1).ToString("00"), e.ChainId);
             }
-            Assert.Equal(9, PxSealGlyphs.ThunderTexts.Length);
         }
 
         [Fact]

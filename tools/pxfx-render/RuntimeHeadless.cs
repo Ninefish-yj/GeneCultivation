@@ -23,14 +23,11 @@ namespace PxfxRender
         private readonly bool _mirror;
 
         public RuntimeHeadlessLayer(string pEffectId, float pScale, float pFitRadiusTiles, float pDiskRadiusPx,
-            float pHue, float pAlpha, bool pMirror, PxSealText pSeal = default(PxSealText))
+            float pHue, float pAlpha, bool pMirror)
         {
             _meta = PxEffects.MetaOf(pEffectId);
             if (_meta == null) throw new ArgumentException("unknown effect: " + pEffectId);
             _fx = PxEffects.Create(pEffectId);
-            // 律名落印（law-seal）：与实机 PxLayerView 同口径，起层前把律名文本写进效果。
-            var sealFx = _fx as IPxSealTextEffect;
-            if (sealFx != null && pSeal.HasValue) sealFx.SetSeal(pSeal.Text, pSeal.Water);
             _frame = new PxFrame(_meta.W, _meta.H);
             _painter = new PxPainter(_frame);
             _baseRgba = new byte[_meta.W * _meta.H * 4];

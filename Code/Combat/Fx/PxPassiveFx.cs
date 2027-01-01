@@ -5,9 +5,8 @@ using UnityEngine;
 
 // 超能被动显化：途径不出手，世界里最多留一层常驻（或命中/受击一瞬间反馈）。
 // 口径（九律被动「三拍演出」）：
-//   命中/受击一瞬间按 PxPassiveFxTable 投递 3 层内容（起手：持有者手/脚下 → 落点：按机制半径铺开 → 余韵：留痕）
-//   + 1 层律名落印（law-seal：余韵拍在落点脚前地面落 1 枚律名小篆，2 字小档、微上浮渐淡，不铺环不绕圈），
-//   每次触发共 4 层，一律不加 highPriority。小篆环属于领域场（PxTechDomainField 外环），不在被动里。
+//   命中/受击一瞬间按 PxPassiveFxTable 投递 3 层内容（起手：持有者手/脚下 → 落点：按机制半径铺开 → 余韵：留痕），
+//   每次触发共 3 层，一律不加 highPriority。八律小篆落印层已随第三方字库清理下线。
 //   常驻一条途径最多 1 层、只贴自己单位、不铺常驻地面格（既有 4 条：003 热尘 / 004 手雾 / 006 光核 / 008 灰壳）。
 //   演出规格全部由纯逻辑表 PxPassiveFxTable 给出（可单测），本文件只负责锚点换算、镜像/跟随/按格拟合与常驻预算。
 using Code.Combat.Fx.PixelFx;
@@ -127,7 +126,7 @@ namespace Code.Combat.Fx
         }
 
         private static void Deliver(PxPassiveFxSpec s, Vector2 pOwnerFoot, Vector2 pVictimFoot, float pFace,
-            bool pFlip, Actor pVictim, PxSealText pSeal)
+            bool pFlip, Actor pVictim)
         {
             Vector2 at = AnchorPos(s.Anchor, pOwnerFoot, pVictimFoot, pFace, s.OffsetY);
             if (!CombatFxCore.OnScreen(at, 0.8f)) return;
@@ -135,19 +134,10 @@ namespace Code.Combat.Fx
             Actor follow = s.Follow ? pVictim : null;
             bool mirror = s.Mirror && pFlip;
             PxStage.Play(s.Fx, at, s.FitRadiusTiles > 0f ? 1f : s.Scale, 0f, s.Alpha, s.T, 0f, s.Layer,
-                null, false, follow, mirror, s.FitRadiusTiles, pSeal);
+                null, false, follow, mirror, s.FitRadiusTiles);
         }
 
-        private static void DeliverSeal(PxPassiveSealSpec s, Vector2 pVictimFoot, Actor pVictim)
-        {
-            Vector2 at = AnchorPos(s.Anchor, pVictimFoot, pVictimFoot, 1f, 0f);
-            if (!CombatFxCore.OnScreen(at, 0.8f)) return;
-            var seal = new PxSealText { Text = s.Text, Water = s.Water };
-            PxStage.Play(PxPassiveFxTable.SealFx, at, 1f, 0f, s.Alpha, s.T, 0f, s.Layer,
-                null, false, null, false, 0f, seal);
-        }
-
-        /// <summary>命中瞬间：按表投递三拍（起手 / 落点 / 余韵）+ 律名小篆。
+        /// <summary>命中瞬间：按表投递三拍（起手 / 落点 / 余韵）。
         /// 失律斩断期内该系被动全禁：命中演出一并停播；虚弱期照播。</summary>
         internal static void OnHit(Actor pAttacker, Actor pVictim, string pEntryId)
         {
@@ -162,14 +152,13 @@ namespace Code.Combat.Fx
             bool flip = pVictim.current_position.x < ownerFoot.x;
             float face = flip ? -1f : 1f;
             for (int i = 0; i < spec.Hit.Count; i++)
-                Deliver(spec.Hit[i], ownerFoot, victimFoot, face, flip, pVictim, default(PxSealText));
-            DeliverSeal(spec.Seal, victimFoot, pVictim);
+                Deliver(spec.Hit[i], ownerFoot, victimFoot, face, flip, pVictim);
 
             // 整屏演出能力层：火 005 燎原·焦土 → 地面焦土圈；水 143 倾天·大潮 → 整屏浪弧 + 水面改写（直接调用，不做运行时兜底）。
             Code.Combat.Fx.BigFx.BigFxCastHook.OnPassiveHit(pAttacker, pVictim, pEntryId);
         }
 
-        /// <summary>受击瞬间：按表在自身投递三拍（护身 / 回聚 / 余韵）+ 律名小篆，不做天幕常驻。
+        /// <summary>受击瞬间：按表在自身投递三拍（护身 / 回聚 / 余韵），不做天幕常驻。
         /// 失律斩断期内该系被动全禁：受击演出一并停播；虚弱期照播。</summary>
         internal static void OnStruck(Actor pVictim, string pEntryId)
         {
@@ -181,8 +170,7 @@ namespace Code.Combat.Fx
             if (spec.Struck.Count == 0) return;
             Vector2 foot = FootOf(pVictim);
             for (int i = 0; i < spec.Struck.Count; i++)
-                Deliver(spec.Struck[i], foot, foot, 1f, false, pVictim, default(PxSealText));
-            DeliverSeal(spec.Seal, foot, pVictim);
+                Deliver(spec.Struck[i], foot, foot, 1f, false, pVictim);
         }
     }
 }

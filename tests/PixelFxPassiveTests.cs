@@ -9,8 +9,8 @@ using Xunit;
 namespace GeneCultivation.Tests
 {
     /// <summary>
-    /// 火/水九律被动显化表（三拍演出 + 律名小篆）冒烟：
-    /// 18 条全登记、每条 3 层内容 + 1 层小篆（单次触发 ≤4 层）、锚点/机制半径符合被动表、
+    /// 火/水九律被动显化表（三拍演出）冒烟：
+    /// 18 条全登记、每条 3 层内容（单次触发 3 层）、锚点/机制半径符合被动表、
     /// 拟合层 fx 已实现域场接口、常驻层仍 ≤4 且只贴自己、水律滞涩/回澜豁免语义不丢。
     /// </summary>
     public class PixelFxPassiveTests
@@ -47,14 +47,14 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
-        public void Fire_Nine_Laws_All_Registered_With_Four_Beat_Layers()
+        public void Fire_Nine_Laws_All_Registered_With_Three_Beat_Layers()
         {
             Assert.Equal(9, PxPassiveFxTable.FireIds.Length);
             foreach (string id in PxPassiveFxTable.FireIds)
             {
                 PxPassiveSpec spec = Spec(id);
                 Assert.Equal(3, spec.Active.Count);
-                Assert.Equal(4, spec.TriggerLayerCount); // 3 层内容 + 1 层小篆
+                Assert.Equal(3, spec.TriggerLayerCount); // 三拍：起手 + 落点 + 余韵
                 bool struck = id == "sprite_008" || id == "sprite_009";
                 Assert.Equal(struck, spec.Struck.Count > 0);
                 Assert.Equal(struck, spec.Hit.Count == 0);
@@ -62,14 +62,14 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
-        public void Water_Nine_Laws_All_Registered_With_Four_Beat_Layers()
+        public void Water_Nine_Laws_All_Registered_With_Three_Beat_Layers()
         {
             Assert.Equal(9, PxPassiveFxTable.WaterIds.Length);
             foreach (string id in PxPassiveFxTable.WaterIds)
             {
                 PxPassiveSpec spec = Spec(id);
                 Assert.Equal(3, spec.Active.Count);
-                Assert.Equal(4, spec.TriggerLayerCount);
+                Assert.Equal(3, spec.TriggerLayerCount);
                 bool struck = id == "sprite_144" || id == "sprite_145";
                 Assert.Equal(struck, spec.Struck.Count > 0);
             }
@@ -86,14 +86,14 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
-        public void Trigger_Layers_Never_Exceed_Four_And_Have_Three_Beats()
+        public void Trigger_Layers_Equal_Three_Beats()
         {
             foreach (var spec in PxPassiveFxTable.All)
             {
                 Assert.True(spec.TriggerLayerCount >= PxPassiveFxTable.MinLayersPerTrigger,
                     spec.EntryId + " 层数 < 3");
                 Assert.True(spec.TriggerLayerCount <= PxPassiveFxTable.MaxLayersPerTrigger,
-                    spec.EntryId + " 层数 > 4");
+                    spec.EntryId + " 层数 > 3");
                 Assert.Equal(3, spec.Beats.Length);
                 Assert.True(spec.Active[0].T <= 0.12f, spec.EntryId + " 起手层延时过大: " + spec.Active[0].T);
                 // 三拍按时刻递增：起手 ≤ 落点 ≤ 余韵
@@ -138,7 +138,6 @@ namespace GeneCultivation.Tests
                 foreach (var s in spec.Active)
                     Assert.True(s.Anchor != PxPassiveAnchor.OwnerFoot && s.Anchor != PxPassiveAnchor.OwnerHand,
                         id + " 受击型不得用攻击者锚点");
-                Assert.True(spec.Seal.Anchor != PxPassiveAnchor.OwnerFoot && spec.Seal.Anchor != PxPassiveAnchor.OwnerHand);
             }
         }
 
@@ -346,71 +345,6 @@ namespace GeneCultivation.Tests
                 dir = dir.Parent;
             }
             throw new DirectoryNotFoundException("找不到仓库根");
-        }
-
-        [Fact]
-        public void Seal_Layer_Present_Tone_And_Text_Per_Law()
-        {
-            for (int i = 0; i < PxPassiveFxTable.FireIds.Length; i++)
-            {
-                PxPassiveSealSpec seal = Spec(PxPassiveFxTable.FireIds[i]).Seal;
-                string dom = PxSealGlyphs.DomainTexts[i];
-                Assert.False(seal.Water);
-                Assert.Equal(dom.Substring(0, 2), seal.Text);        // 火律落印 = 域称前 2 字
-                Assert.Equal(PxPassiveFxTable.SealTextChars, seal.Text.Length);
-                Assert.Equal(PxPassiveAnchor.Ground, seal.Anchor);    // 落点地面，不压单位本体
-                Assert.Equal(PxRenderLayer.UnitGround, seal.Layer);   // 地表层（压在单位精灵之下）
-                Assert.True(seal.T >= 0.35f && seal.T <= 1.2f, "落印应落在余韵拍: " + seal.T);
-            }
-            for (int i = 0; i < PxPassiveFxTable.WaterIds.Length; i++)
-            {
-                PxPassiveSealSpec seal = Spec(PxPassiveFxTable.WaterIds[i]).Seal;
-                string law = PxSealGlyphs.WaterTexts[i];
-                Assert.True(seal.Water);
-                Assert.Equal(law, seal.Text);                         // 水律落印 = 律名 2 字
-                Assert.Equal(PxPassiveAnchor.Ground, seal.Anchor);
-                Assert.Equal(PxRenderLayer.UnitGround, seal.Layer);
-                Assert.True(seal.T >= 0.35f && seal.T <= 1.2f, "落印应落在余韵拍: " + seal.T);
-            }
-            // 落印图元：小篆可写（IPxSealTextEffect），不再是按格拟合的域场（IPxDomainFieldEffect）
-            Assert.True(PxEffects.Create(PxPassiveFxTable.SealFx) is IPxSealTextEffect);
-            Assert.False(PxEffects.Create(PxPassiveFxTable.SealFx) is IPxDomainFieldEffect);
-            PxEffectMeta sealMeta = PxEffects.MetaOf(PxPassiveFxTable.SealFx);
-            Assert.NotNull(sealMeta);
-            Assert.Equal(PxLawSeal.Meta.Duration, sealMeta.Duration, 3);
-            Assert.True(sealMeta.Duration <= 1.6f, "轻量落印不该长时间占台");
-        }
-
-        [Fact]
-        public void Seal_Fire_And_Water_Texts_All_Resolvable()
-        {
-            foreach (string t in PxSealGlyphs.DomainTexts)
-                foreach (char ch in t)
-                    Assert.True(PxSealGlyphs.IndexOf(ch) >= 0, "火律字表缺字: " + ch);
-            // 水律 9 条律名 18 字：归档字库已补入 汇/渗/倾/墟，全部可解（不再有缺字/半字）
-            int full = 0;
-            foreach (string t in PxSealGlyphs.WaterTexts)
-            {
-                Assert.Equal(2, t.Length);
-                bool ok = true;
-                foreach (char ch in t)
-                {
-                    if (PxSealGlyphs.IndexOf(ch) < 0) ok = false;
-                }
-                if (ok) full++;
-            }
-            Assert.Equal(9, full);
-            // 雷律 9 条律名 18 字：归档字库已含全部字（电/蓄/雷/驰/霆/穿/殛/元 8 字新采），全部可解
-            int thunderFull = 0;
-            foreach (string t in PxSealGlyphs.ThunderTexts)
-            {
-                Assert.Equal(2, t.Length);
-                bool ok = true;
-                foreach (char ch in t) if (PxSealGlyphs.IndexOf(ch) < 0) ok = false;
-                if (ok) thunderFull++;
-            }
-            Assert.Equal(9, thunderFull);
-            Assert.Equal(83, PxSealGlyphs.Count); // 59 火 + 16 水新采 + 8 雷新采
         }
 
         [Fact]

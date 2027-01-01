@@ -23,9 +23,6 @@ namespace PxfxRender
         public double offsetY { get; set; }
         /// <summary>>0：按格拟合（对应 PxStage.Play 的 pFitRadiusTiles，要求 fx 实现 IPxDomainFieldEffect）。</summary>
         public double fitRadiusTiles { get; set; }
-        /// <summary>律名落印文本（law-seal，2 字）/ 是否水律冷青色板。</summary>
-        public string sealText { get; set; }
-        public bool sealWater { get; set; }
     }
 
     /// <summary>scene JSON 顶层结构；anchors 为可选像素锚点覆盖表。</summary>
@@ -168,9 +165,8 @@ namespace PxfxRender
             float diskRadius = 0f;
             var probe = PxEffects.Create(l.Meta.Id) as IPxDomainFieldEffect;
             if (probe != null) diskRadius = probe.DiskRadiusPx;
-            var seal = new PxSealText { Text = l.Spec.sealText, Water = l.Spec.sealWater };
             l.Layer = new RuntimeHeadlessLayer(l.Meta.Id, (float)l.Spec.scale, (float)l.Spec.fitRadiusTiles, diskRadius, 0f,
-                (float)l.Spec.alpha, l.Spec.mirror, seal);
+                (float)l.Spec.alpha, l.Spec.mirror);
             var aim = l.Layer.Effect as IPxAimEffect;
             if (aim != null) aim.SetAim(PxTechYanlongjiangLongkou.DefaultAimPx, 0f, true);
             l.Started = true;

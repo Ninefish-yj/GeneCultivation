@@ -82,7 +82,7 @@ PASSIVE = ["ember-motes", "ember-flick", "ember-return", "fire-ring", "burning",
            "fire-seed", "heart-core", "inner-burn", "flame-pillar", "fire-burst",
            "ash-shell", "ember-gather", "heal", "flame-curl", "phoenix-wings",
            "fireflies", "dissolve-burn", "energy-core", "divine-shield",
-           "fire-core", "fire-shield", "law-seal"]
+           "fire-core", "fire-shield"]
 pmap = {}
 for f in sorted(glob.glob(PFX + "/Px*.cs")):
     txt = open(f, encoding="utf-8").read()

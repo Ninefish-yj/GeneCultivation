@@ -46,25 +46,6 @@ namespace Code.Combat.Fx.PixelFx
         float DiskRadiusPx { get; }
     }
 
-    /// <summary>可写入小篆文本的像素特效（九律被动余韵落印的「law-seal」层）：宿主起层时按律把律名写进去。</summary>
-    public interface IPxSealTextEffect
-    {
-        /// <summary>写入落印文本（2 字：火律=域称前 2 字，水律=律名）；pWater 选水律冷青色板（否则火律暖金）。</summary>
-        void SetSeal(string pText, bool pWater);
-    }
-
-    /// <summary>起层时随层下发的落印文本（PxStage.Play 的可选参数；无文本 = 不写，效果按自己的默认走）。</summary>
-    public struct PxSealText
-    {
-        public string Text;
-        public bool Water;
-
-        public bool HasValue
-        {
-            get { return !string.IsNullOrEmpty(Text); }
-        }
-    }
-
     /// <summary>特效的画布契约：尺寸、原点、时长、帧率与底色，与上游 meta 一一对应。</summary>
     public sealed class PxEffectMeta
     {

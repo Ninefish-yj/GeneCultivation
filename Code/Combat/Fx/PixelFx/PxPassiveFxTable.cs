@@ -3,13 +3,10 @@ using System.Collections.Generic;
 
 // 被动显化演出表：纯数据 + 纯判定，不引 UnityEngine，便于单元测试直接跑。
 // 口径（九律被动「三拍演出」）：
-//   每条被动 = 3 层内容（起手：该律持有者手/脚下 → 落点：按机制半径铺开 → 余韵：受击者/地面留痕）
-//            + 1 层「律名落印」law-seal（余韵拍在落点脚前地面落 1 枚律名小篆：2 字并排、小档 12×14、
-//              不铺环不绕圈不压单位本体、微上浮渐淡 1.5s）＝ 每次触发 4 层。
-//   单次触发总层数 ≤ MaxLayersPerTrigger(4)；被动层一律不加 highPriority；常驻层一条途径最多 1 层、只贴自己
+//   每条被动 = 3 层内容（起手：该律持有者手/脚下 → 落点：按机制半径铺开 → 余韵：受击者/地面留痕）。
+//   单次触发总层数 = MaxLayersPerTrigger(3)；被动层一律不加 highPriority；常驻层一条途径最多 1 层、只贴自己
 //   （既有 4 条：003 热尘 / 004 手部热雾 / 006 心口光核 / 008 灰壳）。
 //   图元优先复用 PxEffects 既有 id；既有 id 表达不出来的走本目录新增的程序化专属图元（不新造美术、不用帧书）。
-//   小篆字形底本崇羲篆體（CC-BY-ND-3.0-TW）二值点阵，见 PxSealGlyphs；火律取域称前 2 字、水律取律名 2 字。
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
@@ -78,37 +75,6 @@ namespace Code.Combat.Fx.PixelFx
         }
     }
 
-    /// <summary>律名落印层规格（固定走 law-seal 图元；文本按律在表里写死，运行时不拼字）。</summary>
-    public struct PxPassiveSealSpec
-    {
-        /// <summary>落印文本：固定 2 字（火律 = 域称前 2 字，水律 = 律名），小档 12×14 两字并排。</summary>
-        public readonly string Text;
-        /// <summary>true = 水律冷青色板；false = 火律暖金色板。</summary>
-        public readonly bool Water;
-        /// <summary>相对触发帧的延时（秒）：落在余韵拍。</summary>
-        public readonly float T;
-        /// <summary>锚点口径：恒为落点地面（受击者脚底），字心落在脚前地面一行，不压单位本体。</summary>
-        public readonly PxPassiveAnchor Anchor;
-        /// <summary>语义排序层：恒为地表层 UnitGround（压在单位精灵之下）。</summary>
-        public readonly PxRenderLayer Layer;
-        /// <summary>透明度（0~1）。</summary>
-        public readonly float Alpha;
-        public readonly string[] Tags;
-
-        public PxPassiveSealSpec(string pText, bool pWater,
-            float pT, PxPassiveAnchor pAnchor, PxRenderLayer pLayer,
-            float pAlpha = 1f, params string[] pTags)
-        {
-            Text = pText;
-            Water = pWater;
-            T = pT;
-            Anchor = pAnchor;
-            Layer = pLayer;
-            Alpha = pAlpha;
-            Tags = pTags ?? Array.Empty<string>();
-        }
-    }
-
     /// <summary>一条途径被动的全部演出规格。</summary>
     public sealed class PxPassiveSpec
     {
@@ -124,13 +90,11 @@ namespace Code.Combat.Fx.PixelFx
         public readonly IReadOnlyList<PxPassiveFxSpec> Hit;
         /// <summary>受击触发演出（受击型：余烬不熄 / 涅槃 / 回澜 / 归墟，3 层）；空 = 非受击触发。</summary>
         public readonly IReadOnlyList<PxPassiveFxSpec> Struck;
-        /// <summary>律名落印层（每律必配；计入单次触发 4 层预算）。</summary>
-        public readonly PxPassiveSealSpec Seal;
         /// <summary>常驻层规格；null = 无常驻显形。</summary>
         public readonly PxPassiveFxSpec? Live;
 
         public PxPassiveSpec(string pEntryId, string pLawName, float pRadiusTiles, string[] pBeats,
-            PxPassiveFxSpec[] pHit, PxPassiveFxSpec[] pStruck, PxPassiveSealSpec pSeal, PxPassiveFxSpec? pLive)
+            PxPassiveFxSpec[] pHit, PxPassiveFxSpec[] pStruck, PxPassiveFxSpec? pLive)
         {
             EntryId = pEntryId;
             LawName = pLawName;
@@ -138,40 +102,35 @@ namespace Code.Combat.Fx.PixelFx
             Beats = pBeats ?? Array.Empty<string>();
             Hit = pHit ?? Array.Empty<PxPassiveFxSpec>();
             Struck = pStruck ?? Array.Empty<PxPassiveFxSpec>();
-            Seal = pSeal;
             Live = pLive;
         }
 
         /// <summary>实际触发槽（命中型取 Hit，受击型取 Struck）。</summary>
         public IReadOnlyList<PxPassiveFxSpec> Active { get { return Hit.Count > 0 ? Hit : Struck; } }
 
-        /// <summary>实际触发总层数（内容层 + 落印层）。</summary>
-        public int TriggerLayerCount { get { return Active.Count + 1; } }
+        /// <summary>实际触发总层数（即三拍内容层数）。</summary>
+        public int TriggerLayerCount { get { return Active.Count; } }
     }
 
     /// <summary>
-    /// 火/水九律被动显化表（三拍演出 + 律名落印）。
+    /// 火/水九律被动显化表（三拍演出）。
     /// 火 001..009：引火/薪火/焚风/熔骨/燎原/心火/焚天/余烬不熄/涅槃；
     /// 水 137..145：引露/汇流/渗蚀/潜针/漫潮/沉渊/倾天/回澜/归墟。
     /// </summary>
     public static class PxPassiveFxTable
     {
-        /// <summary>单次触发的总层数上限（被动演出预算；挤掉可接受，不抬 PxStage.MaxLive）。</summary>
-        public const int MaxLayersPerTrigger = 4;
-        /// <summary>每条被动实际触发槽的最少层数（三拍：起手 / 落点 / 余韵）。</summary>
+        /// <summary>单次触发的总层数上限（被动演出预算 = 三拍；挤掉可接受，不抬 PxStage.MaxLive）。</summary>
+        public const int MaxLayersPerTrigger = 3;
+        /// <summary>每条被动实际触发槽的层数（三拍：起手 / 落点 / 余韵）。</summary>
         public const int MinLayersPerTrigger = 3;
-        /// <summary>内容层上限（3 拍；另 1 层固定给律名落印）。</summary>
+        /// <summary>内容层上限（3 拍）。</summary>
         public const int MaxContentLayers = 3;
         /// <summary>常驻层条数上限（既有 4 条：003 热尘 / 004 热雾 / 006 光核 / 008 灰壳）。</summary>
         public const int MaxLiveLayers = 4;
-        /// <summary>律名落印图元 id（PxLawSeal）。</summary>
-        public const string SealFx = "law-seal";
-        /// <summary>落印文本字数：固定 2 字（不铺环、不重复）。</summary>
-        public const int SealTextChars = 2;
 
         /// <summary>
         /// 本次专属演出覆盖的 8 条途径被动：entryId → 语义母题标签（点燃 / 气浪 / 熔痕 / 焦土 / 滞涩 / 水痕 / 淤泥 / 大潮）。
-        /// 每条三拍都由「小篆落印起手 + 专属母题主拍 + 余韵留痕」组成；母题图元见 <see cref="DedicatedFx"/>。
+        /// 每条三拍都由「起手 + 专属母题主拍 + 余韵留痕」组成；母题图元见 <see cref="DedicatedFx"/>。
         /// </summary>
         public static readonly IReadOnlyDictionary<string, string> TargetPassives =
             new Dictionary<string, string>(StringComparer.Ordinal)
@@ -239,32 +198,17 @@ namespace Code.Combat.Fx.PixelFx
             return new PxPassiveFxSpec(pFx, pT, pAnchor, pLayer, pAlpha, pScale, pFit, pOffsetY, pMirror, pFollow, pTags);
         }
 
-        /// <summary>火律落印：域称前 2 字（余温/续薪/焦风/销骨/原火/心炉/焚天/不熄/归位），落在落点地面。</summary>
-        private static PxPassiveSealSpec FireSeal(int pIdx, float pT, float pAlpha = 0.95f)
-        {
-            string dom = PxSealGlyphs.DomainTexts[pIdx];
-            return new PxPassiveSealSpec(dom.Substring(0, 2), false,
-                pT, PxPassiveAnchor.Ground, G, pAlpha, "seal");
-        }
-
-        /// <summary>水律落印：律名 2 字（引露…归墟），落在落点地面。</summary>
-        private static PxPassiveSealSpec WaterSeal(int pIdx, float pT, float pAlpha = 0.95f)
-        {
-            string law = PxSealGlyphs.WaterTexts[pIdx];
-            return new PxPassiveSealSpec(law, true, pT, PxPassiveAnchor.Ground, G, pAlpha, "seal");
-        }
-
         private static Dictionary<string, PxPassiveSpec> Build()
         {
             var map = new Dictionary<string, PxPassiveSpec>(18, StringComparer.Ordinal);
 
             // ─────────────────────────── 火之九律 ───────────────────────────
 
-            // 001 引火（低量级 0.8 格）：指间火星迸起 → 目标身上细火苗 → 余温火星回卷攻击者 + 落印「余温」
+            // 001 引火（低量级 0.8 格）：指间火星迸起 → 目标身上细火苗 → 余温火星回卷攻击者
             Add(map, new PxPassiveSpec("sprite_001", "引火", 0.8f,
                 new[]
                 {
-                    "起手：指间火星迸起", "命中：目标身上窜起细火苗", "余韵：余温火星回卷攻击者 + 落印「余温」"
+                    "起手：指间火星迸起", "命中：目标身上窜起细火苗", "余韵：余温火星回卷攻击者"
                 },
                 new[]
                 {
@@ -273,13 +217,13 @@ namespace Code.Combat.Fx.PixelFx
                     L("ember-return", 0.45f, PxPassiveAnchor.Ground, O, 0.90f, 0.65f, 0f, 0f, true, false, "residue")
                 },
                 Array.Empty<PxPassiveFxSpec>(),
-                FireSeal(0, 0.50f), null));
+                null));
 
             // 002 薪火（火场 3.0 格）：自身脚下火环由内向外铺开（3s 火场）→ 场内目标被点燃 → 烬火升腾；常驻热尘
             Add(map, new PxPassiveSpec("sprite_002", "薪火", 3.0f,
                 new[]
                 {
-                    "起手：自身脚下火环由内向外铺开（3s 火场）", "命中：场内目标被点燃", "余韵：烬火升腾 + 落印「续薪」（常驻热尘）"
+                    "起手：自身脚下火环由内向外铺开（3s 火场）", "命中：场内目标被点燃", "余韵：烬火升腾（常驻热尘）"
                 },
                 new[]
                 {
@@ -288,14 +232,13 @@ namespace Code.Combat.Fx.PixelFx
                     L("ember-motes", 0.55f, PxPassiveAnchor.Ground, G, 0.75f, 0.70f, 0f, 0f, true, false, "residue")
                 },
                 Array.Empty<PxPassiveFxSpec>(),
-                FireSeal(1, 0.60f),
                 L("fireflies", 0f, PxPassiveAnchor.Body, P, 0.45f, 0.35f, 0f, 0.2f, false, false)));
 
             // 003 焚风（1.8 格）：脚下热风尘带掀出 → 落点前推弧状气浪（目标被推 1 格）→ 残尘夹火星；常驻热尘
             Add(map, new PxPassiveSpec("sprite_003", "焚风", 1.8f,
                 new[]
                 {
-                    "起手：脚下热风尘带朝目标掀出", "命中：落点前推弧状热浪掀起（目标被推 1 格）", "余韵：残尘夹火星散尽 + 落印「焦风」"
+                    "起手：脚下热风尘带朝目标掀出", "命中：落点前推弧状热浪掀起（目标被推 1 格）", "余韵：残尘夹火星散尽"
                 },
                 new[]
                 {
@@ -304,13 +247,13 @@ namespace Code.Combat.Fx.PixelFx
                     L("ember-motes", 0.55f, PxPassiveAnchor.Ground, G, 0.80f, 0.65f, 0f, 0f, true, false, "residue")
                 },
                 Array.Empty<PxPassiveFxSpec>(),
-                FireSeal(2, 0.60f), null));
+                null));
 
-            // 004 熔骨（1.4 格）：指间熔滴坠落 → 地面熔裂痕 + 破防泛红裂纹 → 熔渣余火 + 落印「销骨」；常驻手部热雾
+            // 004 熔骨（1.4 格）：指间熔滴坠落 → 地面熔裂痕 + 破防泛红裂纹 → 熔渣余火；常驻手部热雾
             Add(map, new PxPassiveSpec("sprite_004", "熔骨", 1.4f,
                 new[]
                 {
-                    "起手：指间熔滴坠落", "命中：地面熔裂痕 + 目标身上破防泛红裂纹", "余韵：熔渣余火 + 落印「销骨」（常驻手部热雾）"
+                    "起手：指间熔滴坠落", "命中：地面熔裂痕 + 目标身上破防泛红裂纹", "余韵：熔渣余火（常驻手部热雾）"
                 },
                 new[]
                 {
@@ -319,14 +262,13 @@ namespace Code.Combat.Fx.PixelFx
                     L("fracture-red", 0.16f, PxPassiveAnchor.Chest, O, 0.95f, 0.70f, 0f, 0f, false, true, "break")
                 },
                 Array.Empty<PxPassiveFxSpec>(),
-                FireSeal(3, 0.45f),
                 L("dissolve-burn", 0f, PxPassiveAnchor.Body, P, 0.50f, 0.40f, 0f, 0f, false, false)));
 
-            // 005 燎原（4.5 格）：脚下火星燎起 → 落点焦黑裂纹向外铺开（4s 火场）→ 燎原余烬升腾 + 落印「原火」
+            // 005 燎原（4.5 格）：脚下火星燎起 → 落点焦黑裂纹向外铺开（4s 火场）→ 燎原余烬升腾
             Add(map, new PxPassiveSpec("sprite_005", "燎原", 4.5f,
                 new[]
                 {
-                    "起手：脚下火星燎起", "命中：地面焦黑裂纹向外铺开（4s 火场）", "余韵：燎原余烬升腾 + 落印「原火」"
+                    "起手：脚下火星燎起", "命中：地面焦黑裂纹向外铺开（4s 火场）", "余韵：燎原余烬升腾"
                 },
                 new[]
                 {
@@ -335,13 +277,13 @@ namespace Code.Combat.Fx.PixelFx
                     L("ember-motes", 0.90f, PxPassiveAnchor.Ground, G, 0.75f, 0.90f, 0f, 0f, true, false, "residue")
                 },
                 Array.Empty<PxPassiveFxSpec>(),
-                FireSeal(4, 0.90f), null));
+                null));
 
-            // 006 心火（1.4 格）：指尖凝出深红火种 → 目标胸口火芯亮起（小而深）→ 暗红内烧脉动 + 落印「心炉」；常驻心口光核
+            // 006 心火（1.4 格）：指尖凝出深红火种 → 目标胸口火芯亮起（小而深）→ 暗红内烧脉动；常驻心口光核
             Add(map, new PxPassiveSpec("sprite_006", "心火", 1.4f,
                 new[]
                 {
-                    "起手：指尖凝出深红火种", "命中：目标胸口一簇火芯亮起（小而深）", "余韵：暗红内烧脉动 + 落印「心炉」（常驻心口光核）"
+                    "起手：指尖凝出深红火种", "命中：目标胸口一簇火芯亮起（小而深）", "余韵：暗红内烧脉动（常驻心口光核）"
                 },
                 new[]
                 {
@@ -350,14 +292,13 @@ namespace Code.Combat.Fx.PixelFx
                     L("inner-burn", 0.40f, PxPassiveAnchor.Chest, O, 0.95f, 0.80f, 0f, 0f, false, true, "inner")
                 },
                 Array.Empty<PxPassiveFxSpec>(),
-                FireSeal(5, 0.50f),
                 L("fire-core", 0f, PxPassiveAnchor.Body, P, 0.85f, 0.40f, 0f, 0f, false, false)));
 
-            // 007 焚天（2.5 格）：高空光柱垂直劈下 → 落点大爆 → 余火环 + 落印「焚天」
+            // 007 焚天（2.5 格）：高空光柱垂直劈下 → 落点大爆 → 余火环
             Add(map, new PxPassiveSpec("sprite_007", "焚天", 2.5f,
                 new[]
                 {
-                    "起手：高空光柱垂直劈下", "命中：落点大爆", "余韵：余火环贴地烧开 + 落印「焚天」"
+                    "起手：高空光柱垂直劈下", "命中：落点大爆", "余韵：余火环贴地烧开"
                 },
                 new[]
                 {
@@ -366,13 +307,13 @@ namespace Code.Combat.Fx.PixelFx
                     L("fire-ring", 0.75f, PxPassiveAnchor.Ground, G, 0.80f, 1f, 2.5f, 0f, false, false, "scorch")
                 },
                 Array.Empty<PxPassiveFxSpec>(),
-                FireSeal(6, 0.80f), null));
+                null));
 
-            // 008 余烬不熄（受击型，仅自身）：灰壳碎裂 → 余烬自四周聚回胸口 → 回血暖光 + 落印「不熄」；常驻灰壳
+            // 008 余烬不熄（受击型，仅自身）：灰壳碎裂 → 余烬自四周聚回胸口 → 回血暖光；常驻灰壳
             Add(map, new PxPassiveSpec("sprite_008", "余烬不熄", 0f,
                 new[]
                 {
-                    "受击：灰壳碎裂", "回聚：余烬自四周聚回胸口", "余韵：回血暖光 + 落印「不熄」（常驻灰壳）"
+                    "受击：灰壳碎裂", "回聚：余烬自四周聚回胸口", "余韵：回血暖光（常驻灰壳）"
                 },
                 Array.Empty<PxPassiveFxSpec>(),
                 new[]
@@ -381,14 +322,13 @@ namespace Code.Combat.Fx.PixelFx
                     L("ember-gather", 0.45f, PxPassiveAnchor.Chest, O, 1f, 0.80f, 0f, 0f, false, true, "gather"),
                     L("heal", 0.95f, PxPassiveAnchor.Chest, O, 0.85f, 0.75f, 0f, 0f, false, false, "recover")
                 },
-                FireSeal(7, 1.00f),
                 L("fire-shield", 0f, PxPassiveAnchor.Body, PB, 0.45f, 0.50f, 0f, 0f, false, false)));
 
-            // 009 涅槃（受击型，火环 5.0 格）：火焰自足底卷起包住全身 → 重生光翼展开 → 火环外扩 + 落印「归位」
+            // 009 涅槃（受击型，火环 5.0 格）：火焰自足底卷起包住全身 → 重生光翼展开 → 火环外扩
             Add(map, new PxPassiveSpec("sprite_009", "涅槃", 5.0f,
                 new[]
                 {
-                    "受击：火焰自足底卷起包住全身", "展开：重生光翼展开", "余韵：火环外扩（5 格） + 落印「归位」"
+                    "受击：火焰自足底卷起包住全身", "展开：重生光翼展开", "余韵：火环外扩（5 格）"
                 },
                 Array.Empty<PxPassiveFxSpec>(),
                 new[]
@@ -397,15 +337,15 @@ namespace Code.Combat.Fx.PixelFx
                     L("phoenix-wings", 0.60f, PxPassiveAnchor.Chest, O, 1f, 0.90f, 0f, 0f, false, false, "wings"),
                     L("fire-ring", 0.95f, PxPassiveAnchor.Ground, G, 0.85f, 1f, 5.0f, 0f, false, false, "rebirth")
                 },
-                FireSeal(8, 1.00f), null));
+                null));
 
             // ─────────────────────────── 水之九律 ───────────────────────────
 
-            // 137 引露（低量级 1.2 格）：指间水汽凝珠 → 粘滞水丝贴身垂落拖拽 → 涟漪荡开 + 滞涩水痕 + 落印「引露」
+            // 137 引露（低量级 1.2 格）：指间水汽凝珠 → 粘滞水丝贴身垂落拖拽 → 涟漪荡开 + 滞涩水痕
             Add(map, new PxPassiveSpec("sprite_137", "引露", 1.2f,
                 new[]
                 {
-                    "起手：指间水汽凝珠", "命中：粘滞水丝贴身垂落拖拽", "余韵：涟漪荡开 + 滞涩水痕 + 落印「引露」"
+                    "起手：指间水汽凝珠", "命中：粘滞水丝贴身垂落拖拽", "余韵：涟漪荡开 + 滞涩水痕"
                 },
                 new[]
                 {
@@ -414,13 +354,13 @@ namespace Code.Combat.Fx.PixelFx
                     L("ripples", 0.32f, PxPassiveAnchor.Ground, G, 0.85f, 1f, 1.2f, 0f, false, false, "trace", "slow")
                 },
                 Array.Empty<PxPassiveFxSpec>(),
-                WaterSeal(0, 0.45f), null));
+                null));
 
-            // 138 汇流（1.6 格）：脚下水线向目标淌出 → 落点水线自脚下向外汇入成流 → 涟漪 + 滞涩 + 落印「汇流」
+            // 138 汇流（1.6 格）：脚下水线向目标淌出 → 落点水线自脚下向外汇入成流 → 涟漪 + 滞涩
             Add(map, new PxPassiveSpec("sprite_138", "汇流", 1.6f,
                 new[]
                 {
-                    "起手：脚下水线向目标淌出", "命中：水线自脚下向外汇入成流", "余韵：涟漪荡开 + 滞涩 + 落印「汇流」"
+                    "起手：脚下水线向目标淌出", "命中：水线自脚下向外汇入成流", "余韵：涟漪荡开 + 滞涩"
                 },
                 new[]
                 {
@@ -429,13 +369,13 @@ namespace Code.Combat.Fx.PixelFx
                     L("ripples", 0.45f, PxPassiveAnchor.Ground, G, 0.70f, 1f, 1.4f, 0f, false, false, "trace", "slow")
                 },
                 Array.Empty<PxPassiveFxSpec>(),
-                WaterSeal(1, 0.50f), null));
+                null));
 
-            // 139 渗蚀（1.8 格）：指尖酸雾涌出 → 酸雾水汽从落点渗开 → 毒潭酸泡留着 + 滞涩 + 落印「渗蚀」
+            // 139 渗蚀（1.8 格）：指尖酸雾涌出 → 酸雾水汽从落点渗开 → 毒潭酸泡留着 + 滞涩
             Add(map, new PxPassiveSpec("sprite_139", "渗蚀", 1.8f,
                 new[]
                 {
-                    "起手：指尖酸雾涌出", "命中：酸雾水汽从落点渗开", "余韵：毒潭酸泡留着 + 滞涩 + 落印「渗蚀」"
+                    "起手：指尖酸雾涌出", "命中：酸雾水汽从落点渗开", "余韵：毒潭酸泡留着 + 滞涩"
                 },
                 new[]
                 {
@@ -444,13 +384,13 @@ namespace Code.Combat.Fx.PixelFx
                     L("toxic-puddle", 0.30f, PxPassiveAnchor.Ground, G, 0.90f, 1f, 1.4f, 0f, false, false, "acid", "bubbles")
                 },
                 Array.Empty<PxPassiveFxSpec>(),
-                WaterSeal(2, 0.45f), null));
+                null));
 
-            // 140 潜针（1.4 格）：指间水汽凝针 → 地面下斜刺针状水柱 → 水痕涟漪 + 落印「潜针」
+            // 140 潜针（1.4 格）：指间水汽凝针 → 地面下斜刺针状水柱 → 水痕涟漪
             Add(map, new PxPassiveSpec("sprite_140", "潜针", 1.4f,
                 new[]
                 {
-                    "起手：指间水汽凝针", "命中：地面下斜刺出针状水柱", "余韵：水痕涟漪 + 落印「潜针」"
+                    "起手：指间水汽凝针", "命中：地面下斜刺出针状水柱", "余韵：水痕涟漪"
                 },
                 new[]
                 {
@@ -459,13 +399,13 @@ namespace Code.Combat.Fx.PixelFx
                     L("ripples", 0.50f, PxPassiveAnchor.Ground, G, 0.75f, 1f, 1.4f, 0f, false, false, "trace")
                 },
                 Array.Empty<PxPassiveFxSpec>(),
-                WaterSeal(3, 0.55f), null));
+                null));
 
-            // 141 漫潮（1.6 格）：指间水汽 → 淤泥/浅水滩自落点漫开 → 浅水回纹 + 落印「漫潮」
+            // 141 漫潮（1.6 格）：指间水汽 → 淤泥/浅水滩自落点漫开 → 浅水回纹
             Add(map, new PxPassiveSpec("sprite_141", "漫潮", 1.6f,
                 new[]
                 {
-                    "起手：指间水汽", "命中：淤泥/浅水滩自落点漫开", "余韵：浅水回纹 + 落印「漫潮」"
+                    "起手：指间水汽", "命中：淤泥/浅水滩自落点漫开", "余韵：浅水回纹"
                 },
                 new[]
                 {
@@ -474,13 +414,13 @@ namespace Code.Combat.Fx.PixelFx
                     L("ripples", 0.45f, PxPassiveAnchor.Ground, G, 0.85f, 1f, 1.4f, 0f, false, false, "trace", "slow")
                 },
                 Array.Empty<PxPassiveFxSpec>(),
-                WaterSeal(4, 0.50f), null));
+                null));
 
-            // 142 沉渊（1.4 格）：掌心凝聚水汽 → 水球自头顶下压（垂直压迫）→ 落压涟漪 + 落印「沉渊」
+            // 142 沉渊（1.4 格）：掌心凝聚水汽 → 水球自头顶下压（垂直压迫）→ 落压涟漪
             Add(map, new PxPassiveSpec("sprite_142", "沉渊", 1.4f,
                 new[]
                 {
-                    "起手：掌心凝聚水汽", "命中：水球自头顶下压（垂直压迫）", "余韵：落压涟漪 + 落印「沉渊」"
+                    "起手：掌心凝聚水汽", "命中：水球自头顶下压（垂直压迫）", "余韵：落压涟漪"
                 },
                 new[]
                 {
@@ -489,13 +429,13 @@ namespace Code.Combat.Fx.PixelFx
                     L("ripples", 0.55f, PxPassiveAnchor.Ground, G, 0.85f, 1f, 1.4f, 0f, false, false, "trace")
                 },
                 Array.Empty<PxPassiveFxSpec>(),
-                WaterSeal(5, 0.60f), null));
+                null));
 
-            // 143 倾天（2.5 格）：水汽冲天 → 巨浪自上方拍落（2.5 格）→ 破浪退潮滩涂 + 落印「倾天」
+            // 143 倾天（2.5 格）：水汽冲天 → 巨浪自上方拍落（2.5 格）→ 破浪退潮滩涂
             Add(map, new PxPassiveSpec("sprite_143", "倾天", 2.5f,
                 new[]
                 {
-                    "起手：水汽冲天", "命中：巨浪自上方拍落（2.5 格）", "余韵：破浪退潮 + 滩涂泥沼 + 落印「倾天」"
+                    "起手：水汽冲天", "命中：巨浪自上方拍落（2.5 格）", "余韵：破浪退潮 + 滩涂泥沼"
                 },
                 new[]
                 {
@@ -504,13 +444,13 @@ namespace Code.Combat.Fx.PixelFx
                     L("wave-crash", 0.55f, PxPassiveAnchor.Ground, G, 0.90f, 1f, 2.5f, 0f, false, false, "tide", "mud", "slow")
                 },
                 Array.Empty<PxPassiveFxSpec>(),
-                WaterSeal(6, 0.60f), null));
+                null));
 
-            // 144 回澜（受击型，水幕 1.4 格）：水幕回卷护身 → 水幕落地荡开涟漪 → 回血暖光 + 落印「回澜」（无滞涩）
+            // 144 回澜（受击型，水幕 1.4 格）：水幕回卷护身 → 水幕落地荡开涟漪 → 回血暖光（无滞涩）
             Add(map, new PxPassiveSpec("sprite_144", "回澜", 1.4f,
                 new[]
                 {
-                    "受击：水幕回卷护身", "回波：水幕落地荡开涟漪", "余韵：回血暖光 + 落印「回澜」（无滞涩）"
+                    "受击：水幕回卷护身", "回波：水幕落地荡开涟漪", "余韵：回血暖光（无滞涩）"
                 },
                 Array.Empty<PxPassiveFxSpec>(),
                 new[]
@@ -519,13 +459,13 @@ namespace Code.Combat.Fx.PixelFx
                     L("ripples", 0.35f, PxPassiveAnchor.Ground, G, 0.80f, 1f, 1.4f, 0f, false, false, "trace"),
                     L("heal", 0.50f, PxPassiveAnchor.Body, O, 0.85f, 0.75f, 0f, 0f, false, false, "recover")
                 },
-                WaterSeal(7, 0.55f), null));
+                null));
 
-            // 145 归墟（受击型，潮浪 5.0 格）：漩涡吸入 → 潮浪外扩（5 格）→ 回满重生光 + 落印「归墟」
+            // 145 归墟（受击型，潮浪 5.0 格）：漩涡吸入 → 潮浪外扩（5 格）→ 回满重生光
             Add(map, new PxPassiveSpec("sprite_145", "归墟", 5.0f,
                 new[]
                 {
-                    "受击：漩涡吸入", "潮浪：潮浪外扩（5 格）", "余韵：回满重生光 + 落印「归墟」"
+                    "受击：漩涡吸入", "潮浪：潮浪外扩（5 格）", "余韵：回满重生光"
                 },
                 Array.Empty<PxPassiveFxSpec>(),
                 new[]
@@ -534,7 +474,7 @@ namespace Code.Combat.Fx.PixelFx
                     L("wave-crash", 0.50f, PxPassiveAnchor.Ground, G, 0.90f, 1f, 5.0f, 0f, false, false, "tide", "slow"),
                     L("resurrection", 0.85f, PxPassiveAnchor.Body, O, 0.85f, 0.80f, 0f, 0f, false, false, "rebirth")
                 },
-                WaterSeal(8, 0.90f), null));
+                null));
 
             return map;
         }
@@ -588,24 +528,6 @@ namespace Code.Combat.Fx.PixelFx
             return true;
         }
 
-        private static bool ValidateSeal(string pEntryId, PxPassiveSealSpec pSeal, bool pWater, out string pReason)
-        {
-            string tag = pEntryId + " Seal";
-            if (PxEffects.MetaOf(SealFx) == null) { pReason = SealFx + " 未注册"; return false; }
-            if (!(PxEffects.Create(SealFx) is IPxSealTextEffect)) { pReason = SealFx + " 未实现 IPxSealTextEffect"; return false; }
-            if (string.IsNullOrEmpty(pSeal.Text)) { pReason = tag + " 落印文本为空"; return false; }
-            if (pSeal.Text.Length != SealTextChars) { pReason = tag + " 落印应为 2 字（一柄小篆，不铺环）"; return false; }
-            foreach (char ch in pSeal.Text)
-                if (PxSealGlyphs.IndexOf(ch) < 0) { pReason = tag + " 落印缺字: " + ch; return false; }
-            if (pSeal.Water != pWater) { pReason = tag + " 色板与水/火律不符"; return false; }
-            if (pSeal.T < 0f) { pReason = tag + " 延时为负"; return false; }
-            if (pSeal.Alpha < 0.05f || pSeal.Alpha > 1f) { pReason = tag + " 透明度越界"; return false; }
-            if (pSeal.Anchor != PxPassiveAnchor.Ground) { pReason = tag + " 落印只能落在落点地面（不压单位本体）"; return false; }
-            if (pSeal.Layer != PxRenderLayer.UnitGround) { pReason = tag + " 落印必须在 UnitGround 地表层"; return false; }
-            pReason = string.Empty;
-            return true;
-        }
-
         /// <summary>全部登记条目。</summary>
         public static IReadOnlyList<PxPassiveSpec> All { get { return new List<PxPassiveSpec>(Table.Values); } }
 
@@ -616,7 +538,7 @@ namespace Code.Combat.Fx.PixelFx
             return Table.TryGetValue(pEntryId, out pSpec);
         }
 
-        /// <summary>该条目全部演出层（命中 + 受击 + 常驻；不含落印层）。</summary>
+        /// <summary>该条目全部演出层（命中 + 受击 + 常驻）。</summary>
         public static IEnumerable<PxPassiveFxSpec> AllSpecs(PxPassiveSpec pSpec)
         {
             if (pSpec == null) yield break;
@@ -626,9 +548,9 @@ namespace Code.Combat.Fx.PixelFx
         }
 
         /// <summary>
-        /// 纯逻辑自检：18 条全部登记；每条恰有一个触发槽（命中型 Hit / 受击型 Struck）且恰 3 层内容 + 1 层律名落印
+        /// 纯逻辑自检：18 条全部登记；每条恰有一个触发槽（命中型 Hit / 受击型 Struck）且恰 3 层内容
         /// （触发总层数 ∈ [MinLayersPerTrigger, MaxLayersPerTrigger]）；引用 fx 均已在注册表；拟合层实现域场接口且
-        /// 拟合半径 ≤ 机制半径；落印 2 字可解 / 色板 / 锚点（落点地面）合法；常驻层不超过 MaxLiveLayers。
+        /// 拟合半径 ≤ 机制半径；常驻层不超过 MaxLiveLayers。
         /// </summary>
         public static bool Validate(out string reason)
         {
@@ -660,9 +582,6 @@ namespace Code.Combat.Fx.PixelFx
                     if (s.FitRadiusTiles > 0f && s.FitRadiusTiles > spec.RadiusTiles + 0.001f)
                     { reason = id + " 拟合半径 " + s.FitRadiusTiles + " 超过机制半径 " + spec.RadiusTiles; return false; }
                 }
-                bool water = id == "sprite_137" || id == "sprite_138" || id == "sprite_139" || id == "sprite_140"
-                    || id == "sprite_141" || id == "sprite_142" || id == "sprite_143" || id == "sprite_144" || id == "sprite_145";
-                if (!ValidateSeal(id, spec.Seal, water, out reason)) return false;
                 if (spec.Live.HasValue)
                 {
                     if (!ValidateOne(id, "Live", spec.Live.Value, out reason)) return false;

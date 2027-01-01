@@ -248,8 +248,7 @@ namespace PxfxRender
             float diskRadius = 0f;
             var probe = PxEffects.Create(effect) as IPxDomainFieldEffect;
             if (probe != null) diskRadius = probe.DiskRadiusPx;
-            var layer = new RuntimeHeadlessLayer(effect, scale, fitRadius, diskRadius, hue, alpha, mirror,
-                default(PxSealText));
+            var layer = new RuntimeHeadlessLayer(effect, scale, fitRadius, diskRadius, hue, alpha, mirror);
             var aimFx = layer.Effect as IPxAimEffect;
             if (aimFx != null) aimFx.SetAim(aim, 0f, true);
 
