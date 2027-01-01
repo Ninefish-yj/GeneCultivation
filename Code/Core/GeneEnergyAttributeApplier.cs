@@ -32,6 +32,14 @@ namespace Code.Core
         {
             if (__instance == null) return;
             if (!__state) return;
+            if (__instance.asset.is_boat && __instance.isAlive() && !__instance.hasWeapon())
+            {
+                const string key = "critical_damage_multiplier";
+                var stats = __instance.stats;
+                float current = stats[key];
+                float corrected = Code.Combat.DamageChain.CannonCriticalMultiplier(__instance.asset.default_attack, current);
+                if (corrected != current) stats[key] = corrected;
+            }
             try { ApplyAttributes(__instance); }
             catch (System.Exception dsEx) { Code.Core.Safe.Report("GeneEnergyAttributeA", dsEx); }
         }

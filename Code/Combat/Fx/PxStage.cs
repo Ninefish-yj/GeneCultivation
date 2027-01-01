@@ -142,7 +142,7 @@ namespace Code.Combat.Fx
             // 语义层统一收口：Field / UnitGround 走地表层（低于 Objects 单位/树/建筑），其余走屏幕覆盖层（单位之上）。
             // 若运行时确实找不到低于 Objects 的排序层，CombatFxCore 会把地面槽退化到 Objects，此时改用负 order 保持"压在单位之下"。
             int layerId = PxStage.ResolveSortingLayerId(PxRenderLayers.SlotOf(pLayer));
-            _sr.sortingLayerID = layerId >= 0 ? layerId : 0;
+            _sr.sortingLayerID = layerId;
             _baseOrder = PxRenderLayers.DefaultOrderOf(pLayer);
             if (PxRenderLayers.SlotOf(pLayer) == PxSortingSlot.Ground && CombatFxCore.GroundFallbackToUnits)
                 _baseOrder = PxRenderLayers.FallbackOrderOf(pLayer);

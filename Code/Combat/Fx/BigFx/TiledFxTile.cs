@@ -51,7 +51,7 @@ namespace Code.Combat.Fx.BigFx
             if (normal != null) _sr.sharedMaterial = normal;
 
             int layerId = Code.Combat.Fx.PxStage.ResolveSortingLayerId(PxRenderLayers.SlotOf(pLayer));
-            _sr.sortingLayerID = layerId >= 0 ? layerId : 0;
+            _sr.sortingLayerID = layerId;
             _baseOrder = PxRenderLayers.DefaultOrderOf(pLayer);
             if (PxRenderLayers.SlotOf(pLayer) == PxSortingSlot.Ground && CombatFxCore.GroundFallbackToUnits)
                 _baseOrder = PxRenderLayers.FallbackOrderOf(pLayer);

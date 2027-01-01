@@ -16,37 +16,42 @@ namespace Code.Core
 {
     public static partial class AnnualTickManager
     {
-        internal static void ExecuteUnitAnnualSettlement(Actor actor)
+        internal static void ExecuteUnitAnnualSettlement(Actor actor, ref UnitSettleTiming timing)
         {
             if (actor == null || !actor.isAlive()) return;
 
             try
             {
                 Code.Core.Safe.Run("AnnualTick", () => { Code.Realm.Genome.PerfectLifeGrant.TryGrant(actor); });
+                timing.Mark("基因配对");
                 if (CultivationData.IsAscended(actor))
                 {
-                    SettleSingleCultivator(actor);
+                    SettleSingleCultivator(actor, ref timing);
+                    timing.Mark("称号与组织");
                 }
                 else
                 {
                     TryAwakenSingleMortal(actor);
+                    timing.Mark("觉醒");
                 }
             }
             catch (Exception e)
             { Code.Core.Safe.Report("AnnualTick", e); }
         }
 
-        private static void SettleSingleCultivator(Actor actor)
+        private static void SettleSingleCultivator(Actor actor, ref UnitSettleTiming timing)
         {
             Code.Core.Safe.Run("AnnualTick", () => { Code.Realm.HighTierFlight.ClearEnvironmentStatuses(actor); });
             Code.Core.Safe.Run("AnnualTick", () => { CultivationData.AddCultivationYear(actor); });
             Code.Core.Safe.Run("AnnualTick", () => { CultivationData.UpdateMaxTurbulence(actor); });
+            timing.Mark("年度状态");
 
             if (Code.Core.GeneCultivationConfig.EnableAutoCultivation)
             {
                 long qiT0 = PerfMeter.Begin();
                 try { EnergyTurbulenceCalculator.SettleAnnualQi(actor); }
                 finally { PerfMeter.End(PerfMeter.Section.SettleQi, qiT0); }
+                timing.Mark("能量");
 
                 long genesT0 = PerfMeter.Begin();
                 try
@@ -55,6 +60,7 @@ namespace Code.Core
                     Code.Core.Safe.Run("AnnualTick", () => { GeneLinkageSystem.RefreshLinkageCaches(actor); });
                 }
                 finally { PerfMeter.End(PerfMeter.Section.SettleGenes, genesT0); }
+                timing.Mark("基因能量与连锁");
 
 
                 try
@@ -141,9 +147,7 @@ namespace Code.Core
 
                 try
                 {
-                    // 维度空间 v2：每份次级空间独立走账，年度收益/反噬/收支/占用由 DimensionRealmManager.OnAnnualTick 结算；
-                    // 这里只处理"低于 11 阶承受不住维度夹层"的即时排斥（逐出 + 扣 10% 当前生命）。
-                    // 每个 11 阶+ 修者各自拥有自己的次级空间；居民需由空间之主在维度窗里邀请，不在此自动纳入。
+                    // 各维度独立结算。此处只处理单位等级不足时的即时排斥。
                     if (CultivationData.GetRealmTier(actor) < 11 && CultivationData.IsInDimensionSpace(actor))
                     {
                         Code.Dimension.DimensionRealmManager.HandleTierSuppression(actor);
@@ -153,15 +157,18 @@ namespace Code.Core
                 { Code.Core.Safe.Report("AnnualTick", e); }
 
                 EnergyTurbulenceCalculator.SettleEnlightenment(actor);
-            Code.Core.Safe.Run("AnnualTick", () => { Code.Realm.Genome.GeneStatBonus.ApplyAnnual(actor); });
+                timing.Mark("环境与动荡");
+                Code.Core.Safe.Run("AnnualTick", () => { Code.Realm.Genome.GeneStatBonus.ApplyAnnual(actor); });
 
                 SettleAnnualMastery(actor);
 
                 Code.Realm.SuperpowerPact.SettleAnnual(actor);
+                timing.Mark("基因加成、熟练度与契约");
 
                 long graphT0 = PerfMeter.Begin();
                 try { SettleGeneGraph(actor); }
                 finally { PerfMeter.End(PerfMeter.Section.SettleGraph, graphT0); }
+                timing.Mark("基因图谱");
             }
 
             if (Code.Core.GeneCultivationConfig.EnableAutoBreakthrough)
@@ -177,10 +184,12 @@ namespace Code.Core
             }
 
             SettleStatusDurations(actor);
+            timing.Mark("突破排队与状态");
 
             long featT0 = PerfMeter.Begin();
             try { Realm.RealmFeatures.ApplyAnnualRealmFeatures(actor); }
             finally { PerfMeter.End(PerfMeter.Section.SettleFeatures, featT0); }
+            timing.Mark("等级被动");
 
             Code.Core.Safe.Run("AnnualTick", () => { Code.Realm.TitleSuffixManager.UpdateTitleSuffix(actor); });
 

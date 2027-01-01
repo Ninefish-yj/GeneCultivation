@@ -7,6 +7,7 @@ namespace Code.Realm.Genome
 {
     public static class GenomeCodec
     {
+        private static readonly char[] MetaDelimiter = { GenomeDef.MetaSeparator[0] };
 
         public static string EncodeNucleus(List<GenomeChromosome> chromosomes)
         {
@@ -134,7 +135,8 @@ namespace Code.Realm.Genome
             if (string.IsNullOrEmpty(raw)) return meta;
             try
             {
-                string[] parts = raw.Split(GenomeDef.MetaSeparator[0]);
+                // 第四段签名自身也含分号，整段保留，避免反复拆分和拼接。
+                string[] parts = raw.Split(MetaDelimiter, 4);
                 if (parts.Length >= 1)
                 {
                     int count;
@@ -153,15 +155,7 @@ namespace Code.Realm.Genome
                     if (int.TryParse(parts[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out seed))
                         meta.Seed = seed;
                 }
-                if (parts.Length >= 4)
-                {
-                    meta.ShapeSig = "";
-                    for (int i = 3; i < parts.Length; i++)
-                    {
-                        if (i > 3) meta.ShapeSig += GenomeDef.MetaSeparator;
-                        meta.ShapeSig += parts[i];
-                    }
-                }
+                if (parts.Length == 4) meta.ShapeSig = parts[3];
             }
             catch (Exception e)
             {

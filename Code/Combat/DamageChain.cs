@@ -9,6 +9,13 @@ namespace Code.Combat
     /// </summary>
     public static class DamageChain
     {
+        // 原版船炮只有 0.5 的暴击加成，船体没有普通单位的基础暴击倍率。
+        // AttackData 向零取整后会把整次炮击乘成 0。保留本次伤害掷值，不额外放大。
+        public static float CannonCriticalMultiplier(string attack, float multiplier)
+        {
+            return attack == "boat_cannonball" && multiplier > 0f && multiplier < 1f ? 1f : multiplier;
+        }
+
         /// <summary>
         /// 格挡倍率应用。非法倍率（NaN / Infinity / 负值 / 大于 1）视为不格挡，原值返回；
         /// 合法倍率乘进当前伤害（进整条乘算链，后续加算的虚武 / 副手伤害同样被压在格挡后）。

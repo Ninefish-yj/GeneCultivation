@@ -51,7 +51,39 @@ namespace Code.Realm.Genome
                     if (chrom.VoidIndices.Contains(idx) || chrom.AmplifierIndices.Contains(idx)) continue;
                     chrom.AmplifierIndices.Add(idx);
                 }
+            // 原版按随机抽取顺序记录特殊位点。只排序副本，基因槽和染色体的顺序保持不变。
+            chrom.VoidIndices.Sort();
+            chrom.AmplifierIndices.Sort();
             return chrom;
+        }
+
+        // 旧档签名保留了抽取顺序。仅签名不匹配时比较末尾两个下标集合，避免误触发整核重塑。
+        public static bool MatchesLegacyShape(string saved, string current)
+        {
+            if (string.IsNullOrEmpty(saved) || string.IsNullOrEmpty(current)) return false;
+            var oldShapes = saved.Split('|');
+            var shapes = current.Split('|');
+            if (oldShapes.Length != shapes.Length) return false;
+            for (int i = 0; i < shapes.Length; i++)
+            {
+                if (oldShapes[i] == shapes[i]) continue;
+                var oldParts = oldShapes[i].Split(':');
+                var parts = shapes[i].Split(':');
+                if (oldParts.Length != parts.Length || parts.Length < 4) return false;
+                for (int j = 0; j < parts.Length - 2; j++)
+                    if (oldParts[j] != parts[j]) return false;
+                for (int j = parts.Length - 2; j < parts.Length; j++)
+                {
+                    var a = oldParts[j].Split(';');
+                    var b = parts[j].Split(';');
+                    if (a.Length != b.Length) return false;
+                    Array.Sort(a, StringComparer.Ordinal);
+                    Array.Sort(b, StringComparer.Ordinal);
+                    for (int k = 0; k < a.Length; k++)
+                        if (a[k] != b[k]) return false;
+                }
+            }
+            return true;
         }
 
         /// <summary>按给定形状克隆一条空染色体（保留型别、位点数、void/amplifier 布局，不复用基因）。</summary>
@@ -240,27 +272,27 @@ namespace Code.Realm.Genome
         private static bool NormalizeIndexList(List<int> pList, int pLociCount)
         {
             if (pList == null) return false;
-            bool changed = false;
-            var seen = new HashSet<int>();
-            var cleaned = new List<int>();
+            // 常规读写已按升序去重，无需为每条染色体分配临时集合。
+            int previous = -1;
             for (int i = 0; i < pList.Count; i++)
             {
                 int idx = pList[i];
-                if (idx < 0 || idx >= pLociCount || !seen.Add(idx)) { changed = true; continue; }
-                cleaned.Add(idx);
+                if (idx <= previous || idx >= pLociCount)
+                {
+                    pList.Sort();
+                    int write = 0;
+                    for (int read = 0; read < pList.Count; read++)
+                    {
+                        int value = pList[read];
+                        if (value < 0 || value >= pLociCount || (write > 0 && value == pList[write - 1])) continue;
+                        pList[write++] = value;
+                    }
+                    pList.RemoveRange(write, pList.Count - write);
+                    return true;
+                }
+                previous = idx;
             }
-            cleaned.Sort();
-            if (!changed)
-            {
-                for (int i = 0; i < cleaned.Count; i++)
-                    if (cleaned[i] != pList[i]) { changed = true; break; }
-            }
-            if (changed)
-            {
-                pList.Clear();
-                pList.AddRange(cleaned);
-            }
-            return changed;
+            return false;
         }
 
         private static int FindFreeLegalSlot(GenomeChromosome pChrom, int pStart)

@@ -64,6 +64,27 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
+        public void WorldBoxSortingLayers_UseOrderValuesAndPreserveSignedIds()
+        {
+            var layers = new PxSortingLayers();
+            layers.Add("Default", 0, 0);
+            layers.Add("Tiles", -1131259751, 1);
+            layers.Add("MapLayer", 1366750875, 2);
+            layers.Add("EffectsBack", -990853939, 3);
+            layers.Add("Objects", -22846121, 4);
+            layers.Add("EffectsTop", -1663423247, 5);
+            layers.Add("MapOverlay", 21272457, 6);
+            int units = layers.ValidLayerId("Objects");
+            Assert.Equal(-22846121, units);
+            Assert.Equal(-1663423247, layers.ValidLayerId("EffectsTop"));
+            Assert.Equal(21272457, layers.ValidLayerId("MapOverlay"));
+            Assert.Equal(-1131259751, layers.FindLayerBelow(units, -1131259751));
+            Assert.Equal(1366750875, layers.FindLayerBelow(units, null));
+            Assert.Equal(1366750875, layers.FindLayerBelow(units, -1663423247));
+            Assert.Throws<System.InvalidOperationException>(() => layers.ValidLayerId("Missing"));
+        }
+
+        [Fact]
         public void SortingLayerResolution_RealLayersOnly_AndPairedOrderInSource()
         {
             string root = System.AppContext.BaseDirectory;
@@ -79,6 +100,9 @@ namespace GeneCultivation.Tests
             Assert.Contains("GroundFallbackToUnits", core);
             string stage = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "Code", "Combat", "Fx", "PxStage.cs"));
             Assert.Contains("ResolveSortingLayerId", stage);
+            Assert.Contains("_sr.sortingLayerID = layerId;", stage);
+            string tiled = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "Code", "Combat", "Fx", "BigFx", "TiledFxTile.cs"));
+            Assert.Contains("_sr.sortingLayerID = layerId;", tiled);
             Assert.Contains("GroundFallbackToUnits", stage);
             Assert.Contains("FallbackOrderOf", stage);
             Assert.Contains("LightOrderAfter(_baseOrder)", stage);

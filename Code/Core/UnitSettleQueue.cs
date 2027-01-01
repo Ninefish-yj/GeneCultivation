@@ -6,6 +6,33 @@ using UnityEngine;
 
 namespace Code.Core
 {
+    // 只保留当前单位最慢的一段，沿用已有慢结算日志阈值和频率。
+    internal struct UnitSettleTiming
+    {
+        private long _last, _longest;
+        internal string Stage { get; private set; }
+        internal double Milliseconds => _longest * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+
+        internal UnitSettleTiming(long start)
+        {
+            _last = start;
+            _longest = 0;
+            Stage = "";
+        }
+
+        internal void Mark(string stage)
+        {
+            long now = PerfMeter.Begin();
+            long elapsed = now - _last;
+            _last = now;
+            if (elapsed > _longest)
+            {
+                _longest = elapsed;
+                Stage = stage;
+            }
+        }
+    }
+
     public static class UnitSettleQueue
     {
         private static readonly AnnualWorkQueue _pendingUnitSettle = new AnnualWorkQueue();
@@ -40,6 +67,7 @@ namespace Code.Core
                 long id = _pendingUnitSettle.Dequeue(out bool backfill);
                 done++;
                 long unitT0 = PerfMeter.Begin();
+                var timing = new UnitSettleTiming(unitT0);
                 Actor settledActor = null;
                 try
                 {
@@ -63,7 +91,8 @@ namespace Code.Core
                         catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitSettleQueue", __safeEx); }
                     }
 
-                    AnnualTickManager.ExecuteUnitAnnualSettlement(actor);
+                    timing.Mark("单位查询与补齐");
+                    AnnualTickManager.ExecuteUnitAnnualSettlement(actor, ref timing);
                 }
                 catch (Exception e)
                 { Code.Core.Safe.Report("UnitSettleQueue", e); }
@@ -73,8 +102,7 @@ namespace Code.Core
                 if (unitMs > 50.0 && Time.realtimeSinceStartup - _lastSlowUnitLog > 30f)
                 {
                     _lastSlowUnitLog = Time.realtimeSinceStartup;
-                    int slowTier = settledActor != null ? CultivationData.GetRealmTier(settledActor) : 0;
-                    DSDebug.Warning($"[年度结算] 单单位结算 {unitMs:F1}ms：阶{slowTier} id={id} name={(settledActor != null ? settledActor.getName() : "?")}");
+                    DSDebug.Warning($"[年度结算] 单单位结算 {unitMs:F1}ms，最慢分段={timing.Stage} {timing.Milliseconds:F1}ms id={id} name={(settledActor != null ? settledActor.getName() : "?")}");
                 }
             }
             if (!HasPendingUnitWork && _pendingBackfilled > 0)

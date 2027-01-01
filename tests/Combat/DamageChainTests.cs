@@ -9,6 +9,20 @@ namespace GeneCultivation.Tests
     /// </summary>
     public class DamageChainTests
     {
+        [Theory]
+        [InlineData("boat_cannonball", 0.5f, 1f)]
+        [InlineData("boat_cannonball", 0f, 0f)]
+        [InlineData("boat_cannonball", 1f, 1f)]
+        [InlineData("boat_cannonball", 2.5f, 2.5f)]
+        [InlineData("boat_arrow", 0.5f, 0.5f)]
+        public void CannonCritical_PreservesRollWithoutChangingOtherWeapons(string attack, float raw, float expected)
+        {
+            float corrected = DamageChain.CannonCriticalMultiplier(attack, raw);
+            Assert.Equal(expected, corrected);
+            Assert.Equal(corrected, DamageChain.CannonCriticalMultiplier(attack, corrected));
+            Assert.Equal(37 * (int)expected, 37 * (int)corrected);
+        }
+
         // ---------- 格挡倍率 ----------
 
         [Fact]

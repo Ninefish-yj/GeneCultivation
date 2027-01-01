@@ -54,7 +54,8 @@ namespace Code.Realm.Genome
                     }
                     else if (!string.Equals(meta.ShapeSig, currentSig, System.StringComparison.Ordinal))
                     {
-                        if (GenomeLayout.SyncWithVanillaNucleus(actor, list)) changed = true;
+                        if (!GenomeLayoutCore.MatchesLegacyShape(meta.ShapeSig, currentSig) &&
+                            GenomeLayout.SyncWithVanillaNucleus(actor, list)) changed = true;
                         meta.ShapeSig = currentSig;
                         metaDirty = true;
                     }

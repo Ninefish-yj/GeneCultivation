@@ -36,6 +36,55 @@ namespace GeneCultivation.Tests.Genome
         }
 
         [Fact]
+        public void ShuffledVanillaIndices_AreStableAcrossSaveLoadAndSync()
+        {
+            int[] voids = { 18, 3, 5 };
+            int[] amps = { 22, 1, 11 };
+            var chrom = GenomeLayoutCore.FromVanillaShape(GenomeDef.VanillaMedium, 24, voids, amps);
+            var list = new List<GenomeChromosome> { chrom };
+            chrom.Loci[8] = new LocusSlot("kept");
+            Assert.Equal(new[] { 3, 5, 18 }, chrom.VoidIndices);
+            Assert.Equal(new[] { 1, 11, 22 }, chrom.AmplifierIndices);
+            Assert.Equal(18, voids[0]);
+            Assert.Equal(22, amps[0]);
+            Assert.False(GenomeLayoutCore.Normalize(list, Expected).Changed);
+            var decoded = GenomeCodec.DecodeNucleus(GenomeCodec.EncodeNucleus(list));
+            Assert.False(GenomeLayoutCore.Normalize(decoded, Expected).Changed);
+            var otherOrder = GenomeLayoutCore.FromVanillaShape(GenomeDef.VanillaMedium, 24,
+                new[] { 5, 18, 3 }, new[] { 11, 1, 22 });
+            Assert.False(GenomeLayoutCore.SyncShapes(decoded, new[] { otherOrder }).Changed);
+            Assert.Equal("kept", decoded[0].Loci[8].GeneId);
+        }
+
+        [Theory]
+        [InlineData("a:24:18;3:22;1|b:18::", true)]
+        [InlineData("a:24:18;3:22;2|b:18::", false)]
+        [InlineData("a:24:22;1:18;3|b:18::", false)]
+        [InlineData("a:24:18;3:22;1", false)]
+        [InlineData("b:18::|a:24:18;3:22;1", false)]
+        [InlineData("a:18:18;3:22;1|b:18::", false)]
+        public void LegacySignature_IgnoresOnlyIndexOrder(string old, bool same)
+        {
+            var meta = GenomeCodec.GenomeMeta.Default();
+            meta.ShapeSig = old;
+            string saved = GenomeCodec.DecodeMeta(GenomeCodec.EncodeMeta(meta)).ShapeSig;
+            Assert.Equal(same, GenomeLayoutCore.MatchesLegacyShape(saved, "a:24:3;18:1;22|b:18::"));
+        }
+
+        [Fact]
+        public void InvalidSavedIndices_AreStillRepairedOnce()
+        {
+            var chrom = GenomeLayoutCore.FromVanillaShape(GenomeDef.VanillaSmall, 18, null, null);
+            chrom.VoidIndices.AddRange(new[] { 17, -1, 0, 0, 18 });
+            chrom.AmplifierIndices.AddRange(new[] { 4, 0, 4, 1 });
+            var list = new List<GenomeChromosome> { chrom };
+            Assert.True(GenomeLayoutCore.Normalize(list, Expected).Changed);
+            Assert.Equal(new[] { 0, 17 }, chrom.VoidIndices);
+            Assert.Equal(new[] { 1, 4 }, chrom.AmplifierIndices);
+            Assert.False(GenomeLayoutCore.Normalize(list, Expected).Changed);
+        }
+
+        [Fact]
         public void CanPlaceAt_RejectsVoidAndAmplifier_AllowsStandard()
         {
             var chrom = GenomeLayoutCore.FromVanillaShape(GenomeDef.VanillaSmall, 18, new[] { 4 }, new[] { 9 });
