@@ -34,6 +34,7 @@ namespace Code.Dimension
                 asset_id = source.asset_id, sex = source.sex, head = source.head, generation = source.generation,
                 favorite_food = source.favorite_food, phenotype_index = source.phenotype_index,
                 phenotype_shade = source.phenotype_shade,
+                inventory = CopyInventory(source.inventory),
                 subspecies = ImportSpecies(home, destination, source.subspecies)
             };
             TransferProgress(source, traveler, destination.mapStats.world_time - home.mapStats.world_time);
@@ -106,13 +107,14 @@ namespace Code.Dimension
                 if (!MatchesOrigin(traveler, actorId)) throw new InvalidDataException("旅行者来源与主世界单位不一致 " + localId);
                 destination.actors_data.Remove(traveler);
             }
-            // SavedMap.create 只保存存活单位。已死亡的旅行者不能从暂停的主世界重新出现。
+            // SavedMap.create 只保存存活单位。已死亡的旅行者不能在主世界重新出现。
             if (traveler == null || traveler.health <= 0)
             {
                 home.actors_data.Remove(original);
                 return;
             }
             TransferProgress(traveler, original, home.mapStats.world_time - destination.mapStats.world_time);
+            original.inventory = CopyInventory(traveler.inventory);
         }
 
         private static ActorData HomeActor(SavedMap home, long actorId)
@@ -183,6 +185,17 @@ namespace Code.Dimension
                 if (target.custom_data_flags == null) target.custom_data_flags = new HashSet<string>();
                 target.custom_data_flags.UnionWith(source.custom_data_flags.Where(IsPortable));
             }
+        }
+
+        // 各图独立持有资源字典，返回时用当前数量替换出发记录，避免重复累加。
+        private static ActorBag CopyInventory(ActorBag source)
+        {
+            if (source == null) return null;
+            return new ActorBag
+            {
+                dict = source.dict == null ? null : new Dictionary<string, ResourceContainer>(source.dict),
+                last_item_to_render = source.last_item_to_render
+            };
         }
 
         private static bool IsWorldRole(string key)

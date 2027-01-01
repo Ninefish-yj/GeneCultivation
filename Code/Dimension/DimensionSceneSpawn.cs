@@ -15,7 +15,7 @@ namespace Code.Dimension
                 DimensionRealmManager.SceneToolUnavailable();
         }
 
-        // 返回值表示原版物种及本图亚种能否作为独立陆地动物投放。地块、法则和密度由调用方判定。
+        // 返回值表示原版物种及本图亚种能否作为野生陆地动物投放。地块、法则和密度由调用方判定。
         internal static bool TrySpawnWild(SavedMap map, string assetId, int x, int y, double time) =>
             Spawn(map, assetId, x, y, time, false, false);
 
@@ -28,7 +28,13 @@ namespace Code.Dimension
                 throw new ArgumentOutOfRangeException(nameof(x), $"维度落点越界 ({x}, {y})");
             if (string.IsNullOrEmpty(assetId) || !AssetManager.actor_library.has(assetId)) return false;
             ActorAsset asset = AssetManager.actor_library.get(assetId);
-            if (!IsAnimal(asset, assetId) || !IsLandAnimal(asset.default_subspecies_traits)) return false;
+            // 文明单位仅由玩家手动投放，城市、国籍与亚种均在所属地图建立。
+            bool citizen = manual && asset.id == assetId && asset.civ && asset.can_have_subspecies &&
+                !asset.skip_save && !asset.is_boat && !asset.flying && !asset.force_ocean_creature &&
+                !asset.has_override_sprite;
+            if (!citizen && !IsAnimal(asset, assetId)) return false;
+            bool Suitable(List<string> traits) => citizen ? traits?.Contains("aquatic") != true : IsLandAnimal(traits);
+            if (!Suitable(asset.default_subspecies_traits)) return false;
 
             SubspeciesData species = null;
             bool hasLocalSpecies = false;
@@ -39,7 +45,7 @@ namespace Code.Dimension
                 if (candidate.id <= 0 || candidate.saved_traits == null ||
                     candidate.saved_chromosome_data == null || candidate.saved_chromosome_data.Count == 0)
                     throw new InvalidDataException("维度亚种记录不完整 " + candidate.id);
-                if (!IsLandAnimal(candidate.saved_traits)) continue;
+                if (!Suitable(candidate.saved_traits)) continue;
                 species = candidate;
                 break;
             }

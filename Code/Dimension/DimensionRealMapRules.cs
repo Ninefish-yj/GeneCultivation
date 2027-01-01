@@ -9,7 +9,7 @@ namespace Code.Dimension
         public const int ZoneTileSize = 64;
         public const int TileScalePerSize = 4;
         public const int MinRegionSide = 64;
-        public const int TerrainVersion = 2;
+        public const int TerrainVersion = 3;
 
         // ===================== 尺寸 / 对齐 =====================
 
@@ -80,19 +80,25 @@ namespace Code.Dimension
             if (Math.Abs(ly - cy) <= 1 && lx >= pRegion.GateX - pRegion.X && lx <= pRegion.AnchorX - pRegion.X)
                 return DimensionRegionTerrain.Land;
 
-            // 仅为未写入归档的格子采样。固定本地坐标保证升级时新旧地貌在边界接续。
+            // 多尺度连续高度场形成海盆与大陆，局部起伏形成河湾、丘陵和连贯山脊。
+            // 生成只针对未归档格子，坐标与种子固定，扩建不会重写已存在地形。
             int seed = pRegion.TerrainSeed;
-            double elevation = Sample(seed, lx, ly, 16) * 0.65 + Sample(seed ^ 531, lx, ly, 7) * 0.25
-                + Sample(seed ^ 127, lx, ly, 3) * 0.10;
-            if (elevation < 0.32) return DimensionRegionTerrain.Water;
-            if (elevation > 0.71) return DimensionRegionTerrain.Rock;
-            if (elevation > 0.60) return DimensionRegionTerrain.Forest;
+            double broad = Sample(seed, lx, ly, 56) * 0.62 + Sample(seed ^ 531, lx, ly, 28) * 0.38;
+            double detail = Sample(seed ^ 127, lx, ly, 13) * 0.65 + Sample(seed ^ 991, lx, ly, 6) * 0.35;
+            double elevation = broad * 0.78 + detail * 0.22;
+            if (elevation < 0.27) return DimensionRegionTerrain.DeepWater;
+            if (elevation < 0.35) return DimensionRegionTerrain.CoastalWater;
+            if (elevation < 0.39) return DimensionRegionTerrain.Water;
+            if (elevation < 0.42) return DimensionRegionTerrain.Shore;
+            if (elevation > 0.62 && RidgeField(seed, lx, ly)) return DimensionRegionTerrain.Rock;
+            if (elevation > 0.70) return DimensionRegionTerrain.Rock;
+            if (elevation > 0.58) return DimensionRegionTerrain.Forest;
             return DimensionRegionTerrain.Land;
         }
 
         public static bool IsPassable(DimensionRegionTerrain pTerrain)
         {
-            return pTerrain == DimensionRegionTerrain.Land || pTerrain == DimensionRegionTerrain.Forest;
+            return pTerrain == DimensionRegionTerrain.Land || pTerrain == DimensionRegionTerrain.Forest || pTerrain == DimensionRegionTerrain.Shore;
         }
 
         public static bool IsPassableAt(DimensionSpaceRegion pRegion, int pAbsX, int pAbsY)
@@ -109,6 +115,12 @@ namespace Code.Dimension
             double low = (1 - u) * Hash(seed, a, b) + u * Hash(seed, a + 1, b);
             double high = (1 - u) * Hash(seed, a, b + 1) + u * Hash(seed, a + 1, b + 1);
             return ((1 - v) * low + v * high) / uint.MaxValue;
+        }
+
+        private static bool RidgeField(int seed, int x, int y)
+        {
+            double ridge = 1d - Math.Abs(Sample(seed ^ 733, x, y, 23) * 2d - 1d);
+            return ridge > 0.82;
         }
 
         private static uint Hash(int pSeed, int pX, int pY)

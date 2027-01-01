@@ -98,6 +98,9 @@ namespace GeneCultivation.Tests
             Assert.Contains("shallow_waters", map.TileIds);
             Assert.Contains("hills", map.TileIds);
             Assert.Contains("mountains", map.TileIds);
+            Assert.Contains("deep_ocean", map.TileIds);
+            Assert.Contains("close_ocean", map.TileIds);
+            Assert.Contains("sand", map.TileIds);
             Assert.DoesNotContain("summit", map.TileIds);
             var again = Rows(Terrain(r));
             for (int y = 0; y < rows.Length; y++) Assert.Equal(rows[y], again[y]);
@@ -108,6 +111,26 @@ namespace GeneCultivation.Tests
             Assert.False(DimensionRealMapRules.IsPassable(DimensionRegionTerrain.Rock));
             Assert.False(DimensionRealMapRules.IsPassableAt(r, -1, r.GateY));
             Assert.Throws<ArgumentException>(() => Palette().TerrainFor("unknown", "summit"));
+        }
+
+        [Fact]
+        public void NewTerrainHasLayeredWaterAndCoastWhileExpansionKeepsOldRows()
+        {
+            var region = DimensionLayout.Ensure(new UnitDimensionSpace { OwnerId = 712, Size = 60 });
+            var initial = Terrain(region);
+            var rows = Rows(initial);
+            Assert.Contains("deep_ocean", initial.TileIds);
+            Assert.Contains("close_ocean", initial.TileIds);
+            Assert.Contains("sand", initial.TileIds);
+            Assert.Contains("mountains", initial.TileIds);
+            Assert.Contains("soil_low", initial.TileIds);
+            var firstOldRow = initial.TileArray[30];
+            region.Width = region.Height = 320;
+            var grown = Rows(Terrain(region, initial));
+            for (int y = 0; y < rows.Length; y++) Assert.Equal(rows[y], grown[y][..rows[y].Length]);
+            Assert.Same(firstOldRow, initial.TileArray[30]);
+            Assert.Equal("soil_low", grown[region.GateY][region.GateX]);
+            Assert.Equal("soil_low", grown[region.GateY][region.AnchorX]);
         }
 
         [Fact]
@@ -347,7 +370,7 @@ namespace GeneCultivation.Tests
             foreach (System.Text.RegularExpressions.Match m in literals)
                 Assert.True(DimensionVanillaTileIds.IsKnown(m.Groups[1].Value), "RequireTileId 非原版 id: " + m.Groups[1].Value);
             var constants = System.Text.RegularExpressions.Regex.Matches(source, @"RequireTileId\(DimensionTerrainPalette\.Default\w+TileId");
-            Assert.Equal(5, constants.Count);
+            Assert.Equal(DimensionTerrainPalette.RequiredTileIds.Length, constants.Count);
         }
 
         private static string Source(string file) => File.ReadAllText(Path.Combine(RepoRoot(), "Code", "Dimension", file));

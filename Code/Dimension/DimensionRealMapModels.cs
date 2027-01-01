@@ -10,7 +10,10 @@ namespace Code.Dimension
         Land = 1,
         Water = 2,
         Forest = 3,
-        Rock = 4
+        Rock = 4,
+        DeepWater = 5,
+        CoastalWater = 6,
+        Shore = 7
     }
 
     /// <summary>真实地图上的半开矩形（tile 坐标，[X, X+Width) × [Y, Y+Height)）。</summary>
@@ -115,10 +118,14 @@ namespace Code.Dimension
         public const string DefaultWaterTileId = "shallow_waters";
         public const string DefaultForestTileId = "hills";   // 原版可达地形，不依赖不存在的 forest_low
         public const string DefaultRockTileId = "mountains"; // 原版山体，block=true
+        public const string DefaultDeepWaterTileId = "deep_ocean";
+        public const string DefaultCoastalWaterTileId = "close_ocean";
+        public const string DefaultShoreTileId = "sand";
 
         public static readonly string[] RequiredTileIds =
         {
-            DefaultVoidTileId, DefaultLandTileId, DefaultWaterTileId, DefaultForestTileId, DefaultRockTileId
+            DefaultVoidTileId, DefaultLandTileId, DefaultWaterTileId, DefaultForestTileId, DefaultRockTileId,
+            DefaultDeepWaterTileId, DefaultCoastalWaterTileId, DefaultShoreTileId
         };
 
         public string VoidTileId = DefaultVoidTileId;
@@ -126,6 +133,9 @@ namespace Code.Dimension
         public string WaterTileId = DefaultWaterTileId;
         public string ForestTileId = DefaultForestTileId;
         public string RockTileId = DefaultRockTileId;
+        public string DeepWaterTileId = DefaultDeepWaterTileId;
+        public string CoastalWaterTileId = DefaultCoastalWaterTileId;
+        public string ShoreTileId = DefaultShoreTileId;
 
         public string TileIdFor(DimensionRegionTerrain pTerrain)
         {
@@ -136,6 +146,9 @@ namespace Code.Dimension
                 case DimensionRegionTerrain.Water: return WaterTileId;
                 case DimensionRegionTerrain.Forest: return ForestTileId;
                 case DimensionRegionTerrain.Rock: return RockTileId;
+                case DimensionRegionTerrain.DeepWater: return DeepWaterTileId;
+                case DimensionRegionTerrain.CoastalWater: return CoastalWaterTileId;
+                case DimensionRegionTerrain.Shore: return ShoreTileId;
                 default: throw new ArgumentOutOfRangeException(nameof(pTerrain));
             }
         }
@@ -144,6 +157,9 @@ namespace Code.Dimension
         {
             if (pTileId == pVoidTileId) return DimensionRegionTerrain.Void;
             if (pTileId == WaterTileId) return DimensionRegionTerrain.Water;
+            if (pTileId == DeepWaterTileId) return DimensionRegionTerrain.DeepWater;
+            if (pTileId == CoastalWaterTileId) return DimensionRegionTerrain.CoastalWater;
+            if (pTileId == ShoreTileId) return DimensionRegionTerrain.Shore;
             if (pTileId == ForestTileId) return DimensionRegionTerrain.Forest;
             if (pTileId == RockTileId) return DimensionRegionTerrain.Rock;
             if (pTileId == LandTileId) return DimensionRegionTerrain.Land;

@@ -1,0 +1,75 @@
+using UnityEngine;
+using Code.UI;
+
+namespace Code.Dimension
+{
+    public static partial class DimensionRealmManager
+    {
+        // 原版短按已排除拖动、长按和界面命中。原版在图外没有 WorldTile，直接结束检查。
+        private static void InspectOutside(PlayerControl __instance, bool __result)
+        {
+            if (!__result || _orderedWorlds.Count == 0 || World.world.isAnyPowerSelected() ||
+                !InputHelpers.GetMouseButtonUp(0) || __instance.isBusyWithUI() ||
+                InputBlocker.IsMouseOverModWindow() || IsTravelPending || SmoothLoader.isLoading()) return;
+            Vector2 mouse = __instance.getMousePos();
+            int x = Mathf.FloorToInt(mouse.x), y = Mathf.FloorToInt(mouse.y);
+            foreach (var world in _orderedWorlds)
+                if (world.Bounds.Contains(x, y))
+                {
+                    InspectAt(world, x - world.Bounds.X, y - world.Bounds.Y);
+                    return;
+                }
+        }
+
+        private static void InspectAt(LiveWorld world, int x, int y)
+        {
+            foreach (var other in _orderedWorlds)
+                if (other != world) other.Orders.Selected = null;
+
+            // 快捷通行只使用明确选中的本图成员，禁止根据另一张图的同号单位发起旅行。
+            if (HotkeyLibrary.isHoldingAlt())
+            {
+                Actor traveler = SelectedUnit.unit;
+                if (IsVisiting || !CanEnter(world.Space, traveler) ||
+                    !EnterSpace(world.Space.OwnerId, traveler.getID()))
+                    WorldTip.showNow(UILocalization.Get("dim_window_travel_blocked"), false, "top");
+                return;
+            }
+
+            ActorData hit = null, selected = null;
+            foreach (var unit in world.Map.actors_data)
+            {
+                if (unit.health <= 0 || unit.transportID > 0) continue;
+                if (unit.id == world.Orders.Selected) selected = unit;
+                if (unit.x == x && unit.y == y) hit = unit;
+            }
+            if (hit != null)
+            {
+                world.Orders.Selected = hit.id;
+                string name = string.IsNullOrEmpty(hit.name) ?
+                    LocalizedTextManager.getText(AssetManager.actor_library.get(hit.asset_id).getLocaleID()) : hit.name;
+                WorldTip.showNow(string.Format(UILocalization.Get("dim_scene_unit"), name, hit.health, hit.level),
+                    false, "top", 4f, "#83E3DD");
+                return;
+            }
+
+            if (selected != null)
+            {
+                var asset = AssetManager.actor_library.get(selected.asset_id);
+                if (asset.is_boat || asset.flying || asset.force_ocean_creature ||
+                    asset.getStatsForOverview()["speed"] <= 0 ||
+                    !world.Orders.Route(selected.id, world.Grid, selected.x, selected.y, x, y, world.Blocked))
+                {
+                    WorldTip.showNow(UILocalization.Get("dim_scene_blocked"), false, "top");
+                    return;
+                }
+                world.Orders.Selected = null;
+                WorldTip.showNow(string.Format(UILocalization.Get("dim_scene_move"), x, y), false, "top");
+                return;
+            }
+            world.Orders.Selected = null;
+            WorldTip.showNow(string.Format(UILocalization.Get("dim_scene_overview"), world.Map.mapStats.name,
+                world.Map.actors_data.Count, world.Map.buildings.Count), false, "top");
+        }
+    }
+}

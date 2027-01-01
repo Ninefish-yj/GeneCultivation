@@ -22,6 +22,19 @@ namespace GeneCultivation.Tests.Combat
         }
 
         [Fact]
+        public void StanceUsesCheckedTargetAndNativePathfinding()
+        {
+            string source = StanceSource();
+            Assert.Contains("GetTile(Mathf.FloorToInt(target.x), Mathf.FloorToInt(target.y))", source);
+            Assert.Contains("self.goTo(tile)", source);
+            Assert.DoesNotContain("GetTileSimple(", source);
+            Assert.DoesNotContain(".Invoke(", source);
+        }
+
+        private static string StanceSource([CallerFilePath] string source = null) =>
+            File.ReadAllText(Path.Combine(Path.GetDirectoryName(source), "..", "..", "Code", "Combat", "AI", "CombatStanceAI.cs"));
+
+        [Fact]
         public void OffMapCameraOnlySkipsStanceSelection()
         {
             string source = BrainSource();

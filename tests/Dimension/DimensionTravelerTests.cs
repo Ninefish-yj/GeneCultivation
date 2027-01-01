@@ -11,6 +11,8 @@ namespace Code.Dimension
 
     internal sealed class SavedMap
     {
+        public readonly List<WarData> wars = new List<WarData>();
+        public readonly List<BuildingData> buildings = new List<BuildingData>();
         public int width = 1, height = 1;
         public readonly List<string> tileMap = new List<string> { "soil_low:grass_low", "deep_ocean" };
         public readonly int[][] tileArray = new int[64][];
@@ -71,13 +73,28 @@ namespace Code.Dimension
         public int health, mana, stamina, nutrition, happiness, level, experience, kills, renown, births, food_consumed;
         public bool favorite;
         public string asset_id, favorite_food;
+        public UnitProfession profession;
+        public long homeBuildingID = -1, civ_kingdom_id = -1, transportID = -1;
         public long subspecies = -1, cityID = -1;
         public List<long> saved_items;
+        public ActorBag inventory;
         public CustomDataContainer<float> custom_data_float;
         public CustomDataContainer<int> custom_data_int;
         public CustomDataContainer<bool> custom_data_bool;
         public CustomDataContainer<string> custom_data_string;
         public HashSet<string> custom_data_flags;
+    }
+
+    internal sealed class ActorBag
+    {
+        public Dictionary<string, ResourceContainer> dict = new Dictionary<string, ResourceContainer>();
+        public string last_item_to_render;
+    }
+    internal struct ResourceContainer
+    {
+        public readonly string id;
+        public int amount;
+        public ResourceContainer(string id, int amount) { this.id = id; this.amount = amount; }
     }
 
     public class DimensionTravelerTests
@@ -100,12 +117,56 @@ namespace Code.Dimension
             home.actors_data.Add(new ActorData
             {
                 id = 42, x = 100, y = 200, cityID = 7, saved_items = new List<long> { 2 },
+                inventory = new ActorBag { dict = new Dictionary<string, ResourceContainer> { ["food"] = new ResourceContainer("food", 12) }, last_item_to_render = "food" },
                 created_time = 120, health = 90, subspecies = 3, saved_traits = new List<string> { "ds_sect_leader", "strong" },
                 custom_data_float = new CustomDataContainer<float> { ["ds_qi"] = 12 },
                 custom_data_string = new CustomDataContainer<string> { ["gc_genome"] = "abc", ["ds_sect_org_state"] = "home" }
             });
             home.subspecies.Add(new SubspeciesData { id = 3, species_id = "human" });
             return home;
+        }
+
+        [Fact]
+        public void RepeatedCrossingsTransferOnlyCurrentCargoAndNeverLinkTheTwoBags()
+        {
+            var home = Home();
+            var child = new SavedMap();
+            var original = home.actors_data[0];
+            long local = Enter(home, child);
+            var bag = Assert.Single(child.actors_data).inventory;
+            Assert.NotSame(original.inventory.dict, bag.dict);
+            Assert.Equal(12, bag.dict["food"].amount);
+            bag.dict["food"] = new ResourceContainer("food", 3);
+            Assert.Equal(12, original.inventory.dict["food"].amount);
+            DimensionTraveler.Return(home, child, 42, local, true);
+            Assert.NotSame(bag.dict, original.inventory.dict);
+            Assert.Equal(3, original.inventory.dict["food"].amount);
+            Assert.Empty(child.actors_data);
+            local = Enter(home, child);
+            Assert.Equal(3, Assert.Single(child.actors_data).inventory.dict["food"].amount);
+            child.actors_data[0].inventory = null;
+            DimensionTraveler.Return(home, child, 42, local, true);
+            Assert.Null(original.inventory);
+            Assert.Equal(2L, Assert.Single(original.saved_items));
+        }
+
+        [Fact]
+        public void SavingDuringVisitAndReturningPreservesOneTravelerAndOneElapsedAge()
+        {
+            foreach (var elapsed in new[] { 30d, 60d })
+            {
+                var home = Home();
+                var child = new SavedMap();
+                child.mapStats.world_time = 90;
+                long id = Enter(home, child);
+                home.mapStats.world_time += elapsed;
+                child.mapStats.world_time += elapsed;
+                DimensionTraveler.Return(home, child, 42, id, true);
+                var unit = Assert.Single(home.actors_data);
+                Assert.Equal(420 + elapsed, home.mapStats.world_time - unit.created_time);
+                Assert.Equal(12, unit.inventory.dict["food"].amount);
+                Assert.Empty(child.actors_data);
+            }
         }
 
         [Fact]

@@ -6,7 +6,7 @@ namespace Code.Dimension
 {
     internal sealed partial class DimensionSceneEntities
     {
-        private void RenderActor(ActorData data, double time)
+        private void RenderActor(ActorData data, double time, bool selected)
         {
             if (!_views.TryGetValue(data, out View view) || view.Actor.id != data.asset_id ||
                 view.Sex != data.sex || view.Profession != data.profession || view.HeadIndex != data.head)
@@ -14,6 +14,12 @@ namespace Code.Dimension
                 View next = NewActor(data);
                 view?.Remove();
                 _views[data] = view = next;
+            }
+            var tint = selected ? new Color(0.44f, 1f, 0.95f) : Color.white;
+            if (view.Body.color != tint)
+            {
+                view.Body.color = tint;
+                if (view.Head != null) view.Head.color = tint;
             }
             view.Seen = _frame;
             _visible++;

@@ -78,6 +78,41 @@ namespace GeneCultivation.Tests
             new DimensionLiveGrid(map, id => id == "soil_low");
 
         [Fact]
+        public void MovementUsesLocalObstaclesAndStopsIfTerrainChanges()
+        {
+            var grid = Grid(SoilMap());
+            var orders = new DimensionOrders();
+            grid.Set(1, 0, "deep_ocean");
+            Assert.False(orders.Route(7, grid, 0, 0, -1, 0, _ => false));
+            Assert.False(orders.Route(7, grid, 0, 0, 2, 0, i => i == 64));
+            Assert.True(orders.Route(7, grid, 0, 0, 2, 0, _ => false));
+            Assert.Null(orders.Step(8, 0, grid, _ => false));
+            Assert.Null(new DimensionOrders().Step(7, 0, grid, _ => false));
+            Assert.Equal(64, orders.Step(7, 0, grid, _ => false));
+            grid.Set(1, 1, "mountains");
+            Assert.Equal(64, orders.Step(7, 64, grid, _ => false));
+            Assert.Null(orders.Step(7, 64, grid, _ => false));
+        }
+
+        [Fact]
+        public void HomeClockAdvancesOnceAcrossPauseRepeatedSaveAndReturn()
+        {
+            double home = 500, last = 42;
+            var ecology = new DimensionEcology(Grid(SoilMap()), 7, (_, _) => { });
+            var ticks = new List<long>();
+            foreach (double now in new[] {42d, 42.25, 42.25, 42.75, 43, 43})
+            {
+                double next = home + DimensionEcology.Elapsed(last, now);
+                ecology.Advance(home, next, ticks.Add);
+                home = next;
+                last = now;
+            }
+            Assert.Equal(501d, home);
+            Assert.Equal(new long[] {2001, 2002, 2003, 2004}, ticks);
+            Assert.Throws<InvalidOperationException>(() => DimensionEcology.Elapsed(43, 42));
+        }
+
+        [Fact]
         public void WildlifeUsesOnlyUnoccupiedGrassAndRebuildsTheSameHabitatAfterReload()
         {
             var map = SoilMap();

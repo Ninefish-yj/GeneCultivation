@@ -14,6 +14,9 @@ namespace Code.Dimension
             internal long ActorId;
             internal long LocalId;
             internal DimensionWorldArchive Home;
+            internal LiveWorld Background;
+            internal ActorData DepartingActor;
+            internal double LastTime;
         }
 
         private sealed class TravelLoad
@@ -129,10 +132,15 @@ namespace Code.Dimension
             {
                 visit.Home = source.Capture(true);
                 SavedMap home = source.ReadMap();
-                if (CleanSnapshotTerrain(home)) visit.Home.Map = source.Encode(home);
+                CleanSnapshotTerrain(home);
+                // 主图快照与当前原版对象已隔离，旅行者不参与后台移动、生产或繁殖。
                 SavedMap target = OpenDestination(visit.Space, files);
                 visit.LocalId = DimensionTraveler.Enter(home, target, visit.ActorId, visit.Space.Region,
                     CanLand, (x, y) => DSDebug.Verbose($"[维度空间] 门口不可通行，落点移至 ({x},{y})"));
+                visit.DepartingActor = home.actors_data.Find(a => a.id == visit.ActorId);
+                home.actors_data.Remove(visit.DepartingActor);
+                visit.Background = new LiveWorld(home, DimensionRealMapRules.StableSeed(home.width * 65536L + home.height));
+                visit.LastTime = target.mapStats.world_time;
                 ActorData traveler = target.actors_data.Find(a => a.id == visit.LocalId);
                 target.camera_pos_x = traveler.x;
                 target.camera_pos_y = traveler.y;
@@ -153,14 +161,20 @@ namespace Code.Dimension
             return !tile.block && !tile.liquid;
         }
 
-        // 每次从冻结的主世界副本合成，连续自动存档不会重复转移成长或复制旅行者。
+        // 在后台世界的独立副本上归还旅行者，自动存档不修改下次合成的来源。
         private static SavedMap ComposeHome(DimensionWorldFiles files, out DimensionWorldArchive departed)
         {
             using (var current = new DimensionWorldFiles())
             {
+                AdvanceHomeSnapshot();
                 departed = current.Capture(false);
                 SavedMap child = current.ReadMap();
                 CleanSnapshotTerrain(child);
+                _visit.Background.Terrain();
+                var background = _visit.Background.Map;
+                background.actors_data.Add(_visit.DepartingActor);
+                try { _visit.Home.Map = files.Encode(background); }
+                finally { background.actors_data.RemoveAt(background.actors_data.Count - 1); }
                 SavedMap home = files.Restore(_visit.Home);
                 DimensionTraveler.Return(home, child, _visit.ActorId, _visit.LocalId, Traveler != null);
                 home.mapStats.population = home.actors_data.Count;
@@ -168,6 +182,13 @@ namespace Code.Dimension
                 departed.Map = current.Encode(child);
                 return home;
             }
+        }
+
+        private static void AdvanceHomeSnapshot()
+        {
+            double now = World.world.map_stats.world_time;
+            _visit.Background.Advance(DimensionEcology.Elapsed(_visit.LastTime, now));
+            _visit.LastTime = now;
         }
 
         internal static SavedMap SaveVisit(string folder, bool compress)
@@ -194,7 +215,9 @@ namespace Code.Dimension
                 CultivationData.SetInDimensionSpace(actor, true);
             }
             else VisitingSpace.WorldArchive = load.Departed;
+            _visit?.Background.Dispose();
             _visit = load.Entering;
+            _lastSceneTime = World.world.map_stats.world_time;
             _loading = null;
             load.Files.Dispose();
         }
@@ -202,6 +225,7 @@ namespace Code.Dimension
         private static void ResetTravel()
         {
             _requested = null;
+            _visit?.Background.Dispose();
             _visit = null;
             _loading?.Files.Dispose();
             _loading = null;

@@ -16,6 +16,7 @@ namespace Code.Dimension
             if (!Config.game_loaded || World.world == null || SmoothLoader.isLoading() || _loading != null) return;
             double elapsed = Math.Max(0, worldTime - (_lastSceneTime ?? worldTime));
             _lastSceneTime = worldTime;
+            if (IsVisiting) AdvanceHomeSnapshot();
             ReconcileWorlds(elapsed);
             if (_orderedWorlds.Count == 0) return;
             Camera camera = World.world.camera;

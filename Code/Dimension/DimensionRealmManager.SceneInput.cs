@@ -15,8 +15,10 @@ namespace Code.Dimension
         {
             var prefix = new HarmonyMethod(typeof(DimensionRealmManager), nameof(RouteSceneClick))
                 { priority = Priority.First };
-            new Harmony("GeneCultivation.DimensionSceneInput").Patch(
-                AccessTools.Method(typeof(PlayerControl), "clickedStart"), prefix: prefix);
+            var harmony = new Harmony("GeneCultivation.DimensionSceneInput");
+            harmony.Patch(AccessTools.Method(typeof(PlayerControl), "clickedStart"), prefix: prefix);
+            harmony.Patch(AccessTools.Method(typeof(PlayerControl), "checkClickTouchInspectSelect"),
+                postfix: new HarmonyMethod(typeof(DimensionRealmManager), nameof(InspectOutside)));
         }
 
         internal static void SceneToolUnavailable()
@@ -41,8 +43,8 @@ namespace Code.Dimension
                 Code.UI.InputBlocker.IsMouseOverModWindow() || World.world.isGameplayControlsLocked());
             // null 专指主图，在空隙或窗口起笔也不能拖入任意地图。
             DimensionMapRect hit = home ? null : blocked ? _outsideMaps : target?.Bounds ?? _outsideMaps;
-            bool captured = _sceneBrush.Capture(hit, Time.frameCount,
-                __instance.first_click || InputHelpers.GetMouseButtonDown(0));
+            bool pressed = __instance.first_click || InputHelpers.GetMouseButtonDown(0);
+            bool captured = _sceneBrush.Capture(hit, Time.frameCount, pressed);
             if (home && captured) return true;
 
             // 原版的笔划缓存只能保存主图坐标。离开主图即截断，防止拖回时跨图连线。
@@ -53,16 +55,21 @@ namespace Code.Dimension
             __instance.first_pressed_top_type = null;
             __instance.first_click = false;
             if (captured && target != null && !blocked)
-                ApplyScenePower(__instance, target, x - target.Bounds.X, y - target.Bounds.Y);
+                ApplyScenePower(__instance, target, x - target.Bounds.X, y - target.Bounds.Y, pressed);
             return false; // 维度、空隙和跨图拖动均已处理，禁止原版再次取主图地块。
         }
 
-        private static void ApplyScenePower(PlayerControl control, LiveWorld world, int x, int y)
+        private static void ApplyScenePower(PlayerControl control, LiveWorld world, int x, int y, bool pressed)
         {
             GodPower power = World.world.selected_buttons.selectedButton.godPower;
             if (power.requires_premium && !Config.hasPremium)
             {
                 ScrollWindow.showWindow("steam");
+                return;
+            }
+            if (power.id == "inspect")
+            {
+                if (pressed) InspectAt(world, x, y);
                 return;
             }
             bool spawn = power.type == PowerActionType.PowerSpawnActor;

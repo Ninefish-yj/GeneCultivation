@@ -55,14 +55,14 @@ namespace Code.Dimension
             _map = map ?? throw new ArgumentNullException(nameof(map));
         }
 
-        internal void Render(double worldTime)
+        internal void Render(double worldTime, long? selected)
         {
             _frame++;
             _visible = 0;
             foreach (BuildingData data in _map.buildings)
                 if (data.state != BuildingState.Removed) RenderBuilding(data, worldTime);
             foreach (ActorData data in _map.actors_data)
-                if (data.health > 0 && data.transportID <= 0) RenderActor(data, worldTime);
+                if (data.health > 0 && data.transportID <= 0) RenderActor(data, worldTime, data.id == selected);
             if (_visible == _views.Count) return;
             _removed.Clear();
             foreach (var pair in _views)

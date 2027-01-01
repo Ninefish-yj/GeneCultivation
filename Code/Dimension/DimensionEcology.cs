@@ -79,6 +79,14 @@ namespace Code.Dimension
             _changed(x, y);
         }
 
+        internal static double Elapsed(double last, double now)
+        {
+            double elapsed = now - last;
+            if (elapsed < 0 || double.IsInfinity(elapsed) || double.IsNaN(elapsed))
+                throw new InvalidOperationException("访问期间活动世界时间无效");
+            return elapsed;
+        }
+
         internal void Advance(double from, double until, Action<long> move)
         {
             if (from < 0 || until < from || double.IsNaN(from) || double.IsNaN(until))

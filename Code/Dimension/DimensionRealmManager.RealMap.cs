@@ -17,7 +17,10 @@ namespace Code.Dimension
                 LandTileId = RequireTileId(DimensionTerrainPalette.DefaultLandTileId, false),
                 WaterTileId = RequireTileId(DimensionTerrainPalette.DefaultWaterTileId, false, true),
                 ForestTileId = RequireTileId(DimensionTerrainPalette.DefaultForestTileId, false),
-                RockTileId = RequireTileId(DimensionTerrainPalette.DefaultRockTileId, true)
+                RockTileId = RequireTileId(DimensionTerrainPalette.DefaultRockTileId, true),
+                DeepWaterTileId = RequireTileId(DimensionTerrainPalette.DefaultDeepWaterTileId, false, true),
+                CoastalWaterTileId = RequireTileId(DimensionTerrainPalette.DefaultCoastalWaterTileId, false, true),
+                ShoreTileId = RequireTileId(DimensionTerrainPalette.DefaultShoreTileId, false)
             };
         }
 

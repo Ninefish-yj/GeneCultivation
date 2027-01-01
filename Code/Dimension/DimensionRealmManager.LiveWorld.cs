@@ -27,26 +27,38 @@ namespace Code.Dimension
             private int _savedRevision, _savedCount;
             private readonly HashSet<int> _buildings = new HashSet<int>();
 
-            internal LiveWorld(UnitDimensionSpace space)
+            private readonly DimensionSettlement _settlement;
+            private readonly Predicate<int> _blocked;
+            internal readonly DimensionOrders Orders = new DimensionOrders();
+
+            internal LiveWorld(UnitDimensionSpace space) : this(OpenScene(space), space.Region.TerrainSeed)
             {
                 Space = space;
-                var region = space.Region;
-                Bounds = new DimensionMapRect(0, 0, region.Width, region.Height);
-                _seed = region.TerrainSeed;
-                bool fresh = space.WorldArchive == null;
-                if (fresh)
-                {
-                    Map = NewWorld(space, World.world.map_stats);
-                    SetTerrain(Map, DestinationTerrain(region, null));
-                }
-                else Map = ResizeDestination(region, DecodeWorld(space.WorldArchive));
+                if (space.WorldArchive == null)
+                    Ecology.Set(space.Region.AnchorX, space.Region.AnchorY, DimensionEcology.Grass);
+            }
+
+            private static SavedMap OpenScene(UnitDimensionSpace space)
+            {
+                if (space.WorldArchive != null) return ResizeDestination(space.Region, DecodeWorld(space.WorldArchive));
+                var map = NewWorld(space, World.world.map_stats);
+                SetTerrain(map, DestinationTerrain(space.Region, null));
+                return map;
+            }
+
+            internal LiveWorld(SavedMap map, int seed)
+            {
+                Map = map;
+                _seed = seed;
                 Grid = new DimensionLiveGrid(ReadTerrain(Map), CanLand);
+                Bounds = new DimensionMapRect(0, 0, Grid.Width, Grid.Height);
                 IndexOccupiedCells();
                 Ecology = new DimensionEcology(Grid, _seed, Changed, cell => _protected.Contains(cell) || _buildings.Contains(cell));
                 _wildlife = new DimensionWildlife(Map, Grid, Ecology, _seed,
                     (x, y) => HasBuilding(x, y) || HasProtectedTile(x, y));
                 _step = Step;
-                if (fresh) Ecology.Set(region.AnchorX, region.AnchorY, DimensionEcology.Grass);
+                _blocked = Blocked;
+                _settlement = new DimensionSettlement(Map, Grid, _blocked);
             }
 
             private void IndexOccupiedCells()
@@ -80,16 +92,25 @@ namespace Code.Dimension
 
             internal bool HasBuilding(int x, int y) => _buildings.Contains(x + y * Grid.Width);
 
+            internal bool Blocked(int cell) => _buildings.Contains(cell) || _protected.Contains(cell);
+
             private void MoveActors(long tick)
             {
+                if (Space == null && tick % DimensionEcology.StepsPerSecond != 0) return;
+                _settlement.Begin(tick);
                 foreach (var data in Map.actors_data)
                 {
                     if (data.health <= 0 || data.transportID > 0 || !Grid.CanStand(data.x, data.y)) continue;
                     var asset = AssetManager.actor_library.get(data.asset_id);
                     if (asset == null || asset.id != data.asset_id) throw new InvalidDataException("未注册的维度单位 " + data.asset_id);
                     if (asset.is_boat || asset.flying || asset.force_ocean_creature || asset.getStatsForOverview()["speed"] <= 0) continue;
-                    int next = Grid.NextCell(data.x + data.y * Grid.Width, data.id, tick, _seed);
-                    if (_buildings.Contains(next) || _protected.Contains(next)) continue;
+                    int cell = data.x + data.y * Grid.Width;
+                    int? command = Orders.Step(data.id, cell, Grid, _blocked);
+                    // 主图访问期间只结算有明确目标的居民，避免改动无关单位的驻留位置。
+                    int? goal = command ?? _settlement.Act(data, tick);
+                    if (Space == null && !goal.HasValue) continue;
+                    int next = goal ?? Grid.NextCell(cell, data.id, tick, _seed);
+                    if (Blocked(next)) continue;
                     data.x = next % Grid.Width;
                     data.y = next / Grid.Width;
                 }
@@ -113,7 +134,7 @@ namespace Code.Dimension
             {
                 bool visible = viewport.Overlaps(new Rect(Bounds.X, Bounds.Y, Bounds.Width, Bounds.Height));
                 if (visible && _view == null) _view = new DimensionSceneView(Grid, Map, _seed);
-                _view?.Render(Bounds, Map.mapStats.world_time, visible);
+                _view?.Render(Bounds, Map.mapStats.world_time, visible, Orders.Selected);
             }
 
             internal DimensionRleTerrainMap Terrain()
