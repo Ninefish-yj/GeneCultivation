@@ -20,7 +20,8 @@ namespace Code.Dimension
             private DimensionSceneView _view;
             private bool _terrainDirty;
             private readonly int _seed;
-            private readonly Action<long> _move;
+            private readonly Action<long> _step;
+            private readonly DimensionWildlife _wildlife;
             private readonly HashSet<int> _protected = new HashSet<int>();
             private double _savedTime = double.NaN;
             private int _savedRevision, _savedCount;
@@ -42,7 +43,9 @@ namespace Code.Dimension
                 Grid = new DimensionLiveGrid(ReadTerrain(Map), CanLand);
                 IndexOccupiedCells();
                 Ecology = new DimensionEcology(Grid, _seed, Changed, cell => _protected.Contains(cell) || _buildings.Contains(cell));
-                _move = MoveActors;
+                _wildlife = new DimensionWildlife(Map, Grid, Ecology, _seed,
+                    (x, y) => HasBuilding(x, y) || HasProtectedTile(x, y));
+                _step = Step;
                 if (fresh) Ecology.Set(region.AnchorX, region.AnchorY, DimensionEcology.Grass);
             }
 
@@ -92,11 +95,17 @@ namespace Code.Dimension
                 }
             }
 
+            private void Step(long tick)
+            {
+                MoveActors(tick);
+                _wildlife.Step(tick);
+            }
+
             internal void Advance(double elapsed)
             {
                 if (elapsed == 0) return;
                 double now = Map.mapStats.world_time;
-                Ecology.Advance(now, now + elapsed, _move);
+                Ecology.Advance(now, now + elapsed, _step);
                 Map.mapStats.world_time = now + elapsed;
             }
 

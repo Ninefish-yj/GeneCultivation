@@ -10,10 +10,12 @@ namespace Code.Dimension
         internal const string Grass = "soil_low:grass_low";
         private readonly DimensionLiveGrid _grid;
         private readonly SortedSet<int> _frontier = new SortedSet<int>();
+        private readonly SortedSet<int> _grassland = new SortedSet<int>();
         private readonly Action<int, int> _changed;
         private readonly int _seed;
         private readonly Predicate<int> _occupied;
-        private const int StepsPerSecond = 4;
+        internal const int StepsPerSecond = 4;
+        internal const int StepsPerMonth = 5 * StepsPerSecond;
 
         internal DimensionEcology(DimensionLiveGrid grid, int seed, Action<int, int> changed, Predicate<int> occupied = null)
         {
@@ -23,7 +25,28 @@ namespace Code.Dimension
             _occupied = occupied;
             for (int y = 0; y < grid.Height; y++)
                 for (int x = 0; x < grid.Width; x++)
-                    if (grid.Get(x, y) == Grass) UpdateNeighbors(x, y);
+                {
+                    string id = grid.Get(x, y);
+                    TrackGrass(x, y, id);
+                    if (id == Grass) UpdateNeighbors(x, y);
+                }
+        }
+
+        private void TrackGrass(int x, int y, string id)
+        {
+            int index = x + y * _grid.Width;
+            if ((id == Grass || id == "soil_high:grass_high") && _occupied?.Invoke(index) != true)
+                _grassland.Add(index);
+            else _grassland.Remove(index);
+        }
+
+        // 以本地格号排序，读档重新构建后同一时刻仍选中同一块草地。
+        internal int? GrasslandAt(uint sample)
+        {
+            if (_grassland.Count == 0) return null;
+            int skip = (int)(sample % _grassland.Count);
+            foreach (int cell in _grassland) if (skip-- == 0) return cell;
+            throw new InvalidOperationException("维度草地索引与地形不一致");
         }
 
         private bool IsGrass(int x, int y) => x >= 0 && y >= 0 && x < _grid.Width && y < _grid.Height &&
@@ -50,6 +73,7 @@ namespace Code.Dimension
         {
             if (_grid.Get(x, y) == tile) return;
             _grid.Set(x, y, tile);
+            TrackGrass(x, y, tile);
             UpdateCell(x, y);
             UpdateNeighbors(x, y);
             _changed(x, y);

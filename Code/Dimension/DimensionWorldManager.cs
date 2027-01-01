@@ -1,17 +1,11 @@
 
 using System;
-using System.IO;
 using UnityEngine;
 
 namespace Code.Dimension
 {
     public static class DimensionWorldManager
     {
-        internal static string MetaFilePath(string folder)
-        {
-            return Path.Combine(folder, "GeneCultivationDim", "meta.json");
-        }
-
         public static TileType ResolveLandTileForAbility()
         {
             try

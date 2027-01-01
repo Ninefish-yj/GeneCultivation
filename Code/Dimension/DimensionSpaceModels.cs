@@ -64,7 +64,7 @@ namespace Code.Dimension
         public bool IsHeirlessRuin => HeirlessYears > 0;
     }
 
-    /// <summary>未加载的独立世界。地图为原版压缩格式，和归属记录一起原子写入附档。</summary>
+    /// <summary>独立世界的原版压缩快照，随归属记录一起存入主地图。</summary>
     [Serializable]
     public sealed class DimensionWorldArchive
     {

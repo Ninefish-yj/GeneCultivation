@@ -1,14 +1,11 @@
 
-using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Code.Combat.Fx
 {
     internal static partial class CombatFxArt
     {
-        // Hand* 图元：加载期程序化烘焙的单帧 Sprite（Make* 原语生成），非外部手绘帧书。
-        // 经 AbilityCodexArt.TryResolve 按键路由或属性直引；gc_* 外部帧书已出包、运行时不消费。
+        // Hand* 是图元键。首次使用时烘焙到特效图集，由 AbilityCodexArt 或属性直接读取。
         private static Sprite _handRuneRing;
         internal static Sprite HandRuneRing { get { EnsureInit(); return _handRuneRing; } }
         private static Sprite _handDivineCircle;
@@ -23,36 +20,6 @@ namespace Code.Combat.Fx
         internal static Sprite HandScorch { get { EnsureInit(); return _handScorch; } }
         private static Sprite _handEmbersFloat;
         internal static Sprite HandEmbersFloat { get { EnsureInit(); return _handEmbersFloat; } }
-
-        // 外部覆写尝试：按 fx/<key> 查包内 GameResources/fx/ 图标；未收录则回退程序化烘焙。
-        private static void ApplyExternalOverrides()
-        {
-            _handRuneRing = Ext("RuneRing", _handRuneRing);
-            _handDivineCircle = Ext("HandDivineCircle", _handDivineCircle);
-            _handRuneGlow = Ext("HandRuneGlow", _handRuneGlow);
-            _handAsh = Ext("HandAsh", _handAsh);
-            _handEmber = Ext("HandEmber", _handEmber);
-            _handScorch = Ext("HandScorch", _handScorch);
-            _handEmbersFloat = Ext("HandEmbersFloat", _handEmbersFloat);
-        }
-
-        private static readonly HashSet<string> _externalKeys = new HashSet<string>();
-
-        private static Sprite Ext(string pKey, Sprite pFallback)
-        {
-            try
-            {
-                Sprite s = Code.UI.GeneIconCache.GetUiIcon("fx/" + pKey);
-                if (s != null)
-                {
-                    _externalKeys.Add(pKey);
-                    return s;
-                }
-            }
-            catch (System.Exception __safeEx)
-            { Code.Core.Safe.Report("CombatFxArt", __safeEx); }
-            return pFallback;
-        }
 
         private static Sprite MakeHandRuneRing(int w, int h)
         {

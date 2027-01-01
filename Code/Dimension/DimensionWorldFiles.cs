@@ -38,6 +38,8 @@ namespace Code.Dimension
         {
             if (archive?.Map == null || archive.Map.Length == 0)
                 throw new InvalidDataException("独立世界缺少原版地图数据");
+            // 在替换活动地图前校验目标附档，避免加载回调才发现版本错误。
+            if (archive.Organizations != null) Code.Sect.SectArchiveCodec.Decode(archive.Organizations);
             File.WriteAllBytes(MapPath, archive.Map);
             DimensionWorldArchiveIO.RestoreCompanions(archive, Folder);
             return ReadMap();
@@ -49,11 +51,12 @@ namespace Code.Dimension
             return File.ReadAllBytes(MapPath);
         }
 
-        /// <summary>维度内手动/自动存档仍以主世界为原版入口。子地图随维度附档提交。</summary>
+        /// <summary>维度内手动与自动保存时，将更新后的维度总表嵌入主图，一次提交。</summary>
         internal static void CommitHome(string folder, bool compress, SavedMap home, DimensionWorldArchive archive)
         {
             string target = Path.Combine(folder, compress ? "map.wbox" : "map.wbax");
             string temp = target + ".tmp";
+            DimensionRealmManager.WriteDimensions(home.mapStats);
             if (compress) home.toZip(temp);
             else home.toJson(temp);
             if (!Toolbox.MoveSafely(temp, target)) throw new IOException("主世界地图未能提交 " + target);
@@ -63,7 +66,6 @@ namespace Code.Dimension
             meta.cursed = home.worldLaws.list.Find(law => law.name == WorldLawLibrary.world_law_cursed_world.id).boolVal;
             SaveManager.saveMetaData(meta, folder);
             DimensionWorldArchiveIO.RestoreCompanions(archive, folder);
-            DimensionRealmManager.SaveMetaToDisk(folder);
         }
 
         public void Dispose()

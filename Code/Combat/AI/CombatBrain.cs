@@ -51,12 +51,15 @@ namespace Code.Combat.AI
             { Code.Core.Safe.Report("CombatBrain", e); }
         }
 
+        // 相机可越过活动地图边缘。空隙和外侧维度没有本图地块，不能把它们映射到边缘单位。
+        private static WorldTile ActiveTileAt(Vector3 position) =>
+            World.world.GetTile(Mathf.FloorToInt(position.x), Mathf.FloorToInt(position.y));
+
         private static void AdjustStances()
         {
             Camera cam = Camera.main;
             if (cam == null) return;
-            WorldTile centerTile = World.world.GetTileSimple(
-                (int)cam.transform.position.x, (int)cam.transform.position.y);
+            WorldTile centerTile = ActiveTileAt(cam.transform.position);
             if (centerTile == null) return;
             var units = Code.Core.WorldQuery.SnapshotNearby(centerTile, 24, 60f, false);
             if (units == null) return;
@@ -75,7 +78,7 @@ namespace Code.Combat.AI
         private static Actor FindBestEnemy(Actor self, out int enemyCount)
         {
             enemyCount = 0;
-            WorldTile selfTile = World.world.GetTileSimple((int)self.current_position.x, (int)self.current_position.y);
+            WorldTile selfTile = ActiveTileAt(self.current_position);
             if (selfTile == null) return null;
             var nearby = Code.Core.WorldQuery.SnapshotNearby(selfTile, 8, 10f, false);
             if (nearby == null) return null;

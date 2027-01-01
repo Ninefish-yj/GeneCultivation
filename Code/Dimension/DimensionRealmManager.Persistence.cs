@@ -7,7 +7,7 @@ using Code.Data;
 namespace Code.Dimension
 {
     /// <summary>
-    /// v5 附档在原版提交地图时写入。读档只在内存中迁移，避免改写源槽位。
+    /// 维度总表随主地图序列化。旧版附档只读，首次保存时迁入主图。
     /// </summary>
     public static partial class DimensionRealmManager
     {
@@ -40,14 +40,13 @@ namespace Code.Dimension
 
         private static void LoadMetaFromDisk(string folder)
         {
-            string path = DimensionWorldManager.MetaFilePath(folder);
-            if (!File.Exists(path)) return;
-            string json = File.ReadAllText(path);
-            Newtonsoft.Json.Linq.JObject root = Newtonsoft.Json.Linq.JObject.Parse(json);
+            var data = World.world.map_stats.custom_data?.custom_data_string?.dict;
+            var root = DimensionMapStorage.Read(data, folder);
+            if (root == null) return;
             MigrateLegacyMiniMapJson(root);
             var file = root.ToObject<DimensionMetaFile>();
             if (file == null || file.SchemaVersion > DimensionRealmRules.SchemaVersion || file.SchemaVersion < 0)
-                throw new InvalidDataException("维度档案版本不受支持 " + path);
+                throw new InvalidDataException("维度档案版本不受支持 " + folder);
 
             if (file.SchemaVersion >= 2) LoadSpaces(file);
             else
@@ -262,11 +261,9 @@ namespace Code.Dimension
             }
         }
 
-        internal static void SaveMetaToDisk(string folder)
+        internal static void WriteDimensions(MapStats stats)
         {
             FlushLiveWorlds();
-            string path = DimensionWorldManager.MetaFilePath(folder);
-            Directory.CreateDirectory(Path.GetDirectoryName(path));
             var keys = new List<long>(_spaces.Keys);
             keys.Sort();
             var list = new List<UnitDimensionSpace>(keys.Count);
@@ -277,7 +274,8 @@ namespace Code.Dimension
                 World = _world ?? new WorldDimensionMeta(),
                 Spaces = list
             };
-            AtomicFile.WriteAllText(path, Newtonsoft.Json.JsonConvert.SerializeObject(file, Newtonsoft.Json.Formatting.Indented));
+            if (stats.custom_data == null) stats.custom_data = new SaveCustomData();
+            stats.custom_data.set(DimensionMapStorage.Key, Newtonsoft.Json.JsonConvert.SerializeObject(file));
         }
     }
 }

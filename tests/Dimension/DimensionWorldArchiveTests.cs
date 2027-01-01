@@ -1,6 +1,9 @@
 #if UNIT_TESTS
 using System;
 using System.IO;
+using System.Collections.Generic;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Code.Dimension;
 using Xunit;
 
@@ -15,6 +18,62 @@ namespace GeneCultivation.Tests.Dimension
         {
             "divine_ascension_sect_archives.json", "divine_ascension_barrier.json", "divine_ascension_pioneers.json"
         };
+
+        [Fact]
+        public void EmbeddedWorldSurvivesCopyingOnlyTheMapAndCannotEnterAChildSnapshot()
+        {
+            var child = new DimensionWorldArchive
+            {
+                Map = new byte[] { 17, 4 }, Stats = new byte[] { 33 },
+                Organizations = "{\"schema\":1,\"archives\":[]}"
+            };
+            var data = new Dictionary<string, string>
+            {
+                ["other.mod"] = "unchanged",
+                [DimensionMapStorage.Key] = JsonConvert.SerializeObject(new
+                {
+                    SchemaVersion = 5, World = new WorldDimensionMeta(),
+                    Spaces = new[] { new UnitDimensionSpace { OwnerId = 18, WorldArchive = child } }
+                })
+            };
+            var restored = JsonConvert.DeserializeObject<Dictionary<string, string>>(JsonConvert.SerializeObject(data));
+            var root = DimensionMapStorage.Read(restored, null);
+            var space = root["Spaces"][0].ToObject<UnitDimensionSpace>();
+            Assert.Equal(18, space.OwnerId);
+            Assert.Equal(child.Map, space.WorldArchive.Map);
+            Assert.Equal(child.Stats, space.WorldArchive.Stats);
+            Assert.Equal(child.Organizations, space.WorldArchive.Organizations);
+            Assert.Equal("unchanged", restored["other.mod"]);
+            Assert.False(restored.ContainsKey(DimensionMapStorage.Key));
+        }
+
+        [Fact]
+        public void EmptyEmbeddedListWinsOverReusedSlotAndLegacyReadIsNonDestructive()
+        {
+            string slot = CreateWorld("legacy", 5);
+            string file = Path.Combine(slot, "GeneCultivationDim", "meta.json");
+            const string previous = "{\"SchemaVersion\":4}";
+            File.WriteAllText(file, previous);
+            const string empty = "{\"SchemaVersion\":5,\"World\":{},\"Spaces\":[]}";
+            var data = new Dictionary<string, string> { [DimensionMapStorage.Key] = empty };
+            Assert.Empty((JArray)DimensionMapStorage.Read(data, slot)["Spaces"]);
+            Assert.Equal(previous, File.ReadAllText(file));
+            Assert.Equal(4, (int)DimensionMapStorage.Read(null, slot)["SchemaVersion"]);
+            Assert.Null(DimensionMapStorage.Read(null, null));
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("{}")]
+        [InlineData("{\"SchemaVersion\":6,\"World\":{},\"Spaces\":[]}")]
+        [InlineData("{\"SchemaVersion\":5,\"World\":{},\"Spaces\":null}")]
+        public void DamagedEmbeddedDataNeverImportsAnotherWorldFromDisk(string json)
+        {
+            string slot = CreateWorld("legacy", 5);
+            var data = new Dictionary<string, string> { [DimensionMapStorage.Key] = json };
+            Assert.Throws<InvalidDataException>(() => DimensionMapStorage.Read(data, slot));
+            Assert.Equal(json, data[DimensionMapStorage.Key]);
+        }
 
         private string CreateWorld(string name, byte marker)
         {

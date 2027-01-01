@@ -218,7 +218,7 @@ namespace GeneCultivation.Tests.Sect
             string root = Path.Combine(RepoRoot(), "Code");
             string hooks = File.ReadAllText(Path.Combine(root, "Core", "WorldSaveHooks.cs"));
             Assert.Contains("pNewPath != _saveTarget || !__result", hooks);
-            Assert.Contains("DimensionRealmManager.SaveMetaToDisk(folder)", hooks);
+            Assert.Contains("DimensionRealmManager.WriteDimensions(_savingStats)", hooks);
             Assert.Contains("SectArchivePatcher.Save(folder)", hooks);
             string archive = File.ReadAllText(Path.Combine(root, "Sect", "SectArchivePatcher.cs"));
             Assert.DoesNotContain("archives.Count == 0", archive);

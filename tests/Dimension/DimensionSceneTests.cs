@@ -78,6 +78,45 @@ namespace GeneCultivation.Tests
             new DimensionLiveGrid(map, id => id == "soil_low");
 
         [Fact]
+        public void WildlifeUsesOnlyUnoccupiedGrassAndRebuildsTheSameHabitatAfterReload()
+        {
+            var map = SoilMap();
+            var grid = Grid(map);
+            var ecology = new DimensionEcology(grid, 34, (_, _) => { }, cell => cell == 2);
+            Assert.Null(ecology.GrasslandAt(0));
+            ecology.Set(2, 0, DimensionEcology.Grass);
+            Assert.Null(ecology.GrasslandAt(0));
+            ecology.Set(5, 0, DimensionEcology.Grass);
+            ecology.Set(1, 0, "soil_high:grass_high");
+            Assert.Equal(1, ecology.GrasslandAt(0));
+            Assert.Equal(5, ecology.GrasslandAt(1));
+            ecology.Set(5, 0, "shallow_waters");
+            Assert.Equal(1, ecology.GrasslandAt(1));
+            ecology.Advance(0, 10, _ => { });
+            grid.WriteTo(map);
+            var loaded = new DimensionEcology(Grid(map), 34, (_, _) => { }, cell => cell == 2);
+            for (uint sample = 0; sample < 50; sample++)
+                Assert.Equal(ecology.GrasslandAt(sample), loaded.GrasslandAt(sample));
+        }
+
+        [Fact]
+        public void EachLocalClockCrossesMonthBoundariesExactlyOnceIncludingPauseAndReload()
+        {
+            var monthly = new List<long>();
+            void Step(long tick)
+            {
+                if (tick % DimensionEcology.StepsPerMonth == 0) monthly.Add(tick / DimensionEcology.StepsPerMonth);
+            }
+            var world = new DimensionEcology(Grid(SoilMap()), 12, (_, _) => { });
+            world.Advance(4.75, 5, Step);
+            world.Advance(5, 5, Step);
+            world.Advance(5, 14.9, Step);
+            var restored = new DimensionEcology(Grid(SoilMap()), 12, (_, _) => { });
+            restored.Advance(14.9, 20, Step);
+            Assert.Equal(new long[] { 1, 2, 3, 4 }, monthly);
+        }
+
+        [Fact]
         public void SeededHillsAndWaterFormContinuousTerrainAcrossAnExpansion()
         {
             var space = new UnitDimensionSpace { OwnerId = 18, Size = 30 };

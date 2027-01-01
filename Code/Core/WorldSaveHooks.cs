@@ -11,6 +11,7 @@ namespace Code.Core
         private static string _loadFolder;
         [ThreadStatic] private static string _saveTarget;
         [ThreadStatic] private static bool _capturing;
+        [ThreadStatic] private static MapStats _savingStats;
 
         // Harmony 跳过原方法后仍会执行 postfix。外层槽位使用主世界附档，内部快照使用当前地图附档。
         internal static bool IsSavingVisit => !_capturing && DimensionRealmManager.IsVisiting;
@@ -73,16 +74,26 @@ namespace Code.Core
                 return false;
             }
             _saveTarget = SaveManager.folderPath(pFolder) + (pCompress ? "map.wbox" : "map.wbax");
+            // 原版 SavedMap.create 引用活动地图的 MapStats。只在外层存档序列化期间附加总表。
+            if (!_capturing)
+            {
+                _savingStats = World.world.map_stats;
+                DimensionRealmManager.WriteDimensions(_savingStats);
+            }
             return true;
         }
 
-        private static void EndSave() { _saveTarget = null; }
+        private static void EndSave()
+        {
+            _savingStats?.custom_data?.custom_data_string?.Remove(DimensionMapStorage.Key);
+            _savingStats = null;
+            _saveTarget = null;
+        }
 
         private static void MapCommitted(string pNewPath, bool __result)
         {
             if (_saveTarget == null || pNewPath != _saveTarget || !__result) return;
             string folder = Path.GetDirectoryName(pNewPath);
-            if (!_capturing) Code.Dimension.DimensionRealmManager.SaveMetaToDisk(folder);
             Code.Sect.SectArchivePatcher.Save(folder);
         }
     }

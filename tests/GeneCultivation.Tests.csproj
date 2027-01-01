@@ -29,6 +29,7 @@
     <Compile Include="../Code/Core/Safe.cs" Link="Source/Safe.cs" />
     <Compile Include="../Code/Core/AtomicFile.cs" Link="Source/AtomicFile.cs" />
     <Compile Include="../Code/Core/SidecarSchema.cs" Link="Source/SidecarSchema.cs" />
+    <Compile Include="../Code/Sect/SectArchiveCodec.cs" Link="Source/SectArchiveCodec.cs" />
     <Compile Include="../Code/Core/AttackSpeedUtil.cs" Link="Source/AttackSpeedUtil.cs" />
     <Compile Include="../Code/UI/UiFontAutoScale.cs" Link="Source/UiFontAutoScale.cs" />
     <Compile Include="../Code/UI/AbilitySwitchHistory.cs" Link="Source/AbilitySwitchHistory.cs" />
@@ -55,6 +56,8 @@
     <Compile Include="../Code/Dimension/DimensionOverviewTerrain.cs" Link="Source/DimensionOverviewTerrain.cs" />
     <Compile Include="../Code/Dimension/DimensionTraveler.cs" Link="Source/DimensionTraveler.cs" />
     <Compile Include="../Code/Dimension/DimensionWorldArchiveIO.cs" Link="Source/DimensionWorldArchiveIO.cs" />
+    <Compile Include="../Code/Dimension/DimensionMapStorage.cs" Link="Source/DimensionMapStorage.cs" />
+    <Compile Include="../Code/Dimension/DimensionAnimalRules.cs" Link="Source/DimensionAnimalRules.cs" />
     <Compile Include="../Code/Dimension/DimensionRealMapRules.cs" Link="Source/DimensionRealMapRules.cs" />
 
     <!-- 组织系统纯规则（不依赖 Unity / Actor） -->

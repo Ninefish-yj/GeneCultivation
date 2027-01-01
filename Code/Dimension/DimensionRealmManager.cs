@@ -14,7 +14,7 @@ namespace Code.Dimension
     /// 承载多份次级空间 <see cref="_spaces"/>：每个 11 阶+ 开辟者各持一份（OwnerId 为键）。
     /// 数值口径见 <see cref="DimensionRealmRules"/>：倍率接入年度修炼结算（SettleAnnualQi/SettleAnnualMastery），
     /// 维持费/收入/充能/升级/造物都从各空间自己的 Energy 钱包走账，不再有全局钱包与全局主宰。
-    /// 存档：meta.json schema v5（world + spaces）；旧 v1 单空间 meta 由 <see cref="DimensionSpaceMigration"/> 迁入。
+    /// 主地图自定义数据保存 v5 世界与空间总表。旧版独立附档在读档时迁入。
     /// </summary>
     public static partial class DimensionRealmManager
     {
@@ -44,7 +44,7 @@ namespace Code.Dimension
             else
             {
                 ResetStateToDefaults();
-                if (!string.IsNullOrEmpty(folder)) LoadMetaFromDisk(folder);
+                LoadMetaFromDisk(folder);
             }
             CleanupInvalidResidents();
             EnsureStagesForEligible(false);

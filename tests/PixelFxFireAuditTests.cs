@@ -60,6 +60,25 @@ namespace GeneCultivation.Tests
             { "fire-shield", "PxDivineShield.cs" },
         };
 
+        [Fact]
+        public void HandSprites_AreBakedIntoTheAtlasWithoutUiIconLookups()
+        {
+            string fx = Path.Combine(RepoRoot(), "Code", "Combat", "Fx");
+            string init = File.ReadAllText(Path.Combine(fx, "CombatFxArt.cs"));
+            string routes = File.ReadAllText(Path.Combine(fx, "AbilityCodexArt.cs"));
+            foreach (string file in Directory.EnumerateFiles(fx, "CombatFxArt*.cs"))
+                Assert.DoesNotContain("GeneIconCache", File.ReadAllText(file));
+
+            int flush = init.IndexOf("FlushAtlas();", StringComparison.Ordinal);
+            foreach (string name in new[] { "RuneRing", "DivineCircle", "RuneGlow", "Ash", "Ember", "Scorch", "EmbersFloat" })
+            {
+                string key = name == "RuneRing" ? name : "Hand" + name;
+                Assert.Contains($"case \"{key}\": return CombatFxArt.Hand{name};", routes);
+                int bake = init.IndexOf($"_hand{name} = MakeHand{name}(", StringComparison.Ordinal);
+                Assert.True(bake >= 0 && bake < flush, key);
+            }
+        }
+
         private static string RepoRoot()
         {
             DirectoryInfo dir = new DirectoryInfo(AppContext.BaseDirectory);

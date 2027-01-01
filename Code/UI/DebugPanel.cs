@@ -535,8 +535,9 @@ namespace Code.UI
             {
                 Camera cam = Camera.main;
                 if (cam == null) return;
-                WorldTile centerTile = World.world.GetTileSimple(
-                    (int)cam.transform.position.x, (int)cam.transform.position.y);
+                Vector3 center = cam.transform.position;
+                WorldTile centerTile = World.world.GetTile(
+                    Mathf.FloorToInt(center.x), Mathf.FloorToInt(center.y));
                 if (centerTile == null) return;
                 var units = Code.Core.WorldQuery.SnapshotNearby(centerTile, 24, 60f, false);
                 if (units == null) return;
