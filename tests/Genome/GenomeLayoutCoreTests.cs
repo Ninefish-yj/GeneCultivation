@@ -280,10 +280,12 @@ namespace GeneCultivation.Tests.Genome
             Assert.DoesNotContain("= 18", core);
 
             string bridge = ReadSource(Path.Combine("Code", "Realm", "Genome", "GenomeEditorBridge.cs"));
-            Assert.Contains("canAddToLocus(locusIndex)", bridge);
+            string editor = ReadSource(Path.Combine("Code", "Realm", "Genome", "GenomeEditorChromosomes.cs"));
+            Assert.Contains("canAddToLocus(locusIndex)", editor);
             Assert.Contains("GenomeBridge_LocusDropGuard", bridge);
             Assert.Contains("canAddGene()", bridge);
             Assert.DoesNotContain("PersistLocus(", bridge);
+            Assert.DoesNotContain("PersistLocus(", editor);
 
             string model = ReadSource(Path.Combine("Code", "Realm", "Genome", "GenomeModel.cs"));
             Assert.Contains("VoidIndices.Contains(i) || AmplifierIndices.Contains(i)", model);

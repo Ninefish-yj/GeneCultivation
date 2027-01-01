@@ -78,85 +78,6 @@ namespace Code.Realm.Genome
     }
 
 
-    public static class GenomeBridge_LoadChromosomes
-    {
-        internal static bool Prefix(GeneEditor __instance)
-        {
-            if (!GenomeEditorSession.IsActive) return true;
-            if (GenomeEditorSession.CurrentNucleus == null) return true;
-            try
-            {
-                var pool = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._pool_elements_chromosomes)).GetValue(__instance)
-                           as ObjectPoolGenericMono<ChromosomeElement>;
-                if (pool == null) return true;
-                pool.clear();
-
-                var chromosomes = GenomeEditorSession.CurrentNucleus.chromosomes;
-                foreach (var chrom in chromosomes)
-                {
-                    try
-                    {
-                        if (chrom == null) continue;
-                        var ce = pool.getNext();
-                        if (ce == null) continue;
-                        ce.show(chrom, __instance.clickChromosome);
-                    }
-                    catch (Exception chromEx)
-                    { Code.Core.Safe.Report("GenomeEditorBridge", chromEx); }
-                }
-                GenomeBridgeDiag.P3Diag = "[P3] chrom渲染 C=" + chromosomes.Count;
-                if (chromosomes.Count > 0)
-                {
-                    try { __instance.clickChromosome(chromosomes[0]); }
-                    catch (Exception selEx)
-                    { Code.Core.Safe.Report("GenomeEditorBridge", selEx); }
-                }
-                return false;
-            }
-            catch (Exception e)
-            {
-                Code.Core.Safe.Report("GenomeEditorBridge", e);
-                return true;
-            }
-        }
-    }
-
-
-    public static class GenomeBridge_ChromosomeUpdated
-    {
-        internal static bool Prefix(GeneEditor __instance)
-        {
-            if (!GenomeEditorSession.IsActive) return true;
-            try
-            {
-                var sel = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._selected_chromosome)).GetValue(__instance)
-                          as Chromosome;
-                if (sel != null)
-                {
-                    sel.setDirty();
-                    sel.recalculate();
-                }
-                try
-                {
-                    var actor = GenomeEditorSession.TargetActor;
-                    var nucleus = GenomeEditorSession.CurrentNucleus;
-                    if (actor != null && nucleus != null)
-                        GenomeEditorSync.PersistCurrentNucleus(actor, nucleus);
-                }
-                catch (Exception pEx) { Code.Core.Safe.Report("GenomeEditorBridge", pEx); }
-                AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.showGenes)).Invoke(__instance, new object[] { sel });
-                AccessTools.Method(typeof(GeneEditor), nameof(GeneEditor.loadChromosomes)).Invoke(__instance, new object[] { false });
-                return false;
-            }
-            catch (Exception e)
-            {
-                Code.Core.Safe.Report("GenomeEditorBridge", e);
-                return true;
-            }
-        }
-    }
-
-
     public static class GenomeBridge_ShowGenes
     {
         internal static bool Prefix(GeneEditor __instance, Chromosome pChromosome)
@@ -317,7 +238,7 @@ namespace Code.Realm.Genome
         }
     }
 
-    public static class GenomeBridge_ClickGeneAsset
+    public static partial class GenomeBridge_ClickGeneAsset
     {
         internal static void NotifySpecialLocusForbidden()
         {
@@ -327,43 +248,6 @@ namespace Code.Realm.Genome
                     Code.UI.UILocalization.Get("gene_editor_special_locus_forbidden"), "#FFB74D");
             }
             catch (Exception dsEx) { Code.Core.Safe.Report("GenomeEditorBridge", dsEx); }
-        }
-
-        internal static bool Prefix(GeneEditor __instance, GeneAsset pGeneAsset)
-        {
-            if (!GenomeEditorSession.IsActive) return true;
-            try
-            {
-                if (__instance == null || pGeneAsset == null) return false;
-
-                var locus = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._selected_locus))
-                    .GetValue(__instance) as LocusElement;
-                var chrom = AccessTools.Field(typeof(GeneEditor), nameof(GeneEditor._selected_chromosome))
-                    .GetValue(__instance) as Chromosome;
-
-                if (locus == null || chrom == null) return true;
-                if (!pGeneAsset.isAvailable()) return true;
-
-                int locusIndex = locus.locus_index;
-                if (locusIndex < 0) return true;
-                if (!chrom.canAddToLocus(locusIndex))
-                {
-                    NotifySpecialLocusForbidden();
-                    return false;
-                }
-
-                chrom.setGene(pGeneAsset, locusIndex);
-
-                try { __instance.chromosomeUpdatedEvent(); }
-                catch (Exception rEx) { Code.Core.Safe.Report("GenomeEditorBridge", rEx); }
-
-                return false;
-            }
-            catch (Exception e)
-            {
-                Code.Core.Safe.Report("GenomeEditorBridge", e);
-                return false;
-            }
         }
 
     }

@@ -24,6 +24,7 @@
     <Compile Include="../Code/Realm/Genome/GenomeCodec.cs" Link="Source/GenomeCodec.cs" />
     <Compile Include="../Code/Realm/Genome/GenomeModel.Pure.cs" Link="Source/GenomeModel.Pure.cs" />
     <Compile Include="../Code/Realm/Genome/GenomeLayoutCore.cs" Link="Source/GenomeLayoutCore.cs" />
+    <Compile Include="../Code/Realm/Genome/GenomeEditorChromosomes.cs" Link="Source/GenomeEditorChromosomes.cs" />
     <Compile Include="../Code/Realm/Genome/GenomeBasePairing.cs" Link="Source/GenomeBasePairing.cs" />
     <Compile Include="../Code/Realm/Genome/GeneRegulationCore.cs" Link="Source/GeneRegulationCore.cs" />
     <Compile Include="../Code/Core/Safe.cs" Link="Source/Safe.cs" />
