@@ -219,22 +219,30 @@ namespace Code.Realm.Genome
     {
         internal static bool Prefix(LocusElement __instance, PointerEventData pEventData)
         {
-            if (!GenomeEditorSession.IsActive) return true;
-            try
+            if (!GenomeEditorSession.IsActive || !Config.hasPremium || pEventData.pointerDrag == null)
+                return true;
+            var button = pEventData.pointerDrag.GetComponent<GeneButton>();
+            if (button == null || !GenomeEditorSession.CurrentNucleus.chromosomes.Contains(__instance._chromosome))
+                return true;
+
+            var editor = __instance.GetComponentInParent<GeneEditor>();
+            var gene = button.getElementAsset();
+            if (editor == null || button.GetComponentInParent<GeneEditor>() != editor ||
+                !ReferenceEquals(__instance._chromosome, editor._selected_chromosome) || gene == null)
+                throw new InvalidOperationException("拖放基因的来源、目标与当前编辑会话不一致。");
+            if (!gene.can_drop_and_grab) return true;
+            if (__instance.isAmplifier() || !__instance.canAddGene())
             {
-                if (__instance == null || pEventData == null || pEventData.pointerDrag == null) return true;
-                if (!Config.hasPremium) return true;
-                var button = pEventData.pointerDrag.GetComponent<GeneButton>();
-                if (button == null) return true;
-                if (__instance.isAmplifier()) return false;
-                if (!__instance.canAddGene())
-                {
-                    GenomeBridge_ClickGeneAsset.NotifySpecialLocusForbidden();
-                    return false;
-                }
+                GenomeBridge_ClickGeneAsset.NotifySpecialLocusForbidden();
+                return false;
             }
-            catch (Exception e) { Code.Core.Safe.Report("GenomeEditorBridge", e); }
-            return true;
+
+            var previous = __instance.getGeneAsset();
+            editor.selectLocus(__instance);
+            GenomeBridge_ClickGeneAsset.ApplyDrop(editor, gene, button.locus_index);
+            if (previous != gene) AchievementLibrary.engineered_evolution.check();
+            // 原版 OnDrop 最后会通知当前亚种。独立编辑器只写回选中的单位，没有绑定原版亚种。
+            return false;
         }
     }
 

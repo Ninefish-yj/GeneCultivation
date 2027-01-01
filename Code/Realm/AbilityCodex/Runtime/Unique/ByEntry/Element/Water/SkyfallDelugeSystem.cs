@@ -33,7 +33,7 @@ namespace Code.Realm.AbilityCodex
             float damage = AbilityKit.DamageOf(caster, pCtx.Entry);
 
             AbilityKit.AreaDamage(caster, center, TriggerRadius, damage * 0.3f * dmgMul);
-            AbilityKit.Terrain(caster, center, AbilityKit.ElementOf(pCtx.Entry.Series), 0.85f);
+            AbilityKit.Terrain(caster, center, pCtx.Entry, 0.85f);
             AbilityKit.AreaStatus(caster, center, TriggerRadius, "slowness", pCtx.Entry.StatusDuration * durMul);
             AbilityKit.Knockback(caster, center, TriggerRadius, PushCells);
         }

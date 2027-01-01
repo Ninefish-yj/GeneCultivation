@@ -10,7 +10,7 @@ namespace Code.Realm.AbilityCodex
     /// 用户 2026-12-24 口径纠正：「应该是战斗的时候释放领域技吧」——领域技是战斗中主动释放的招式，
     /// 不再由境界自动开域/常驻。本类只做两件事：
     ///   ① <see cref="Tick"/>：由 <see cref="CombatBrain.Tick"/> 按节拍调用，扫描存活修行者，
-    ///      对「境界达标 + 持有可用领域技 + 冷却已好 + 同域未在场 + 2~7 格内有敌人」的单位择机对敌释放（<see cref="TryCast"/>）；
+    ///      对「境界达标 + 持有可用领域技 + 冷却已好 + 同域未在场 + 交战目标在 2~7 格内」的单位择机对敌释放（<see cref="TryCast"/>）；
     ///   ② <see cref="TryCast"/>：走正常 <see cref="TechniqueCaster.Cast"/>（境界/途径/冷却/代价照常校验），
     ///      场域类以自身脚下为中心展开（TechniqueCaster 的 selfCentered），并按招式 Duration 留场结算；
     ///      场域到期/单位死亡后由 <see cref="AbilitySystemManager"/> 收域并同步 ds_domain。
@@ -38,11 +38,12 @@ namespace Code.Realm.AbilityCodex
 
         /// <summary>
         /// 尝试让该单位在战斗中释放自己的领域技。返回 true = 本拍已成功起域。
-        /// 条件：存活、境界 ≥ 领域门槛、持有可用领域技（注册表合成领域）、冷却已好、同域未在场、最近敌人 2~7 格。
+        /// 条件：存活、境界 ≥ 领域门槛、持有可用领域技（注册表合成领域）、冷却已好、同域未在场、交战目标 2~7 格。
         /// </summary>
         internal static bool TryCast(Actor pCaster)
         {
-            if (pCaster == null || !pCaster.isAlive()) return false;
+            Actor enemy = CombatTargeting.EngagementTarget(pCaster);
+            if (enemy == null) return false;
             int tier = CultivationData.GetRealmTier(pCaster);
             if (tier < TechniqueDomainRule.RealmGate) return false;
             AbilityCodexEntry identity = AbilityCodexIdentity.Get(pCaster);
@@ -56,8 +57,7 @@ namespace Code.Realm.AbilityCodex
 
             bool active = AbilitySystemManager.HasFieldOf(pCaster, def.Id);
             bool ready = CooldownReady(pCaster, def);
-            float dist;
-            Actor enemy = NearestEnemy(pCaster, out dist);
+            float dist = Vector2.Distance(pCaster.current_position, enemy.current_position);
             if (!TechniqueDomainRule.CanCastDomain(true, true, true, ready, active, dist)) return false;
 
             string reason;
@@ -72,36 +72,6 @@ namespace Code.Realm.AbilityCodex
             AbilityRuntimeState state = AbilityRuntimeState.Of(pCaster, pDef.Id);
             if (state == null || state.LastCastAt <= 0f) return true;
             return Time.realtimeSinceStartup - state.LastCastAt >= pDef.Cooldown;
-        }
-
-        /// <summary>自身 9 格内最近的敌人（无敌人时 pDist = float.MaxValue）。</summary>
-        internal static Actor NearestEnemy(Actor pCaster, out float pDist)
-        {
-            pDist = float.MaxValue;
-            if (pCaster == null || World.world == null) return null;
-            // 决斗台（战斗手感升级 · 样板 A）：台上只认对手——旁观者更近也不换目标。
-            Actor duelOpponent;
-            if (Code.Combat.Duel.DuelArenaService.OpponentOf(pCaster, out duelOpponent))
-            {
-                pDist = Vector2.Distance(pCaster.current_position, duelOpponent.current_position);
-                return duelOpponent;
-            }
-            WorldTile tile = World.world.GetTileSimple((int)pCaster.current_position.x, (int)pCaster.current_position.y);
-            if (tile == null) return null;
-            var nearby = Code.Core.WorldQuery.SnapshotNearby(tile, 8, 9f, false);
-            if (nearby == null) return null;
-            Actor best = null;
-            float bestDist = float.MaxValue;
-            for (int i = 0; i < nearby.Count; i++)
-            {
-                Actor a = nearby[i];
-                if (a == null || !a.isAlive() || ReferenceEquals(a, pCaster)) continue;
-                if (!CombatBrain.IsEnemy(pCaster, a)) continue;
-                float d = Vector2.Distance(pCaster.current_position, a.current_position);
-                if (d < bestDist) { bestDist = d; best = a; }
-            }
-            pDist = bestDist;
-            return best;
         }
     }
 }

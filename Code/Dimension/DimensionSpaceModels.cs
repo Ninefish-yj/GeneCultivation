@@ -27,6 +27,8 @@ namespace Code.Dimension
         public float BaseBonus = 1.0f;
         /// <summary>非主人居民 id 列表；空间之主由 OwnerId 表示，不在此列。</summary>
         public List<long> Residents = new List<long>();
+        // 主图保留唯一一份单位资料。只归档访客的位置、返程时刻和轮换进度。
+        public DimensionPassages Passages = new DimensionPassages();
         public List<long> Banned = new List<long>();
 
         // 年度调度与事件（旧档缺失按 0/None 归一化）

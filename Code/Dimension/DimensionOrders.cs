@@ -9,6 +9,14 @@ namespace Code.Dimension
         private readonly Dictionary<long, Queue<int>> _paths = new Dictionary<long, Queue<int>>();
         internal long? Selected { get; set; }
 
+        internal int Remaining(long id) => _paths.TryGetValue(id, out var path) ? path.Count : 0;
+
+        internal void Forget(long id)
+        {
+            _paths.Remove(id);
+            if (Selected == id) Selected = null;
+        }
+
         internal bool Route(long id, DimensionLiveGrid grid, int x, int y, int tx, int ty, Predicate<int> blocked)
         {
             if (!grid.CanStand(x, y) || !grid.CanStand(tx, ty)) return false;

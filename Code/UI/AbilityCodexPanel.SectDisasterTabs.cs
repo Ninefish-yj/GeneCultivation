@@ -26,20 +26,23 @@ namespace Code.UI
 	private void DrawTabDisaster()
 	{
 		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), GenericScrollArea());
+		DrawPageIntro(UILocalization.Get(TabKeys[(int)Tab.Disaster]), Bi(UILocalization.Get("codex_world_threat"), "Records of world-threatening disasters"));
+		GUILayout.BeginVertical(CosmicWidgets.PanelStyle());
 		float barrierIntegrity = DisasterManager.GetBarrierIntegrity();
 		float barrierDecayRate = DisasterManager.GetBarrierDecayRate();
 		List<VoidRift> activeRifts = DisasterManager.GetActiveRifts();
-		GUILayout.Label(UILocalization.Get("heaven_barrier"), DSGUIStylePool.Label(12, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
-		GUILayout.Label(string.Format(UILocalization.Get("barrier_integrity_fmt"), barrierIntegrity, DisasterManager.GetBarrierStatus()), DSGUIStylePool.Label(10, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+		GUILayout.Label(UILocalization.Get("heaven_barrier"), DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
+		GUILayout.Label(string.Format(UILocalization.Get("barrier_integrity_fmt"), barrierIntegrity, DisasterManager.GetBarrierStatus()), DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		DrawBar(barrierIntegrity / 100f, (barrierIntegrity >= 60f) ? Color.green : ((barrierIntegrity >= 30f) ? Color.yellow : Color.red));
-		GUILayout.Label(string.Format(UILocalization.Get("annual_decay_fmt"), barrierDecayRate), DSGUIStylePool.Label(10, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
-		GUILayout.Label(string.Format(UILocalization.Get("rift_threshold"), DisasterManager.GetRiftSpawnThreshold()), DSGUIStylePool.Label(10, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
-		GUILayout.Space(12f);
-		DrawSeparator();
-		GUILayout.Label(string.Format(UILocalization.Get("void_rifts_fmt"), activeRifts.Count), DSGUIStylePool.Label(10, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+		GUILayout.Label(string.Format(UILocalization.Get("annual_decay_fmt"), barrierDecayRate), DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+		GUILayout.Label(string.Format(UILocalization.Get("rift_threshold"), DisasterManager.GetRiftSpawnThreshold()), DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+		GUILayout.EndVertical();
+		GUILayout.Space(SpacingMedium);
+		DSGUIHelper.ColoredLabel(string.Format(UILocalization.Get("void_rifts_fmt"), activeRifts.Count), CosmicCanvas.Gold, _currentFontSize, FontStyle.Bold);
+		GUILayout.Space(SpacingSmall);
 		if (activeRifts.Count == 0)
 		{
-			GUILayout.Label(UILocalization.Get("no_rifts"), DSGUIStylePool.Label(10, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+			GUILayout.Label(UILocalization.Get("no_rifts"), DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		}
 		else
 		{
@@ -47,8 +50,8 @@ namespace Code.UI
 			{
 				GUILayout.BeginVertical(CosmicWidgets.PanelStyle(), Array.Empty<GUILayoutOption>());
 				GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-				GUILayout.Label(string.Format(UILocalization.Get("rift_info_fmt"), item.Id, item.X, item.Y), DSGUIStylePool.Label(10, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
-				GUILayout.FlexibleSpace();
+				GUILayout.Label(string.Format(UILocalization.Get("rift_info_fmt"), item.Id, item.X, item.Y), DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+				GUILayout.Space(SpacingSmall);
 				GUI.color = Color.white;
 				if (PillBtn(UILocalization.Get("jump_btn"), _currentFontSize - 2, false, 64f))
 				{
@@ -57,7 +60,9 @@ namespace Code.UI
 				}
 				GUI.color = Color.white;
 				GUILayout.EndHorizontal();
-				GUILayout.Label(string.Format(UILocalization.Get("rift_detail_fmt"), item.Power, item.Duration, item.BirthYear), DSGUIStylePool.Label(10, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+				GUILayout.Space(SpacingSmall);
+				GUILayout.Label(string.Format(UILocalization.Get("rift_detail_fmt"), item.Power, item.Duration, item.BirthYear), DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+				GUILayout.Space(SpacingSmall);
 				float num = Mathf.Clamp01(item.Power / 100f);
 				float rH = Mathf.Max(5f, UIScale.Px(6f));
 				Rect rect = GUILayoutUtility.GetRect(0f, rH, GUILayout.ExpandWidth(true), GUILayout.Height(rH));
@@ -67,12 +72,14 @@ namespace Code.UI
 				GUILayout.Space(10f);
 			}
 		}
-		GUILayout.Space(12f);
 		DrawSeparator();
-		GUIStyle disasterS = DSGUIStylePool.Label(12, FontStyle.Normal, true);
+		GUIStyle disasterS = DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true);
 		GUILayout.Label(UILocalization.Get("disaster_1"), disasterS, GUILayout.ExpandWidth(true));
+		GUILayout.Space(SpacingSmall);
 		GUILayout.Label(UILocalization.Get("disaster_2"), disasterS, GUILayout.ExpandWidth(true));
+		GUILayout.Space(SpacingSmall);
 		GUILayout.Label(UILocalization.Get("disaster_3"), disasterS, GUILayout.ExpandWidth(true));
+		GUILayout.Space(SpacingSmall);
 		GUILayout.Label(UILocalization.Get("disaster_4"), disasterS, GUILayout.ExpandWidth(true));
 		Code.UI.DSUIScroll.End();
 	}

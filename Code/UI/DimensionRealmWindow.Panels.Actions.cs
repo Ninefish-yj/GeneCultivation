@@ -31,14 +31,19 @@ namespace Code.UI
             string owner = DimensionRealmManager.GetOwnerDisplayName(space);
             int chargeCost = DimensionRealmManager.GetSpaceChargeCost(space);
             int upgradeCost = DimensionRealmRules.UpgradeCostFor(space.Level);
+            Actor ownerActor = DimensionRealmManager.GetOwnerActor(space);
+            float ownerEnergy = ownerActor != null ? CultivationData.GetEnergy(ownerActor) : 0f;
             bool canLife = DimensionRealmRules.CanCreateLifeform(space.StageEnum);
             string lifeNote = canLife ? null : UILocalization.Get("dim_window_lifeform_solidified_only");
+            float lifeCost = DimensionRealmRules.LifeformCostFor(space.Level);
 
             cards.Add(new ActionCardSpec
             {
                 Title = UILocalization.Get("dim_window_charge"),
                 Desc = string.Format(UILocalization.Get("dim_window_charge_desc"), owner, chargeCost, DimensionRealmRules.ChargeYield, space.Energy),
-                Key = "charge", Enabled = true, Accent = DSUITheme.AccentCyan,
+                Note = ownerActor == null ? UILocalization.Get("dim_window_owner_required") :
+                    ownerEnergy < chargeCost ? string.Format(UILocalization.Get("dim_window_charge_need_energy"), chargeCost, ownerEnergy) : null,
+                Key = "charge", Enabled = ownerActor != null && ownerEnergy >= chargeCost, Accent = DSUITheme.AccentCyan,
                 Action = () => DimensionRealmManager.ChargeSpace(space.OwnerId)
             });
             cards.Add(new ActionCardSpec
@@ -46,7 +51,9 @@ namespace Code.UI
                 Title = UILocalization.Get("dim_window_upgrade"),
                 Desc = string.Format(UILocalization.Get("dim_window_upgrade_desc"), upgradeCost, space.Level + 1, space.Level,
                     DimensionRealmManager.GetSpaceTotalMultiplier(space), DimensionRealmManager.GetSpaceUpkeep(space)),
-                Key = "upgrade", Enabled = true, Accent = DSUITheme.AccentGold,
+                Note = ownerActor == null ? UILocalization.Get("dim_window_owner_required") :
+                    space.Energy < upgradeCost ? string.Format(UILocalization.Get("dim_window_upgrade_need_energy"), upgradeCost, space.Energy) : null,
+                Key = "upgrade", Enabled = ownerActor != null && space.Energy >= upgradeCost, Accent = DSUITheme.AccentGold,
                 Action = () => DimensionRealmManager.UpgradeSpace(space.OwnerId)
             });
             cards.Add(new ActionCardSpec
@@ -61,24 +68,28 @@ namespace Code.UI
             {
                 Title = UILocalization.Get("dim_window_create_life"),
                 Desc = string.Format(UILocalization.Get("dim_window_create_life_desc"), space.Energy),
-                Note = lifeNote, Key = "lifeform", Enabled = canLife, Accent = DSUITheme.SuccessGreen,
+                Note = !canLife ? lifeNote : ownerActor == null ? UILocalization.Get("dim_window_owner_required") :
+                    space.Energy < lifeCost ? string.Format(UILocalization.Get("dim_window_life_need_energy"), lifeCost, space.Energy) : null,
+                Key = "lifeform", Enabled = canLife && ownerActor != null && space.Energy >= lifeCost, Accent = DSUITheme.SuccessGreen,
                 Action = () => DimensionRealmManager.CreateLifeform(space.OwnerId)
             });
 
-            // 外侧地图点击后直达操作页，进入操作始终放在首屏。
+            // 派遣与召回共用一张卡片，优先处理已选成员。
             Actor target = GetSelectedActor();
             if (target == null || (target.getID() != space.OwnerId
                 && (space.Residents == null || !space.Residents.Contains(target.getID()))))
                 target = DimensionRealmManager.GetOwnerActor(space);
-            bool canTravel = !DimensionRealmManager.IsTravelPending && DimensionRealmManager.CanEnter(space, target);
-            string targetName = target != null ? Code.Realm.TitleSuffixManager.GetBaseName(target) : owner;
             long targetId = target != null ? target.getID() : -1;
+            bool isAway = targetId > 0 && DimensionRealmManager.IsAwayIn(space, targetId);
+            bool canTravel = !DimensionRealmManager.IsTravelPending &&
+                (isAway || DimensionRealmManager.CanEnter(space, target));
+            string targetName = target != null ? Code.Realm.TitleSuffixManager.GetBaseName(target) : owner;
             cards.Insert(0, new ActionCardSpec
             {
-                Title = UILocalization.Get("dim_window_enter_space"),
-                Desc = string.Format(UILocalization.Get("dim_window_enter_space_desc"), targetName),
+                Title = UILocalization.Get(isAway ? "dim_window_exit_space" : "dim_window_enter_space"),
+                Desc = string.Format(UILocalization.Get(isAway ? "dim_window_exit_space_desc" : "dim_window_enter_space_desc"), targetName),
                 Note = canTravel ? null : UILocalization.Get("dim_window_travel_blocked"),
-                Key = "enter", Enabled = canTravel, Accent = DSUITheme.AccentCyan,
+                Key = "dispatch", Enabled = canTravel, Accent = DSUITheme.AccentCyan,
                 Action = () => DimensionRealmManager.EnterSpace(space.OwnerId, targetId)
             });
 
@@ -115,7 +126,6 @@ namespace Code.UI
                 if (maxStage) note = UILocalization.Get("dim_window_promotion_max");
                 else if (!canPrepare)
                 {
-                    Actor ownerActor = DimensionRealmManager.GetOwnerActor(space);
                     int tier = ownerActor != null ? CultivationData.GetRealmTier(ownerActor) : 0;
                     if (!DimensionPromotionRules.IsTierQualified(tier, next))
                         note = UILocalization.Get("dim_window_promotion_need_tier");
@@ -184,7 +194,6 @@ namespace Code.UI
                         bool success = c.Action != null && c.Action();
                         DimensionRealmActionFeedback feedback = DimensionRealmActionFeedback.Apply(success);
                         if (!success) Notify(UILocalization.Get("dim_window_action_failed"));
-                        if (success && c.Key == "enter") Hide();
                         if (feedback.Pulse) Pulse(c.Key);
                         if (feedback.NotifyDone) Notify(UILocalization.Get("dim_window_action_done") + "「" + c.Title + "」");
                         Event.current.Use();

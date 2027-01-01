@@ -7,6 +7,51 @@ namespace GeneCultivation.Tests.UI
     public class CodexVisualLayoutTests
     {
         [Theory]
+        [InlineData(320, 220, 1f, true)]
+        [InlineData(600, 400, 2f, true)]
+        [InlineData(850, 580, 1f, false)]
+        [InlineData(1600, 1060, 2.5f, true)]
+        public void SinglePaneTabs_UseTheFullBody_AndFiltersRespectMeasuredWidth(float w, float h, float scale, bool stacked)
+        {
+            var plan = RealmCodexLayout.Compute(w, h, scale, 14 * scale, 10 * scale, 12 * scale,
+                10 * scale, 112 * scale, 210 * scale, 120, 206 * scale, 180 * scale, 28 * scale, 38 * scale);
+            var body = RealmCodexLayout.ReadingArea(plan);
+            Assert.Equal(plan.Cards.X, body.X);
+            Assert.Equal(plan.Detail.Right, body.Right, 2);
+            Assert.Equal(plan.Nav.Bottom, body.Bottom, 2);
+            Assert.False(body.Overlaps(plan.Nav));
+
+            RealmCodexLayout.SplitBody(plan, out var filters, out var list, 180 * scale, 290 * scale);
+            Assert.Equal(stacked, list.Y > filters.Y);
+            Assert.False(filters.Overlaps(list));
+            if (stacked) Assert.Equal(body.W, list.W);
+            else
+            {
+                Assert.True(filters.W >= 180 * scale);
+                Assert.True(list.W >= 290 * scale);
+                Assert.True(list.W > filters.W);
+            }
+            var inner = RealmCodexLayout.Inset(list, 16 * scale);
+            Assert.True(inner.W > 0 && inner.H > 0);
+            Assert.True(inner.X > list.X && inner.Right < list.Right);
+            Assert.True(inner.Y > list.Y && inner.Bottom < list.Bottom);
+        }
+
+        [Fact]
+        public void ActionRows_KeepGap_WrapAtEdge_AndCapOversizeLabels()
+        {
+            float used = 0;
+            Assert.False(RealmCodexLayout.PlaceAction(200, 8, 92, ref used, out _));
+            Assert.False(RealmCodexLayout.PlaceAction(200, 8, 100, ref used, out _));
+            Assert.Equal(200f, used);
+            Assert.True(RealmCodexLayout.PlaceAction(200, 8, 64, ref used, out _));
+            Assert.Equal(64f, used);
+            Assert.True(RealmCodexLayout.PlaceAction(200, 8, 400, ref used, out float width));
+            Assert.Equal(200f, width);
+            Assert.Equal(width, used);
+        }
+
+        [Theory]
         [InlineData(320, 220, 1f)]
         [InlineData(600, 400, 2.2f)]
         [InlineData(600, 400, 3f)]

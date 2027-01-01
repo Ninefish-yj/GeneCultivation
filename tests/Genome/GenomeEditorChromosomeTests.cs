@@ -49,6 +49,40 @@ namespace GeneCultivation.Tests.Genome
         }
 
         [Fact]
+        public void DropAndSwapOnSecondChromosome_WriteOnceAndKeepTheDropTarget()
+        {
+            _editor._pool_elements_chromosomes.Items[1].Click();
+            var chrom = _chromosomes[1];
+            void Select(int index) =>
+                _editor.selectLocus(_editor._pool_elements_loci.Items.Single(x => x.locus_index == index));
+
+            Select(7);
+            GenomeBridge_ClickGeneAsset.ApplyDrop(_editor, new GeneAsset("a"), -1);
+            Select(9);
+            GenomeBridge_ClickGeneAsset.ApplyDrop(_editor, new GeneAsset("b"), -1);
+            int before = GenomeEditorSync.Writes;
+            GenomeBridge_ClickGeneAsset.ApplyDrop(_editor, chrom.getGene(7), 7);
+            var saved = GenomeCodec.DecodeNucleus(GenomeEditorSync.Saved);
+            Assert.Equal(before + 1, GenomeEditorSync.Writes);
+            Assert.Equal("first_seven", saved[0].Loci[7].GeneId);
+            Assert.True(saved[0].Loci[9].IsEmpty);
+            Assert.Equal("b", saved[1].Loci[7].GeneId);
+            Assert.Equal("a", saved[1].Loci[9].GeneId);
+            Assert.Same(chrom, _editor._selected_chromosome);
+            Assert.Equal(9, _editor._selected_locus.locus_index);
+        }
+
+        [Fact]
+        public void StaleDragSource_DoesNotOverwriteEitherLocus()
+        {
+            var chrom = _chromosomes[0];
+            Assert.Throws<InvalidOperationException>(() =>
+                GenomeBridge_ClickGeneAsset.ApplyDrop(_editor, new GeneAsset("stale"), 7));
+            Assert.Equal("first_start", chrom.Loci[0].GeneId);
+            Assert.Equal("first_seven", chrom.Loci[7].GeneId);
+        }
+
+        [Fact]
         public void StaleLocusFromAnotherChromosome_CannotWrite()
         {
             _editor._selected_locus._chromosome = _chromosomes[1];
@@ -87,8 +121,12 @@ namespace Code.Realm.Genome
     internal static class GenomeEditorSync
     {
         public static string Saved;
+        public static int Writes;
         public static void PersistCurrentNucleus(Actor actor, TestNucleus nucleus)
-            => Saved = GenomeCodec.EncodeNucleus(nucleus.chromosomes);
+        {
+            Writes++;
+            Saved = GenomeCodec.EncodeNucleus(nucleus.chromosomes);
+        }
     }
     internal static class GenomeBridgeDiag { public static string P3Diag; }
     public static partial class GenomeBridge_ClickGeneAsset
@@ -98,7 +136,14 @@ namespace Code.Realm.Genome
     public partial class GenomeChromosome
     {
         internal bool canAddToLocus(int index) => GenomeLayoutCore.CanPlaceAt(this, index);
-        internal void setGene(GeneAsset gene, int index) => SetLocusGene(index, gene.Id);
+        private readonly Dictionary<int, GeneAsset> _assets = new();
+        internal GeneAsset getGene(int index) => _assets.TryGetValue(index, out var gene)
+            ? gene : _assets[index] = new GeneAsset(Loci[index].GeneId);
+        internal void setGene(GeneAsset gene, int index)
+        {
+            _assets[index] = gene;
+            SetLocusGene(index, gene.Id);
+        }
         internal void setDirty() { }
         internal void recalculate() { }
     }

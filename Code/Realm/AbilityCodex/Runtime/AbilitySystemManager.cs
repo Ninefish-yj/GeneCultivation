@@ -109,9 +109,9 @@ namespace Code.Realm.AbilityCodex
             pField.DomainEnemyClock -= pDt;
             if (pField.DomainEnemyClock <= 0f)
             {
-                float dist;
-                Actor enemy = TechniqueDomainCast.NearestEnemy(caster, out dist);
-                pField.DomainHasNearbyEnemy = enemy != null && dist <= DomainSustain.CombatLeashDistance;
+                Actor enemy = Code.Combat.AI.CombatTargeting.EngagementTarget(caster);
+                pField.DomainHasNearbyEnemy = enemy != null &&
+                    Vector2.Distance(caster.current_position, enemy.current_position) <= DomainSustain.CombatLeashDistance;
                 pField.DomainEnemyClock = 0.25f;
             }
             bool inCombat = pField.DomainHasNearbyEnemy;

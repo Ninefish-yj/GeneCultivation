@@ -89,7 +89,8 @@ namespace Code.Dimension
             if (pSpace == null) throw new ArgumentNullException(nameof(pSpace));
             if (pSpace.IsHeirlessRuin) return DimensionSpaceVisualState.HeirlessRuin;
             int pending = pSpace.PendingEventType;
-            if (pending == (int)DimensionPendingEvent.SpaceRift || pending == (int)DimensionPendingEvent.VoidInvasion)
+            if (pending == (int)DimensionPendingEvent.SpaceRift || pending == (int)DimensionPendingEvent.VoidInvasion ||
+                pSpace.Passages.Active.Exists(trip => trip.IsRaid))
                 return DimensionSpaceVisualState.Threat;
             if (!pSpace.Stable || pSpace.UnstableYears > 0) return DimensionSpaceVisualState.Unstable;
             return DimensionSpaceVisualState.Stable;

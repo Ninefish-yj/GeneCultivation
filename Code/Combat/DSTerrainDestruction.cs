@@ -223,7 +223,8 @@ namespace Code.Combat
             // 逐格 setDirty 改由施放结束时的 resetRedrawTimer 统一批处理。
             options.explosion_pixel_effect = false;
             options.damage_buildings = true;
-            options.add_burned = true;
+            options.add_heat = TerrainDestructionCore.HeatFor(type);
+            options.add_burned = options.add_heat > 0;
             options.shake = true;
             options.shake_duration = 0.5f;
             options.shake_interval = 0.04f;
@@ -233,26 +234,22 @@ namespace Code.Combat
             {
                 case TerrainDestructionType.EnergyStorm:
                     options.set_fire = true;
-                    options.add_heat = 25;
                     options.remove_tornado = true;
                     options.lightning_effect = false;
                     options.damage = 50;
                     break;
 
                 case TerrainDestructionType.DimensionalStrike:
-                    options.add_heat = 10;
                     options.damage = 90;
                     break;
 
                 case TerrainDestructionType.DivinePunishment:
                     options.set_fire = true;
-                    options.add_heat = 45;
                     options.damage = 160;
                     break;
 
                 case TerrainDestructionType.Generic:
                 default:
-                    options.add_heat = 10;
                     options.damage = 20;
                     break;
             }

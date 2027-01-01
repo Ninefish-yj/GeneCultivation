@@ -90,7 +90,7 @@ namespace Code.Dimension
                 control._click_timer = power.click_interval;
             }
             _sceneOccupied.Clear();
-            foreach (var actor in world.Map.actors_data)
+            foreach (var actor in world.SceneUnits())
                 if (actor.health > 0) _sceneOccupied.Add(actor.x + actor.y * world.Grid.Width);
             if (spawn)
             {
@@ -111,6 +111,8 @@ namespace Code.Dimension
         }
 
         private static bool SceneCellFree(LiveWorld world, int x, int y) =>
+            (x != world.Space.Region.GateX || y != world.Space.Region.GateY) &&
+            (x != world.Space.Region.AnchorX || y != world.Space.Region.AnchorY) &&
             !world.HasBuilding(x, y) && !world.HasProtectedTile(x, y) &&
             !_sceneOccupied.Contains(x + y * world.Grid.Width) && DimensionSceneBrush.Editable(world.Grid.Get(x, y));
     }

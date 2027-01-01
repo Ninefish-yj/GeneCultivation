@@ -50,6 +50,10 @@
     <Compile Include="../Code/Data/CultivationData.Dimension.cs" Link="Source/CultivationData.Dimension.cs" />
     <Compile Include="../Code/Dimension/DimensionRealmRules.cs" Link="Source/DimensionRealmRules.cs" />
     <Compile Include="../Code/Dimension/DimensionSpaceModels.cs" Link="Source/DimensionSpaceModels.cs" />
+    <Compile Include="../Code/Dimension/DimensionPassages.cs" Link="Source/DimensionPassages.cs" />
+    <Compile Include="../Code/Dimension/DimensionRaidRules.cs" Link="Source/DimensionRaidRules.cs" />
+    <Compile Include="../Code/Combat/AI/CombatTargeting.cs" Link="Source/CombatTargeting.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/AbilityDomainDefs.cs" Link="Source/AbilityDomainDefs.cs" />
     <Compile Include="../Code/Dimension/DimensionMiniMapModels.cs" Link="Source/DimensionMiniMapModels.cs" />
     <Compile Include="../Code/Dimension/DimensionPromotionRules.cs" Link="Source/DimensionPromotionRules.cs" />
     <Compile Include="../Code/Dimension/DimensionRealMapModels.cs" Link="Source/DimensionRealMapModels.cs" />

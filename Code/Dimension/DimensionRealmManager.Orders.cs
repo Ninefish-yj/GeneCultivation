@@ -30,25 +30,28 @@ namespace Code.Dimension
             if (HotkeyLibrary.isHoldingAlt())
             {
                 Actor traveler = SelectedUnit.unit;
-                if (IsVisiting || !CanEnter(world.Space, traveler) ||
+                if (IsVisiting || traveler == null ||
                     !EnterSpace(world.Space.OwnerId, traveler.getID()))
                     WorldTip.showNow(UILocalization.Get("dim_window_travel_blocked"), false, "top");
                 return;
             }
 
+            int units = 0;
             ActorData hit = null, selected = null;
-            foreach (var unit in world.Map.actors_data)
+            foreach (var unit in world.SceneUnits())
             {
                 if (unit.health <= 0 || unit.transportID > 0) continue;
+                units++;
                 if (unit.id == world.Orders.Selected) selected = unit;
                 if (unit.x == x && unit.y == y) hit = unit;
             }
             if (hit != null)
             {
-                world.Orders.Selected = hit.id;
+                bool hostile = hit.id < 0 && world.Space.Passages.Find(-hit.id).IsRaid;
+                world.Orders.Selected = hostile ? (long?)null : hit.id;
                 string name = string.IsNullOrEmpty(hit.name) ?
                     LocalizedTextManager.getText(AssetManager.actor_library.get(hit.asset_id).getLocaleID()) : hit.name;
-                WorldTip.showNow(string.Format(UILocalization.Get("dim_scene_unit"), name, hit.health, hit.level),
+                WorldTip.showNow(string.Format(UILocalization.Get(hostile ? "dim_raid_unit" : "dim_scene_unit"), name, hit.health, hit.level),
                     false, "top", 4f, "#83E3DD");
                 return;
             }
@@ -68,8 +71,12 @@ namespace Code.Dimension
                 return;
             }
             world.Orders.Selected = null;
-            WorldTip.showNow(string.Format(UILocalization.Get("dim_scene_overview"), world.Map.mapStats.name,
-                world.Map.actors_data.Count, world.Map.buildings.Count), false, "top");
+            // 存档地图名含创建时的语言和主人。按当前归属和语言生成提示，统计口径与场景绘制一致。
+            int buildings = 0;
+            foreach (var building in world.Map.buildings)
+                if (building.state != BuildingState.Removed) buildings++;
+            WorldTip.showNow(string.Format(UILocalization.Get("dim_scene_overview"),
+                GetOwnerDisplayName(world.Space), units, buildings), false, "top");
         }
     }
 }

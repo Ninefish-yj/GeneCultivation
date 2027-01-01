@@ -207,17 +207,43 @@ namespace Code.UI
             tier = new UiBox(0f, top + gap, width, Max(tierH, viewH - top - gap));
         }
 
-        /// <summary>图鉴其他页沿用相同导航、边距和列间距。筛选栏与列表过窄时上下排列，各自滚动。</summary>
-        public static void SplitBody(RealmCodexLayoutPlan plan, out UiBox archive, out UiBox list)
+        /// <summary>仅能力页保留独立的筛选栏。其他页共用导航右侧的整个阅读区。</summary>
+        public static UiBox ReadingArea(RealmCodexLayoutPlan plan)
         {
-            archive = plan.Cards;
-            list = plan.Detail;
-            if (plan.Mode == RealmCodexLayoutMode.ThreeColumn && archive.W >= 160f && list.W >= 210f)
+            return new UiBox(plan.Cards.X, plan.Nav.Y, plan.Detail.Right - plan.Cards.X, plan.Nav.H);
+        }
+
+        public static UiBox Inset(UiBox box, float padding)
+        {
+            float inset = Min(padding, Min(box.W, box.H) * 0.08f);
+            return new UiBox(box.X + inset, box.Y + inset, box.W - 2f * inset, box.H - 2f * inset);
+        }
+
+        /// <summary>筛选栏优先容纳完整标签。单行放不下两列时改为上下独立滚动。</summary>
+        public static void SplitBody(RealmCodexLayoutPlan plan, out UiBox archive, out UiBox list,
+            float minFilterW = 170f, float minListW = 290f)
+        {
+            archive = ReadingArea(plan);
+            float gap = plan.Cards.X - plan.Nav.Right;
+            float available = archive.W - gap;
+            if (plan.Mode == RealmCodexLayoutMode.ThreeColumn && available >= minFilterW + minListW)
+            {
+                archive.W = Min(available - minListW, Max(minFilterW, available * 0.30f));
+                list = new UiBox(archive.Right + gap, archive.Y, available - archive.W, archive.H);
                 return;
-            float gap = plan.CardBottom.Y - plan.CardTop.Bottom;
-            archive.W = plan.Detail.Right - archive.X;
+            }
+            gap = plan.CardBottom.Y - plan.CardTop.Bottom;
             archive.H = Min(plan.Nav.H * 0.34f, plan.CardTop.H);
             list = new UiBox(archive.X, archive.Bottom + gap, archive.W, plan.Nav.Bottom - archive.Bottom - gap);
+        }
+
+        /// <summary>只依据视口和标签测量值换行，避免使用 Layout 事件中的占位矩形。</summary>
+        public static bool PlaceAction(float width, float gap, float requested, ref float used, out float button)
+        {
+            button = Min(width, requested);
+            bool wrap = used > 0f && used + gap + button > width;
+            used = wrap || used == 0f ? button : used + gap + button;
+            return wrap;
         }
 
         /// <summary>条目名与品质信息能同行时两端对齐，否则按上下两行排版。</summary>

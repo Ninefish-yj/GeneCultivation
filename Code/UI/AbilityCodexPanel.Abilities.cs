@@ -48,7 +48,10 @@ namespace Code.UI
             GUILayout.Space(6f);
 
             // 名称检索：按中文名 / 英文名 / 条目 id / 系列标签子串过滤，纯规则见 CodexQueryMatcher。
-            GUILayout.BeginHorizontal();
+            string clear = Bi("清除", "Clear");
+            float clearWidth = Mathf.Min(FilterWidth, CosmicWidgets.PillW(_currentFontSize - 2, clear, 50f));
+            bool inline = FilterWidth - clearWidth - SpacingSmall >= UIScale.Px(80f);
+            if (inline) GUILayout.BeginHorizontal();
             string prevQuery = _abilityQuery;
             _abilityQuery = GUILayout.TextField(_abilityQuery,
                 GUILayout.ExpandWidth(true), GUILayout.Height(UIScale.FitRow(_currentFontSize, 24f, 2f)));
@@ -59,16 +62,17 @@ namespace Code.UI
                 _abilityExpandedId = null;
                 _abilityScroll = Vector2.zero;
             }
-            if (!string.IsNullOrEmpty(_abilityQuery)
-                && PillBtn(Bi("清除", "Clear"), _currentFontSize - 2, false, 76f))
+            GUILayout.Space(SpacingSmall);
+            if (SizedButton(clear, _currentFontSize - 2, false, inline ? clearWidth : FilterWidth)
+                && !string.IsNullOrEmpty(_abilityQuery))
             {
                 _abilityQuery = string.Empty;
                 _abilityPage = 0;
                 _abilityExpandedId = null;
                 _abilityScroll = Vector2.zero;
             }
-            GUILayout.EndHorizontal();
-            GUILayout.Space(6f);
+            if (inline) GUILayout.EndHorizontal();
+            GUILayout.Space(SpacingMedium);
 
             DrawAbilityFilterButton(0, Bi("全部", "All"), AbilityCodexDb.Count);
             for (int i = 0; i < 12; i++)
@@ -85,8 +89,8 @@ namespace Code.UI
         {
             bool on = _abilitySeriesFilter == pFilter;
             string text = pLabel + "  (" + pCount + ")";
-            GUILayout.Space(3f);
-            if (PillBtnFill(text, _currentFontSize - 2, on))
+            GUILayout.Space(SpacingSmall);
+            if (SizedButton(text, _currentFontSize - 2, on, FilterWidth))
             {
                 if (_abilitySeriesFilter != pFilter)
                 {
@@ -114,7 +118,8 @@ namespace Code.UI
             if (_abilityPage < 0) _abilityPage = 0;
             int from = _abilityPage * AbilityPageSize;
             int to = Mathf.Min(total, from + AbilityPageSize);
-            float pagerH = pages > 1 ? CosmicWidgets.PillH(_currentFontSize - 2) + 10f : 0f;
+            int font = _currentFontSize - 2;
+            float pagerH = pages > 1 ? CosmicWidgets.PillH(font) + SpacingMedium : 0f;
             float listH = Mathf.Max(28f, ContentHeight - 6f - pagerH);
 
             _abilityScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_abilityScroll,
@@ -135,18 +140,23 @@ namespace Code.UI
 
         private void DrawAbilityPager(int pPages)
         {
-            GUILayout.Space(4f);
+            GUILayout.Space(SpacingMedium);
+            int font = _currentFontSize - 2;
+            string prev = Bi("‹ 上一页", "< Prev"), next = Bi("下一页 ›", "Next >");
+            string count = (_abilityPage + 1) + "/" + pPages;
+            GUIStyle style = DSGUIStylePool.Label(font, FontStyle.Normal, false, TextAnchor.MiddleCenter);
+            float countW = style.CalcSize(new GUIContent(count)).x + 2f * SpacingSmall;
+            float buttonW = (_listArea.width - countW) * 0.5f;
+            bool compact = buttonW < Mathf.Max(CosmicWidgets.PillW(font, prev), CosmicWidgets.PillW(font, next));
             GUILayout.BeginHorizontal();
-            if (PillBtnFill(Bi("‹ 上一页", "< Prev"), _currentFontSize - 2, false) && _abilityPage > 0)
+            if (PillBtnFill(compact ? "<" : prev, font) && _abilityPage > 0)
             {
                 _abilityPage--;
                 _abilityScroll = Vector2.zero;
                 _abilityExpandedId = null;
             }
-            DSGUIHelper.ColoredLabel(
-                Bi("第 " + (_abilityPage + 1) + "/" + pPages + " 页", "page " + (_abilityPage + 1) + "/" + pPages),
-                DSUITheme.SecondaryText, _currentFontSize - 2);
-            if (PillBtnFill(Bi("下一页 ›", "Next >"), _currentFontSize - 2, false) && _abilityPage < pPages - 1)
+            GUILayout.Label(count, style, GUILayout.Width(countW), GUILayout.Height(CosmicWidgets.PillH(font)));
+            if (PillBtnFill(compact ? ">" : next, font) && _abilityPage < pPages - 1)
             {
                 _abilityPage++;
                 _abilityScroll = Vector2.zero;
@@ -169,14 +179,14 @@ namespace Code.UI
             GUIStyle tierStyle = DSGUIStylePool.Label(small, FontStyle.Normal, false, TextAnchor.MiddleRight);
             float gap = Mathf.Min(12f, UIScale.Px(8f));
             // Layout 事件没有最终行宽，预留滚动条后按本页可用宽度决定行高。
-            float available = Mathf.Max(1f, _listArea.width - ScrollGutter());
+            float available = ListWidth;
             float left = Mathf.Min(available * 0.28f, indexStyle.CalcSize(new GUIContent("#888")).x + gap * 2.5f);
             float right = Mathf.Min(available * 0.17f, gap * 2f + nameStyle.fontSize);
             RealmCodexLayout.SplitLabel(available - left - right, gap,
                 nameStyle.CalcSize(new GUIContent(name)).x, DSGUIStylePool.LineH(_currentFontSize),
                 tierStyle.CalcSize(new GUIContent(tierName)).x, DSGUIStylePool.LineH(small),
                 out UiBox title, out UiBox meta);
-            float rowH = Mathf.Max(38f, meta.Bottom + 14f);
+            float rowH = Mathf.Max(42f, meta.Bottom + 2f * SpacingMedium);
             Rect rowRect = GUILayoutUtility.GetRect(0f, rowH, GUILayout.ExpandWidth(true), GUILayout.Height(rowH));
             CosmicWidgets.CardRow(rowRect, expanded);
             float x = rowRect.x + left;
@@ -200,7 +210,7 @@ namespace Code.UI
             }
 
             if (expanded) DrawAbilityDetail(pEntry);
-            GUILayout.Space(3f);
+            GUILayout.Space(SpacingSmall);
         }
 
         private void DrawAbilityDetail(AbilityCodexEntry pEntry)
@@ -208,6 +218,7 @@ namespace Code.UI
             GUILayout.BeginVertical(CosmicWidgets.PanelStyle());
             DSGUIHelper.ColoredLabel(DisplayNameOf(pEntry) + "  ·  " + SeriesNameOf(pEntry.Series),
                 CosmicCanvas.Gold, _currentFontSize, FontStyle.Bold);
+            GUILayout.Space(SpacingSmall);
 
             {
                 DSGUIHelper.ColoredLabel(AbilityQuality.QualityLabel(pEntry), CosmicCanvas.GoldBright, _currentFontSize);

@@ -12,13 +12,14 @@ namespace GeneCultivation.Tests.Combat
             File.ReadAllText(Path.Combine(Path.GetDirectoryName(source), "..", "..", "Code", "Combat", "AI", "CombatBrain.cs"));
 
         [Fact]
-        public void CameraAndUnitPositionsUseTheCheckedMapLookup()
+        public void CameraUsesCheckedMapLookupAndStanceFollowsEngagedTarget()
         {
             string source = BrainSource();
             Assert.DoesNotContain("GetTileSimple(", source);
             Assert.Contains("World.world.GetTile(Mathf.FloorToInt(position.x), Mathf.FloorToInt(position.y))", source);
             Assert.Contains("ActiveTileAt(cam.transform.position)", source);
-            Assert.Contains("ActiveTileAt(self.current_position)", source);
+            Assert.Contains("CombatTargeting.EngagementTarget(unit)", source);
+            Assert.DoesNotContain("FindBestEnemy(", source);
         }
 
         [Fact]

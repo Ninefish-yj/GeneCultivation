@@ -292,17 +292,11 @@ namespace Code.Dimension
             Code.Core.Safe.Run("DimensionSpectacle", () => pFx(pPos));
         }
 
-        private static string PickInvaderAsset()
+        internal static string PickInvaderAsset()
         {
-            for (int i = 0; i < InvaderAssets.Length; i++)
-            {
-                try
-                {
-                    if (AssetManager.actor_library.has(InvaderAssets[i])) return InvaderAssets[i];
-                }
-                catch (Exception e) { Code.Core.Safe.Report("DimensionSpectacle", e); }
-            }
-            return null;
+            foreach (var id in InvaderAssets)
+                if (AssetManager.actor_library.has(id)) return id;
+            throw new InvalidOperationException("未注册任何维度入侵单位");
         }
 
         private static WorldTile FindAdjacentTile(Vector2 pPos, int pIndex)

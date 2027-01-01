@@ -16,6 +16,19 @@ namespace GeneCultivation.Tests.Combat
             return list;
         }
 
+        [Theory]
+        [InlineData("water", TerrainDestructionType.NonThermalImpact, 0)]
+        [InlineData("thunder", TerrainDestructionType.NonThermalImpact, 0)]
+        [InlineData("fire", TerrainDestructionType.FireLava, 10)]
+        [InlineData("space", TerrainDestructionType.Generic, 10)]
+        public void ElementControlsHeatWithoutChangingImpactStrength(string element, TerrainDestructionType expected, int heat)
+        {
+            TerrainDestructionType type = TerrainDestructionCore.ForElement(element);
+            Assert.Equal(expected, type);
+            Assert.Equal(heat, TerrainDestructionCore.HeatFor(type));
+            Assert.Equal(TerrainDestructionCore.DefaultExplodeStrength, TerrainDestructionCore.ExplodeStrengthFor(type));
+        }
+
         [Fact]
         public void ExplodeStrength_DefaultZeroNeverBreaksNormalTerrain_NewThresholdDoes()
         {

@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
-using Code.Data;
 using Code.Realm.AbilityCodex;
 
 namespace Code.Combat.AI
@@ -41,7 +39,7 @@ namespace Code.Combat.AI
                 if (now - _lastDecision < CurrentInterval) return;
                 _lastDecision = now;
                 AdjustStances();
-                // 领域技战斗释放：修炼者 NPC 接敌时择机放自己的领域技（2~7 格内有敌、冷却已好、同域未在场）。
+                // 领域技战斗释放：交战目标在 2~7 格内、冷却已好、同域未在场。
                 TechniqueDomainCast.Tick(dt);
                 // 1444 条名册技巧（非领域）：独立额度，按冷却/境界/消耗/怒气/射程选招走 TechniqueCaster.Cast。
                 TechniqueCombatCast.Tick(dt);
@@ -70,49 +68,11 @@ namespace Code.Combat.AI
                 if (++budget > 80) break;
                 if (unit == null || !unit.isAlive()) continue;
                 if (!AbilityCodexIdentity.Has(unit)) continue;
-                Actor nearest = FindBestEnemy(unit, out _);
-                if (nearest != null) CombatStanceAI.AdjustStance(unit, nearest);
+                Actor target = CombatTargeting.EngagementTarget(unit);
+                if (target != null) CombatStanceAI.AdjustStance(unit, target);
             }
         }
 
-        private static Actor FindBestEnemy(Actor self, out int enemyCount)
-        {
-            enemyCount = 0;
-            WorldTile selfTile = ActiveTileAt(self.current_position);
-            if (selfTile == null) return null;
-            var nearby = Code.Core.WorldQuery.SnapshotNearby(selfTile, 8, 10f, false);
-            if (nearby == null) return null;
-            Actor best = null;
-            float bestDist = float.MaxValue;
-            foreach (Actor a in nearby)
-            {
-                if (a == null || !a.isAlive() || a == self) continue;
-                if (!IsEnemy(self, a)) continue;
-                enemyCount++;
-                float d = Vector2.Distance(self.current_position, a.current_position);
-                if (d < bestDist) { bestDist = d; best = a; }
-            }
-            return best;
-        }
-
-        public static bool IsEnemy(Actor a, Actor b)
-        {
-            try
-            {
-                if (a.kingdom != null && b.kingdom != null)
-                {
-                    if (a.kingdom.isEnemy(b.kingdom)) return true;
-                    if (ReferenceEquals(a.kingdom, b.kingdom)) return false;
-                }
-                if (IsHighTier(a) && IsHighTier(b) && !ReferenceEquals(a.kingdom, b.kingdom)) return true;
-                return a.kingdom != b.kingdom;
-            }
-            catch (System.Exception __safeEx) { Code.Core.Safe.Report("CombatBrain", __safeEx); return false; }
-        }
-
-        private static bool IsHighTier(Actor x)
-        {
-            return x != null && CultivationData.GetRealmTier(x) >= Code.Core.GeneCultivationConfig.HighTierAggroTier;
-        }
+        public static bool IsEnemy(Actor a, Actor b) => CombatTargeting.IsEnemy(a, b);
     }
 }

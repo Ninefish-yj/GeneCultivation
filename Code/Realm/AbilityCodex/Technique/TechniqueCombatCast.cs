@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Code.Combat;
+using Code.Combat.AI;
 using Code.Data;
 using UnityEngine;
 
@@ -54,15 +55,15 @@ namespace Code.Realm.AbilityCodex
         /// <summary>尝试让该单位战斗释放一条非领域名册技巧。返回 true = 本次已成功施放。</summary>
         internal static bool TryCast(Actor pCaster)
         {
-            if (pCaster == null || !pCaster.isAlive()) return false;
+            Actor enemy = CombatTargeting.EngagementTarget(pCaster);
+            if (enemy == null) return false;
             AbilityCodexEntry identity = AbilityCodexIdentity.Get(pCaster);
             if (identity == null) return false;
             int tier = CultivationData.GetRealmTier(pCaster);
             if (tier <= 0) return false;
 
-            float enemyDist;
-            Actor enemy = TechniqueDomainCast.NearestEnemy(pCaster, out enemyDist);
-            if (enemy == null || enemyDist > TechniqueCombatRule.MaxEnemyTiles) return false;
+            float enemyDist = Vector2.Distance(pCaster.current_position, enemy.current_position);
+            if (enemyDist > TechniqueCombatRule.MaxEnemyTiles) return false;
 
             float now = Time.realtimeSinceStartup;
             AbilityRuntimeState gate = AbilityRuntimeState.Of(pCaster, GateStateId);
@@ -118,7 +119,7 @@ namespace Code.Realm.AbilityCodex
             TechniqueCombatSituation sit = default(TechniqueCombatSituation);
             sit.SelfTier = pTier;
             sit.SelfHpRatio = pHpRatio;
-            sit.EnemyHpRatio = SafeHpRatio(pEnemy);
+            sit.EnemyHpRatio = pEnemy.getHealthRatio();
             sit.EnemyDistance = pDist;
             sit.EnemyStunned = IsControlled(pEnemy);
             sit.NearbyEnemies = CountNearbyEnemies(pCaster, pEnemy);
@@ -132,43 +133,24 @@ namespace Code.Realm.AbilityCodex
             return sit;
         }
 
-        private static float SafeHpRatio(Actor pActor)
-        {
-            if (pActor == null) return 0f;
-            try { return pActor.getHealthRatio(); }
-            catch (System.Exception) { return 0f; }
-        }
-
         /// <summary>敌方是否处于控制/硬直（眩晕/定身/冻结/减速）——此时是爆发窗口。</summary>
-        private static bool IsControlled(Actor pEnemy)
-        {
-            if (pEnemy == null) return false;
-            try
-            {
-                return pEnemy.hasStatus("stunned") || pEnemy.hasStatus("ds_rooted")
-                    || pEnemy.hasStatus("frozen") || pEnemy.hasStatus("slowness");
-            }
-            catch (System.Exception) { return false; }
-        }
+        private static bool IsControlled(Actor pEnemy) =>
+            pEnemy.hasStatus("stunned") || pEnemy.hasStatus("ds_rooted")
+            || pEnemy.hasStatus("frozen") || pEnemy.hasStatus("slowness");
 
-        /// <summary>自身身边 6 格内的敌人数（含主目标；群伤加成参考，失败回落 1）。</summary>
+        /// <summary>仅在已有交战目标后统计其他敌人，用于群伤选招，不更换主目标。</summary>
         private static int CountNearbyEnemies(Actor pCaster, Actor pPrimary)
         {
-            int count = pPrimary != null ? 1 : 0;
-            try
+            int count = 1;
+            WorldTile tile = pCaster.current_tile;
+            if (tile == null) return count;
+            var nearby = Code.Core.WorldQuery.SnapshotNearby(tile, 2, NearbyEnemyRadius, false);
+            if (nearby == null) return count;
+            for (int i = 0; i < nearby.Count; i++)
             {
-                WorldTile tile = World.world.GetTileSimple((int)pCaster.current_position.x, (int)pCaster.current_position.y);
-                if (tile == null) return count;
-                var nearby = Code.Core.WorldQuery.SnapshotNearby(tile, 2, NearbyEnemyRadius, false);
-                if (nearby == null) return count;
-                for (int i = 0; i < nearby.Count; i++)
-                {
-                    Actor a = nearby[i];
-                    if (a == null || !a.isAlive() || ReferenceEquals(a, pCaster) || ReferenceEquals(a, pPrimary)) continue;
-                    if (Code.Combat.AI.CombatBrain.IsEnemy(pCaster, a)) count++;
-                }
+                Actor a = nearby[i];
+                if (!ReferenceEquals(a, pPrimary) && CombatBrain.IsEnemy(pCaster, a)) count++;
             }
-            catch (System.Exception e) { Code.Core.Safe.Report("TechniqueCombatCast", e); }
             return count;
         }
 

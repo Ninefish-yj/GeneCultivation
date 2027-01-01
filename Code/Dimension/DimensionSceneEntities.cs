@@ -55,7 +55,7 @@ namespace Code.Dimension
             _map = map ?? throw new ArgumentNullException(nameof(map));
         }
 
-        internal void Render(double worldTime, long? selected)
+        internal void Render(double worldTime, long? selected, System.Collections.Generic.List<ActorData> visitors)
         {
             _frame++;
             _visible = 0;
@@ -63,6 +63,8 @@ namespace Code.Dimension
                 if (data.state != BuildingState.Removed) RenderBuilding(data, worldTime);
             foreach (ActorData data in _map.actors_data)
                 if (data.health > 0 && data.transportID <= 0) RenderActor(data, worldTime, data.id == selected);
+            foreach (var visitor in visitors)
+                if (visitor.health > 0) RenderActor(visitor, worldTime, visitor.id == selected);
             if (_visible == _views.Count) return;
             _removed.Clear();
             foreach (var pair in _views)

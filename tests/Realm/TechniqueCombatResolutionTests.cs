@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using Code.Combat.Fx.PixelFx;
 using Code.Realm.AbilityCodex;
 using Xunit;
 
@@ -43,9 +44,10 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
-        public void All529_SeriesResolvedFromRequireEntry_NotHardcoded()
+        public void AllRoster_CastEntryPreservesSourceBranchAndTerrainElement()
         {
             var seenSeries = new HashSet<AbilitySeries>();
+            int waterRows = 0, thunderRows = 0;
             foreach (TechniqueRow row in TechniqueRoster.All)
             {
                 AbilityCodexEntry entry = AbilityCodexDb.Get(row.RequireEntryId);
@@ -57,27 +59,73 @@ namespace GeneCultivation.Tests
                     row.StatusId, row.StatusDuration, row.Cooldown, row.Tier);
                 Assert.Equal(entry.Series, def.Series);
                 Assert.Equal(row.RequireEntryId, def.RequireEntryId);
-                Assert.Equal(entry.Series, def.ToEntry().Series);
+                AbilityCodexEntry cast = def.ToEntry();
+                Assert.Equal(row.Id, cast.Id);
+                Assert.Equal(entry.Series, cast.Series);
+                Assert.Equal(entry.ChainId, cast.ChainId);
+                AbilityResolutionPlan actual = AbilityResolutionPlan.BuildAtTier(cast, row.Tier);
+                Assert.Equal(AbilityCodexBranches.BranchIdOf(entry), actual.Element);
+                AbilityResolutionPlan expected = AbilityResolutionPlan.ForRow(row);
+                Assert.Equal(expected.Element, actual.Element);
+                Assert.Equal(expected.TerrainElement, actual.TerrainElement);
+                if (actual.Element == "water") waterRows++;
+                if (actual.Element == "thunder") thunderRows++;
                 seenSeries.Add(def.Series);
             }
-            // 火系 438 条（含火主御火 5）→ fire；水篇 499 条（九律 55 + 泉脉链 24 + 同源超能 415 + 水主御水 5）→ water（同属元素系，按分支归口）。
             Assert.Contains(AbilitySeries.Element, seenSeries);
             Assert.Equal("fire", AbilityResolutionPlan.ElementOf(AbilitySeries.Element));
             Assert.Equal("fire", AbilityResolutionPlan.ElementOf(AbilityCodexDb.Get("sprite_001")));
             Assert.Equal("water", AbilityResolutionPlan.ElementOf(AbilityCodexDb.Get("sprite_137")));
-            int waterRows = 0, thunderRows = 0;
-            foreach (TechniqueRow row in TechniqueRoster.All)
-            {
-                string bid = AbilityCodexBranches.BranchIdOf(AbilityCodexDb.Get(row.RequireEntryId));
-                bool water = bid == "water";
-                bool thunder = bid == "thunder";
-                string expect = water ? "water" : thunder ? "thunder" : "fire";
-                Assert.Equal(expect, AbilityResolutionPlan.ForRow(row).Element);
-                if (water) waterRows++;
-                if (thunder) thunderRows++;
-            }
+            Assert.Equal("thunder", AbilityResolutionPlan.ElementOf(AbilityCodexDb.Get("sprite_282")));
             Assert.Equal(499, waterRows);
             Assert.Equal(462, thunderRows);
+        }
+
+        [Fact]
+        public void CastEffects_WaterAndThunderDoNotReuseFireMainLayers()
+        {
+            var fire = new HashSet<string>();
+            var water = new HashSet<string>();
+            var thunder = new HashSet<string>();
+            foreach (TechniqueRow row in TechniqueRoster.All)
+            {
+                string branch = AbilityCodexBranches.BranchIdOf(AbilityCodexDb.Get(row.RequireEntryId));
+                Assert.True(PxTechniqueTable.TryGet(row.Id, out PxLayerSpec[] layers), row.Id);
+                foreach (PxLayerSpec layer in layers)
+                {
+                    if (!layer.Main) continue;
+                    if (branch == "fire") fire.Add(layer.Fx);
+                    if (branch == "water") water.Add(layer.Fx);
+                    if (branch == "thunder") thunder.Add(layer.Fx);
+                }
+            }
+            Assert.NotEmpty(fire);
+            Assert.NotEmpty(water);
+            Assert.NotEmpty(thunder);
+            Assert.False(water.Overlaps(fire));
+            Assert.False(thunder.Overlaps(fire));
+            Assert.False(thunder.Overlaps(water));
+        }
+
+        [Fact]
+        public void AllDomains_OnlyFireBranchIgnitesGround()
+        {
+            TechniqueDef[] domains = AbilityDomainDefs.BuildSyntheticDefs();
+            Assert.Equal(435, domains.Length);
+            int igniting = 0;
+            foreach (TechniqueDef def in domains)
+            {
+                AbilityCodexEntry source = AbilityCodexDb.Get(def.RequireEntryId);
+                AbilityCodexEntry cast = def.ToEntry();
+                string branch = AbilityCodexBranches.BranchIdOf(source);
+                Assert.Equal(source.ChainId, cast.ChainId);
+                Assert.Equal(branch, AbilityResolutionPlan.Build(cast).Element);
+                Assert.Equal(branch == "fire", AbilityResolutionPlan.IgnitesField(cast));
+                if (AbilityResolutionPlan.IgnitesField(cast)) igniting++;
+                if (branch == "water") Assert.Equal("slowness", cast.StatusId);
+                if (branch == "thunder") Assert.Equal("stunned", cast.StatusId);
+            }
+            Assert.Equal(145, igniting);
         }
 
         [Fact]

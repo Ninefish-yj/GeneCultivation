@@ -25,19 +25,14 @@ namespace Code.Realm.AbilityCodex
             if (pCaster == null) return null;
             if (IsValid(pCaster, pExplicit)) return pExplicit;
 
-            Actor combatTarget = null;
-            try { combatTarget = pCaster.attack_target as Actor; }
-            catch (System.Exception) { combatTarget = null; }
-            if (IsValid(pCaster, combatTarget)) return combatTarget;
+            Actor combatTarget = CombatTargeting.EngagementTarget(pCaster);
+            if (combatTarget != null) return combatTarget;
 
             return NearestEnemy(pCaster, pDef);
         }
 
-        private static bool IsValid(Actor pCaster, Actor pCandidate)
-        {
-            try { return pCandidate != null && pCandidate != pCaster && pCandidate.isAlive(); }
-            catch (System.Exception) { return false; }
-        }
+        private static bool IsValid(Actor pCaster, Actor pCandidate) =>
+            pCandidate != null && pCandidate != pCaster && pCandidate.isAlive();
 
         private static Actor NearestEnemy(Actor pCaster, TechniqueDef pDef)
         {
@@ -45,7 +40,7 @@ namespace Code.Realm.AbilityCodex
             {
                 if (World.world == null) return null;
                 Vector2 self = pCaster.current_position;
-                WorldTile tile = World.world.GetTileSimple((int)self.x, (int)self.y);
+                WorldTile tile = World.world.GetTile(Mathf.FloorToInt(self.x), Mathf.FloorToInt(self.y));
                 if (tile == null) return null;
 
                 float rangeTiles = SearchTiles(pDef);
@@ -61,7 +56,6 @@ namespace Code.Realm.AbilityCodex
                 for (int i = 0; i < nearby.Count; i++)
                 {
                     Actor a = nearby[i];
-                    if (!IsValid(pCaster, a)) continue;
                     if (!CombatBrain.IsEnemy(pCaster, a)) continue;
                     float d = Vector2.Distance(self, a.current_position);
                     if (d > rangeTiles) continue;

@@ -29,6 +29,26 @@ namespace Code.Realm.Genome
 
     public static partial class GenomeBridge_ClickGeneAsset
     {
+        // 基因库拖入时来源为 -1。位点之间拖动则交换两格，只触发一次保存和刷新。
+        internal static void ApplyDrop(GeneEditor editor, GeneAsset gene, int source)
+        {
+            var target = editor._selected_locus;
+            var chrom = editor._selected_chromosome;
+            if (target == null || chrom == null || !ReferenceEquals(target._chromosome, chrom) ||
+                !target.gameObject.activeSelf || !chrom.canAddToLocus(target.locus_index))
+                throw new InvalidOperationException("拖放目标不是当前染色体的可编辑位点。");
+
+            int index = target.locus_index;
+            if (source >= 0)
+            {
+                if (!chrom.canAddToLocus(source) || !ReferenceEquals(chrom.getGene(source), gene))
+                    throw new InvalidOperationException("拖动期间来源位点已变化。");
+                chrom.setGene(chrom.getGene(index), source);
+            }
+            chrom.setGene(gene, index);
+            editor.chromosomeUpdatedEvent();
+        }
+
         internal static bool Prefix(GeneEditor __instance, GeneAsset pGeneAsset)
         {
             if (!GenomeEditorSession.IsActive) return true;

@@ -9,7 +9,7 @@ namespace Code.Dimension
     public static partial class DimensionRealmManager
     {
         /// <summary>原版 SavedMap 是唯一的归档来源。场景移动和地形编辑直接写入该地图的本地状态。</summary>
-        private sealed class LiveWorld : IDisposable
+        private sealed partial class LiveWorld : IDisposable
         {
             internal readonly UnitDimensionSpace Space;
             internal readonly DimensionMapRect Bounds;
@@ -36,6 +36,7 @@ namespace Code.Dimension
                 Space = space;
                 if (space.WorldArchive == null)
                     Ecology.Set(space.Region.AnchorX, space.Region.AnchorY, DimensionEcology.Grass);
+                RestoreVisitors();
             }
 
             private static SavedMap OpenScene(UnitDimensionSpace space)
@@ -118,6 +119,7 @@ namespace Code.Dimension
 
             private void Step(long tick)
             {
+                if (Space != null && !IsVisiting) UpdateVisitors(tick);
                 MoveActors(tick);
                 _wildlife.Step(tick);
             }
@@ -134,7 +136,7 @@ namespace Code.Dimension
             {
                 bool visible = viewport.Overlaps(new Rect(Bounds.X, Bounds.Y, Bounds.Width, Bounds.Height));
                 if (visible && _view == null) _view = new DimensionSceneView(Grid, Map, _seed);
-                _view?.Render(Bounds, Map.mapStats.world_time, visible, Orders.Selected);
+                _view?.Render(Bounds, Map.mapStats.world_time, visible, Orders.Selected, Visitors);
             }
 
             internal DimensionRleTerrainMap Terrain()
@@ -161,7 +163,11 @@ namespace Code.Dimension
                 _savedCount = Map.actors_data.Count;
             }
 
-            public void Dispose() => _view?.Dispose();
+            public void Dispose()
+            {
+                ReleaseVisitors();
+                _view?.Dispose();
+            }
         }
 
         private static SavedMap DecodeWorld(DimensionWorldArchive archive)

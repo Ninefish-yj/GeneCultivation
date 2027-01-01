@@ -30,6 +30,7 @@ namespace Code.Dimension
             WorldSaveHooks.Init();
             DimensionSceneCamera.Install();
             InstallSceneInput();
+            InstallPassages();
             _initialized = true;
         }
 
@@ -342,7 +343,15 @@ namespace Code.Dimension
             for (int i = 0; i < snapshot.Count; i++)
             {
                 if (!_spaces.ContainsKey(snapshot[i].OwnerId)) continue; // 本轮可能已崩解
-                SettleSpace(snapshot[i]);
+                var space = snapshot[i];
+                SettleSpace(space);
+            }
+            ProcessRaids(snapshot, GetCurrentYear());
+            foreach (var space in snapshot)
+            {
+                if (!space.IsHeirlessRuin && DimensionRealmRules.CanHostEvents(space.StageEnum) &&
+                    GetSpace(space.OwnerId) == space && _liveWorlds.ContainsKey(space))
+                    ProcessSpaceEvents(space);
             }
 
             // 3) 世界天幕：不稳空间拖累天幕，全域平稳则修复
@@ -577,12 +586,7 @@ namespace Code.Dimension
 
         private static int GetCurrentYear()
         {
-            try
-            {
-                if (World.world == null) return 0;
-                return (int)(World.world.getCurWorldTime() / 365.0);
-            }
-            catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); return 0; }
+            return global::Date.getYear0(World.world.getCurWorldTime());
         }
 
         private static void RefreshPresence(long pActorId)

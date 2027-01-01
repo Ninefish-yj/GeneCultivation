@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using Code.Combat.AI;
 using Code.Core;
 
 namespace Code.Combat
@@ -39,7 +40,7 @@ namespace Code.Combat
                     if (target == null || !target.isAlive() || Code.Data.ActorDataAccessor.GetData(target) == null) continue;
                     if (target == attacker) continue;
 
-                    if (!hitAllies && !IsEnemy(attacker, target)) continue;
+                    if (!hitAllies && !CombatBrain.IsEnemy(attacker, target)) continue;
 
                     float dist = Vector2.Distance(centerPosition, target.current_position);
                     if (dist > radius) continue;
@@ -151,7 +152,7 @@ namespace Code.Combat
                 {
                     if (target == null || !target.isAlive()) continue;
                     if (target == attacker) continue;
-                    if (!hitAllies && !IsEnemy(attacker, target)) continue;
+                    if (!hitAllies && !CombatBrain.IsEnemy(attacker, target)) continue;
 
                     float dist = Vector2.Distance(centerPosition, target.current_position);
                     if (dist > radius) continue;
@@ -189,23 +190,6 @@ namespace Code.Combat
             catch (Exception e) { Code.Core.Safe.Report("DSAoE", e); }
         }
 
-
-        private static bool IsEnemy(Actor a, Actor b)
-        {
-            if (a == null || b == null) return false;
-
-            if (a.kingdom != null && b.kingdom != null)
-            {
-                return a.kingdom.isEnemy(b.kingdom);
-            }
-
-            if (a.kingdom == null && b.kingdom == null)
-            {
-                return false;
-            }
-
-            return true;
-        }
 
         private static bool IsAlly(Actor a, Actor b)
         {

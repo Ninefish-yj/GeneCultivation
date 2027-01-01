@@ -212,6 +212,12 @@ namespace Code.Realm.AbilityCodex
             return ElementOf(pEntry.Series);
         }
 
+        /// <summary>仅火系领域会在持续期间点燃地面，其他领域仍按招式自身的状态结算。</summary>
+        public static bool IgnitesField(AbilityCodexEntry pEntry)
+        {
+            return ElementOf(pEntry) == "fire";
+        }
+
         public static string ElementOf(AbilitySeries pSeries)
         {
             switch (pSeries)

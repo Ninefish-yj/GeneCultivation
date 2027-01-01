@@ -122,12 +122,13 @@ namespace Code.Dimension
             }
         }
 
-        internal void Render(DimensionMapRect bounds, double time, bool visible, long? selected)
+        internal void Render(DimensionMapRect bounds, double time, bool visible, long? selected,
+            System.Collections.Generic.List<ActorData> visitors)
         {
             if (_root.activeSelf != visible) _root.SetActive(visible);
             if (!visible) return;
             _root.transform.position = new Vector3(bounds.X, bounds.Y, 1f);
-            _entities.Render(time, selected);
+            _entities.Render(time, selected, visitors);
         }
 
         public void Dispose()

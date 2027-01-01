@@ -55,7 +55,7 @@ namespace Code.UI
             float innerW = width - 2f * pad;
             float controlH = Mathf.Max(36f, 42f * u);
             string title = string.Format(UILocalization.Get("dim_space_title_fmt"), space.OwnerName, DimensionRealmManager.GetStageName(space));
-            string desc = string.Format(UILocalization.Get("dim_window_exit_space_desc"), DimensionRealmManager.GetStageName(space));
+            string desc = string.Format(UILocalization.Get("dim_window_exit_space_desc"), DimensionRealmManager.GetOwnerDisplayName(space));
             int bodyPx = IPx(14f, 11f);
             float textH = TextH(desc, bodyPx, innerW) + 4f;
             float baseH = 2f * controlH + textH + 4f * pad;

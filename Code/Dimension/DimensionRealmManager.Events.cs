@@ -18,7 +18,8 @@ namespace Code.Dimension
 
         private static void ProcessSpaceEvents(UnitDimensionSpace pSpace)
         {
-            if (!IsVisiting || VisitingSpace != pSpace) throw new InvalidOperationException("事件所属维度尚未载入");
+            if (IsVisiting ? VisitingSpace != pSpace : !_liveWorlds.ContainsKey(pSpace))
+                throw new InvalidOperationException("事件所属维度尚未载入");
             int year = GetCurrentYear();
             if (pSpace.PendingEventType != (int)DimensionPendingEvent.None && year >= pSpace.PendingEventYear)
             {
@@ -90,8 +91,11 @@ namespace Code.Dimension
             string stageName = GetStageName(pSpace);
             bool rift = pEvt == DimensionPendingEvent.SpaceRift;
             Vector2 visual = pPos;
-            if (rift) DimensionSpectacle.PlayRiftOmen(visual, pSpace.StageEnum);
-            else DimensionSpectacle.PlayInvasionOmen(visual, pSpace.StageEnum);
+            if (IsVisiting)
+            {
+                if (rift) DimensionSpectacle.PlayRiftOmen(visual, pSpace.StageEnum);
+                else DimensionSpectacle.PlayInvasionOmen(visual, pSpace.StageEnum);
+            }
 
             NotifyRecord(DSEventType.Warning,
                 rift ? "dim_evt_rift_omen_title" : "dim_evt_invasion_omen_title",
@@ -108,9 +112,13 @@ namespace Code.Dimension
             var pos = new Vector2(pX, pY);
             int mapX = Mathf.RoundToInt(pX);
             int mapY = Mathf.RoundToInt(pY);
-            ApplyMapEventAndProcessDeaths(pSpace, DimensionPendingEvent.SpaceRift, mapX, mapY);
-
-            bool opened = DimensionSpectacle.OpenRiftAt(pos, pSpace.Level);
+            bool opened;
+            if (IsVisiting)
+            {
+                ApplyMapEventAndProcessDeaths(pSpace, DimensionPendingEvent.SpaceRift, mapX, mapY);
+                opened = DimensionSpectacle.OpenRiftAt(pos, pSpace.Level);
+            }
+            else opened = _liveWorlds[pSpace].OpenLocalRift(mapX, mapY);
 
             int lost = DimensionRealmRules.RiftEnergyLoss(pSpace.Energy, pSpace.StageEnum);
             pSpace.Energy = Math.Max(0f, pSpace.Energy - lost);
@@ -145,8 +153,10 @@ namespace Code.Dimension
             string ownerName = GetOwnerDisplayName(pSpace);
             string stageName = GetStageName(pSpace);
             var pos = new Vector2(pX, pY);
-            ApplyMapEventAndProcessDeaths(pSpace, DimensionPendingEvent.VoidInvasion,
-                Mathf.RoundToInt(pX), Mathf.RoundToInt(pY));
+            if (IsVisiting)
+                ApplyMapEventAndProcessDeaths(pSpace, DimensionPendingEvent.VoidInvasion,
+                    Mathf.RoundToInt(pX), Mathf.RoundToInt(pY));
+            else _liveWorlds[pSpace].HitVisitors(Mathf.RoundToInt(pX), Mathf.RoundToInt(pY));
 
             List<Actor> dwellers = GetDwellers(pSpace);
             var tiers = new List<int>(dwellers.Count);
@@ -160,7 +170,8 @@ namespace Code.Dimension
 
             Actor anchor = GetOwnerActor(pSpace);
             if (anchor == null && dwellers.Count > 0) anchor = dwellers[0];
-            int spawned = DimensionSpectacle.SpawnInvaders(pos, invaderCount, anchor, repelled);
+            int spawned = IsVisiting ? DimensionSpectacle.SpawnInvaders(pos, invaderCount, anchor, repelled)
+                : _liveWorlds[pSpace].Invade(Mathf.RoundToInt(pX), Mathf.RoundToInt(pY), invaderCount, repelled);
 
             if (repelled)
             {
@@ -197,6 +208,7 @@ namespace Code.Dimension
                     Actor a = dwellers[i];
                     if (a == null || !a.isAlive()) continue;
                     if (a.getID() == victimId) continue;
+                    if (!IsVisiting && !IsAwayIn(pSpace, a.getID())) continue;
                     try
                     {
                         float e = CultivationData.GetEnergy(a);
@@ -248,6 +260,7 @@ namespace Code.Dimension
             for (int i = 0; i < residents.Count; i++)
             {
                 Actor a = residents[i];
+                if (!IsVisiting && !IsAwayIn(pSpace, a.getID())) continue;
                 int tier = CultivationData.GetRealmTier(a);
                 float energy = CultivationData.GetEnergy(a);
                 if (tier < bestTier
@@ -290,7 +303,8 @@ namespace Code.Dimension
             }
 
             Vector2 pos = PickSpectaclePoint(pSpace);
-            if (pSpace.StageEnum >= DimensionSpaceStage.Projection) DimensionSpectacle.PlayTide(GetOwnerWorldVisualPoint(pSpace));
+            if (IsVisiting) DimensionSpectacle.PlayTide(GetOwnerWorldVisualPoint(pSpace));
+            else _liveWorlds[pSpace].Bloom(Mathf.RoundToInt(pos.x), Mathf.RoundToInt(pos.y));
 
             string ownerName = GetOwnerDisplayName(pSpace);
             NotifyRecord(DSEventType.Divine, "dim_evt_tide_title", "dim_evt_tide_desc",

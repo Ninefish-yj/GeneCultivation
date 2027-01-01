@@ -84,6 +84,15 @@ namespace Code.Dimension
             return actor;
         }
 
+        internal static void AddInvader(SavedMap map, ActorAsset asset, int x, int y)
+        {
+            var profile = new AnimalProfile(asset, null);
+            if (profile.Health <= 0) throw new InvalidDataException("入侵单位生命无效 " + asset.id);
+            var unit = AddAnimal(map, profile, x, y, map.mapStats.world_time, false, false);
+            unit.set("ds_dimension_invader", 1f);
+            map.mapStats.creaturesCreated++;
+        }
+
         private static bool IsAnimal(ActorAsset asset, string id) =>
             asset.id == id && asset.default_animal && asset.can_have_subspecies && !asset.skip_save &&
             !asset.civ && !asset.flying && !asset.force_ocean_creature;

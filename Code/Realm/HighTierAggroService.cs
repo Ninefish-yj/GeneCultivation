@@ -1,7 +1,7 @@
 
-using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Code.Combat.AI;
 using Code.Core;
 using Code.Data;
 
@@ -34,11 +34,10 @@ namespace Code.Realm
                     if (b == null || !b.isAlive()) continue;
                     if (a == b) continue;
 
-                    if (IsSameSide(a, b)) continue;
-
                     float dx = b.current_position.x - pa.x;
                     float dy = b.current_position.y - pa.y;
                     if (dx * dx + dy * dy > rangeSqr) continue;
+                    if (!CombatBrain.IsEnemy(a, b)) continue;
 
                     if (!a.isInAggroList(b)) a.addAggro(b);
                     if (!b.isInAggroList(a)) b.addAggro(a);
@@ -57,16 +56,6 @@ namespace Code.Realm
                 list.Add(actor);
             }
             return list;
-        }
-
-        private static bool IsSameSide(Actor a, Actor b)
-        {
-            try
-            {
-                return a.kingdom != null && ReferenceEquals(a.kingdom, b.kingdom);
-            }
-            catch (System.Exception __safeEx)
-            { Code.Core.Safe.Report("HighTierAggroService", __safeEx); return false; }
         }
     }
 }

@@ -12,7 +12,7 @@ public class ActorData
     public Dictionary<string, bool> custom_data_bool;
 }
 
-public sealed class Actor
+public sealed partial class Actor
 {
     public ActorData data = new ActorData();
 }

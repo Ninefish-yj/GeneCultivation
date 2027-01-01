@@ -11,7 +11,7 @@ namespace Code.Combat.Fx
             ApplyTerrainAt(pPos, radius, pTier, pElement, pCaster);
         }
 
-        /// <summary>按技巧自身半径直接破坏地形（不再借用境界半径 × 固定 scale 稀释）；火系元素 → FireLava，其余 → Generic。</summary>
+        /// <summary>按技巧自身半径破坏地形，火系可生成岩浆，水、雷仅产生地形冲击。</summary>
         public static void ApplyTerrainAt(Vector2 pPos, float pRadius, int pTier, string pElement, Actor pCaster)
         {
             if (Code.Core.AnnualTickManager.IsHighSpeed) return;
@@ -20,7 +20,7 @@ namespace Code.Combat.Fx
                 int t = Mathf.Clamp(pTier, 1, 13);
                 float radius = Mathf.Max(0.5f, pRadius);
                 float chance = 0.50f + t * 0.04f;
-                var destroyType = pElement == "fire" ? TerrainDestructionType.FireLava : TerrainDestructionType.Generic;
+                var destroyType = TerrainDestructionCore.ForElement(pElement);
                 DSTerrainDestruction.DestroyTerrain(pPos, radius, chance, destroyType, pCaster);
             }
             catch (System.Exception e) { Code.Core.Safe.Report("TerrainEffect", e); }

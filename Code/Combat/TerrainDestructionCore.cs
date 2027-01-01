@@ -9,7 +9,8 @@ namespace Code.Combat
         DimensionalStrike = 1,
         DivinePunishment = 2,
         Generic = 3,
-        FireLava = 4
+        FireLava = 4,
+        NonThermalImpact = 5
     }
 
     public enum DestructionShape
@@ -73,6 +74,29 @@ namespace Code.Combat
     {
         public const int DefaultExplodeStrength = 3;
         public const int HeavyExplodeStrength = 4;
+
+        /// <summary>水、雷招式保留地形冲击，不叠加通用爆炸的升温与烧焦效果。</summary>
+        public static TerrainDestructionType ForElement(string element)
+        {
+            switch (element)
+            {
+                case "fire": return TerrainDestructionType.FireLava;
+                case "water":
+                case "thunder": return TerrainDestructionType.NonThermalImpact;
+                default: return TerrainDestructionType.Generic;
+            }
+        }
+
+        public static int HeatFor(TerrainDestructionType type)
+        {
+            switch (type)
+            {
+                case TerrainDestructionType.NonThermalImpact: return 0;
+                case TerrainDestructionType.EnergyStorm: return 25;
+                case TerrainDestructionType.DivinePunishment: return 45;
+                default: return 10;
+            }
+        }
 
         /// <summary>
         /// 按破坏类型选择原版 explodeTile 的 explode_strength。

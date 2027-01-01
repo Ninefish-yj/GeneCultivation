@@ -76,7 +76,7 @@ namespace Code.UI
 			string footerLeft = UILocalization.Get(TabKeys[(int)_currentTab]);
 			if (_currentTab == Tab.RealmCodex) footerLeft += "  ·  " + GetUnlockedRealmCount() + " / 13";
 			CosmicWidgets.InfoFooter(new Rect(_windowRect.x, _windowRect.yMax - FooterH, _windowRect.width, FooterH),
-				footerLeft, null, null, null);
+				string.IsNullOrEmpty(_statusMessage) ? footerLeft : _statusMessage, null, null, null);
 			if (current != null && current.type == EventType.MouseDown && current.button == 0
 			    && titleRect.Contains(current.mousePosition)
 			    && !closeRect.Contains(current.mousePosition))
@@ -188,12 +188,21 @@ namespace Code.UI
 
 	private void DrawArchiveAndList(RealmCodexLayoutPlan plan)
 	{
-		RealmCodexLayout.SplitBody(plan, out var archive, out var list);
-		_archiveArea = new Rect(archive.X, archive.Y, archive.W, archive.H);
-		_listArea = new Rect(list.X, list.Y, list.W, list.H);
-		GUILayout.BeginArea(_archiveArea);
-		try { DrawLeftInfoPanel(); }
-		finally { DSUIScroll.CloseAll(); GUILayout.EndArea(); }
+		UiBox list = RealmCodexLayout.ReadingArea(plan);
+		if (_currentTab == Tab.Abilities)
+		{
+			float line = DSGUIStylePool.LineH(_currentFontSize - 2);
+			RealmCodexLayout.SplitBody(plan, out var archive, out list,
+				Mathf.Max(170f, line * 8f + ScrollGutter() + 24f), Mathf.Max(290f, line * 16f));
+			_archiveArea = new Rect(archive.X, archive.Y, archive.W, archive.H);
+			GUILayout.BeginArea(_archiveArea);
+			try { DrawLeftInfoPanel(); }
+			finally { DSUIScroll.CloseAll(); GUILayout.EndArea(); }
+		}
+		CosmicCanvas.DrawGlassPanel(new Rect(list.X, list.Y, list.W, list.H),
+			CosmicCanvas.Panel, CosmicCanvas.Hairline, 10f);
+		UiBox inner = RealmCodexLayout.Inset(list, SpacingLarge);
+		_listArea = new Rect(inner.X, inner.Y, inner.W, inner.H);
 		GUILayout.BeginArea(_listArea);
 		try { DrawActiveTabContent(); }
 		finally { DSUIScroll.CloseAll(); GUILayout.EndArea(); }
@@ -219,11 +228,6 @@ namespace Code.UI
 		case Tab.Divine:
 			DrawTabDivine();
 			break;
-		}
-		if (!string.IsNullOrEmpty(_statusMessage))
-		{
-			GUILayout.Space(SpacingSmall);
-			DSGUIHelper.ColoredLabel(_statusMessage, DSUITheme.SecondaryText, _currentFontSize - 2, (FontStyle)0);
 		}
 	}
 

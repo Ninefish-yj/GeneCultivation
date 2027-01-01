@@ -9,7 +9,7 @@ namespace Code.Realm.AbilityCodex
     /// </summary>
     public static class TechniqueCombatRule
     {
-        /// <summary>AI 扫描最近敌人的最大距离（格）。</summary>
+        /// <summary>AI 对当前交战目标自动施法的最大距离（格）。</summary>
         public const float MaxEnemyTiles = 9f;
 
         /// <summary>该技巧是否以施法者自身为中心（无需敌方目标）。</summary>

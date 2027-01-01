@@ -3,10 +3,10 @@ using System.Collections.Generic;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>
-    /// 全 290 超能领域 · 合成领域招式定义（运行时侧，依赖 TechniqueDef；测试工程不链接本文件）。
+    /// 全 435 超能领域 · 合成领域招式定义。
     /// 435 条领域技法 dm_sprite_XXX 全部由本管线合成：
     ///   · 17 条旧名册真域技行（见 <see cref="AbilityDomainLegacyDefs"/>）按迁移快照原样出 def，名称/描述/代价/数值/状态/门槛不变；
-    ///   · 其余 273 个条目按注册表规格合成（Kind=Field / Pattern=Field / 门槛 6 / Duration&gt;0）。
+    ///   · 其余 418 个条目按注册表规格合成（Kind=Field / Pattern=Field / 门槛 6 / Duration&gt;0）。
     /// 合成 def 由 <see cref="TechniqueDb"/> 收进 Get 索引，供玩家技巧栏/技巧库与 AI 战斗释放走 TechniqueCaster.Cast。
     /// </summary>
     internal static class AbilityDomainDefs

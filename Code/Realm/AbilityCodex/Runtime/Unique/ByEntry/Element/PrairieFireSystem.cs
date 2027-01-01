@@ -28,7 +28,7 @@ namespace Code.Realm.AbilityCodex
             float durMul = SeverDurationMul(pCtx);
             float damage = AbilityKit.DamageOf(caster, pCtx.Entry);
 
-            AbilityKit.Terrain(caster, center, AbilityKit.ElementOf(pCtx.Entry.Series), 0.75f);
+            AbilityKit.Terrain(caster, center, pCtx.Entry, 0.75f);
 
             var fieldCtx = new AbilityCastContext(
                 caster, pVictim, center,

@@ -40,6 +40,7 @@ namespace Code.Realm.AbilityCodex
         public readonly int Tier;
         /// <summary>所属超能系列：按 RequireEntryId 指向的超能条目解析（不再硬编码 Element），决定地形/状态派生元素。</summary>
         public readonly AbilitySeries Series;
+        private readonly string _chainId;
 
         public TechniqueDef(
             string pId, string pNameZh, string pNameEn, string pDescZh,
@@ -73,7 +74,11 @@ namespace Code.Realm.AbilityCodex
             StatusDuration = pStatusDuration;
             Cooldown = pCooldown;
             Tier = pTier;
-            Series = AbilityResolutionPlan.ResolveSeries(pRequireEntryId);
+            AbilityCodexEntry source = AbilityCodexDb.Get(pRequireEntryId);
+            if (source == null)
+                throw new System.InvalidOperationException("Missing ability " + pRequireEntryId + " for technique " + pId);
+            Series = source.Series;
+            _chainId = source.ChainId;
         }
 
         internal string CostText
@@ -133,7 +138,8 @@ namespace Code.Realm.AbilityCodex
                 CostKind, CostValue, EffectKind, Pattern,
                 Art, SecondaryArt, Rgb,
                 Power, Radius, Duration, StatusId, StatusDuration, false,
-                DescZh, string.Empty, CostText, string.Empty, string.Empty);
+                DescZh, string.Empty, CostText, string.Empty, string.Empty,
+                pChainId: _chainId);
         }
     }
 }

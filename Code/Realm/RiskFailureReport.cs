@@ -7,11 +7,11 @@ namespace Code.Realm
     /// </summary>
     public enum RiskFailKind
     {
-        /// <summary>反噬：境界未跌、未殒命，道基 / 能量 / 掌控受损。</summary>
+        /// <summary>保留原阶位，能量减少且失控指数上升。其他损失取决于目标阶位。</summary>
         Backlash,
-        /// <summary>跌落：境界下滑一阶。</summary>
+        /// <summary>阶位比突破前降低一阶。</summary>
         Demotion,
-        /// <summary>天谴：突破失败殒命。</summary>
+        /// <summary>突破过程中死亡。</summary>
         DivinePunishment
     }
 
@@ -20,7 +20,7 @@ namespace Code.Realm
     /// </summary>
     public static class RiskFailureClassifier
     {
-        /// <summary>后果归类优先级：殒命 > 跌落 > 反噬。</summary>
+        /// <summary>死亡优先于降阶，其余失败保留原阶位。</summary>
         public static RiskFailKind Classify(bool dropped, bool died)
         {
             if (died) return RiskFailKind.DivinePunishment;

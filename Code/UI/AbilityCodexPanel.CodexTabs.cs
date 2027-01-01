@@ -25,76 +25,18 @@ namespace Code.UI
 		GUILayout.BeginVertical(CosmicWidgets.PanelStyle(), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
 		DSGUIHelper.ColoredLabel(UILocalization.Get(TabKeys[(int)_currentTab]), DSUITheme.TitleText, _currentFontSize + 1, FontStyle.Bold);
 		DSGUIHelper.Separator();
-		switch (_currentTab)
-		{
-		case Tab.RealmCodex:
-		{
-			int unlockedRealmCount = GetUnlockedRealmCount();
-			int pct = unlockedRealmCount * 100 / 13;
-			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-			Rect iconRect = GUILayoutUtility.GetRect(14f, 14f);
-			GUI.color = DSUITheme.AccentLime;
-			GUI.DrawTexture(iconRect, Texture2D.whiteTexture);
-			GUI.color = Color.white;
-			GUIStyle countStyle = DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, false, TextAnchor.MiddleLeft);
-			GUI.color = DSUITheme.TitleText;
-			GUILayout.Label(unlockedRealmCount + " / 13", countStyle);
-			GUI.color = Color.white;
-			GUILayout.FlexibleSpace();
-			GUIStyle pctStyle = DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, false, TextAnchor.MiddleRight);
-			GUI.color = DSUITheme.AccentLime;
-			GUILayout.Label("[" + pct + "%]", pctStyle);
-			GUI.color = Color.white;
-			GUILayout.EndHorizontal();
-			Rect progressBar = GUILayoutUtility.GetRect(210f, Mathf.Max(4f, UIScale.Px(5f)),
-				GUILayout.ExpandWidth(true), GUILayout.Height(Mathf.Max(4f, UIScale.Px(5f))));
-			CosmicWidgets.ProgressTrack(progressBar, (float)unlockedRealmCount / 13f, CosmicCanvas.Gold);
-			GUILayout.Space(10f);
-			DSGUIHelper.ColoredLabel(UILocalization.IsEnglishUI ? "Select a realm card to view its details" : UILocalization.Get("codex_click_tier_card"), DSUITheme.SecondaryText, _currentFontSize - 2, (FontStyle)0);
-			GUILayout.Space(12f);
-			if (_selectedRealmTier > 0)
-			{
-				int selectedTier = _selectedRealmTier;
-				DSGUIHelper.ColoredLabel(GetTierName(selectedTier), DSUITheme.GetTierColor(selectedTier), _currentFontSize - 1, (FontStyle)1);
-				GUILayout.Space(6f);
-				string realmFeatureDescription = RealmFeatures.GetRealmFeatureDescription(selectedTier);
-				if (!string.IsNullOrEmpty(realmFeatureDescription))
-				{
-					DSGUIHelper.ColoredLabel(realmFeatureDescription, new Color(0.85f, 0.85f, 0.85f, 1f), _currentFontSize - 2, (FontStyle)0);
-				}
-				GUILayout.Space(8f);
-				DrawInfoRow(UILocalization.IsEnglishUI ? "Combat" : UILocalization.Get("codex_combat"), "x" + RealmFeatures.GetRealmCombatMultiplier(selectedTier).ToString("F1"), "#FF6060");
-				DrawInfoRow(UILocalization.IsEnglishUI ? "Defense" : UILocalization.Get("codex_defense"), "x" + RealmFeatures.GetRealmDefenseMultiplier(selectedTier).ToString("F1"), "#6090FF");
-				DrawInfoRow(UILocalization.IsEnglishUI ? "Cultivation" : UILocalization.Get("codex_cultivation"), "x" + RealmFeatures.GetRealmCultivationEfficiency(selectedTier).ToString("F1"), "#60FF90");
-				string realmStatsText = BuildRealmStatsText(selectedTier);
-				if (!string.IsNullOrEmpty(realmStatsText))
-				{
-					GUILayout.Space(6f);
-					DSGUIHelper.ColoredLabel(realmStatsText, DSUITheme.BodyText, _currentFontSize - 2, (FontStyle)0);
-				}
-			}
-			break;
-		}
-		case Tab.Stats:
-			DSGUIHelper.ColoredLabel(UILocalization.IsEnglishUI ? "Global statistics of civilizations and cultivation" : UILocalization.Get("codex_global_stats"), DSUITheme.BodyText, _currentFontSize - 1, (FontStyle)0);
-			break;
-		case Tab.Abilities:
-			DrawAbilityFilterPanel();
-			break;
-		case Tab.Sect:
-			if (!IsTabVisible(Tab.Sect)) break;
-			DSGUIHelper.ColoredLabel(UILocalization.IsEnglishUI ? "Factions and camps across the map" : UILocalization.Get("codex_factions"), DSUITheme.BodyText, _currentFontSize - 1, (FontStyle)0);
-			break;
-		case Tab.Disaster:
-			DSGUIHelper.ColoredLabel(UILocalization.IsEnglishUI ? "Records of world-threatening disasters" : UILocalization.Get("codex_world_threat"), DSUITheme.BodyText, _currentFontSize - 1, (FontStyle)0);
-			break;
-		case Tab.Divine:
-			DSGUIHelper.ColoredLabel(UILocalization.IsEnglishUI ? "The final layers of the path to godhood" : UILocalization.Get("codex_singularity_final"), DSUITheme.BodyText, _currentFontSize - 1, (FontStyle)0);
-			break;
-		}
+		DrawAbilityFilterPanel();
 		GUILayout.EndVertical();
 		Code.UI.DSUIScroll.End();
 		GUILayout.EndVertical();
+	}
+
+	private void DrawPageIntro(string title, string description)
+	{
+		DSGUIHelper.ColoredLabel(title, CosmicCanvas.GoldBright, _currentFontSize + 2, FontStyle.Bold);
+		GUILayout.Space(SpacingSmall);
+		DSGUIHelper.ColoredLabel(description, DSUITheme.SecondaryText, _currentFontSize - 1);
+		DrawSeparator();
 	}
 
 	private void DrawCodexPage(Rect area)
@@ -102,14 +44,14 @@ namespace Code.UI
 	    if (area.width < 120f || area.height < 100f) return;
 
 	    float padX = UIScale.Px(14f), padY = UIScale.Px(10f), gap = UIScale.Px(12f);
-	    float cardGap = UIScale.Px(10f);
+	    float cardGap = Mathf.Max(SpacingLarge, UIScale.Px(10f));
 	    float navMin = Mathf.Max(UIScale.Px(112f), DSGUIStylePool.LineH(13) * 3.6f + UIScale.Px(30f));
 	    float midMin = Mathf.Max(UIScale.Px(200f), DSGUIStylePool.LineH(11) * 12f);
 	    const float rightMin = 120f;
 	    float topCap = UIScale.Px(206f);
 	    float bottomCap = UIScale.Px(180f);
 	    float detailHeadH = Mathf.Max(18f, DSGUIStylePool.LineH(10) + UIScale.Px(6f)) + 8f;
-	    float detailRowH = Mathf.Max(30f, DSGUIStylePool.LineH(16) + 6f);
+	    float detailRowH = Mathf.Max(38f, DSGUIStylePool.LineH(16) + 2f * SpacingSmall);
 
 	    // 移动端 / 横屏判定：与 DSConfigManager 的设备口径一致（isMobilePlatform，或触摸 + 高 DPI）；横屏按 Screen 宽 > 高。
 	    bool mobile = false, landscape = false;
@@ -484,6 +426,8 @@ namespace Code.UI
 	private void DrawTabStats()
 	{
 		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), GenericScrollArea());
+		DrawPageIntro(UILocalization.Get(TabKeys[(int)Tab.Stats]), Bi(UILocalization.Get("codex_global_stats"), "Global statistics of civilizations and cultivation"));
+		GUILayout.BeginVertical(CosmicWidgets.PanelStyle());
 		CultivationStats statsSnapshot = AnnualTickManager.GetStatsSnapshot();
 		GUILayout.Label(string.Format(UILocalization.Get("stats_summary_fmt"), statsSnapshot.TotalCultivators, statsSnapshot.AverageTurbulence), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		GUILayout.Label(string.Format(UILocalization.Get("last_settlement_fmt"), AnnualTickManager.LastSettledCount, AnnualTickManager.LastSettleDurationMs), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
@@ -498,9 +442,10 @@ namespace Code.UI
 			}
 			GUILayout.Label(string.Format(UILocalization.Get("current_year_fmt"), num5, num6), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		}
+		GUILayout.EndVertical();
 		GUILayout.Space(SpacingMedium);
-		DrawSeparator();
-		GUILayout.Label(UILocalization.Get("realm_distribution"), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+		DSGUIHelper.ColoredLabel(UILocalization.Get("realm_distribution"), CosmicCanvas.Gold, _currentFontSize, FontStyle.Bold);
+		GUILayout.Space(SpacingSmall);
 		int[] tierDist = GetTierDist();
 		string[] array = new string[13]
 		{
@@ -526,18 +471,19 @@ namespace Code.UI
 				num7 = tierDist[i];
 			}
 		}
-		float trackW = Mathf.Min(250f, _listArea.width * 0.32f);
+		float trackW = Mathf.Min(250f, ListWidth * 0.38f);
 		for (int j = 0; j < 13; j++)
 		{
 			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			GUILayout.Label($"{j + 1,2}. {array[j]}: {tierDist[j]}", DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+			GUILayout.Space(SpacingMedium);
 			float lineH = DSGUIStylePool.LineH(_currentFontSize);
 			Rect track = GUILayoutUtility.GetRect(trackW, lineH, GUILayout.Width(trackW), GUILayout.Height(lineH));
 			CosmicWidgets.ProgressTrack(new Rect(track.x, track.center.y - 2.5f, track.width, 5f),
 			    (float)tierDist[j] / num7, DSUITheme.GetTierColor(j + 1));
 			GUILayout.EndHorizontal();
+			GUILayout.Space(SpacingSmall);
 		}
-		GUILayout.Space(SpacingMedium);
 		DrawSeparator();
 		GUILayout.Label(string.Format(UILocalization.Get("global_counts_fmt"), SectManager.GetAllSects().Count, DisasterManager.GetRiftCount(), Code.Dimension.DimensionRealmManager.GetInhabitantCount()), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		GUILayout.Label(string.Format(UILocalization.Get("barrier_status_fmt"), DisasterManager.GetBarrierIntegrity(), DisasterManager.GetBarrierStatus()), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));

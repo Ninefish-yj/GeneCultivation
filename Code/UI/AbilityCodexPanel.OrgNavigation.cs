@@ -15,25 +15,11 @@ namespace Code.UI
             GUILayout.BeginHorizontal();
             foreach (SectData org in pOrgs)
             {
-                float width = CosmicWidgets.PillW(font, org.Name, 92f);
-                if (used > 0f && used + SpacingSmall + width > pWidth)
-                {
-                    GUILayout.EndHorizontal();
-                    GUILayout.Space(SpacingSmall);
-                    GUILayout.BeginHorizontal();
-                    used = 0f;
-                }
-                if (used > 0f)
-                {
-                    GUILayout.Space(SpacingSmall);
-                    used += SpacingSmall;
-                }
-                if (PillBtn(org.Name, font, org.Id == _selectedSectId, 92f))
+                if (FlowButton(ref used, pWidth, org.Name, font, org.Id == _selectedSectId, 92f))
                 {
                     _selectedSectId = org.Id;
                     _orgSubTab = 0;
                 }
-                used += width;
             }
             GUILayout.EndHorizontal();
         }

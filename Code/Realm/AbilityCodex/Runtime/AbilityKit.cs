@@ -271,16 +271,16 @@ namespace Code.Realm.AbilityCodex
         }
 
         /// <summary>
-        /// 改写地形（直接半径口径）：按技巧自身 Radius 破坏地面，元素按所属超能系列解析（火系 → FireLava）。
+        /// 按招式半径改写地形，保留超能条目的具体分支。
         /// </summary>
-        internal static void Terrain(Actor pCaster, Vector2 pCenter, string pElement, float pRadius)
+        internal static void Terrain(Actor pCaster, Vector2 pCenter, AbilityCodexEntry pEntry, float pRadius)
         {
             if (pCaster == null || World.world == null) return;
             try
             {
                 int realmTier = Code.Data.CultivationData.GetRealmTier(pCaster);
                 Code.Combat.Fx.CombatFx.ApplyTerrainAt(pCenter, pRadius, realmTier > 0 ? realmTier : 1,
-                    pElement, pCaster);
+                    AbilityResolutionPlan.ElementOf(pEntry), pCaster);
             }
             catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
         }
@@ -290,9 +290,5 @@ namespace Code.Realm.AbilityCodex
             return AbilityResolutionPlan.SafeStatus(pStatusId);
         }
 
-        internal static string ElementOf(AbilitySeries pSeries)
-        {
-            return AbilityResolutionPlan.ElementOf(pSeries);
-        }
     }
 }

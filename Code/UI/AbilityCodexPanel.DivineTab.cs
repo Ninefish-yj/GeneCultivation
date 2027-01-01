@@ -20,8 +20,7 @@ namespace Code.UI
 	private void DrawTabDivine()
 	{
 		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, GUILayout.Height(ContentHeight)), GenericScrollArea());
-		DSGUIHelper.Title(UILocalization.Get("dimension_title"), _currentFontSize + 2);
-		DSGUIHelper.Separator();
+		DrawPageIntro(UILocalization.Get("dimension_title"), Bi(UILocalization.Get("codex_singularity_final"), "The final layers of the path to godhood"));
 
 		int ascendedCount = 0;
 		int trueGodCount = 0;
@@ -37,17 +36,18 @@ namespace Code.UI
 		GUILayout.BeginHorizontal();
 		DSGUIHelper.ColoredLabel(string.Format(UILocalization.Get("ascended_count"), ascendedCount),
 			DSUITheme.AccentGold, _currentFontSize, FontStyle.Normal, GUILayout.ExpandWidth(true));
+		GUILayout.Space(SpacingMedium);
 		DSGUIHelper.ColoredLabel(string.Format(UILocalization.Get("truegod_count"), trueGodCount),
 			DSUITheme.AccentGold, _currentFontSize, FontStyle.Normal, GUILayout.ExpandWidth(true));
 		GUILayout.EndHorizontal();
 		GUILayout.Space(SpacingMedium);
 
-		int rowH = Mathf.CeilToInt(UIScale.RowH(_currentFontSize, 6f));
+		float actionWidth = Mathf.Max(1f, ListWidth - CosmicWidgets.PanelStyle().padding.horizontal);
 
 		// 当前世界 13 阶及以上的真神
-		Rect titleActive = GUILayoutUtility.GetRect(10f, Mathf.Max(20f, DSGUIStylePool.LineH(13)),
-			GUILayout.ExpandWidth(true), GUILayout.Height(Mathf.Max(20f, DSGUIStylePool.LineH(13))));
-		CosmicWidgets.BlockTitle(titleActive, UILocalization.Tr("当前世界真神级", "True Gods in this World"), CosmicCanvas.Gold);
+		GUILayout.Space(SpacingSmall);
+		DSGUIHelper.ColoredLabel(UILocalization.Tr("当前世界真神级", "True Gods in this World"), CosmicCanvas.Gold, _currentFontSize, FontStyle.Bold);
+		GUILayout.Space(SpacingSmall);
 
 		bool hasActiveGods = false;
 		var seenGodIds = new HashSet<long>();
@@ -61,19 +61,15 @@ namespace Code.UI
 			string displayTitle = Code.Realm.TitleSuffixManager.GetDisplayTitle(god);
 			if (!string.IsNullOrEmpty(displayTitle))
 			{
-				GUILayout.BeginHorizontal(GUILayout.Height((float)rowH));
 				DSGUIHelper.ColoredLabel(displayTitle, DSUITheme.AccentGold, _currentFontSize, FontStyle.Normal,
-					GUILayout.MinWidth(UIScale.Px(220f)), GUILayout.ExpandWidth(true));
-				GUILayout.EndHorizontal();
+					GUILayout.ExpandWidth(true));
 			}
-			GUILayout.BeginHorizontal(GUILayout.Height((float)rowH));
 			string baseName = Code.Realm.TitleSuffixManager.GetBaseName(god);
 			GUILayout.Label(string.Format(UILocalization.Get("codex_true_god_row"), baseName, god.getAge(), UILocalization.Get("Divine_" + godTier + "_name")),
 				DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true),
-				GUILayout.MinWidth(UIScale.Px(220f)), GUILayout.ExpandWidth(true));
-			GUILayout.EndHorizontal();
-			GUILayout.BeginHorizontal();
-			if (PillBtnFill(UILocalization.Get("unit_move_to_sanctuary"), _currentFontSize - 1, true))
+				GUILayout.ExpandWidth(true));
+			GUILayout.Space(SpacingSmall);
+			if (SizedButton(UILocalization.Get("unit_move_to_sanctuary"), _currentFontSize - 1, true, actionWidth))
 			{
 				try
 				{
@@ -89,9 +85,9 @@ namespace Code.UI
 				}
 				catch (System.Exception ex) { Code.Core.Safe.Report("AbilityCodexPanel", ex); }
 			}
-			GUILayout.EndHorizontal();
+			GUILayout.Space(SpacingLarge);
 		}
-		if (PillBtnFill(UILocalization.Get("codex_rebackfill_pool"), _currentFontSize - 1))
+		if (SizedButton(UILocalization.Get("codex_rebackfill_pool"), _currentFontSize - 1, false, actionWidth))
 		{
 			int backfilled = 0;
 			try
@@ -121,20 +117,22 @@ namespace Code.UI
 		DSGUIHelper.ColoredLabel(UILocalization.Get("dimension_opened"), DSUITheme.AccentGold, _currentFontSize, FontStyle.Normal);
 
 		List<Code.Realm.TrueGodManager.TrueGodData> godsList = Code.Realm.TrueGodManager.GetAllTrueGods();
-		Rect titlePan = GUILayoutUtility.GetRect(10f, Mathf.Max(20f, DSGUIStylePool.LineH(13)),
-			GUILayout.ExpandWidth(true), GUILayout.Height(Mathf.Max(20f, DSGUIStylePool.LineH(13))));
-		CosmicWidgets.BlockTitle(titlePan, string.Format(UILocalization.Get("pantheon_sanctuary_fmt"), godsList?.Count ?? 0), CosmicCanvas.Gold);
+		GUILayout.Space(SpacingSmall);
+		DSGUIHelper.ColoredLabel(string.Format(UILocalization.Get("pantheon_sanctuary_fmt"), godsList?.Count ?? 0), CosmicCanvas.Gold, _currentFontSize, FontStyle.Bold);
+		GUILayout.Space(SpacingSmall);
 		DSGUIHelper.ColoredLabel(UILocalization.Get("pantheon_sanctuary_hint"), DSUITheme.SecondaryText, _currentFontSize - 2, FontStyle.Normal);
 		if (godsList != null && godsList.Count > 0)
 		{
 			GUILayout.BeginVertical(CosmicWidgets.PanelStyle(), GUILayout.ExpandWidth(true));
 			foreach (Code.Realm.TrueGodManager.TrueGodData g in godsList)
 			{
-				GUILayout.BeginHorizontal(GUILayout.Height((float)rowH));
 				GUILayout.Label(string.Format("{0}  |  {1}  |  {2}" + UILocalization.Get("codex_years"), g.Name, UILocalization.GetTierName(g.RealmTier), g.YearsLived),
 					DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true),
-					GUILayout.MinWidth(UIScale.Px(200f)), GUILayout.ExpandWidth(true));
-				if (PillBtn(UILocalization.Get("codex_spawn"), _currentFontSize - 2, true, 48f))
+					GUILayout.ExpandWidth(true));
+				float used = 0f;
+				GUILayout.Space(SpacingSmall);
+				GUILayout.BeginHorizontal();
+				if (FlowButton(ref used, actionWidth, UILocalization.Get("codex_spawn"), _currentFontSize - 2, true, 48f))
 				{
 					try
 					{
@@ -158,11 +156,12 @@ namespace Code.UI
 					catch (System.Exception dsSpawnEx)
 					{ Code.Core.Safe.Report("AbilityCodexPanel", dsSpawnEx); }
 				}
-				if (PillBtn(UILocalization.Get("codex_delete"), _currentFontSize - 2, false, 48f))
+				if (FlowButton(ref used, actionWidth, UILocalization.Get("codex_delete"), _currentFontSize - 2, false, 48f))
 				{
 					Code.Realm.TrueGodManager.DeleteTrueGod(g.Name, g.OriginWorld);
 				}
 				GUILayout.EndHorizontal();
+				GUILayout.Space(SpacingMedium);
 			}
 			GUILayout.EndVertical();
 		}
@@ -173,9 +172,9 @@ namespace Code.UI
 		GUILayout.Space(SpacingMedium);
 
 		List<Code.Realm.TrueGodManager.TrueGodData> reinList = Code.Realm.TrueGodManager.GetReincarnations();
-		Rect titleRein = GUILayoutUtility.GetRect(10f, Mathf.Max(20f, DSGUIStylePool.LineH(13)),
-			GUILayout.ExpandWidth(true), GUILayout.Height(Mathf.Max(20f, DSGUIStylePool.LineH(13))));
-		CosmicWidgets.BlockTitle(titleRein, string.Format(UILocalization.Get("pantheon_reincarnation_fmt"), reinList?.Count ?? 0), CosmicCanvas.Gold);
+		GUILayout.Space(SpacingSmall);
+		DSGUIHelper.ColoredLabel(string.Format(UILocalization.Get("pantheon_reincarnation_fmt"), reinList?.Count ?? 0), CosmicCanvas.Gold, _currentFontSize, FontStyle.Bold);
+		GUILayout.Space(SpacingSmall);
 		if (reinList != null && reinList.Count > 0)
 		{
 			// 面板无选定宗教：解析一个具备主持登神者的宗教用于逐项评估；点击仍走统一仪式服务。
@@ -185,11 +184,13 @@ namespace Code.UI
 			{
 				var assessment = Code.Realm.PantheonRitual.Evaluate(eligibleReligion, g);
 				string godLabel = Code.Realm.TrueGodManager.GetGodDisplayName(g) + BuildReinStateSuffix(assessment);
-				GUILayout.BeginHorizontal(GUILayout.Height((float)rowH));
 				GUILayout.Label(string.Format("{0}  |  {1}", godLabel, UILocalization.GetTierName(g.RealmTier)),
 					DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true),
-					GUILayout.MinWidth(UIScale.Px(200f)), GUILayout.ExpandWidth(true));
-				if (PillBtn(UILocalization.Get("codex_spawn"), _currentFontSize - 2, true, 48f))
+					GUILayout.ExpandWidth(true));
+				float used = 0f;
+				GUILayout.Space(SpacingSmall);
+				GUILayout.BeginHorizontal();
+				if (FlowButton(ref used, actionWidth, UILocalization.Get("codex_spawn"), _currentFontSize - 2, true, 48f))
 				{
 					try
 					{
@@ -199,11 +200,12 @@ namespace Code.UI
 					catch (System.Exception reinEx)
 					{ Code.Core.Safe.Report("AbilityCodexPanel", reinEx); }
 				}
-				if (PillBtn(UILocalization.Get("codex_delete"), _currentFontSize - 2, false, 48f))
+				if (FlowButton(ref used, actionWidth, UILocalization.Get("codex_delete"), _currentFontSize - 2, false, 48f))
 				{
 					Code.Realm.TrueGodManager.DeleteReincarnation(g.Name, g.OriginWorld);
 				}
 				GUILayout.EndHorizontal();
+				GUILayout.Space(SpacingMedium);
 			}
 			GUILayout.EndVertical();
 		}

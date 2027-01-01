@@ -47,7 +47,7 @@ namespace Code.Dimension
         internal static bool IsTravelLoad(string folder) =>
             _loading != null && string.Equals(folder, _loading.Files.Folder, StringComparison.Ordinal);
 
-        internal static bool CanEnter(UnitDimensionSpace space, Actor actor)
+        private static bool HasAccess(UnitDimensionSpace space, Actor actor)
         {
             if (actor == null || !actor.isAlive() || actor.asset.skip_save) return false;
             long id = actor.getID();
@@ -57,15 +57,17 @@ namespace Code.Dimension
                 && DimensionRealmRules.StageForTier(CultivationData.GetRealmTier(actor)) != DimensionSpaceStage.None;
         }
 
-        public static bool EnterSpace(long ownerId, long actorId)
+        // 仅供显式载入原版地图的调用方使用。单位派遣、召回和自主往返不进入读档队列。
+        public static bool LoadSpaceForEditing(long ownerId, long actorId)
         {
-            var request = new Visit { Space = GetSpace(ownerId), ActorId = actorId };
-            if (IsVisiting || IsTravelPending || SmoothLoader.isLoading() || !CanEnter(request.Space, ActorLookup.ById(actorId)))
+            var space = GetSpace(ownerId);
+            if (SmoothLoader.isLoading() || !CanEnter(space, ActorLookup.ById(actorId)) ||
+                !_away.IsEmpty)
             {
-                DSDebug.Warning($"[维度空间] 当前无法进入，主人 {ownerId}，单位 {actorId}");
+                DSDebug.Warning($"[维度空间] 无法独占载入地图，主人 {ownerId}，单位 {actorId}");
                 return false;
             }
-            _requested = request;
+            _requested = new Visit { Space = space, ActorId = actorId };
             return true;
         }
 
@@ -86,7 +88,8 @@ namespace Code.Dimension
             Visit request = _requested;
             if (request == null) return;
             _requested = null;
-            if (!IsVisiting && !CanEnter(request.Space, ActorLookup.ById(request.ActorId)))
+            if (!IsVisiting && (!_away.IsEmpty ||
+                !CanEnter(request.Space, ActorLookup.ById(request.ActorId))))
             {
                 NotifyMinor("dim_window_travel_blocked");
                 return;

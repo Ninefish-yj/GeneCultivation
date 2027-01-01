@@ -129,10 +129,16 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
-        public void PowerTab_Source_No_Longer_References_Legacy_Blue_Crystal()
+        public void PowerTab_UsesDedicatedPortalWithoutTheLegacyBlueCrystal()
         {
             string src = File.ReadAllText(Path.Combine(RepoRoot(), "Code", "UI", "AbilityCodexPowerTab.cs"));
-            Assert.DoesNotContain("ds_dimension_space", src);
+            Assert.Contains("SpriteTextureLoader.getSprite(\"ui/ds_dimension_space\")", src);
+            Assert.DoesNotContain("TryLoadSprite(\"ui/ds_dimension_space\"", src);
+            // 新入口沿用旧资源路径，按旧文件内容识别误恢复。
+            var icon = File.ReadAllBytes(Path.Combine(RepoRoot(), "GameResources", "ui", "ds_dimension_space.png"));
+            Assert.NotEmpty(icon);
+            Assert.NotEqual("C55F843E7A8629AF74DE45E2E267E5F4B1EDD5914AE71AFD0345CBC8D9FDEAA1",
+                System.Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(icon)));
         }
 
         [Fact]

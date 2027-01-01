@@ -29,7 +29,8 @@ namespace Code.UI
             Sprite debugIcon = null;
             Code.Core.Safe.Run("AbilityCodexPowerTab", () => { debugIcon = SpriteTextureLoader.getSprite("ui/icons/iconOptions"); });
             if (debugIcon == null) debugIcon = TryLoadSprite("ui/iconBook");
-                Sprite dimSpaceIcon = TryLoadSprite("ui/ds_dimension_space", "ui/ds_codex_icon", "ui/iconBook");
+                Sprite dimSpaceIcon = SpriteTextureLoader.getSprite("ui/ds_dimension_space")
+                    ?? throw new System.InvalidOperationException("维度入口缺少 ui/ds_dimension_space");
                 Sprite rankIcon = TryLoadSprite("ui/ds_rank_icon", "ui/iconBook");
                 Sprite pactIcon = TryLoadSprite("ui/ds_codex_icon", "ui/iconBook");
 

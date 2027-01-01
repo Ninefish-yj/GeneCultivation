@@ -24,9 +24,7 @@ namespace Code.UI
         {
             _genericScroll = DSTouchScroll.Handle(DSUIScroll.Begin(_genericScroll,
                 new GUILayoutOption[] { GUILayout.Height(ContentHeight) }), GenericScrollArea());
-            GUILayout.Label(UILocalization.Get("org_panel_title"),
-                DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
-            DrawOrgAccentBar();
+            DrawPageIntro(UILocalization.Get("org_panel_title"), Bi(UILocalization.Get("codex_factions"), "Factions and camps across the map"));
             List<SectData> allSects = SectManager.GetAllSects();
             if (allSects.Count == 0)
             {
@@ -38,12 +36,13 @@ namespace Code.UI
             if (string.IsNullOrEmpty(_selectedSectId) || SectManager.GetSect(_selectedSectId) == null)
                 _selectedSectId = allSects[0].Id;
 
-            float width = GenericScrollArea().width - 2f * SpacingSmall - UIScale.Px(24f);
+            float width = ListWidth;
             DrawOrgSelector(allSects, width);
-            GUILayout.Space(SpacingSmall);
+            GUILayout.Space(SpacingMedium);
             DrawOrgTabs(width);
-            GUILayout.Space(SpacingSmall);
+            GUILayout.Space(SpacingMedium);
             DrawOrgAccentBar();
+            GUILayout.Space(SpacingLarge);
 
             SectData sect = SectManager.GetSect(_selectedSectId);
             SectOrgState state = SectOrgService.GetState(sect);
@@ -97,11 +96,13 @@ namespace Code.UI
                 DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
             if (level >= SectRouteRules.SecondaryRouteUnlockLevel && pState.SecondaryRoute == 0)
             {
+                float used = 0f;
+                GUILayout.Space(SpacingSmall);
                 GUILayout.BeginHorizontal();
                 foreach (SectRoute r in SectRouteRules.AllRoutes)
                 {
                     if ((int)r == pState.Route) continue;
-                    if (PillBtn(UILocalization.Get("org_btn_set_secondary") + " · " + UILocalization.Get(SectRouteRules.GetNameKey(r)),
+                    if (FlowButton(ref used, ListWidth, UILocalization.Get("org_btn_set_secondary") + " · " + UILocalization.Get(SectRouteRules.GetNameKey(r)),
                         _currentFontSize - 2, false, 110f))
                     {
                         SectValidation val = SectOrgService.TrySetSecondaryRoute(pSect, r);
@@ -123,16 +124,19 @@ namespace Code.UI
 
         private void DrawOrgPolicyRow(SectData pSect, SectOrgState pState, int pAxis, int pCurrent, string[] pKeys)
         {
-            GUILayout.BeginHorizontal();
+            GUILayout.Space(SpacingMedium);
             string axisKey = pAxis == 0 ? "org_policy_alloc_label" : (pAxis == 1 ? "org_policy_mgmt_label" : "org_policy_dev_label");
             GUILayout.Label(UILocalization.Get(axisKey), DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true),
-                GUILayout.Width(62f));
+                GUILayout.ExpandWidth(true));
+            float used = 0f;
+            GUILayout.Space(SpacingSmall);
+            GUILayout.BeginHorizontal();
             for (int i = 0; i < pKeys.Length; i++)
             {
                 bool selected = pCurrent == i;
                 Color prev = GUI.color;
                 GUI.color = selected ? DSUITheme.AccentGold : DSUITheme.BodyText;
-                if (PillBtn(UILocalization.Get(pKeys[i]), _currentFontSize - 2, selected, 54f))
+                if (FlowButton(ref used, ListWidth, UILocalization.Get(pKeys[i]), _currentFontSize - 2, selected, 54f))
                 {
                     SectAllocationPolicy a = (SectAllocationPolicy)(pAxis == 0 ? i : pState.AllocationPolicy);
                     SectManagementPolicy m = (SectManagementPolicy)(pAxis == 1 ? i : pState.ManagementPolicy);
@@ -162,24 +166,26 @@ namespace Code.UI
                 GUI.color = loyalty < 35f ? DSUITheme.DangerRed : (m.getID() == pSect.MasterId ? DSUITheme.AccentGold : DSUITheme.BodyText);
                 if (GUILayout.Button(string.Format(UILocalization.Get("org_member_row_fmt"),
                     TitleSuffixManager.GetBaseName(m), SectManager.GetRankName(rank), (int)Math.Round(contrib), (int)Math.Round(loyalty), squad),
-                    DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, false, TextAnchor.MiddleLeft),
-                    GUILayout.Height(UIScale.FitRow(_currentFontSize, 22f, 0f)), GUILayout.ExpandWidth(true)))
+                    DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true, TextAnchor.MiddleLeft),
+                    GUILayout.MinHeight(UIScale.FitRow(_currentFontSize, 22f, 0f)), GUILayout.ExpandWidth(true)))
                 {
                     ActionLibrary.openUnitWindow(m);
                 }
                 GUI.color = prev;
+                float used = 0f;
+                GUILayout.Space(SpacingSmall);
                 GUILayout.BeginHorizontal();
-                if (PillBtn(UILocalization.Get("org_btn_squad_dec"), _currentFontSize - 3, false, 48f))
+                if (FlowButton(ref used, ListWidth, UILocalization.Get("org_btn_squad_dec"), _currentFontSize - 3, false, 48f))
                     SectOrgService.SetSquad(m, Math.Max(0, squad - 1));
-                if (PillBtn(UILocalization.Get("org_btn_squad_inc"), _currentFontSize - 3, false, 48f))
+                if (FlowButton(ref used, ListWidth, UILocalization.Get("org_btn_squad_inc"), _currentFontSize - 3, false, 48f))
                     SectOrgService.SetSquad(m, squad + 1);
                 if (m.getID() != pSect.MasterId)
                 {
-                    if (PillBtn(UILocalization.Get("sect_btn_appoint"), _currentFontSize - 3, false, 56f)) TryAppointMember(m);
-                    if (PillBtn(UILocalization.Get("sect_btn_expel"), _currentFontSize - 3, false, 52f)) ExpelMember(m);
+                    if (FlowButton(ref used, ListWidth, UILocalization.Get("sect_btn_appoint"), _currentFontSize - 3, false, 56f)) TryAppointMember(m);
+                    if (FlowButton(ref used, ListWidth, UILocalization.Get("sect_btn_expel"), _currentFontSize - 3, false, 52f)) ExpelMember(m);
                 }
-                GUILayout.FlexibleSpace();
                 GUILayout.EndHorizontal();
+                GUILayout.Space(SpacingLarge);
             }
         }
 
@@ -240,13 +246,17 @@ namespace Code.UI
             string targetName = _orgTargetSectId.Length == 0 ? "" : selectedTarget.Name;
             GUILayout.Label(string.Format(UILocalization.Get("org_action_target_fmt"), targetName),
                 DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+            float used = 0f;
+            GUILayout.Space(SpacingSmall);
             GUILayout.BeginHorizontal();
-            if (PillBtn(UILocalization.Get("org_action_btn_cycle_target"), _currentFontSize - 3, false, 72f)) CycleOrgTarget(pSect);
-            if (PillBtn(UILocalization.Get("org_action_btn_cycle_mode"), _currentFontSize - 3, false, 72f)) _orgConflictMode = (_orgConflictMode + 1) % 3;
+            if (FlowButton(ref used, ListWidth, UILocalization.Get("org_action_btn_cycle_target"), _currentFontSize - 3, false, 72f)) CycleOrgTarget(pSect);
+            if (FlowButton(ref used, ListWidth, UILocalization.Get("org_action_btn_cycle_mode"), _currentFontSize - 3, false, 72f)) _orgConflictMode = (_orgConflictMode + 1) % 3;
+            GUILayout.EndHorizontal();
+            GUILayout.Space(SpacingSmall);
             GUILayout.Label(string.Format(UILocalization.Get("org_action_mode_fmt"),
                 UILocalization.Get(SectActionRules.GetConflictModeKey((SectConflictMode)_orgConflictMode))),
                 DSGUIStylePool.Label(_currentFontSize - 2, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
-            GUILayout.EndHorizontal();
+            GUILayout.Space(SpacingMedium);
 
             foreach (SectActionDef def in SectActionRules.AllDefs)
             {

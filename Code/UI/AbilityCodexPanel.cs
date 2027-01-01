@@ -210,12 +210,44 @@ public partial class AbilityCodexPanel : MonoBehaviour
 	}
 
 
+	private float ListWidth => Mathf.Max(1f, _listArea.width - ScrollGutter());
+	private float FilterWidth => Mathf.Max(1f, LeftPanelWidth - ScrollGutter() - CosmicWidgets.PanelStyle().padding.horizontal);
+
+	private bool FlowButton(ref float used, float width, string text, int font, bool primary, float minW)
+	{
+		bool first = used == 0f;
+		if (RealmCodexLayout.PlaceAction(width, SpacingSmall, CosmicWidgets.PillW(font, text, minW),
+		    ref used, out float button))
+		{
+			GUILayout.EndHorizontal();
+			GUILayout.Space(SpacingSmall);
+			GUILayout.BeginHorizontal();
+		}
+		else if (!first) GUILayout.Space(SpacingSmall);
+		return SizedButton(text, font, primary, button);
+	}
+
 	private bool PillBtn(string text, int font, bool primary = false, float minW = 46f)
 	{
-		float w = CosmicWidgets.PillW(font, text, minW);
+		return SizedButton(text, font, primary, Mathf.Min(ListWidth, CosmicWidgets.PillW(font, text, minW)));
+	}
+
+	private bool SizedButton(string text, int font, bool primary, float width)
+	{
 		float h = CosmicWidgets.PillH(font);
-		Rect r = GUILayoutUtility.GetRect(w, h, GUILayout.Width(w), GUILayout.Height(h));
-		return CosmicWidgets.PillButton(r, text, font, primary);
+		GUIStyle style = DSGUIStylePool.Label(Mathf.Max(8, font), primary ? FontStyle.Bold : FontStyle.Normal,
+			true, TextAnchor.MiddleCenter);
+		float pad = Mathf.Min(width * 0.1f, UIScale.Px(10f));
+		float textW = width - 2f * pad;
+		GUIContent label = new GUIContent(text);
+		bool wrap = style.CalcSize(label).x > textW;
+		if (wrap) h = Mathf.Max(h, style.CalcHeight(label, textW) + SpacingSmall);
+		Rect r = GUILayoutUtility.GetRect(width, h, GUILayout.Width(width), GUILayout.Height(h));
+		if (!wrap) return CosmicWidgets.PillButton(r, text, font, primary);
+		bool hit = CosmicWidgets.PillButton(r, string.Empty, font, primary);
+		Label2(new Rect(r.x + pad, r.y, textW, r.height), text, style,
+			primary ? CosmicCanvas.GoldBright : CosmicCanvas.Body);
+		return hit;
 	}
 
 	private bool PillBtnFill(string text, int font, bool primary = false)
