@@ -12,11 +12,12 @@ namespace Code.Dimension
         private readonly Grid _terrain;
         private readonly DimensionSceneEntities _entities;
         private readonly Dictionary<string, TileTypeBase> _types = new Dictionary<string, TileTypeBase>();
-        private readonly Dictionary<int, Tilemap> _layers = new Dictionary<int, Tilemap>();
+        private readonly Dictionary<int, LayerBatch> _layers = new Dictionary<int, LayerBatch>();
         private readonly DimensionLiveGrid _grid;
         private readonly int[] _rendered;
-        private readonly HashSet<int> _pendingCells = new HashSet<int>();
+        private readonly DimensionSceneViewChunks _chunks;
         private readonly int _seed;
+        private int _originX = int.MinValue, _originY;
 
         internal DimensionSceneView(DimensionLiveGrid grid, SavedMap map, int seed)
         {
@@ -35,7 +36,7 @@ namespace Code.Dimension
                 _terrain = terrain.GetComponent<Grid>();
                 _terrain.cellSize = source.cellSize;
                 _terrain.cellGap = source.cellGap;
-                DrawTerrain();
+                _chunks = new DimensionSceneViewChunks(grid.Width, grid.Height, DrawCell);
                 _entities = new DimensionSceneEntities(_root.transform, map);
             }
             finally
@@ -65,7 +66,7 @@ namespace Code.Dimension
             return type.sprites.getVariation((int)(index % type.sprites._tiles.Count));
         }
 
-        private Tilemap Layer(TileTypeBase type)
+        private LayerBatch Layer(TileTypeBase type)
         {
             if (_layers.TryGetValue(type.render_z, out var layer)) return layer;
             var template = World.world.tilemap._prefab_tilemap_layer;
@@ -77,69 +78,82 @@ namespace Code.Dimension
             renderer.sortingOrder = type.render_z;
             renderer.sortOrder = original.sortOrder;
             renderer.sharedMaterial = LibraryMaterials.instance.dict[type.material];
-            layer = go.GetComponent<Tilemap>();
-            layer.tileAnchor = template.GetComponent<Tilemap>().tileAnchor;
+            var tilemap = go.GetComponent<Tilemap>();
+            tilemap.tileAnchor = template.GetComponent<Tilemap>().tileAnchor;
+            layer = new LayerBatch(tilemap);
             _layers.Add(type.render_z, layer);
             return layer;
         }
 
-        private void DrawTerrain()
+        // SetTiles 使用整组数组。按图层复用定长缓冲，避免全图坐标列表和再次逐格查地形。
+        private sealed class LayerBatch
         {
-            var batches = new Dictionary<Tilemap, List<Vector3Int>>();
-            for (int y = 0; y < _grid.Height; y++)
-                for (int x = 0; x < _grid.Width; x++)
-                {
-                    var type = TypeAt(x, y);
-                    _rendered[x + y * _grid.Width] = type.render_z;
-                    var layer = Layer(type);
-                    if (!batches.TryGetValue(layer, out var cells)) batches.Add(layer, cells = new List<Vector3Int>());
-                    cells.Add(new Vector3Int(x, y, 0));
-                }
-            foreach (var pair in batches)
+            private const int Capacity = 2048;
+            private readonly Tilemap _map;
+            private readonly Vector3Int[] _points = new Vector3Int[Capacity];
+            private readonly TileBase[] _tiles = new TileBase[Capacity];
+            private int _count;
+
+            internal LayerBatch(Tilemap map) => _map = map;
+
+            internal void Add(Vector3Int point, TileBase tile)
             {
-                var cells = pair.Value.ToArray();
-                var tiles = new TileBase[cells.Length];
-                for (int i = 0; i < cells.Length; i++)
+                _points[_count] = point;
+                _tiles[_count++] = tile;
+                if (_count == Capacity) Flush();
+            }
+
+            internal void Flush()
+            {
+                if (_count == 0) return;
+                if (_count == Capacity) _map.SetTiles(_points, _tiles);
+                else if (_count <= 8)
                 {
-                    var p = cells[i];
-                    tiles[i] = Variation(TypeAt(p.x, p.y), p.x, p.y);
+                    for (int i = 0; i < _count; i++) _map.SetTile(_points[i], _tiles[i]);
                 }
-                pair.Key.SetTiles(cells, tiles);
+                else
+                {
+                    var points = new Vector3Int[_count];
+                    var tiles = new TileBase[_count];
+                    Array.Copy(_points, points, _count);
+                    Array.Copy(_tiles, tiles, _count);
+                    _map.SetTiles(points, tiles);
+                }
+                _count = 0;
             }
         }
 
-        internal void SetCell(int x, int y)
+        internal void SetCell(int x, int y) => _chunks.Changed(x, y);
+
+        private void DrawCell(int x, int y, bool first)
         {
             int i = x + y * _grid.Width;
-            if (!_root.activeSelf)
-            {
-                _pendingCells.Add(i);
-                return;
-            }
             var type = TypeAt(x, y);
             var point = new Vector3Int(x, y, 0);
-            if (_rendered[i] != type.render_z) _layers[_rendered[i]].SetTile(point, null);
-            Layer(type).SetTile(point, Variation(type, x, y));
+            if (!first && _rendered[i] != type.render_z) _layers[_rendered[i]].Add(point, null);
+            Layer(type).Add(point, Variation(type, x, y));
             _rendered[i] = type.render_z;
-            if (y > 0 && TypeAt(x, y - 1).force_edge_variation)
-            {
-                var below = TypeAt(x, y - 1);
-                Layer(below).SetTile(new Vector3Int(x, y - 1, 0), Variation(below, x, y - 1));
-            }
         }
 
         internal void Render(DimensionMapRect bounds, double time, bool visible, long? selected,
-            System.Collections.Generic.List<ActorData> visitors)
+            System.Collections.Generic.List<ActorData> visitors, Rect viewport)
         {
-            bool resumed = visible && !_root.activeSelf;
-            if (_root.activeSelf != visible) _root.SetActive(visible);
+            bool active = _root.activeSelf;
+            bool resumed = visible && !active;
+            if (active != visible) _root.SetActive(visible);
             if (!visible) return;
-            if (resumed)
+            if (_originX != bounds.X || _originY != bounds.Y)
             {
-                foreach (int cell in _pendingCells) SetCell(cell % _grid.Width, cell / _grid.Width);
-                _pendingCells.Clear();
+                _originX = bounds.X;
+                _originY = bounds.Y;
+                _root.transform.position = new Vector3(bounds.X, bounds.Y, 1f);
             }
-            _root.transform.position = new Vector3(bounds.X, bounds.Y, 1f);
+            // 摄像机边缘多画一圈，保留越过格子边界的地形轮廓。
+            _chunks.Draw(Mathf.FloorToInt(viewport.xMin - bounds.X) - 1,
+                Mathf.FloorToInt(viewport.yMin - bounds.Y) - 1,
+                Mathf.CeilToInt(viewport.xMax - bounds.X),
+                Mathf.CeilToInt(viewport.yMax - bounds.Y));
+            foreach (var batch in _layers.Values) batch.Flush();
             _entities.Render(time, selected, visitors, resumed);
         }
 

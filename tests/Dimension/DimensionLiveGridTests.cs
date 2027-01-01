@@ -102,6 +102,22 @@ namespace GeneCultivation.Tests
             Assert.Throws<InvalidOperationException>(() => new DimensionLiveGrid(map, CanLand));
             Assert.Equal("soil_low", grid.Get(0, 0));
         }
+
+        [Fact]
+        public void StandabilityIndexTracksEditsAcrossWordBoundaries()
+        {
+            var grid = new DimensionLiveGrid(Map(), CanLand);
+            Assert.True(grid.CanStand(63, 0));
+            Assert.True(grid.CanStand(64, 0));
+            grid.Set(63, 0, "mountains");
+            grid.Set(64, 0, "soil_low:wall_order");
+            Assert.False(grid.CanStand(63, 0));
+            Assert.False(grid.CanStand(64, 0));
+            grid.Set(63, 0, "hills");
+            grid.Set(64, 0, "soil_low:grass_low");
+            Assert.True(grid.CanStand(63, 0));
+            Assert.True(grid.CanStand(64, 0));
+        }
     }
 }
 #endif

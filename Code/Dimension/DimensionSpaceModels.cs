@@ -43,6 +43,10 @@ namespace Code.Dimension
         /// <summary>固化小世界主人陨落且无继承人时，剩余苦撑年数（>0 即「无主遗迹」状态）。</summary>
         public int HeirlessYears = 0;
         public int OpenedYear = 0;
+        // 旧存档默认启用主人管理。既有锁定资金只能由玩家决定何时使用。
+        public bool ManualManagement;
+        public int LastAutoChargeCount;
+        public bool AutoPromotionPrepared;
         // 仅用于场景定位。独立地图内的坐标始终从 (0,0) 开始。
         public int SceneX, SceneY;
 
@@ -89,6 +93,7 @@ namespace Code.Dimension
         public float VeilIntegrity = DimensionRealmRules.VeilMax;
         public bool VeilThinNotified = false;
         public int LastWorldEventYear = 0;
+        public int LastSettlementYear = -1;
         // 旧档仅保留原始主世界边界，禁止据此裁剪玩家已有地图。
         public DimensionMapRect MainRegion = null;
         public List<DimensionWorldArchive> Collapsed = new List<DimensionWorldArchive>();

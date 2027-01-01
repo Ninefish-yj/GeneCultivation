@@ -58,6 +58,15 @@ namespace Code.UI
 
             cards.Add(new ActionCardSpec
             {
+                Title = UILocalization.Get("dim_window_management"),
+                ButtonText = UILocalization.Get(space.ManualManagement ? "dim_window_mode_manual" : "dim_window_mode_auto"),
+                Desc = UILocalization.Format(space.ManualManagement ? "dim_window_mode_manual_desc" : "dim_window_mode_auto_desc",
+                    space.LastAutoChargeCount),
+                Key = "management", Enabled = true, Accent = space.ManualManagement ? DSUITheme.AccentGold : DSUITheme.AccentCyan,
+                Action = () => DimensionRealmManager.ToggleSpaceAutonomy(space.OwnerId)
+            });
+            cards.Add(new ActionCardSpec
+            {
                 Title = UILocalization.Get("dim_window_charge"),
                 Desc = string.Format(UILocalization.Get("dim_window_charge_desc"), owner, chargeCost, DimensionRealmRules.ChargeYield, space.Energy),
                 Note = ownerActor == null ? UILocalization.Get("dim_window_owner_required") :
@@ -112,7 +121,7 @@ namespace Code.UI
                 Action = () => DimensionRealmManager.EnterSpace(space.OwnerId, targetId)
             });
 
-            // 晋升：资格 + 主动准备 + 主动仪式 + 风险（旧档阶段不降级）。
+            // 手动操作与年度管理共用晋升状态，手动准备的仪式由玩家决定何时举行。
             DimensionPromotionPhase phase = DimensionRealmManager.GetPromotionPhase(space);
             DimensionSpaceStage next = DimensionPromotionRules.NextStage(space.StageEnum);
             bool maxStage = next == DimensionSpaceStage.None;

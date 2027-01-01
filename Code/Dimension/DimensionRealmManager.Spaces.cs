@@ -28,8 +28,8 @@ namespace Code.Dimension
         }
 
         /// <summary>
-        /// v5：11 阶+ 无归属则开辟维度雏形并分配独立地图；已有空间不再自动提拔阶段，
-        /// 12/13 阶只给对应晋升资格，由玩家主动准备 + 仪式升阶（旧档已达标阶段保持不变，不降级）。
+        /// 11 级以上无归属则开辟雏形并分配独立地图。突破只解锁晋升资格，
+        /// 后续由主人在年度结算或玩家在操作页完成准备与仪式。
         /// </summary>
         public static void SyncStageForActor(Actor pActor, bool pNotify)
         {
@@ -366,6 +366,23 @@ namespace Code.Dimension
             return true;
         }
 
+        public static bool ToggleSpaceAutonomy(long pOwnerId)
+        {
+            UnitDimensionSpace space = GetSpace(pOwnerId);
+            if (space == null) throw new InvalidOperationException("无法切换已消失维度的管理模式");
+            space.ManualManagement = !space.ManualManagement;
+            return true;
+        }
+
+        private static void TransferCharge(UnitDimensionSpace space, Actor owner, float energy, int count)
+        {
+            float credit = CultivationData.GetDimensionChargeCredit(owner);
+            float remaining = DimensionAutonomy.Pay(energy, ref credit, space.Level, count);
+            CultivationData.SetEnergy(owner, remaining);
+            CultivationData.SetDimensionChargeCredit(owner, credit);
+            space.Energy += (float)count * DimensionRealmRules.ChargeYield;
+        }
+
         /// <summary>充能：空间之主献出 1000×等级 点超能能量 → 换来 100 点空间能量。</summary>
         public static bool ChargeSpace(long pOwnerId)
         {
@@ -382,8 +399,7 @@ namespace Code.Dimension
                 NotifyMinor("dim_evt_charge_fail_desc", cost, energy);
                 return false;
             }
-            CultivationData.SetEnergy(owner, Math.Max(0f, energy - cost));
-            space.Energy += DimensionRealmRules.ChargeYield;
+            TransferCharge(space, owner, energy, 1);
 
             string ownerName = GetOwnerDisplayName(space);
             NotifyMinor("dim_evt_charge_ok_desc", ownerName, GetStageName(space), cost, DimensionRealmRules.ChargeYield, space.Energy);

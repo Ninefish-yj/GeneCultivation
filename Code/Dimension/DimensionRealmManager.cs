@@ -332,6 +332,8 @@ namespace Code.Dimension
                     ProcessSpaceEvents(VisitingSpace);
                 return;
             }
+            int year = GetCurrentYear();
+            if (!DimensionAutonomy.BeginYear(_world, year)) return;
             // 年度事件必须读到当前时刻的居民与地形。
             AdvanceScenes(World.world.getCurWorldTime(), true);
             EnsureStagesForEligible(true);
@@ -343,13 +345,18 @@ namespace Code.Dimension
 
             // 2) 每份空间独立收支与反噬
             var snapshot = new List<UnitDimensionSpace>(_spaces.Values);
+            bool resized = false;
             for (int i = 0; i < snapshot.Count; i++)
             {
                 if (!_spaces.ContainsKey(snapshot[i].OwnerId)) continue; // 本轮可能已崩解
                 var space = snapshot[i];
-                SettleSpace(space);
+                int previousSize = space.Size;
+                SettleSpace(space, year);
+                resized |= previousSize != space.Size;
             }
-            ProcessRaids(snapshot, GetCurrentYear());
+            // 本年晋升或升级后，入侵和事件必须使用扩建后的地图。
+            if (resized) ReconcileWorlds(0, true);
+            ProcessRaids(snapshot, year);
             foreach (var space in snapshot)
             {
                 if (!space.IsHeirlessRuin && DimensionRealmRules.CanHostEvents(space.StageEnum) &&
@@ -362,7 +369,7 @@ namespace Code.Dimension
         }
 
         /// <summary>
-        /// 为无归属的达标单位补齐雏形，已有空间由玩家主动晋升。
+        /// 为无归属的达标单位补齐雏形，已有空间由主人年度管理或玩家操作晋升。
         /// 突破时由 <see cref="OnActorBreakthrough"/> 即时触发（会通知与播奇观）；这里是兜底与旧档补齐。
         /// </summary>
         private static void EnsureStagesForEligible(bool pNotify)
@@ -412,8 +419,9 @@ namespace Code.Dimension
             }
         }
 
-        private static void SettleSpace(UnitDimensionSpace pSpace)
+        private static void SettleSpace(UnitDimensionSpace pSpace, int year)
         {
+            pSpace.LastAutoChargeCount = 0;
             Actor owner = GetOwnerActor(pSpace);
             bool ownerAlive = owner != null;
             List<Actor> residents = GetResidents(pSpace);
@@ -424,6 +432,18 @@ namespace Code.Dimension
 
             int income = DimensionRealmRules.AnnualIncome(tiers, pSpace.StageEnum, ownerAlive);
             float upkeep = GetSpaceUpkeep(pSpace);
+            int tier = ownerAlive ? CultivationData.GetRealmTier(owner) : 0;
+            if (ownerAlive)
+            {
+                float energy = CultivationData.GetEnergy(owner);
+                int count = DimensionAutonomy.ChargeCount(pSpace, tier, energy, Code.Realm.RealmJudge.GetQiThreshold(tier + 1),
+                    income, upkeep, _world.VeilIntegrity);
+                if (count > 0)
+                {
+                    TransferCharge(pSpace, owner, energy, count);
+                    pSpace.LastAutoChargeCount = count;
+                }
+            }
             float before = pSpace.Energy;
             bool stableNow = DimensionRealmRules.IsStableAfterSettle(before, income, upkeep, dwellers);
             pSpace.Energy = DimensionRealmRules.SettleEnergy(before, income, upkeep);
@@ -447,6 +467,15 @@ namespace Code.Dimension
             {
                 if (pSpace.UnstableYears >= 2) NotifyUnstableGrave(pSpace, expelled, upkeep);
                 else NotifyUnstable(pSpace, upkeep, dwellers);
+            }
+            else if (ownerAlive)
+            {
+                // 仪式放在年度效果之后，失败时只执行仪式本身的代价。
+                var action = DimensionAutonomy.Develop(pSpace, tier, year, income, _world.VeilIntegrity);
+                if (action == DimensionAutonomy.Development.Ritual)
+                    PerformPromotionRitual(pSpace.OwnerId);
+                else if (action == DimensionAutonomy.Development.Upgrade)
+                    UpgradeSpace(pSpace.OwnerId);
             }
         }
 

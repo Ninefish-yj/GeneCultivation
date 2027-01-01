@@ -7,6 +7,31 @@ namespace Code.Dimension
     // 地形变化、新地基、完工等在下一次行动前重新参与寻路。
     internal sealed class DimensionWorkerRoutes
     {
+        private sealed class VisitedCells
+        {
+            private readonly ulong[] _words;
+            private readonly List<int> _touchedWords = new List<int>();
+
+            internal VisitedCells(int capacity) => _words = new ulong[(int)(((long)capacity + 63) / 64)];
+
+            internal bool Add(int cell)
+            {
+                int word = cell >> 6;
+                ulong mask = 1UL << (cell & 63);
+                ulong before = _words[word];
+                if ((before & mask) != 0) return false;
+                if (before == 0) _touchedWords.Add(word);
+                _words[word] = before | mask;
+                return true;
+            }
+
+            internal void Clear()
+            {
+                for (int i = 0; i < _touchedWords.Count; i++) _words[_touchedWords[i]] = 0;
+                _touchedWords.Clear();
+            }
+        }
+
         private sealed class Group
         {
             internal readonly List<BuildingData> Targets = new List<BuildingData>();
@@ -25,7 +50,7 @@ namespace Code.Dimension
         private readonly DimensionLiveGrid _grid;
         private readonly Predicate<int> _blocked;
         private readonly Queue<(int cell, BuildingData building)> _front = new Queue<(int, BuildingData)>();
-        private readonly HashSet<int> _seen = new HashSet<int>();
+        private readonly VisitedCells _seen;
         private readonly Dictionary<(long city, long home), Group> _groups =
             new Dictionary<(long, long), Group>();
         private readonly List<Group> _pool = new List<Group>();
@@ -35,6 +60,7 @@ namespace Code.Dimension
         {
             _grid = grid;
             _blocked = blocked;
+            _seen = new VisitedCells(checked(grid.Width * grid.Height));
         }
 
         private Group Get(long city, long home)

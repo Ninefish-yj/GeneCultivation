@@ -9,6 +9,7 @@ namespace Code.Dimension
         private readonly string[][] _rows;
         private readonly Func<string, bool> _canLand;
         private readonly Dictionary<string, bool> _passable = new Dictionary<string, bool>(StringComparer.Ordinal);
+        private readonly ulong[] _passableCells;
 
         internal int Width { get; }
         internal int Height { get; }
@@ -21,13 +22,22 @@ namespace Code.Dimension
             Height = map.HeightTiles;
             if (Width > int.MaxValue / Height)
                 throw new InvalidOperationException("维度地图格数超出本地索引范围");
+            int cells = Width * Height;
+            _passableCells = new ulong[(int)(((long)cells + 63) / 64)];
 
             _rows = new string[Height][];
             for (int y = 0; y < Height; y++)
             {
                 _rows[y] = new string[Width];
                 DimensionRealMapRules.CopyRow(map, y, 0, Width, _rows[y]);
-                foreach (int index in map.TileArray[y]) Register(map.TileIds[index]);
+                int x = 0;
+                int[] ids = map.TileArray[y], amounts = map.TileAmounts[y];
+                for (int run = 0; run < ids.Length; run++)
+                {
+                    string id = map.TileIds[ids[run]];
+                    if (Register(id)) SetPassableRange(y * Width + x, amounts[run]);
+                    x += amounts[run];
+                }
             }
         }
 
@@ -43,14 +53,30 @@ namespace Code.Dimension
         }
 
         // 通行要求底层可落脚，且上层没有阻断移动的墙。
-        private void Register(string id)
+        private bool Register(string id)
         {
             if (string.IsNullOrWhiteSpace(id) || id[0] == ':')
                 throw new ArgumentException("维度地表 id 不能为空", nameof(id));
-            if (_passable.ContainsKey(id)) return;
+            if (_passable.TryGetValue(id, out bool existing)) return existing;
             int colon = id.IndexOf(':');
             bool ground = _canLand(colon < 0 ? id : id.Substring(0, colon));
-            _passable.Add(id, ground && (colon < 0 || !IsWall(id.Substring(colon + 1))));
+            bool passable = ground && (colon < 0 || !IsWall(id.Substring(colon + 1)));
+            _passable.Add(id, passable);
+            return passable;
+        }
+
+        private void SetPassableRange(int start, int count)
+        {
+            if (count <= 0) return;
+            int end = start + count;
+            int firstWord = start >> 6, lastWord = (end - 1) >> 6;
+            for (int word = firstWord; word <= lastWord; word++)
+            {
+                int low = word == firstWord ? start & 63 : 0;
+                int high = word == lastWord ? ((end - 1) & 63) + 1 : 64;
+                ulong mask = high - low == 64 ? ulong.MaxValue : ((1UL << (high - low)) - 1UL) << low;
+                _passableCells[word] |= mask;
+            }
         }
 
         private void CheckPosition(int x, int y)
@@ -68,24 +94,36 @@ namespace Code.Dimension
         internal void Set(int x, int y, string id)
         {
             CheckPosition(x, y);
-            Register(id);
+            bool passable = Register(id);
             _rows[y][x] = id;
+            int cell = x + y * Width;
+            ulong mask = 1UL << (cell & 63);
+            int word = cell >> 6;
+            if (passable) _passableCells[word] |= mask;
+            else _passableCells[word] &= ~mask;
         }
 
         internal bool CanStand(int x, int y) =>
-            x >= 0 && x < Width && y >= 0 && y < Height && _passable[_rows[y][x]];
+            x >= 0 && x < Width && y >= 0 && y < Height &&
+            (_passableCells[(x + y * Width) >> 6] & (1UL << ((x + y * Width) & 63))) != 0;
+
+        // 运行中的地图始终持有同一组 RLE 行。草地扩散或笔刷只重编码改动过的行。
+        internal void WriteChangedRows(DimensionRleTerrainMap map, HashSet<int> rows)
+        {
+            if (map.WidthTiles != Width || map.HeightTiles != Height)
+                throw new InvalidOperationException("维度实时地形与存档尺寸不一致");
+            var index = new Dictionary<string, int>(StringComparer.Ordinal);
+            for (int i = 0; i < map.TileIds.Count; i++) index.Add(map.TileIds[i], i);
+            for (int y = 0; y < Height; y++)
+                if (rows == null || rows.Contains(y))
+                    DimensionRealMapRules.EncodeRow(_rows[y], index, map.TileIds,
+                        out map.TileArray[y], out map.TileAmounts[y]);
+        }
 
         internal void WriteTo(DimensionRleTerrainMap map)
         {
             DimensionRealMapRules.ValidateRows(map);
-            if (map.WidthTiles != Width || map.HeightTiles != Height)
-                throw new InvalidOperationException("维度实时地形与存档尺寸不一致");
-
-            var index = new Dictionary<string, int>(StringComparer.Ordinal);
-            for (int i = 0; i < map.TileIds.Count; i++) index.Add(map.TileIds[i], i);
-            for (int y = 0; y < Height; y++)
-                DimensionRealMapRules.EncodeRow(_rows[y], index, map.TileIds,
-                    out map.TileArray[y], out map.TileAmounts[y]);
+            WriteChangedRows(map, null);
         }
 
         /// <summary>只从四个正交相邻的可站立格中选取一步。与其他单位的更新顺序及全局随机数无关。</summary>

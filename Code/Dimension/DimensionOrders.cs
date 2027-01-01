@@ -11,6 +11,22 @@ namespace Code.Dimension
 
         internal int Remaining(long id) => _paths.TryGetValue(id, out var path) ? path.Count : 0;
 
+        // 扩建只向右和向上延伸，已有指令保留本地坐标和剩余步数。
+        internal void RemapWidth(int oldWidth, int width)
+        {
+            if (oldWidth <= 0 || width < oldWidth) throw new ArgumentOutOfRangeException(nameof(width));
+            if (width == oldWidth) return;
+            foreach (var path in _paths.Values)
+            {
+                int steps = path.Count;
+                for (int i = 0; i < steps; i++)
+                {
+                    int old = path.Dequeue();
+                    path.Enqueue(checked(old / oldWidth * width + old % oldWidth));
+                }
+            }
+        }
+
         internal void Forget(long id)
         {
             _paths.Remove(id);

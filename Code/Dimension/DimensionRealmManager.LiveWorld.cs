@@ -18,7 +18,7 @@ namespace Code.Dimension
             internal readonly DimensionEcology Ecology;
             internal int Revision { get; private set; }
             private DimensionSceneView _view;
-            private bool _terrainDirty;
+            private readonly HashSet<int> _changedRows = new HashSet<int>();
             private readonly int _seed;
             private readonly Action<long> _step;
             private readonly DimensionStepClock _clock;
@@ -33,9 +33,12 @@ namespace Code.Dimension
             private readonly DimensionCasualties _casualties;
             private readonly DimensionDiplomacy _diplomacy;
             private readonly Predicate<int> _blocked;
-            internal readonly DimensionOrders Orders = new DimensionOrders();
+            internal readonly DimensionOrders Orders;
 
-            internal LiveWorld(UnitDimensionSpace space) : this(OpenScene(space), space.Region.TerrainSeed)
+            internal LiveWorld(UnitDimensionSpace space) : this(space, OpenScene(space), null) { }
+
+            private LiveWorld(UnitDimensionSpace space, SavedMap map, DimensionOrders orders)
+                : this(map, space.Region.TerrainSeed, orders)
             {
                 Space = space;
                 _settlement.EnableGuardPursuit();
@@ -43,7 +46,7 @@ namespace Code.Dimension
                 _settlement.EnableLocalCombat(_casualties);
                 _diplomacy = new DimensionDiplomacy(Map, Grid, Blocked);
                 _civilization = new DimensionCivilization(Map, Grid, Ecology, space.Region, Blocked, RegisterHouse);
-                if (space.WorldArchive == null)
+                if (orders == null && space.WorldArchive == null)
                     Ecology.Set(space.Region.AnchorX, space.Region.AnchorY, DimensionEcology.Grass);
                 RestoreVisitors();
             }
@@ -56,8 +59,21 @@ namespace Code.Dimension
                 return map;
             }
 
-            internal LiveWorld(SavedMap map, int seed)
+            // 只更换依赖行宽的索引和视图，扩建不需要把整张图压缩再反序列化。
+            internal LiveWorld Expand()
             {
+                Advance(0, true);
+                Terrain();
+                int oldWidth = Grid.Width;
+                ResizeDestination(Space.Region, Map);
+                Orders.RemapWidth(oldWidth, Space.Region.Width);
+                Dispose();
+                return new LiveWorld(Space, Map, Orders);
+            }
+
+            internal LiveWorld(SavedMap map, int seed, DimensionOrders orders = null)
+            {
+                Orders = orders ?? new DimensionOrders();
                 Map = map;
                 _clock = new DimensionStepClock(map.mapStats.world_time);
                 _seed = seed;
@@ -125,7 +141,7 @@ namespace Code.Dimension
 
             private void Changed(int x, int y)
             {
-                _terrainDirty = true;
+                _changedRows.Add(y);
                 Revision++;
                 _view?.SetCell(x, y);
             }
@@ -152,7 +168,7 @@ namespace Code.Dimension
                     if (Space != null && !goal.HasValue) goal = _wildlife.Forage(data, asset, tick);
                     if (Space == null && !goal.HasValue) continue;
                     int next = goal ?? Grid.NextCell(cell, data.id, tick, _seed);
-                    if (Blocked(next)) continue;
+                    if (next == cell || Blocked(next)) continue;
                     data.x = next % Grid.Width;
                     data.y = next / Grid.Width;
                 }
@@ -187,16 +203,16 @@ namespace Code.Dimension
             {
                 bool visible = viewport.Overlaps(new Rect(Bounds.X, Bounds.Y, Bounds.Width, Bounds.Height));
                 if (visible && _view == null) _view = new DimensionSceneView(Grid, Map, _seed);
-                _view?.Render(Bounds, Map.mapStats.world_time, visible, Orders.Selected, Visitors);
+                _view?.Render(Bounds, Map.mapStats.world_time, visible, Orders.Selected, Visitors, viewport);
             }
 
             internal DimensionRleTerrainMap Terrain()
             {
                 var terrain = ReadTerrain(Map);
-                if (_terrainDirty)
+                if (_changedRows.Count != 0)
                 {
-                    Grid.WriteTo(terrain);
-                    _terrainDirty = false;
+                    Grid.WriteChangedRows(terrain, _changedRows);
+                    _changedRows.Clear();
                 }
                 return terrain;
             }

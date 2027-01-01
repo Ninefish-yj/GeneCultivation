@@ -5,7 +5,7 @@ namespace Code.Dimension
     /// <summary>
     /// 维度空间 v3 晋升状态机（纯逻辑）：
     /// 11 阶开雏形；12 阶给「投影晋升」资格；13 阶给「固化晋升」资格；
-    /// 必须主动准备（锁定空间能量）+ 主动仪式 + 风险结算；失败不降级，扣能量/进不稳/冷却。
+    /// 主人和玩家共用准备、锁定空间能量与仪式判定。失败消耗锁定能量并进入不稳与冷却。
     /// 旧档已按旧逻辑达到的阶段由 LegacyStageGranted 保护，不降级、不补当阶仪式。
     /// </summary>
     public static class DimensionPromotionRules
@@ -92,6 +92,7 @@ namespace Code.Dimension
             pSpace.PromotionLockedEnergy = pCost;
             pSpace.PromotionTargetStage = (int)next;
             pSpace.PromotionPreparedYear = pCurrentYear;
+            pSpace.AutoPromotionPrepared = false;
             pSpace.PromotionPhase = (int)DimensionPromotionPhase.Preparing;
             return true;
         }
@@ -124,6 +125,7 @@ namespace Code.Dimension
             pSpace.PromotionPhase = (int)DimensionPromotionPhase.None;
             pSpace.PromotionTargetStage = 0;
             pSpace.PromotionPreparedYear = 0;
+            pSpace.AutoPromotionPrepared = false;
 
             float chance = SuccessChance(pSpace);
             if (pRoll <= chance)
@@ -153,6 +155,7 @@ namespace Code.Dimension
             pSpace.PromotionPhase = (int)DimensionPromotionPhase.None;
             pSpace.PromotionTargetStage = 0;
             pSpace.PromotionPreparedYear = 0;
+            pSpace.AutoPromotionPrepared = false;
             return true;
         }
     }

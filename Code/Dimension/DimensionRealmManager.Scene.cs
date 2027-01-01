@@ -42,12 +42,16 @@ namespace Code.Dimension
                 {
                     if (world.Bounds.Width == space.Region.Width && world.Bounds.Height == space.Region.Height)
                     {
-                        // 扩建时由下方重建后的世界接收本帧时间，避免同一帧推进两次。
-                        world.Advance(elapsed, flush);
                         if (i > 0 && _orderedWorlds[i - 1].Space.OwnerId > space.OwnerId) rearrange = true;
-                        continue;
                     }
-                    world.Save(); // 升级只扩建本图，保留旧坐标上的所有编辑。
+                    else
+                    {
+                        world = world.Expand();
+                        _orderedWorlds[i] = _liveWorlds[space] = world;
+                        rearrange = true;
+                    }
+                    world.Advance(elapsed, flush);
+                    continue;
                 }
                 world.Dispose();
                 _liveWorlds.Remove(space);

@@ -83,6 +83,40 @@ namespace GeneCultivation.Tests
             }
         }
 
+        [Fact]
+        public void ExpansionKeepsRemainingOrdersAtTheSameCoordinates()
+        {
+            var small = new DimensionLiveGrid(SoilMap(), _ => true);
+            var orders = new DimensionOrders { Selected = 7 };
+            Assert.True(orders.Route(7, small, 5, 3, 5, 6, _ => false));
+            Assert.Equal(5 + 64 * 4, orders.Step(7, 5 + 64 * 3, small, _ => false));
+            var wider = SoilMap();
+            wider.ZonesX = 2;
+            foreach (var row in wider.TileAmounts) row[0] = 128;
+            var expanded = new DimensionLiveGrid(wider, _ => true);
+            orders.RemapWidth(64, 128);
+            Assert.Equal(7L, orders.Selected);
+            Assert.Equal(2, orders.Remaining(7));
+            Assert.Equal(5 + 128 * 5, orders.Step(7, 5 + 128 * 4, expanded, _ => false));
+            Assert.Equal(5 + 128 * 6, orders.Step(7, 5 + 128 * 5, expanded, _ => false));
+        }
+
+        [Fact]
+        public void OnlyEditedRowsAreReencodedAndRetainPaletteOrder()
+        {
+            var terrain = SoilMap();
+            var grid = new DimensionLiveGrid(terrain, _ => true);
+            var untouched = terrain.TileArray[2];
+            grid.Set(5, 5, "hills");
+            grid.Set(2, 1, "soil_low:grass_low");
+            grid.WriteChangedRows(terrain, new HashSet<int> { 5, 1 });
+            Assert.Same(untouched, terrain.TileArray[2]);
+            Assert.Equal(new[] { "soil_low", "soil_low:grass_low", "hills" }, terrain.TileIds);
+            var restored = new DimensionLiveGrid(terrain, _ => true);
+            Assert.Equal("hills", restored.Get(5, 5));
+            Assert.Equal("soil_low:grass_low", restored.Get(2, 1));
+        }
+
         private static DimensionRleTerrainMap SoilMap()
         {
             var map = new DimensionRleTerrainMap
