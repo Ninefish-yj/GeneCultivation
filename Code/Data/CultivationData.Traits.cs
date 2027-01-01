@@ -24,6 +24,35 @@ namespace Code.Data
             { "ds_tier_9_guiyuan", "ds_tier_09_originator" }
         };
 
+        private static readonly string[] TierTraits = {
+            "ds_tier_01_awakened", "ds_tier_02_initiate", "ds_tier_03_refined", "ds_tier_04_transformed",
+            "ds_tier_05_controller", "ds_tier_06_domain", "ds_tier_07_materialized", "ds_tier_08_lawbearer",
+            "ds_tier_09_originator", "ds_tier_10_realmbreaker", "ds_tier_11_sanctuary", "ds_tier_12_ascended",
+            "ds_tier_13_truegod"
+        };
+        private static readonly string[] StatusTraits = {
+            "ds_status_demonic_obsession",
+            "ds_status_enlightenment",
+            "ds_status_sanctuary_avatar",
+            "ds_status_divine_projection",
+            "ds_status_divine_blessing",
+            "ds_status_immortal_body",
+        };
+        private static readonly string[] MembershipTraits = {
+            "ds_sect_leader", "ds_sect_deputy", "ds_sect_elder", "ds_sect_cadre",
+            "ds_sect_elite", "ds_sect_member", "ds_sect_probation", "ds_sect_founder",
+            "ds_sect_heritage", "ds_sect_guardian", "ds_sect_guest"
+        };
+
+        private static readonly HashSet<string> ModTraits = BuildModTraitSet();
+
+        private static HashSet<string> BuildModTraitSet()
+        {
+            var ids = new HashSet<string>(TierTraits, StringComparer.Ordinal);
+            ids.UnionWith(MembershipTraits);
+            return ids;
+        }
+
         public static void MigrateOldTraitIds(Actor actor)
         {
             if (actor == null || !actor.isAlive()) return;
@@ -61,16 +90,9 @@ namespace Code.Data
 
             MigrateOldTraitIds(actor);
 
-            string[] tierTraits = {
-                "ds_tier_01_awakened", "ds_tier_02_initiate", "ds_tier_03_refined", "ds_tier_04_transformed",
-                "ds_tier_05_controller", "ds_tier_06_domain", "ds_tier_07_materialized", "ds_tier_08_lawbearer",
-                "ds_tier_09_originator", "ds_tier_10_realmbreaker", "ds_tier_11_sanctuary", "ds_tier_12_ascended",
-                "ds_tier_13_truegod"
-            };
-
-            for (int i = 0; i < tierTraits.Length; i++)
+            for (int i = 0; i < TierTraits.Length; i++)
             {
-                if (actor.hasTrait(tierTraits[i]))
+                if (actor.hasTrait(TierTraits[i]))
                 {
                     int traitTier = i + 1;
                     if (currentTier != traitTier)
@@ -86,16 +108,7 @@ namespace Code.Data
 
             if (currentTier == 0)
             {
-                string[] abilityTraits = {
-                    "ds_status_demonic_obsession",
-                    "ds_status_enlightenment",
-                    "ds_status_sanctuary_avatar",
-                    "ds_status_divine_projection",
-                    "ds_status_divine_blessing",
-                    "ds_status_immortal_body",
-                };
-
-                foreach (string abilityTrait in abilityTraits)
+                foreach (string abilityTrait in StatusTraits)
                 {
                     if (actor.hasTrait(abilityTrait))
                     {
@@ -151,24 +164,11 @@ namespace Code.Data
         {
             if (actor == null) return false;
 
-            string[] tierTraits = {
-                "ds_tier_01_awakened", "ds_tier_02_initiate", "ds_tier_03_refined", "ds_tier_04_transformed",
-                "ds_tier_05_controller", "ds_tier_06_domain", "ds_tier_07_materialized", "ds_tier_08_lawbearer",
-                "ds_tier_09_originator", "ds_tier_10_realmbreaker", "ds_tier_11_sanctuary", "ds_tier_12_ascended",
-                "ds_tier_13_truegod"
-            };
-            foreach (string t in tierTraits) if (actor.hasTrait(t)) return true;
-
-            string[] abilityTraits = {
-                "ds_sect_leader", "ds_sect_deputy", "ds_sect_elder", "ds_sect_cadre",
-                "ds_sect_elite", "ds_sect_member", "ds_sect_probation", "ds_sect_founder",
-                "ds_sect_heritage", "ds_sect_guardian", "ds_sect_guest"
-            };
-            foreach (string t in abilityTraits) if (actor.hasTrait(t)) return true;
-
+            // 原版按字符串查询时会把每个未命中的 id 也写入单位缓存。读档时只检查已经持有的特质。
+            foreach (var trait in actor.getTraits())
+                if (trait != null && ModTraits.Contains(trait.id)) return true;
             return false;
         }
-
 
     }
 }

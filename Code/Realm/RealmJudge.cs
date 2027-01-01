@@ -15,16 +15,8 @@ namespace Code.Realm
     {
         private static Actor FindActorById(long id)
         {
-            try
-            {
-                if (World.world == null || World.world.units == null) return null;
-                foreach (Actor actor in World.world.units.units_only_alive)
-                {
-                    if (actor != null && actor.getID() == id) return actor;
-                }
-            }
-            catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
-            return null;
+            Actor actor = ActorLookup.ById(id);
+            return actor != null && actor.isAlive() ? actor : null;
         }
         private static readonly float[] _qiThresholds =
         {

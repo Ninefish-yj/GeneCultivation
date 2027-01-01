@@ -32,9 +32,8 @@ namespace Code.Core
         {
             if (actor == null) return;
             long id = actor.getID();
-            if (!_activeCultivatorSet.Contains(id))
+            if (!_activeIndex.ContainsKey(id))
             {
-                _activeCultivatorSet.Add(id);
                 _activeIndex[id] = _activeCultivatorIds.Count;
                 _activeCultivatorIds.Add(id);
             }
@@ -50,7 +49,6 @@ namespace Code.Core
 
         private static void RemoveActiveId(long id)
         {
-            _activeCultivatorSet.Remove(id);
             int idx;
             if (!_activeIndex.TryGetValue(id, out idx)) return;
             int last = _activeCultivatorIds.Count - 1;
@@ -64,8 +62,6 @@ namespace Code.Core
             _activeIndex.Remove(id);
         }
 
-        private static readonly HashSet<long> _activeCultivatorSet = new HashSet<long>();
-        private static readonly HashSet<long> _rebuildSeen = new HashSet<long>();
 
         public static void RebuildActiveList()
         {
@@ -79,10 +75,8 @@ namespace Code.Core
 
         private static void RebuildActiveListCore()
         {
-            _activeCultivatorSet.Clear();
             _activeCultivatorIds.Clear();
             _activeIndex.Clear();
-            _rebuildSeen.Clear();
             if (!WorldSafe.TryGetAliveUnits(out var units)) return;
 
             int syncedCount = 0;
@@ -92,12 +86,7 @@ namespace Code.Core
                 if (CultivationData.HasAnyModTrait(actor) && CultivationData.SyncFromTraits(actor)) syncedCount++;
                 if (CultivationData.IsAscended(actor) && Code.Realm.RealmJudge.CanAwaken(actor))
                 {
-                    long id = actor.getID();
-                    if (_rebuildSeen.Add(id) && _activeCultivatorSet.Add(id))
-                    {
-                        _activeIndex[id] = _activeCultivatorIds.Count;
-                        _activeCultivatorIds.Add(id);
-                    }
+                    RegisterCultivator(actor);
                 }
             }
             if (syncedCount > 0) DSDebug.Verbose($"RebuildActiveList: 从特质同步了{syncedCount}个单位，活跃超能者={_activeCultivatorIds.Count}");
@@ -139,9 +128,16 @@ namespace Code.Core
             _globalSettledYear = -1;
             _annualStep = AnnualStep.None;
             _annualStepYear = -1;
-            _annualRestartYears = 0;
+            _annualRestartYears.Clear();
+            _settleSnapshot.Clear();
+            _lastHighSpeedSettleTime = -1f;
+            _highSpeedFrame = -1;
+            _capCacheAt = -999f;
+            _awakenCursor = 0;
+            _lastRebuildTime = Time.time;
+            AgeQueue.Clear();
+            UnitSettleQueue.Clear();
             _pendingBreakthrough.Clear();
-            _pendingBreakthroughSet.Clear();
             RebuildActiveList();
         }
 
@@ -154,19 +150,13 @@ namespace Code.Core
 
         public static void ForceAnnualSettlement()
         {
-            ExecuteGlobalAnnualSettlement(true);
-            int guard = 0;
-            while (HasPendingAnnualSteps && guard++ < 24) RunAnnualStep(_annualStep);
+            if (!HasPendingAnnualSteps || _globalSettledYear != GetWorldYear())
+                ExecuteGlobalAnnualSettlement(true);
+            while (HasPendingAnnualSteps) RunAnnualStep(_annualStep);
 
-            var snapshot = new List<long>(_activeCultivatorIds);
-            foreach (long id in snapshot)
-            {
-                Actor actor = FindActorById(id);
-                if (actor != null && actor.isAlive() && CultivationData.IsAscended(actor))
-                {
-                    ExecuteUnitAnnualSettlement(actor);
-                }
-            }
+            // 复用全局步骤已经排入的任务及其补齐标记，高速分组之外的单位也只处理一次。
+            UnitSettleQueue.EnqueueUnitSettlement(_activeCultivatorIds, false);
+            UnitSettleQueue.FlushUnitSettlement(float.PositiveInfinity, int.MaxValue);
         }
 
 

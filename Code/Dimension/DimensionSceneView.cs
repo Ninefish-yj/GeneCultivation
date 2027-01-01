@@ -9,6 +9,7 @@ namespace Code.Dimension
     internal sealed class DimensionSceneView : IDisposable
     {
         private readonly GameObject _root;
+        private bool _visible;
         private readonly Grid _terrain;
         private readonly DimensionSceneEntities _entities;
         private readonly Dictionary<string, TileTypeBase> _types = new Dictionary<string, TileTypeBase>();
@@ -138,9 +139,12 @@ namespace Code.Dimension
         internal void Render(DimensionMapRect bounds, double time, bool visible, long? selected,
             System.Collections.Generic.List<ActorData> visitors, Rect viewport)
         {
-            bool active = _root.activeSelf;
-            bool resumed = visible && !active;
-            if (active != visible) _root.SetActive(visible);
+            bool resumed = visible && !_visible;
+            if (_visible != visible)
+            {
+                _root.SetActive(visible);
+                _visible = visible;
+            }
             if (!visible) return;
             if (_originX != bounds.X || _originY != bounds.Y)
             {

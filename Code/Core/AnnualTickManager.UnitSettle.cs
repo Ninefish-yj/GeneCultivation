@@ -39,21 +39,6 @@ namespace Code.Core
         private static void SettleSingleCultivator(Actor actor)
         {
             Code.Core.Safe.Run("AnnualTick", () => { Code.Realm.HighTierFlight.ClearEnvironmentStatuses(actor); });
-            try
-            {
-                if (Code.Data.CultivationData.GetRealmTier(actor) >= 11)
-                {
-                    bool needLand = Code.Dimension.DimensionRealmManager.IsInDimension(actor);
-                    try
-                    {
-                        var tile = World.world != null ? World.world.GetTileSimple((int)actor.current_position.x, (int)actor.current_position.y) : null;
-                        if (tile != null && tile.Type != null && tile.Type.liquid) needLand = true;
-                    }
-                    catch (System.Exception __safeEx) { Code.Core.Safe.Report("AnnualTick", __safeEx); }
-                }
-            }
-            catch (System.Exception __safeEx) { Code.Core.Safe.Report("AnnualTick", __safeEx); }
-
             Code.Core.Safe.Run("AnnualTick", () => { CultivationData.AddCultivationYear(actor); });
             Code.Core.Safe.Run("AnnualTick", () => { CultivationData.UpdateMaxTurbulence(actor); });
 

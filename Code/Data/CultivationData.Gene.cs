@@ -367,7 +367,9 @@ namespace Code.Data
         {
             var data = actor == null ? null : ActorDataAccessor.GetData(actor);
             if (data == null) return;
-            EnsureCustomDataInitialized(actor);
+            // 普通单位记录年龄只需要整数容器。
+            data.custom_data_int ??= new CustomDataContainer<int>();
+            Code.Core.Persistence.SaveSchema.Migrate(data);
             data.custom_data_int[K_LAST_YEAR] = value;
         }
 

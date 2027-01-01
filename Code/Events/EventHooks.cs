@@ -68,8 +68,6 @@ namespace Code.Events
             LifecycleRegistry.RegisterWorldLoaded("annual.reset_year_tracker",
                 () =>
                 {
-                    AgeQueue.Clear();
-                    UnitSettleQueue.Clear();
                     AnnualTickManager.ResetYearTracker();
                 });
             // 原版切图会复用 MapBox 实例，旧地图的延迟动作、地形还原和单位编号必须在此释放。
@@ -250,7 +248,7 @@ namespace Code.Events
                 if (actor == null) continue;
                 int kills = CultivationData.GetCooldown(actor, "annual_kills");
                 totalKills += kills;
-                CultivationData.SetCooldown(actor, "annual_kills", 0);
+                if (kills != 0) CultivationData.SetCooldown(actor, "annual_kills", 0);
             }
 
             if (totalKills >= warThreshold)

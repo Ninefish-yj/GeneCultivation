@@ -33,6 +33,7 @@ namespace Code.UI
         private struct RankEntry { public long Id; public float Metric; public float Power; }
         private readonly List<RankEntry> _snapshot = new List<RankEntry>();
         private float _snapshotTime = -999f;
+        private MapStats _snapshotWorld;
 
         private CultivationRankWindow()
         {
@@ -48,6 +49,8 @@ namespace Code.UI
         public void Close()
         {
             _visible = false;
+            _snapshot.Clear();
+            _snapshotWorld = null;
             _selectedActorId = -1L;
         }
 
@@ -108,12 +111,21 @@ namespace Code.UI
             float maxMetric = ComputeMaxMetric();
             float rowW = viewport.width - Mathf.Max(16f, GUI.skin.verticalScrollbar.fixedWidth + GUI.skin.verticalScrollbar.margin.left) - 4f;
             if (_snapshot.Count == 0) DrawEmptyState(rowW);
-            for (int i = 0; i < _snapshot.Count; i++)
+            else
             {
-                RankEntry e = _snapshot[i];
-                Actor actor = FindActor(e.Id);
-                if (actor == null || !actor.isAlive()) continue;
-                DrawRankRow(actor, e.Id, i + 1, e.Metric, rowW, maxMetric);
+                float rowHeight = RowH;
+                float stride = rowHeight + UIScale.Px(5f);
+                float height = stride * _snapshot.Count;
+                Rect list = GUILayoutUtility.GetRect(rowW, height, GUILayout.Width(rowW), GUILayout.Height(height));
+                var range = RankFrameLayout.VisibleRows(_snapshot.Count, _scroll.y, viewport.height, stride);
+                for (int i = range.first; i < range.end; i++)
+                {
+                    RankEntry e = _snapshot[i];
+                    Actor actor = FindActor(e.Id);
+                    if (actor == null || !actor.isAlive()) continue;
+                    var row = new Rect(list.x, list.y + stride * i, rowW, rowHeight);
+                    DrawRankRow(actor, e.Id, i + 1, e.Metric, row, maxMetric);
+                }
             }
             GUILayout.Space(UIScale.Px(6f));
             GUILayout.EndScrollView();
@@ -166,7 +178,7 @@ namespace Code.UI
         }
 
 
-        private void DrawRankRow(Actor actor, long id, int rank, float metric, float rowW, float maxMetric)
+        private void DrawRankRow(Actor actor, long id, int rank, float metric, Rect r, float maxMetric)
         {
             int tier = CultivationData.GetRealmTier(actor);
             float qi = CultivationData.GetEnergy(actor);
@@ -174,7 +186,6 @@ namespace Code.UI
             bool selected = _selectedActorId == id;
             bool top3 = rank <= 3;
 
-            Rect r = GUILayoutUtility.GetRect(rowW, RowH, GUILayout.Width(rowW), GUILayout.Height(RowH));
 
             Color indexColor = rank == 1 ? CosmicCanvas.GoldBright
                 : rank == 2 ? new Color32(201, 223, 255, 255)
@@ -201,7 +212,7 @@ namespace Code.UI
             }
             else
             {
-                value = UILocalization.Get("codex_power") + " " + CalculatePower(actor, tier).ToString("F0");
+                value = UILocalization.Get("codex_power") + " " + Power(tier, qi, turbulence).ToString("F0");
                 accent = CosmicCanvas.Gold;
             }
 
@@ -215,13 +226,11 @@ namespace Code.UI
                 catch (Exception e) { Code.Core.Safe.Report("CultivationRankWindo", e); }
             }
 
-            GUILayout.Space(UIScale.Px(5f));
         }
-
 
         private void EnsureFresh()
         {
-            if (Time.unscaledTime - _snapshotTime < 2f && _snapshot.Count > 0) return;
+            if (ReferenceEquals(_snapshotWorld, World.world?.map_stats) && Time.unscaledTime - _snapshotTime < 2f) return;
             RebuildSnapshot();
         }
 
@@ -229,6 +238,7 @@ namespace Code.UI
         {
             _snapshot.Clear();
             _snapshotTime = Time.unscaledTime;
+            _snapshotWorld = World.world?.map_stats;
             try
             {
                 if (World.world == null || World.world.units == null) return;
@@ -240,13 +250,15 @@ namespace Code.UI
                     if (actor == null) continue;
                     long id = actor.getID();
                     if (id <= 0) continue;
-                    Actor check = FindActor(id);
-                    if (check == null || !check.isAlive()) continue;
-                    int tier = CultivationData.GetRealmTier(check);
+                    if (!actor.isAlive()) continue;
+                    int tier = CultivationData.GetRealmTier(actor);
                     if (tier <= 0) continue;
-                    float metric = ComputeMetricFor(check, tier);
+                    float turbulence = CultivationData.GetTurbulence(actor);
+                    float power = Power(tier, CultivationData.GetEnergy(actor), turbulence);
+                    float metric = _sortMode == 1 ? tier :
+                        _sortMode == 2 ? turbulence : power;
                     if (metric < 0f) continue;
-                    _snapshot.Add(new RankEntry { Id = id, Metric = metric, Power = CalculatePower(check, tier) });
+                    _snapshot.Add(new RankEntry { Id = id, Metric = metric, Power = power });
                 }
             }
             catch (Exception e) { Code.Core.Safe.Report("CultivationRankWindo", e); }
@@ -267,25 +279,8 @@ namespace Code.UI
             return max > 0f ? max : 1f;
         }
 
-        private float ComputeMetricFor(Actor actor, int tier)
-        {
-            if (actor == null || !actor.isAlive()) return -1f;
-            switch (_sortMode)
-            {
-                case 1: return tier;
-                case 2: return CultivationData.GetTurbulence(actor);
-                default: return CalculatePower(actor, tier);
-            }
-        }
-
-        private static float CalculatePower(Actor actor, int tier)
-        {
-            float num = tier * 1000f;
-            float qi = CultivationData.GetEnergy(actor);
-            float turbulence = CultivationData.GetTurbulence(actor);
-            return Mathf.Max(0f, num + qi - turbulence * 5f);
-        }
-
+        private static float Power(int tier, float qi, float turbulence) =>
+            Mathf.Max(0f, tier * 1000f + qi - turbulence * 5f);
 
         private string FormatMetric(float m)
         {

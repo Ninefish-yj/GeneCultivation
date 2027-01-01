@@ -60,10 +60,13 @@ namespace Code.Dimension
 
         private static void RemoveActorFromOtherSpaces(long pActorId, UnitDimensionSpace pKeep)
         {
+            if (_residents.Host(_spaces, pActorId) == null) return;
             foreach (UnitDimensionSpace s in _spaces.Values)
             {
                 if (s == pKeep || s.Residents == null) continue;
-                if (s.Residents.Remove(pActorId)) RefreshPresence(pActorId);
+                if (!s.Residents.Remove(pActorId)) continue;
+                _residents.Invalidate();
+                RefreshPresence(pActorId);
             }
         }
 
@@ -244,6 +247,7 @@ namespace Code.Dimension
 
             string heirAbility = EnsureOwnerAbilityId(heir);
             DimensionSpaceMigration.TransferOwnership(_spaces, pSpace, pHeirId);
+            _residents.Invalidate();
             pSpace.OwnerName = newName;
             pSpace.OwnerAbilityId = heirAbility;
             RefreshPresence(pHeirId);
@@ -276,6 +280,7 @@ namespace Code.Dimension
 
             QueueAccretion(pSpace);
             _spaces.Remove(oldOwnerId);
+            _residents.Invalidate();
 
             int expelled = 0;
             var affected = new List<long>();
@@ -318,6 +323,7 @@ namespace Code.Dimension
         {
             if (pSpace == null || pSpace.Residents == null) return;
             if (!pSpace.Residents.Remove(pActorId)) return;
+            _residents.Invalidate();
             RefreshPresence(pActorId);
             if (pNotify)
             {
@@ -538,6 +544,7 @@ namespace Code.Dimension
             }
 
             space.Residents.Add(pTargetId);
+            _residents.Invalidate();
             CultivationData.SetInDimensionSpace(target, true);
             NotifyRecord(DSEventType.System, "dim_evt_resident_join_title", "dim_evt_resident_join_desc",
                 targetName, pTargetId, targetName, ownerName, stageName);
@@ -572,6 +579,7 @@ namespace Code.Dimension
             if (space.Residents != null && space.Residents.Contains(pTargetId))
             {
                 space.Residents.Remove(pTargetId);
+                _residents.Invalidate();
                 RefreshPresence(pTargetId);
             }
             string targetName = target != null ? Code.Realm.TitleSuffixManager.GetBaseName(target) : pTargetId.ToString();

@@ -8,44 +8,31 @@ namespace Code.Core
 {
     public static class AgeQueue
     {
-        private const int MaxAgeQueue = 8192;
-        private static readonly HashSet<Actor> _ageQueueSet = new HashSet<Actor>();
-        private static readonly List<Actor> _ageQueue = new List<Actor>(256);
+        private static readonly AnnualWorkQueue _ageQueue = new AnnualWorkQueue();
 
         internal static int Count { get { return _ageQueue.Count; } }
 
         internal static void Clear()
         {
             _ageQueue.Clear();
-            _ageQueueSet.Clear();
         }
 
         public static void QueueAgeTick(Actor actor)
         {
             if (actor == null) return;
-            if (!_ageQueueSet.Add(actor)) return;
-            if (_ageQueue.Count >= MaxAgeQueue)
-            {
-                Clear();
-                return;
-            }
-            _ageQueue.Add(actor);
+            _ageQueue.Enqueue(actor.getID());
         }
 
 
         public static void DrainAgeQueue(float pMsBudget, int pMaxItems = 512)
         {
             if (_ageQueue.Count == 0) return;
-            float start = Time.realtimeSinceStartup;
-            float budgetSec = Mathf.Max(0.1f, pMsBudget) * 0.001f;
+            var timer = WorkTimer.Start();
             int done = 0;
             while (_ageQueue.Count > 0 && done < pMaxItems)
             {
-                if (done > 0 && Time.realtimeSinceStartup - start >= budgetSec) break;
-                int last = _ageQueue.Count - 1;
-                Actor actor = _ageQueue[last];
-                _ageQueue.RemoveAt(last);
-                _ageQueueSet.Remove(actor);
+                if (done > 0 && timer.ElapsedMs >= pMsBudget) break;
+                Actor actor = ActorLookup.ById(_ageQueue.Dequeue(out _));
                 done++;
                 try { OnActorAgeUpdated(actor); }
                 catch (Exception e) { Code.Core.Safe.Report("AgeQueue", e); }
@@ -53,7 +40,8 @@ namespace Code.Core
         }
 
 
-        public static bool OnActorAgeUpdated(Actor actor)        {
+        public static bool OnActorAgeUpdated(Actor actor)
+        {
             if (actor == null || !actor.isAlive()) return false;
             if (World.world == null) return false;
 

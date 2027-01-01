@@ -39,6 +39,14 @@ namespace Code.UI
     /// <summary>切换分辨率时重算排行窗口尺寸，拖动后仅约束位置。</summary>
     internal static class RankFrameLayout
     {
+        // 留出上下各一行，覆盖滚动时的半行与边缘装饰。结束下标不含在范围内。
+        internal static (int first, int end) VisibleRows(int count, float offset, float height, float stride)
+        {
+            int first = Math.Max(0, (int)Math.Floor(offset / stride) - 1);
+            int end = Math.Min(count, (int)Math.Ceiling((offset + height) / stride) + 1);
+            return (Math.Min(count, first), Math.Max(0, end));
+        }
+
         public static UiBox Resolve(UiBox safe, float scale, float x, float y, bool center)
         {
             float inset = Math.Min(20f, Math.Min(safe.W, safe.H) * 0.025f);

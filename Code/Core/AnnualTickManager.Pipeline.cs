@@ -20,21 +20,36 @@ namespace Code.Core
         {
             None = 0,
             Misc,
+            Hooks,
+            Dominator,
+            Events,
+            Religion,
+            Summon,
             Awaken,
             Lava,
             ProtoEvo,
             Enqueue,
             Disaster,
-            Tail,
+            Dimensions,
+            Mechanics,
+            RealmEvents,
+            Titles,
+            Faith,
+            Found,
+            Conscription,
+            Aggro,
+            OrphanKingdoms,
             Done,
         }
 
         private static AnnualStep _annualStep = AnnualStep.None;
         private static int _annualStepYear;
-        private static int _annualRestartYears;
+        private static readonly Queue<int> _annualRestartYears = new Queue<int>(3);
+        private static readonly List<long> _settleSnapshot = new List<long>();
 
         public static bool HasPendingAnnualSteps => _annualStep != AnnualStep.None && _annualStep != AnnualStep.Done;
 
+        public static int AnnualStepCount => (int)AnnualStep.Done - 1;
         public static int AnnualStepIndex => (int)_annualStep;
 
         internal static void ExecuteGlobalAnnualSettlement(bool force = false)
@@ -48,6 +63,7 @@ namespace Code.Core
         {
             int year = GetWorldYear();
 
+            if (!force && year >= 0 && _globalSettledYear == year) return;
             if (IsHighSpeed && !force)
             {
                 float now = Time.unscaledTime;
@@ -55,63 +71,69 @@ namespace Code.Core
                 if (_lastHighSpeedSettleTime > 0f && now - _lastHighSpeedSettleTime < settleInterval) return;
                 _lastHighSpeedSettleTime = now;
             }
-            else
-            {
-                if (!force && year >= 0 && _globalSettledYear == year) return;
-            }
-
+            if (year >= 0) _globalSettledYear = year;
             if (HasPendingAnnualSteps)
             {
-                if (_annualRestartYears < 3) _annualRestartYears++;
+                if (_annualRestartYears.Count < 3) _annualRestartYears.Enqueue(year);
                 return;
             }
 
-            if (year >= 0) _globalSettledYear = year;
-
             _annualStepYear = year;
             _annualStep = AnnualStep.Misc;
-            _annualRestartYears = 0;
             DSDebug.Verbose($"===== 全局年度结算开始（分帧，第{year}年） =====");
         }
 
         public static void DrainAnnualSteps(float pMsBudget)
         {
             if (!HasPendingAnnualSteps) return;
-            float start = Time.realtimeSinceStartup;
-            float budgetSec = Mathf.Max(0.5f, pMsBudget) * 0.001f;
+            var timer = WorkTimer.Start();
             while (HasPendingAnnualSteps)
             {
                 RunAnnualStep(_annualStep);
-                if (Time.realtimeSinceStartup - start >= budgetSec) break;
+                if (timer.ElapsedMs >= pMsBudget) break;
             }
         }
 
         private static void RunAnnualStep(AnnualStep step)
         {
+            long start = PerfMeter.Begin();
             try
             {
                 switch (step)
                 {
-                    case AnnualStep.Misc: StepMisc(); break;
-                    case AnnualStep.Awaken: StepAwaken(); break;
-                    case AnnualStep.Lava: StepLava(); break;
-                    case AnnualStep.ProtoEvo: StepProtoEvo(); break;
+                    case AnnualStep.Misc: CleanupInactiveCultivators(); break;
+                    case AnnualStep.Hooks: Events.EventHooks.CheckAndHookNewActors(); break;
+                    case AnnualStep.Dominator: CheckDominatorAlive(); Realm.RealmJudge.EnsureInauguralDominator(); break;
+                    case AnnualStep.Events: Events.EventHooks.OnAnnualTick(); break;
+                    case AnnualStep.Religion: Code.Realm.ReligionRecallRite.BackfillAll(); break;
+                    case AnnualStep.Summon: Code.Realm.PantheonSummon.AnnualSummonCheck(); break;
+                    case AnnualStep.Awaken: AwakenMortals(0.006f); break;
+                    case AnnualStep.Lava: Code.Combat.DSTerrainDestruction.CoolOldLava(); break;
+                    case AnnualStep.ProtoEvo: Code.Realm.AbilityCodex.AbilityCodexEvolution.AnnualSweep(); break;
                     case AnnualStep.Enqueue: StepEnqueue(); break;
-                    case AnnualStep.Disaster: StepDisaster(); break;
-                    case AnnualStep.Tail: StepTail(); break;
+                    case AnnualStep.Disaster: if (GeneCultivationConfig.EnableDisasterSystem) Disaster.DisasterManager.OnAnnualTick(); break;
+                    case AnnualStep.Dimensions: Dimension.DimensionRealmManager.OnAnnualTick(); break;
+                    case AnnualStep.Mechanics: Realm.RealmMechanics.OnAnnualTick(); break;
+                    case AnnualStep.RealmEvents: if (GeneCultivationConfig.EnableRealmEvents) Realm.RealmEvents.OnAnnualTick(); break;
+                    case AnnualStep.Titles: Realm.TitleSuffixManager.OnAnnualTick(); break;
+                    case AnnualStep.Faith: Realm.VanillaIntegration.AnnualFaithSettlement(); break;
+                    case AnnualStep.Found: AutoFoundSects(); break;
+                    case AnnualStep.Conscription: Realm.ConscriptionService.OnAnnualTick(new List<long>(_activeCultivatorIds)); break;
+                    case AnnualStep.Aggro: Realm.HighTierAggroService.OnAnnualTick(new List<long>(_activeCultivatorIds)); break;
+                    case AnnualStep.OrphanKingdoms: Realm.OrphanKingdomService.OnAnnualTick(); break;
                 }
             }
             catch (Exception e)
             { Code.Core.Safe.Report("AnnualTick", e); }
+            finally { PerfMeter.End(SectionFor(step), start); }
 
-            _annualStep = NextStep(step);
+            _annualStep = step + 1;
             if (_annualStep == AnnualStep.Done)
             {
                 DSDebug.Verbose($"===== 全局年度结算完成，活跃超能者={_activeCultivatorIds.Count} =====");
-                if (_annualRestartYears > 0)
+                if (_annualRestartYears.Count > 0)
                 {
-                    _annualRestartYears--;
-                    _annualStepYear = GetWorldYear();
+                    _annualStepYear = _annualRestartYears.Dequeue();
                     _annualStep = AnnualStep.Misc;
                 }
                 else
@@ -121,123 +143,33 @@ namespace Code.Core
             }
         }
 
-        private static AnnualStep NextStep(AnnualStep step)
+        private static PerfMeter.Section SectionFor(AnnualStep step)
         {
             switch (step)
             {
-                case AnnualStep.Misc: return AnnualStep.Awaken;
-                case AnnualStep.Awaken: return AnnualStep.Lava;
-                case AnnualStep.Lava: return AnnualStep.ProtoEvo;
-                case AnnualStep.ProtoEvo: return AnnualStep.Enqueue;
-                case AnnualStep.Enqueue: return AnnualStep.Disaster;
-                case AnnualStep.Disaster: return AnnualStep.Tail;
-                default: return AnnualStep.Done;
+                case AnnualStep.Awaken: return PerfMeter.Section.AnnualAwaken;
+                case AnnualStep.Lava: return PerfMeter.Section.AnnualLava;
+                case AnnualStep.ProtoEvo: return PerfMeter.Section.AnnualProtoEvo;
+                case AnnualStep.Disaster: return PerfMeter.Section.AnnualDisaster;
+                case AnnualStep.Dimensions: return PerfMeter.Section.DimensionAnnual;
+                default: return step >= AnnualStep.Mechanics ? PerfMeter.Section.AnnualTitle : PerfMeter.Section.AnnualMisc;
             }
-        }
-
-
-        private static void StepMisc()
-        {
-            long t0 = PerfMeter.Begin();
-            try
-            {
-                CleanupInactiveCultivators();
-                Events.EventHooks.CheckAndHookNewActors();
-
-                try { CheckDominatorAlive(); } catch (Exception e) { Code.Core.Safe.Report("AnnualTick", e); }
-
-                try { Realm.RealmJudge.EnsureInauguralDominator(); } catch (Exception e) { Code.Core.Safe.Report("AnnualTick", e); }
-
-                Events.EventHooks.OnAnnualTick();
-
-                Code.Core.Safe.Run("AnnualTick", () => { Code.Realm.ReligionRecallRite.BackfillAll(); });
-                        try { Code.Realm.PantheonSummon.AnnualSummonCheck(); }
-                catch (System.Exception dsEx) { Code.Core.Safe.Report("AnnualTick", dsEx); }
-            }
-            finally { PerfMeter.End(PerfMeter.Section.AnnualMisc, t0); }
-        }
-
-        private static void StepAwaken()
-        {
-            long t0 = PerfMeter.Begin();
-            try { AwakenMortals(0.006f); }
-            finally { PerfMeter.End(PerfMeter.Section.AnnualAwaken, t0); }
-        }
-
-        private static void StepLava()
-        {
-            long t0 = PerfMeter.Begin();
-            try
-            {
-                Code.Core.Safe.Run("AnnualTick", () => { Code.Combat.DSTerrainDestruction.CoolOldLava(); });
-            }
-            finally { PerfMeter.End(PerfMeter.Section.AnnualLava, t0); }
-        }
-
-        private static void StepProtoEvo()
-        {
-            long t0 = PerfMeter.Begin();
-            try
-            {
-                try { Code.Realm.AbilityCodex.AbilityCodexEvolution.AnnualSweep(); }
-                catch (System.Exception dsEx) { Code.Core.Safe.Report("AnnualTick", dsEx); }
-            }
-            finally { PerfMeter.End(PerfMeter.Section.AnnualProtoEvo, t0); }
         }
 
         private static void StepEnqueue()
         {
             int year = _annualStepYear;
-            var snapshot = new List<long>(_activeCultivatorIds);
-            if (IsHighSpeed && snapshot.Count > 100)
+            var snapshot = _settleSnapshot;
+            snapshot.Clear();
+            if (IsHighSpeed && _activeCultivatorIds.Count > 100)
             {
-                int group = year % 2;
-                var filtered = new List<long>(snapshot.Count / 2 + 1);
-                for (int i = 0; i < snapshot.Count; i++)
-                {
-                    if ((i % 2) == group) filtered.Add(snapshot[i]);
-                }
-                snapshot = filtered;
+                for (int i = year & 1; i < _activeCultivatorIds.Count; i += 2)
+                    snapshot.Add(_activeCultivatorIds[i]);
             }
+            else snapshot.AddRange(_activeCultivatorIds);
             Code.Core.Safe.Run("AnnualTick", () => { Code.Sect.SectManager.CleanupEmptySects(); });
             bool runBackfill = snapshot.Count < 200 || (year % 3 == 0);
             EnqueueUnitSettlement(snapshot, runBackfill);
-        }
-
-        private static void StepDisaster()
-        {
-            long t0 = PerfMeter.Begin();
-            try
-            {
-                if (Code.Core.GeneCultivationConfig.EnableDisasterSystem) Disaster.DisasterManager.OnAnnualTick();
-                Dimension.DimensionRealmManager.OnAnnualTick();
-            }
-            finally { PerfMeter.End(PerfMeter.Section.AnnualDisaster, t0); }
-        }
-
-        private static void StepTail()
-        {
-            long t0 = PerfMeter.Begin();
-            try
-            {
-                Realm.RealmMechanics.OnAnnualTick();
-                if (Code.Core.GeneCultivationConfig.EnableRealmEvents) Realm.RealmEvents.OnAnnualTick();
-                Realm.TitleSuffixManager.OnAnnualTick();
-
-                Realm.VanillaIntegration.AnnualFaithSettlement();
-
-                AutoFoundSects();
-
-                try { Realm.ConscriptionService.OnAnnualTick(new List<long>(_activeCultivatorIds)); }
-                catch (System.Exception dsEx) { Code.Core.Safe.Report("AnnualTick", dsEx); }
-
-                try { Realm.HighTierAggroService.OnAnnualTick(new List<long>(_activeCultivatorIds)); }
-                catch (System.Exception dsEx) { Code.Core.Safe.Report("AnnualTick", dsEx); }
-
-                try { Realm.OrphanKingdomService.OnAnnualTick(); }
-                catch (System.Exception dsEx) { Code.Core.Safe.Report("AnnualTick", dsEx); }
-            }
-            finally { PerfMeter.End(PerfMeter.Section.AnnualTitle, t0); }
         }
 
         private static void CheckDominatorAlive()

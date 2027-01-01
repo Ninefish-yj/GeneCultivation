@@ -41,6 +41,8 @@ namespace Code.Core
             FxDomainAura,
             FxDash,
             FxWarmUp,
+            DimensionAnnual,
+            DimensionFrame,
             Count
         }
 
@@ -180,7 +182,9 @@ namespace Code.Core
                 case Section.AnnualAwaken: return "年度·凡人觉醒";
                 case Section.AnnualLava: return "年度·岩浆冷却";
                 case Section.AnnualProtoEvo: return "年度·超能进阶";
-                case Section.AnnualDisaster: return "年度·灾变+维度";
+                case Section.AnnualDisaster: return "年度·灾变";
+                case Section.DimensionAnnual: return "年度·维度";
+                case Section.DimensionFrame: return "维度·模拟与绘制";
                 case Section.AnnualTitle: return "年度·称号/组织/信仰";
                 case Section.AwakenUnit: return "年度·觉醒单体";
                 case Section.FxScheduled: return "导演·延迟调度";

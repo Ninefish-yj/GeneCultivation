@@ -6,6 +6,16 @@ namespace GeneCultivation.Tests.UI
 {
     public class AbilityTreeFrameLayoutTests
     {
+        [Fact]
+        public void RankScrollDrawsOnlyVisibleRowsAndOneNeighborPerSide()
+        {
+            Assert.Equal((0, 0), RankFrameLayout.VisibleRows(0, 0, 400, 60));
+            Assert.Equal((0, 8), RankFrameLayout.VisibleRows(30000, 0, 400, 60));
+            Assert.Equal((999, 1008), RankFrameLayout.VisibleRows(30000, 60012, 400, 60));
+            Assert.Equal((29998, 30000), RankFrameLayout.VisibleRows(30000, 29999 * 60, 400, 60));
+            Assert.Equal((3, 3), RankFrameLayout.VisibleRows(3, 600, 400, 60));
+        }
+
         [Theory]
         [InlineData(1920, 1080, 1f)]
         [InlineData(1280, 720, 1.5f)]

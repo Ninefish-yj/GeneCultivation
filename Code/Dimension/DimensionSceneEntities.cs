@@ -19,6 +19,7 @@ namespace Code.Dimension
         private sealed class View
         {
             internal ulong Seen;
+            internal bool Selected;
             internal SpriteRenderer Body, Head;
             internal Sprite Current;
             internal ActorAsset Actor;

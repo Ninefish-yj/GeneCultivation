@@ -15,9 +15,10 @@ namespace Code.Dimension
                 view?.Remove();
                 _views[data] = view = next;
             }
-            var tint = selected ? new Color(0.44f, 1f, 0.95f) : Color.white;
-            if (view.Body.color != tint)
+            if (view.Selected != selected)
             {
+                view.Selected = selected;
+                var tint = selected ? new Color(0.44f, 1f, 0.95f) : Color.white;
                 view.Body.color = tint;
                 if (view.Head != null) view.Head.color = tint;
             }
@@ -43,7 +44,7 @@ namespace Code.Dimension
             else
                 sprite = Frame(view.Animation.idle.frames, time, asset.animation_idle_speed, data);
             if (sprite == null) throw new InvalidDataException("维度单位缺少原版图像 " + asset.id);
-            if (view.Current == sprite) return;
+            if (ReferenceEquals(view.Current, sprite)) return;
             view.Body.sprite = view.Current = sprite;
             if (view.Head == null) return;
             var frame = view.Animation.dict_frame_data[sprite.name];

@@ -24,6 +24,9 @@ namespace Code.Combat.AI
 
         internal static readonly Dictionary<Actor, float> _readCooldown = new Dictionary<Actor, float>();
         internal static readonly Dictionary<Actor, CounterState> _counters = new Dictionary<Actor, CounterState>();
+        private static readonly List<Actor> _counterKeys = new List<Actor>(32);
+        private static readonly List<Actor> _finishedCounters = new List<Actor>(16);
+        private static readonly List<Actor> _deadCooldowns = new List<Actor>(16);
 
 
         public static float TryBlock(Actor victim, Actor attacker, float damage, float maxHp)
@@ -56,41 +59,38 @@ namespace Code.Combat.AI
         {
             if (_counters.Count == 0) return;
             float now = Time.unscaledTime;
-            List<Actor> done = null;
-            var counterKeys = new List<Actor>(_counters.Keys);
-            for (int ci = 0; ci < counterKeys.Count; ci++)
+            _counterKeys.Clear();
+            _finishedCounters.Clear();
+            foreach (Actor key in _counters.Keys) _counterKeys.Add(key);
+            for (int ci = 0; ci < _counterKeys.Count; ci++)
             {
-                Actor kvKey = counterKeys[ci];
+                Actor kvKey = _counterKeys[ci];
                 if (!_counters.TryGetValue(kvKey, out CounterState kvValue)) continue;
-                var kv = new System.Collections.Generic.KeyValuePair<Actor, CounterState>(kvKey, kvValue);
-                CounterState s = kv.Value;
+                CounterState s = kvValue;
                 if (s == null || s.Target == null || !s.Target.isAlive())
                 {
-                    if (done == null) done = new List<Actor>();
-                    done.Add(kv.Key);
+                    _finishedCounters.Add(kvKey);
                     continue;
                 }
                 if (now >= s.Until)
                 {
-                    if (done == null) done = new List<Actor>();
-                    done.Add(kv.Key);
+                    _finishedCounters.Add(kvKey);
                     continue;
                 }
                 if (now < s.Until - CounterWindow + CounterTiming) continue;
-                if (done == null) done = new List<Actor>();
-                done.Add(kv.Key);
-                CounterStrike(kv.Key, s.Target);
+                _finishedCounters.Add(kvKey);
+                CounterStrike(kvKey, s.Target);
             }
-            if (done != null)
-            {
-                for (int i = 0; i < done.Count; i++) _counters.Remove(done[i]);
-            }
+            for (int i = 0; i < _finishedCounters.Count; i++) _counters.Remove(_finishedCounters[i]);
+            _counterKeys.Clear();
+            _finishedCounters.Clear();
             if (_readCooldown.Count > 0)
             {
-                List<Actor> dead = null;
+                _deadCooldowns.Clear();
                 foreach (var k in _readCooldown.Keys)
-                    if (k == null || !k.isAlive()) { if (dead == null) dead = new List<Actor>(); dead.Add(k); }
-                if (dead != null) for (int i = 0; i < dead.Count; i++) _readCooldown.Remove(dead[i]);
+                    if (k == null || !k.isAlive()) _deadCooldowns.Add(k);
+                for (int i = 0; i < _deadCooldowns.Count; i++) _readCooldown.Remove(_deadCooldowns[i]);
+                _deadCooldowns.Clear();
             }
         }
 

@@ -15,15 +15,13 @@ public class ActorData
 public sealed partial class Actor
 {
     public ActorData data = new ActorData();
+    public readonly BaseStats stats = new BaseStats();
 }
+
+public sealed class BaseStats { }
 
 namespace Code.Data
 {
-    public static class ActorDataAccessor
-    {
-        public static ActorData GetData(Actor actor) => actor?.data;
-    }
-
     public static partial class CultivationData
     {
         public static void EnsureCustomDataInitialized(Actor actor)

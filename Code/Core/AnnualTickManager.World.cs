@@ -101,16 +101,7 @@ namespace Code.Core
                 Actor actor = FindActorById(id);
                 if (actor == null || !actor.isAlive())
                 {
-                    _activeCultivatorSet.Remove(id);
-                    int last = _activeCultivatorIds.Count - 1;
-                    if (i != last)
-                    {
-                        long moved = _activeCultivatorIds[last];
-                        _activeCultivatorIds[i] = moved;
-                        _activeIndex[moved] = i;
-                    }
-                    _activeCultivatorIds.RemoveAt(last);
-                    _activeIndex.Remove(id);
+                    RemoveActiveId(id);
                 }
             }
         }
@@ -186,7 +177,7 @@ namespace Code.Core
 
         public static bool HasPendingUnitWork => UnitSettleQueue.HasPendingUnitWork;
         public static int PendingUnitCount => UnitSettleQueue.PendingUnitCount;
-        public static int DroppedUnitSettleCount => UnitSettleQueue.DroppedUnitSettleCount;
+        public static int MergedUnitSettleCount => UnitSettleQueue.MergedUnitSettleCount;
         public static void EnqueueUnitSettlement(List<long> pIds, bool pRunBackfill) { UnitSettleQueue.EnqueueUnitSettlement(pIds, pRunBackfill); }
         public static void FlushUnitSettlement(float pMsBudget, int pHardCap = 400) { UnitSettleQueue.FlushUnitSettlement(pMsBudget, pHardCap); }
         public static void QueueAgeTick(Actor actor) { AgeQueue.QueueAgeTick(actor); }

@@ -27,7 +27,9 @@ namespace Code.Realm.AbilityCodex
         private static float _scanClock;
         private static int _rotation;
         private static readonly List<TechniqueDef> Defs = new List<TechniqueDef>(64);
-        private static readonly List<TechniqueRow> Rows = new List<TechniqueRow>(64);
+        // 技巧库按身份静态分组。每轮战斗沿用缓存，避免逐人遍历全量技巧定义。
+        private static readonly Dictionary<string, List<TechniqueRow>> RowsByIdentity =
+            new Dictionary<string, List<TechniqueRow>>(System.StringComparer.Ordinal);
 
         /// <summary>情境选招的「上一招」记忆：用于同招连放降权（不落盘，单位死后清）。</summary>
         private sealed class CastMemory
@@ -70,22 +72,26 @@ namespace Code.Realm.AbilityCodex
             if (gate != null && gate.LastCastAt > 0f && now - gate.LastCastAt < PerCasterGap) return false;
 
             float hpRatio = pCaster.getHealthRatio();
-            TechniqueDb.CollectForActor(pCaster, Defs);
-            Rows.Clear();
-            for (int i = 0; i < Defs.Count; i++)
+            if (!RowsByIdentity.TryGetValue(identity.Id, out var actorRows))
             {
-                TechniqueDef def = Defs[i];
-                if (def == null || TechniqueDb.IsDomain(def)) continue;
-                TechniqueRow row = TechniqueRoster.Find(def.Id);
-                if (row.Id == null || !TechniqueCombatRule.IsCombatCandidate(row)) continue;
-                Rows.Add(row);
+                TechniqueDb.CollectForEntry(identity, Defs);
+                actorRows = new List<TechniqueRow>(Defs.Count);
+                for (int i = 0; i < Defs.Count; i++)
+                {
+                    TechniqueDef def = Defs[i];
+                    if (def == null || TechniqueDb.IsDomain(def)) continue;
+                    TechniqueRow row = TechniqueRoster.Find(def.Id);
+                    if (row.Id == null || !TechniqueCombatRule.IsCombatCandidate(row)) continue;
+                    actorRows.Add(row);
+                }
+                RowsByIdentity.Add(identity.Id, actorRows);
             }
-            if (Rows.Count == 0) return false;
+            if (actorRows.Count == 0) return false;
 
             // 情境快照 → 打分择优（与旧轮转同一资格口径；旧规则保留可回退）。
             TechniqueCombatSituation situation = BuildSituation(pCaster, enemy, enemyDist, tier, hpRatio);
             float rageNow = RageSystem.Current(pCaster, Time.realtimeSinceStartup);
-            int idx = TechniqueCombatSituationRules.SelectBestIndex(Rows, situation,
+            int idx = TechniqueCombatSituationRules.SelectBestIndex(actorRows, situation,
                 r => TechniqueDomainCast.CooldownReady(pCaster, TechniqueDb.Get(r.Id)),
                 r =>
                 {
@@ -96,7 +102,7 @@ namespace Code.Realm.AbilityCodex
                 _rotation);
             if (idx < 0) return false;
 
-            TechniqueRow picked = Rows[idx];
+            TechniqueRow picked = actorRows[idx];
             // 治疗/净化不空放：血量没掉到 88% 以下先留给别的招式。
             if ((picked.EffectKind == AbilityEffectKind.Heal || picked.EffectKind == AbilityEffectKind.Utility)
                 && hpRatio >= 0.88f)

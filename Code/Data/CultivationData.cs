@@ -36,58 +36,15 @@ namespace Code.Data
         private const string K_DIVINE_FLAW = Code.Core.Persistence.SaveKeys.DivineFlaw;
 
 
-        private static string SafeGetActorName(Actor actor)
-        {
-            if (actor == null) return "null";
-            try { return actor.getName(); }
-            catch (System.Exception __safeEx) { Code.Core.Safe.Report("CultivationData", __safeEx); return "Actor#" + actor.getID(); }
-        }
-
         public static void EnsureCustomDataInitialized(Actor actor)
         {
-            if (actor == null) return;
             var data = ActorDataAccessor.GetData(actor);
             if (data == null) return;
-
-            string actorName = SafeGetActorName(actor);
-
-            try
-            {
-                if (data.custom_data_float == null)
-                {
-                    data.custom_data_float = new CustomDataContainer<float>();
-                }
-            }
-            catch (System.Exception __dsEx) { Code.Core.Safe.Report("CultivationData", __dsEx); }
-
-            try
-            {
-                if (data.custom_data_int == null)
-                {
-                    data.custom_data_int = new CustomDataContainer<int>();
-                }
-            }
-            catch (System.Exception __dsEx) { Code.Core.Safe.Report("CultivationData", __dsEx); }
-
-            try
-            {
-                if (data.custom_data_string == null)
-                {
-                    data.custom_data_string = new CustomDataContainer<string>();
-                }
-            }
-            catch (System.Exception __dsEx) { Code.Core.Safe.Report("CultivationData", __dsEx); }
-
-            try
-            {
-                if (data.custom_data_bool == null)
-                {
-                    data.custom_data_bool = new CustomDataContainer<bool>();
-                }
-            }
-            catch (System.Exception __dsEx) { Code.Core.Safe.Report("CultivationData", __dsEx); }
-
-            Code.Core.Safe.Run("CultivationData", () => { Code.Core.Persistence.SaveSchema.Migrate(data); });
+            data.custom_data_float ??= new CustomDataContainer<float>();
+            data.custom_data_int ??= new CustomDataContainer<int>();
+            data.custom_data_string ??= new CustomDataContainer<string>();
+            data.custom_data_bool ??= new CustomDataContainer<bool>();
+            Code.Core.Persistence.SaveSchema.Migrate(data);
         }
 
         private static ActorData GetDataOnce(Actor actor)

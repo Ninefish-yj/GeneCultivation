@@ -207,9 +207,9 @@ namespace Code.UI
             DrawStatusRow(T("性能档位", "Perf Tier"), $"{PerfGovernor.Current}{(UILocalization.IsEnglishUI ? " (budget " : "（预算 ")}{PerfGovernor.ProcessBudget}{(UILocalization.IsEnglishUI ? " units/frame)" : " 单位/帧）")}"
                 + (PerfGovernor.IsInFreezeHold ? T(" · 冻结保持中", " · Freeze hold") : ""),
                 PerfGovernor.Current == PerfGovernor.Tier.Full ? Color.green : (PerfGovernor.Current == PerfGovernor.Tier.UltraLow ? Color.red : Color.yellow));
-            DrawStatusRow(T("结算队列", "Settle Queue"), T("待办=", "Pending=") + PerfMeterSafe(() => AnnualTickManager.PendingUnitCount) + T(" 丢弃累计=", " Dropped=") + PerfMeterSafe(() => AnnualTickManager.DroppedUnitSettleCount),
+            DrawStatusRow(T("结算队列", "Settle Queue"), T("待办=", "Pending=") + PerfMeterSafe(() => AnnualTickManager.PendingUnitCount) + T(" 合并累计=", " Merged=") + PerfMeterSafe(() => AnnualTickManager.MergedUnitSettleCount),
                 AnnualTickManager.PendingUnitCount > 600 ? Color.yellow : Color.white);
-            DrawStatusRow(T("年度管线", "Annual Pipeline"), AnnualTickManager.HasPendingAnnualSteps ? T("进行中", "Running") + $" step={AnnualTickManager.AnnualStepIndex}/8" : T("空闲", "Idle"),
+            DrawStatusRow(T("年度管线", "Annual Pipeline"), AnnualTickManager.HasPendingAnnualSteps ? T("进行中", "Running") + $" step={AnnualTickManager.AnnualStepIndex}/{AnnualTickManager.AnnualStepCount}" : T("空闲", "Idle"),
                 AnnualTickManager.HasPendingAnnualSteps ? Color.yellow : Color.white);
             DrawStatusRow(T("存活粒子", "Live Fx"), PerfMeterSafe(() => Code.Combat.Fx.CombatFxCore.Live).ToString(),
                 Code.Combat.Fx.CombatFxCore.Live > 400 ? Color.yellow : Color.white);

@@ -27,6 +27,7 @@
     <Compile Include="../Code/Realm/Genome/GenomeEditorChromosomes.cs" Link="Source/GenomeEditorChromosomes.cs" />
     <Compile Include="../Code/Realm/Genome/GenomeBasePairing.cs" Link="Source/GenomeBasePairing.cs" />
     <Compile Include="../Code/Realm/Genome/GeneRegulationCore.cs" Link="Source/GeneRegulationCore.cs" />
+    <Compile Include="../Code/Core/AnnualWorkQueue.cs" Link="Source/AnnualWorkQueue.cs" />
     <Compile Include="../Code/Core/Safe.cs" Link="Source/Safe.cs" />
     <Compile Include="../Code/Core/AtomicFile.cs" Link="Source/AtomicFile.cs" />
     <Compile Include="../Code/Core/SidecarSchema.cs" Link="Source/SidecarSchema.cs" />
@@ -47,9 +48,11 @@
     <Compile Include="../Code/Combat/TerrainRewrite/TerrainGridSim.cs" Link="Source/TerrainRewrite/TerrainGridSim.cs" />
     <Compile Include="../Code/Combat/RageSystemCore.cs" Link="Source/RageSystemCore.cs" />
     <Compile Include="../Code/Data/CultivationData.CustomFloat.cs" Link="Source/CultivationData.CustomFloat.cs" />
+    <Compile Include="../Code/Data/ActorDataAccessor.cs" Link="Source/ActorDataAccessor.cs" />
     <Compile Include="../Code/Data/CultivationData.Dimension.cs" Link="Source/CultivationData.Dimension.cs" />
     <Compile Include="../Code/Dimension/DimensionRealmRules.cs" Link="Source/DimensionRealmRules.cs" />
     <Compile Include="../Code/Dimension/DimensionSpaceModels.cs" Link="Source/DimensionSpaceModels.cs" />
+    <Compile Include="../Code/Dimension/DimensionResidentIndex.cs" Link="Source/DimensionResidentIndex.cs" />
     <Compile Include="../Code/Dimension/DimensionPassages.cs" Link="Source/DimensionPassages.cs" />
     <Compile Include="../Code/Dimension/DimensionRaidRules.cs" Link="Source/DimensionRaidRules.cs" />
     <Compile Include="../Code/Combat/AI/CombatTargeting.cs" Link="Source/CombatTargeting.cs" />

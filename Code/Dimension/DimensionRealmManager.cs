@@ -19,6 +19,7 @@ namespace Code.Dimension
     public static partial class DimensionRealmManager
     {
         private static readonly Dictionary<long, UnitDimensionSpace> _spaces = new Dictionary<long, UnitDimensionSpace>();
+        private static readonly DimensionResidentIndex _residents = new DimensionResidentIndex();
         private static WorldDimensionMeta _world = new WorldDimensionMeta();
         private static bool _initialized = false;
 
@@ -48,6 +49,7 @@ namespace Code.Dimension
                 _lastSceneTime = World.world.getCurWorldTime();
                 LoadMetaFromDisk(folder);
             }
+            _residents.Invalidate();
             CleanupInvalidResidents();
             EnsureStagesForEligible(false);
             MigrateLegacySpaceEnergy();
@@ -60,6 +62,7 @@ namespace Code.Dimension
             ResetLiveWorlds();
             ResetTravel();
             _spaces.Clear();
+            _residents.Invalidate();
             _world = new WorldDimensionMeta();
         }
 
@@ -71,7 +74,7 @@ namespace Code.Dimension
             {
                 if (s.Residents == null) s.Residents = new List<long>();
                 if (s.Banned == null) s.Banned = new List<long>();
-                s.Residents.RemoveAll(id => id <= 0 || id == s.OwnerId);
+                if (s.Residents.RemoveAll(id => id <= 0 || id == s.OwnerId) != 0) _residents.Invalidate();
                 Actor owner = ActorLookup.ById(s.OwnerId);
                 if (owner != null && owner.isAlive())
                 {
@@ -83,7 +86,7 @@ namespace Code.Dimension
             {
                 Actor actor = units[i];
                 if (actor == null || !actor.isAlive()) continue;
-                bool inSpace = IsOwnerOfAnySpace(actor.getID()) || FindSpaceOfActor(actor.getID()) != null;
+                bool inSpace = FindSpaceOfActor(actor.getID()) != null;
                 CultivationData.SetInDimensionSpace(actor, inSpace);
             }
         }
@@ -141,11 +144,7 @@ namespace Code.Dimension
             if (pActorId <= 0) return null;
             if (IsVisiting) return pActorId == _visit.LocalId ? VisitingSpace : null;
             if (_spaces.TryGetValue(pActorId, out UnitDimensionSpace own)) return own;
-            foreach (UnitDimensionSpace s in _spaces.Values)
-            {
-                if (s.Residents != null && s.Residents.Contains(pActorId)) return s;
-            }
-            return null;
+            return _residents.Host(_spaces, pActorId);
         }
 
         public static UnitDimensionSpace FindSpaceOfActor(Actor pActor)
@@ -394,6 +393,7 @@ namespace Code.Dimension
                     if (a == null || !a.isAlive())
                     {
                         s.Residents.RemoveAt(i);
+                        _residents.Invalidate();
                     }
                 }
             }

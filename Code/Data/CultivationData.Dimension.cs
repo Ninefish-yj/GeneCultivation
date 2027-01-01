@@ -22,11 +22,13 @@ namespace Code.Data
         }
         public static void SetInDimensionSpace(Actor actor, bool v)
         {
-            if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
-            var d0 = ActorDataAccessor.GetData(actor);
-            if (d0 == null) return;
+            var data = ActorDataAccessor.GetData(actor);
+            if (data == null) return;
+            bool current = data.custom_data_bool != null &&
+                data.custom_data_bool.TryGetValue(K_DIM_SPACE_ACTIVE, out bool inside) && inside;
+            if (current == v) return;
             EnsureCustomDataInitialized(actor);
-            d0.custom_data_bool[K_DIM_SPACE_ACTIVE] = v;
+            data.custom_data_bool[K_DIM_SPACE_ACTIVE] = v;
         }
 
         public static float GetDimensionSpaceEnergy(Actor actor) => GetCustomFloat(actor, K_DIM_SPACE_ENERGY);

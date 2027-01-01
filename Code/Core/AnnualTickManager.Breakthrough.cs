@@ -17,34 +17,24 @@ namespace Code.Core
     public static partial class AnnualTickManager
     {
 
-        private static readonly Queue<Actor> _pendingBreakthrough = new Queue<Actor>();
-        private static readonly HashSet<Actor> _pendingBreakthroughSet = new HashSet<Actor>();
+        private static readonly AnnualWorkQueue _pendingBreakthrough = new AnnualWorkQueue();
         public static int PendingBreakthroughCount => _pendingBreakthrough.Count;
 
         private static void QueueBreakthrough(Actor actor)
         {
             if (actor == null) return;
-            if (!_pendingBreakthroughSet.Add(actor)) return;
-            if (_pendingBreakthrough.Count >= 4096)
-            {
-                _pendingBreakthrough.Clear();
-                _pendingBreakthroughSet.Clear();
-                return;
-            }
-            _pendingBreakthrough.Enqueue(actor);
+            _pendingBreakthrough.Enqueue(actor.getID());
         }
 
         public static void DrainBreakthroughQueue(float pMsBudget, int pMaxItems = 2)
         {
             if (_pendingBreakthrough.Count == 0) return;
-            float start = Time.realtimeSinceStartup;
-            float budgetSec = Mathf.Max(1f, pMsBudget) * 0.001f;
+            var timer = WorkTimer.Start();
             int done = 0;
             while (_pendingBreakthrough.Count > 0 && done < pMaxItems)
             {
-                if (done > 0 && Time.realtimeSinceStartup - start >= budgetSec) break;
-                Actor actor = _pendingBreakthrough.Dequeue();
-                _pendingBreakthroughSet.Remove(actor);
+                if (done > 0 && timer.ElapsedMs >= pMsBudget) break;
+                Actor actor = ActorLookup.ById(_pendingBreakthrough.Dequeue(out _));
                 done++;
                 if (actor == null || !actor.isAlive()) continue;
                 long t0 = PerfMeter.Begin();

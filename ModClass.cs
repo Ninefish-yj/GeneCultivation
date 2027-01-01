@@ -30,9 +30,6 @@ namespace Code
         protected override void OnModLoad()
         {
             Code.Core.BootTrace.Step("Step0 OnModLoad 进入" + (Code.Core.BootTrace.SafeMode ? "（SAFE_MODE）" : ""));
-            Data.ActorDataAccessor.Init();
-            Code.Core.BootTrace.Step("Step1 ActorDataAccessor");
-
             Core.DSConfigManager.LoadConfig();
             Code.Core.BootTrace.Step("Step2 LoadConfig");
 

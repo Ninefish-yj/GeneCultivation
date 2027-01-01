@@ -39,7 +39,10 @@ namespace Code.Core
         internal static readonly Dictionary<long, float> _lastKnownHealth = new Dictionary<long, float>();
         internal static readonly Dictionary<long, float> _lastDamagedTime = new Dictionary<long, float>();
         private static float _lastCombatStatePrune;
-        private static int _regenCursor;
+        private static readonly List<long> _expiredCombatStates = new List<long>();
+        private readonly List<long> _regenIds = new List<long>();
+        private int _regenCursor;
+        private float _regenEraBonus;
 
         public static bool IsInCombatSuppression(long actorId)
         {
@@ -56,7 +59,8 @@ namespace Code.Core
             float now = Time.time;
             if (now - _lastCombatStatePrune < 60f) return;
             _lastCombatStatePrune = now;
-            var dead = new List<long>();
+            var dead = _expiredCombatStates;
+            dead.Clear();
             foreach (var kv in _lastDamagedTime)
             {
                 if (now - kv.Value > 120f) dead.Add(kv.Key);
@@ -130,7 +134,9 @@ namespace Code.Core
             catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
 
             double worldTime = (double)World.world.getCurWorldTime();
-            Code.Dimension.DimensionRealmManager.AdvanceLiveWorlds(worldTime);
+            long sceneStart = PerfMeter.Begin();
+            try { Code.Dimension.DimensionRealmManager.AdvanceLiveWorlds(worldTime); }
+            finally { PerfMeter.End(PerfMeter.Section.DimensionFrame, sceneStart); }
             if (!_initialized)
             {
                 _lastWorldTime = worldTime;
@@ -148,7 +154,9 @@ namespace Code.Core
             }
             _accumulatedTime += timeDiff;
 
-            // 切换世界会重新创建单位对象，先处理完引用旧对象的年度队列。
+            DrainAnnualWork();
+
+            // 同一帧排空年度队列即可响应切图，避免下帧新的年龄事件再次阻塞。
             if (!AnnualTickManager.HasPendingAnnualSteps && AnnualTickManager.PendingUnitCount == 0 &&
                 AnnualTickManager.PendingBreakthroughCount == 0 && AnnualTickManager.AgeQueueCount == 0 &&
                 !_challengeDuelActive && _runningDuels == 0)
@@ -156,44 +164,6 @@ namespace Code.Core
                 Code.Dimension.DimensionRealmManager.OnRealtimeWorldTick(worldTime);
                 if (SmoothLoader.isLoading()) return;
             }
-
-            try
-            {
-                int pending = AnnualTickManager.PendingUnitCount;
-                if (pending > 0)
-                {
-                    float settleBudgetMs = PerfGovernor.ProcessBudgetMs * 0.5f;
-                    if (settleBudgetMs < 1.5f) settleBudgetMs = 1.5f;
-                    if (pending > 300) settleBudgetMs += 1.5f;
-                    if (pending > 800) settleBudgetMs += 1.5f;
-                    if (settleBudgetMs > 8f) settleBudgetMs = 8f;
-                    AnnualTickManager.FlushUnitSettlement(settleBudgetMs);
-                }
-            }
-            catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
-
-            try
-            {
-                int agePending = AnnualTickManager.AgeQueueCount;
-                if (agePending > 0)
-                {
-                    float ageBudgetMs = 0.25f;
-                    if (agePending > 2000) ageBudgetMs = 0.8f;
-                    long ageT0 = PerfMeter.Begin();
-                    try { AnnualTickManager.DrainAgeQueue(ageBudgetMs); }
-                    finally { PerfMeter.End(PerfMeter.Section.AgeDrain, ageT0); }
-                }
-            }
-            catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
-
-            Code.Core.Safe.Run("AnnualTickDriver", () => { AnnualTickManager.DrainAnnualSteps(4f); });
-
-            try
-            {
-                if (AnnualTickManager.PendingBreakthroughCount > 0)
-                    AnnualTickManager.DrainBreakthroughQueue(4f, 2);
-            }
-            catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
 
             if (Time.realtimeSinceStartup >= _nextLevelA)
             {
@@ -213,17 +183,15 @@ namespace Code.Core
                 if (!_challengeDuelActive)
                 {
                     _regenAccumulator += timeDiff;
-                    if (_regenAccumulator >= REGEN_INTERVAL && Time.realtimeSinceStartup - _lastRegenReal >= REGEN_REAL_INTERVAL
+                    if (_regenIds.Count == 0 && _regenAccumulator >= REGEN_INTERVAL && Time.realtimeSinceStartup - _lastRegenReal >= REGEN_REAL_INTERVAL
                         && Time.realtimeSinceStartup >= _nextRegenAllowed)
                     {
                         _regenAccumulator -= REGEN_INTERVAL;
                         _lastRegenReal = Time.realtimeSinceStartup;
-                        float _regenStart = Time.realtimeSinceStartup;
-                        long regenT0 = PerfMeter.Begin();
-                        try { ApplyContinuousRegeneration(); } catch (System.Exception dsEx) { Code.Core.Safe.Report("AnnualTickDriver", dsEx); }
-                        finally { PerfMeter.End(PerfMeter.Section.Regen, regenT0); }
-                        _lastRegenCost = Mathf.Max(0.001f, Time.realtimeSinceStartup - _regenStart);
-                        _nextRegenAllowed = Time.realtimeSinceStartup + Mathf.Clamp((float)REGEN_REAL_INTERVAL + _lastRegenCost * 20f, (float)REGEN_REAL_INTERVAL, 4f);
+                        _regenCursor = 0;
+                        _lastRegenCost = 0;
+                        _regenEraBonus = GeneEnergyCalculator.GetEraLifeRegenBonus();
+                        _regenIds.AddRange(AnnualTickManager.GetActiveCultivatorIds());
                     }
                 }
 
@@ -250,7 +218,7 @@ namespace Code.Core
                 _lastSettleReal = Time.realtimeSinceStartup;
                 float _lastSettleStart = Time.realtimeSinceStartup;
                 int yearsToSettle = Mathf.FloorToInt((float)((_accumulatedTime - _lastSettleTime) / SECONDS_PER_YEAR));
-                int activeCount = AnnualTickManager.GetActiveCultivatorIds() != null ? AnnualTickManager.GetActiveCultivatorIds().Count : 0;
+                int activeCount = AnnualTickManager.GetActiveCultivatorIds().Count;
                 int maxYearsPerSettle = activeCount > 600 ? 1 : (activeCount > 200 ? 2 : 5);
                 if (_lastSettleCost > 0.012f) maxYearsPerSettle = 1;
                 double backlogYears = (_accumulatedTime - _lastSettleTime) / SECONDS_PER_YEAR;
@@ -276,25 +244,60 @@ namespace Code.Core
         }
 
 
-        private static void ApplyContinuousRegeneration()
-        {
-            var activeIds = AnnualTickManager.GetActiveCultivatorIds();
-            if (activeIds == null || activeIds.Count == 0) return;
+        private AnnualFrameBudget _workBudget;
 
-			int healedCount = 0;
-			float eraLifeRegenBonusHoisted = GeneEnergyCalculator.GetEraLifeRegenBonus();
-            int regenTotal = activeIds.Count;
-            int regenStartIdx = _regenCursor % regenTotal;
-            int regenProcessed = 0;
-            float regenT0 = UnityEngine.Time.realtimeSinceStartup;
-            const float RegenBudgetSec = 0.012f;
-            for (int regenK = 0; regenK < regenTotal; regenK++)
+        private void DrainAnnualWork()
+        {
+            if (AnnualTickManager.PendingUnitCount == 0 && AnnualTickManager.AgeQueueCount == 0 &&
+                !AnnualTickManager.HasPendingAnnualSteps && AnnualTickManager.PendingBreakthroughCount == 0 &&
+                _regenIds.Count == 0) return;
+
+            var timer = WorkTimer.Start();
+            float target = PerfGovernor.ProcessBudgetMs;
+            _workBudget.Begin(target + 1f);
+            while (_workBudget.Next(timer.ElapsedMs, out int queue, out float remaining))
             {
-                if (UnityEngine.Time.realtimeSinceStartup - regenT0 >= RegenBudgetSec) break;
-                int regenIdx = regenStartIdx + regenK;
-                if (regenIdx >= regenTotal) regenIdx -= regenTotal;
-                regenProcessed++;
-                long id = activeIds[regenIdx];
+                switch (queue)
+                {
+                    case 0:
+                        if (AnnualTickManager.PendingUnitCount != 0)
+                            AnnualTickManager.FlushUnitSettlement(Mathf.Min(remaining, target));
+                        break;
+                    case 1:
+                        int age = AnnualTickManager.AgeQueueCount;
+                        if (age == 0) break;
+                        long started = PerfMeter.Begin();
+                        try { AnnualTickManager.DrainAgeQueue(Mathf.Min(remaining, age > 2000 ? 0.8f : 0.25f)); }
+                        finally { PerfMeter.End(PerfMeter.Section.AgeDrain, started); }
+                        break;
+                    case 2:
+                        if (AnnualTickManager.HasPendingAnnualSteps)
+                            AnnualTickManager.DrainAnnualSteps(remaining);
+                        break;
+                    case 3:
+                        if (AnnualTickManager.PendingBreakthroughCount != 0)
+                            AnnualTickManager.DrainBreakthroughQueue(remaining, 2);
+                        break;
+                    case 4:
+                        if (_regenIds.Count == 0 || _challengeDuelActive) break;
+                        long regenStart = PerfMeter.Begin();
+                        try { ApplyContinuousRegeneration(Mathf.Min(remaining, 1f)); }
+                        finally { PerfMeter.End(PerfMeter.Section.Regen, regenStart); }
+                        break;
+                }
+            }
+        }
+
+        // 一轮使用同一份单位编号快照，受伤抑制和当前生命值仍在处理时读取。
+        private void ApplyContinuousRegeneration(float budgetMs)
+        {
+            var timer = WorkTimer.Start();
+            int start = _regenCursor;
+            float now = Time.time;
+            while (_regenCursor < _regenIds.Count)
+            {
+                if (_regenCursor > start && timer.ElapsedMs >= budgetMs) break;
+                long id = _regenIds[_regenCursor++];
                 try
                 {
                     Actor actor = World.world.units.get(id);
@@ -306,33 +309,31 @@ namespace Code.Core
                     float regenRate = _regenRatePerSecond[tier];
                     if (regenRate <= 0f) continue;
 
-                    float geLifeRegenBonus = GeneEnergyCalculator.GetLifeRegenBonus(actor);
-                    float totalRegenRate = regenRate * (1f + geLifeRegenBonus + eraLifeRegenBonusHoisted);
-
                     float currentHp = actor.getHealth();
                     float maxHp = actor.getMaxHealth();
                     if (maxHp <= 0f || currentHp >= maxHp) continue;
 
-                    if (!_lastKnownHealth.ContainsKey(id))
+                    if (!_lastKnownHealth.TryGetValue(id, out float lastHp))
                     {
                         _lastKnownHealth[id] = currentHp;
-                        _lastDamagedTime[id] = Time.time;
+                        _lastDamagedTime[id] = now;
                     }
                     else
                     {
-                        float lastHp = _lastKnownHealth[id];
                         if (currentHp < lastHp - 1f)
                         {
-                            _lastDamagedTime[id] = Time.time;
+                            _lastDamagedTime[id] = now;
                         }
                         _lastKnownHealth[id] = currentHp;
 
-                        if (Time.time - _lastDamagedTime[id] < 10f)
+                        if (now - _lastDamagedTime[id] < 10f)
                         {
                             continue;
                         }
                     }
 
+                    float geLifeRegenBonus = GeneEnergyCalculator.GetLifeRegenBonus(actor);
+                    float totalRegenRate = regenRate * (1f + geLifeRegenBonus + _regenEraBonus);
                     float healAmount = Mathf.Max(1f, maxHp * totalRegenRate);
                     float newHp = Mathf.Min(currentHp + healAmount, maxHp);
 
@@ -342,16 +343,15 @@ namespace Code.Core
                         actorData.health = (int)newHp;
                     }
 
-                    healedCount++;
                 }
                 catch (System.Exception __safeEx) { Code.Core.Safe.Report("AnnualTickDriver", __safeEx); }
             }
-            _regenCursor = regenTotal > 0 ? (regenStartIdx + regenProcessed) % regenTotal : 0;
+            _lastRegenCost += (float)(timer.ElapsedMs / 1000d);
+            if (_regenCursor < _regenIds.Count) return;
+            _regenIds.Clear();
+            _nextRegenAllowed = (float)_lastRegenReal + Mathf.Clamp((float)REGEN_REAL_INTERVAL +
+                Mathf.Max(0.001f, _lastRegenCost) * 20f, (float)REGEN_REAL_INTERVAL, 4f);
 
-
-        }
-        void LateUpdate()
-        {
         }
 
         public void ResetTracker()
@@ -361,7 +361,15 @@ namespace Code.Core
             _lastSettleTime = 0f;
             _lastKnownHealth.Clear();
             _lastDamagedTime.Clear();
+            _expiredCombatStates.Clear();
+            _lastCombatStatePrune = 0;
+            _regenIds.Clear();
+            _lastSettleReal = _lastRegenReal = 0;
+            _nextSettleAllowed = _nextRegenAllowed = 0;
+            _lastSettleCost = _lastRegenCost = 0;
+            _nextLevelA = _nextLevelB = _nextLevelC = 0;
             _regenCursor = 0;
+            _workBudget = default;
             _regenAccumulator = 0;
         }
 

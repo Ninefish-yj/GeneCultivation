@@ -193,7 +193,7 @@ namespace Code.Core
                 sb.Append("  状态 · 单位数=").Append(SafeUnitCount());
                 sb.Append("  活跃超能者=").Append(Safe(() => Code.Core.AnnualTickManager.GetActiveCultivatorCount()));
                 sb.Append("  结算队列=").Append(Safe(() => Code.Core.AnnualTickManager.PendingUnitCount));
-                sb.Append("  队列丢弃累计=").Append(Safe(() => Code.Core.AnnualTickManager.DroppedUnitSettleCount));
+                sb.Append("  队列合并累计=").Append(Safe(() => Code.Core.AnnualTickManager.MergedUnitSettleCount));
                 sb.Append("  存活粒子=").Append(Safe(() => Code.Combat.Fx.CombatFxCore.Live));
                 sb.Append("  档位=").Append(PerfGovernor.Current.ToString())
                   .Append("  帧时=").Append(PerfGovernor.FrameMs.ToString("F1", CultureInfo.InvariantCulture)).Append("ms");
