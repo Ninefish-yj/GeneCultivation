@@ -3,17 +3,12 @@ using UnityEngine;
 
 namespace Code.Combat.Fx
 {
-    /// <summary>虚空裂隙（灾变）表现层：三段演出——破开动画 → 最大张开帧常驻定格 → 收拢消散。
-    /// 帧书 gc_space_tear 共 32 帧、24fps：0-9 裂纹破开成缝；15 为最大张开竖缝（定格帧）；24-31 雾化收拢消散。
-    /// 帧书缺失时静默跳过，不影响裂隙本身的数据流转。</summary>
+    /// <summary>虚空裂隙（灾变）表现层：程序化裂纹三段演出——破开 → 常驻微闪循环 → 收拢消散。
+    /// 裂纹贴图全部由 <see cref="RiftCrackFrames"/> 在运行时用算法绘制，不读取外部帧书。</summary>
     public static class VoidRiftFx
     {
-        private const string TearBookId = "gc_space_tear";
-        private const int TearOpenStart = 0;
-        private const int TearOpenEnd = 9;
-        private const int TearHoldFrame = 15;
-        private const int TearCloseStart = 24;
-        private const int TearCloseEnd = 31;
+        // 裂隙世界高度 = Scale × 4.8 瓦片；画布宽高比 128:288 = 4:9，所以宽度约为 Scale × 2.13 瓦片。
+        private const float WorldHeightPerScale = 4.8f;
 
         /// <summary>把裂隙演出入口挂到 FxBridge（幂等，重复调用无副作用）。</summary>
         public static void Register()
@@ -22,69 +17,67 @@ namespace Code.Combat.Fx
             FxBridge.RiftClosing = PlayClosing;
         }
 
-        /// <summary>生成瞬间：先播破开段，随后把最大张开帧挂成常驻定格（持续期不再周期重放）。</summary>
+        /// <summary>生成瞬间：播破开段，破开接近完成时把常驻微闪循环挂出来，返回常驻段句柄。</summary>
         public static IFxHandle PlayOpening(RiftLook look)
         {
+            RiftCrackFrameSet frames = RiftCrackFrames.Get();
             Vector2 pos = new Vector2(look.X, look.Y);
-            float scale = Mathf.Max(0.8f, look.Scale);
+            float heightTiles = Mathf.Max(0.8f, look.Scale) * WorldHeightPerScale;
 
-            RiftTearBook book;
-            if (!RiftTearBookLoader.TryGet(TearBookId, out book) || !book.Ready) return null;
+            float openSeconds = frames.Open.Length / frames.OpenFps;
+            SpawnFrames(frames.Open, pos, heightTiles, openSeconds, frames.OpenFps, false);
 
-            float fps = Mathf.Max(1f, book.Fps);
-
-            // 第一段：破开动画（裂纹展开成缝，单次播完即隐）
-            Sprite[] open = SliceTearFrames(book.Frames, TearOpenStart, TearOpenEnd);
-            if (open != null)
-            {
-                float life = (TearOpenEnd - TearOpenStart + 1) / fps;
-                SpawnTearFrames(open, pos, scale * 4.6f, life, fps);
-            }
-
-            // 第二段：持续期定格在最大张开帧（单帧常驻，直到裂隙消散）
-            Sprite hold = book.Frames[Mathf.Clamp(TearHoldFrame, 0, book.FrameCount - 1)];
+            float holdDelay = openSeconds * 0.85f;
+            CombatFxParticle hold = SpawnFrames(frames.Hold, pos, heightTiles, 9999f, frames.HoldFps, true);
             if (hold == null) return null;
-            return SpawnTearFrames(new Sprite[] { hold }, pos, scale * 4.6f, 9999f, fps);
+            hold.Delay = holdDelay;
+            return new RiftHoldHandle(hold);
         }
 
-        /// <summary>消散：播收拢段淡出（定格帧由内容层先行 Kill）。</summary>
+        /// <summary>消散：定格句柄由内容层先行 Kill，本层只播收拢收束段。</summary>
         public static void PlayClosing(RiftLook look)
         {
+            RiftCrackFrameSet frames = RiftCrackFrames.Get();
             Vector2 pos = new Vector2(look.X, look.Y);
-            float scale = Mathf.Max(0.8f, look.Scale);
-
-            RiftTearBook book;
-            if (!RiftTearBookLoader.TryGet(TearBookId, out book) || !book.Ready) return;
-
-            float fps = Mathf.Max(1f, book.Fps);
-            Sprite[] close = SliceTearFrames(book.Frames, TearCloseStart, TearCloseEnd);
-            if (close == null) return;
-            float life = (TearCloseEnd - TearCloseStart + 1) / fps;
-            SpawnTearFrames(close, pos, scale * 4.6f, life, fps);
+            float heightTiles = Mathf.Max(0.8f, look.Scale) * WorldHeightPerScale;
+            float closeSeconds = frames.Close.Length / frames.CloseFps;
+            SpawnFrames(frames.Close, pos, heightTiles, closeSeconds, frames.CloseFps, false);
         }
 
-        private static Sprite[] SliceTearFrames(Sprite[] all, int start, int end)
-        {
-            if (all == null) return null;
-            start = Mathf.Clamp(start, 0, all.Length - 1);
-            end = Mathf.Clamp(end, 0, all.Length - 1);
-            if (end < start) return null;
-            var arr = new Sprite[end - start + 1];
-            System.Array.Copy(all, start, arr, 0, arr.Length);
-            return arr;
-        }
-
-        private static CombatFxParticle SpawnTearFrames(Sprite[] frames, Vector2 pos, float worldTiles, float life, float fps)
+        private static CombatFxParticle SpawnFrames(Sprite[] frames, Vector2 pos, float heightTiles,
+            float life, float fps, bool loop)
         {
             if (frames == null || frames.Length == 0) return null;
             Sprite first = frames[0];
-            float texW = Mathf.Max(1f, first.rect.width);
+            float texH = Mathf.Max(1f, first.rect.height);
             float ppu = Mathf.Max(1f, first.pixelsPerUnit);
-            float px = worldTiles * ppu / (texW * 100f);
+            float px = heightTiles * ppu / (texH * 100f);
+
             CombatFxParticle p = CombatFxCore.Spawn(frames, pos, px, life, FxLayer.Behind, 8);
             if (p == null) return null;
             p.Fps = fps;
+            p.Loop = loop;
             return p;
+        }
+
+        /// <summary>常驻段句柄：Kill 前校验代际，避免句柄被池复用后误杀别的特效。</summary>
+        private sealed class RiftHoldHandle : IFxHandle
+        {
+            private readonly CombatFxParticle _particle;
+            private readonly int _generation;
+
+            internal RiftHoldHandle(CombatFxParticle pParticle)
+            {
+                _particle = pParticle;
+                _generation = pParticle.Generation;
+            }
+
+            public int Generation => _generation;
+
+            public void Kill()
+            {
+                if (_particle != null && _particle.IsCurrent(_generation)) _particle.Kill();
+            }
         }
     }
 }
